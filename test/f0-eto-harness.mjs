@@ -1,3 +1,4 @@
+import { loadAppCoreParts } from './app-core-parts.mjs';
 /**
  * Локальная загрузка store + auth + app (без boot) + driver.js для QA F0 (ЕТО).
  */
@@ -5,11 +6,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
 import {
   defaultLocalMockFetch,
   guardFetch,
-  patchStoreSrcForNodeTests,
+  runStoreStackInSandbox,
+  runTenantGuardsInSandbox,
 } from './armada-test-fetch.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WP = path.join(ROOT, 'web-preview');
@@ -131,17 +135,17 @@ export function loadF0Sandbox(overrides = {}) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  const appSrc = readFileSync(path.join(WP, 'app.js'), 'utf8');
+  const appSrc = movedFullSource('app.js');
   const bootMarker = '// Сессию на /a/ /v/ /z/ восстанавливает boot()';
   const bootAt = appSrc.indexOf(bootMarker);
   const appNoBoot = bootAt > 0 ? appSrc.slice(0, bootAt).trimEnd() : appSrc;
 
-  const storeSrc = patchStoreSrcForNodeTests(readFileSync(path.join(WP, 'store.js'), 'utf8'));
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
-  vm.runInNewContext(readFileSync(path.join(WP, 'auth.js'), 'utf8'), sandbox, { filename: 'auth.js' });
+  runStoreStackInSandbox(sandbox);
+  vm.runInNewContext(movedFullSource('auth.js'), sandbox, { filename: 'auth.js' });
+  runTenantGuardsInSandbox(sandbox);
+  loadAppCoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/app до app.js
   vm.runInNewContext(appNoBoot, sandbox, { filename: 'app.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'driver.js'), 'utf8'), sandbox, { filename: 'driver.js' });
+  vm.runInNewContext(readDriverCabinetSource(), sandbox, { filename: 'driver.js' });
 
   sandbox.persist = () => {};
   sandbox.renderInput = () => {};
@@ -165,6 +169,13 @@ export function setDriverSession(sb, name, companyId = 'co-f0-own') {
   );
   sb.globalThis.DRIVER = name;
   sb.globalThis.DRIVER_COMPANY_ID = companyId;
+  const rec = (sb.state.drivers || []).find((d) => d && String(d.name || '').trim() === String(name || '').trim());
+  if (rec && rec.id) {
+    sb.localStorage.setItem(
+      'armada_driver_session_v1',
+      JSON.stringify({ name, id: rec.id, companyId }),
+    );
+  }
 }
 
 export function seedF0World(sb) {
@@ -232,4 +243,6 @@ export function completeEto(sb, opts = {}) {
   sb.state.light = { lowBeam: 'ok', brake: 'ok', turn: 'ok' };
   sb.submitLights();
   sb.selectFluid('Минимум');
+  // 02.11: завершение ЕТО асинхронное (окно «Проверьте одометр», 26.10) — дождаться (await completeEto(...))
+  return new Promise((r) => setTimeout(r, 150));
 }

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Кабинет заказчика v2 — прототип АРМАДА</title>
+  <meta name="description" content="Статический прототип кабинета заказчика v2. Не связан с API.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-nav="b">
+  <div class="z2-app">
+    <header class="z2-top">
+      <div class="z2-logo">АРМАДА</div>
+      <div class="z2-company">ООО «СТРОЙТЕХ» · портал заказчика</div>
+      <button type="button" class="z2-notif-btn" id="header-notif" title="Новые сообщения по заявкам">
+        🔔 <span class="z2-badge z2-badge--header" id="header-unread">2</span>
+      </button>
+      <div class="z2-demo-bar">
+        <label>Навигация:</label>
+        <div class="z2-seg">
+          <button type="button" data-nav="a" title="Вкладки как в браузере">А · вкладки</button>
+          <button type="button" data-nav="b" class="active" title="Меню и боковая панель">Б · меню</button>
+        </div>
+        <span class="z2-width-hint" id="width-hint">ширина …</span>
+        <label>Демо:</label>
+        <div class="z2-seg z2-flow-seg">
+          <button type="button" data-flow="cabinet" class="active">Кабинет</button>
+          <button type="button" data-flow="invite">Регистрация</button>
+          <button type="button" data-flow="logist-qr">QR логиста</button>
+        </div>
+      </div>
+    </header>
+    <div class="z2-session-bar" id="z2-session-bar"></div>
+
+    <div class="z2-tabs-a" aria-label="Вкладки варианта А"></div>
+
+    <div class="z2-body">
+      <nav class="z2-nav-b" aria-label="Разделы кабинета">
+        <button type="button" class="z2-nav-item" data-screen="new"><span class="ico">➕</span>Новая заявка</button>
+        <button type="button" class="z2-nav-item" data-screen="orders"><span class="ico">📋</span>Мои заявки</button>
+        <button type="button" class="z2-nav-item" data-screen="calendar"><span class="ico">📅</span>Календарь</button>
+        <button type="button" class="z2-nav-item" data-screen="docs"><span class="ico">📄</span>Документы</button>
+        <button type="button" class="z2-nav-item" data-screen="company"><span class="ico">🏢</span>Компания</button>
+        <button type="button" class="z2-nav-item" data-screen="home" style="margin-top:auto"><span class="ico">🏠</span>Обзор блоков</button>
+      </nav>
+
+      <div class="z2-main">
+        <main class="z2-work" id="work"></main>
+        <aside class="z2-panel" aria-label="Карточка заявки"></aside>
+      </div>
+    </div>
+
+    <nav class="z2-bottom-nav" aria-label="Мобильное меню">
+      <button type="button" data-screen="new"><span>➕</span>Заявка</button>
+      <button type="button" data-screen="orders"><span>📋</span>Заявки</button>
+      <button type="button" data-screen="calendar"><span>📅</span>Даты</button>
+      <button type="button" data-screen="docs"><span>📄</span>Доки</button>
+      <button type="button" data-screen="company"><span>🏢</span>Фирма</button>
+    </nav>
+  </div>
+
+  <div class="z2-proto-badge">Прототип · без API · /z/ не затронут</div>
+  <div class="z2-toast z2-hidden" id="z2-toast" role="status"></div>
+
+  <script src="mock-data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function updateWidthHint() {
+      var w = window.innerWidth;
+      var el = document.getElementById('width-hint');
+      if (el) el.textContent = w + 'px · ' + (w <= 480 ? 'телефон' : w >= 1200 ? 'десктоп' : 'планшет');
+    }
+    updateWidthHint();
+    window.addEventListener('resize', updateWidthHint);
+  </script>
+</body>
+</html>

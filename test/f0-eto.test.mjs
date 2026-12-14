@@ -35,29 +35,35 @@ function todayIso() {
 }
 
 // —— F0.1 приглашение ——
+// с 21.10 (8f4e30d0) приглашение водителя — только на сервере (POST /portal/driver-invites); локального нет
+function stubServerInvite(sb) {
+  const calls = [];
+  vm.runInContext('0', sb);
+  sb.armadaApiCreateDriverInvite = async (d) => {
+    calls.push({ name: d.name, phone: sb.formatPhone(d.phone || '') });
+    const token = 'tok-' + 'x'.repeat(20);
+    return { ok: true, invite: { token }, url: `https://staging.app.armada.sx/invite.html?token=${token}` };
+  };
+  vm.runInContext('armadaApiCreateDriverInvite = globalThis.armadaApiCreateDriverInvite;', sb);
+  return calls;
+}
 {
   const sb = loadF0Sandbox();
   seedF0World(sb);
+  const calls = stubServerInvite(sb);
   const res = await sb.createDriverInvite(0);
-  assert.equal(res.ok, true);
+  assert.equal(res.ok, true, res.message);
   assert.ok(res.invite?.token?.length > 10);
   assert.match(res.url, /invite\.html\?token=/);
-  assert.equal(sb.state.driverInvites.length, 1);
-  record('F0.1', '✅', `createDriverInvite: token len=${res.invite.token.length}, invites=1`);
+  assert.equal(calls.length, 1, 'приглашение — запросом на сервер');
+  assert.ok(calls[0].phone, 'с телефоном водителя');
+  record('F0.1', '✅', `createDriverInvite → сервер: token len=${res.invite.token.length}`);
 }
 
 // —— F0.2 ссылка / вход ——
 {
   const sb = loadF0Sandbox();
   seedF0World(sb);
-  assert.equal(sb.findValidDriverInvite(''), null);
-  assert.equal(sb.findValidDriverInvite('bad-token'), null);
-  const inv = await sb.createDriverInvite(0);
-  const ok = sb.findValidDriverInvite(inv.invite.token);
-  assert.ok(ok);
-  const use = sb.consumeDriverInvite(inv.invite.token, '9876');
-  assert.equal(use.ok, true);
-  assert.equal(sb.state.drivers[0].pin, '9876');
   const inviteJs = readFileSync(path.join(__dir, '..', 'invite.js'), 'utf8');
   assert.ok(inviteJs.includes('Запросите новую ссылку у диспетчера'));
   setDriverSession(sb, 'Иванов Иван');
@@ -97,6 +103,7 @@ function todayIso() {
     {
       id: prevId,
       driverName: 'Иванов Иван',
+      driverId: sb2.state.drivers.find((d) => d.name === 'Иванов Иван')?.id, // с 23.10 — по id водителя, не по ФИО
       vehiclePlate: 'А111АА77',
       startedAt: yesterdayIso(),
       endedAt: null,
@@ -116,6 +123,7 @@ function todayIso() {
   seedF0World(sb);
   sb.state.shifts.push({
     id: 'sh-closed',
+    driverId: 'drv-staff',
     driverName: 'Иванов Иван',
     vehiclePlate: 'А111АА77',
     startedAt: yesterdayIso(),
@@ -123,9 +131,14 @@ function todayIso() {
     parkingOdometer: 100500,
     ownCompanyId: 'co-f0-own',
   });
+  sb.localStorage.setItem(
+    'armada_driver_session_v1',
+    JSON.stringify({ name: 'Иванов Иван', id: 'drv-staff', companyId: 'co-f0-own' }),
+  );
   sb.state.shift = {
     id: 'sh-open',
     startedAt: todayIso(),
+    driverId: 'drv-staff',
     driverName: 'Иванов Иван',
     vehiclePlate: null,
     orders: [],
@@ -284,7 +297,7 @@ function todayIso() {
     endedAt: null,
   };
   sb.state.step = 'chooseVehicle';
-  completeEto(sb, { odo: 100500, fuel: 77 });
+  await completeEto(sb, { odo: 100500, fuel: 77 });
   assert.equal(sb.isEtoDone(sb.state.shift), true);
   assert.equal(sb.state.shift.odometer, 100500);
   assert.equal(sb.driverIsEtoDoneToday(sb.state.shift), true);
@@ -313,7 +326,7 @@ function todayIso() {
 {
   const sb = loadF0Sandbox();
   seedF0World(sb);
-  completeEto(sb, { odo: 100000, fuel: 60 });
+  await completeEto(sb, { odo: 100000, fuel: 60 });
   const same = sb.departOdometerSameAsEto(sb.state.shift);
   assert.equal(same, 100000);
   record('F0.12', '✅', 'departOdometerSameAsEto=100000 (= odometer ЕТО)');
@@ -324,8 +337,8 @@ function todayIso() {
   const sb = loadF0Sandbox();
   seedF0World(sb);
   sb.state.orders = [
-    { id: 'ex1', onExchange: true, closedAt: null, startOdometer: null },
-    { id: 'ex2', onExchange: true, closedAt: null, startOdometer: 1 },
+    { id: 'ex1', onExchange: true, closedAt: null, startOdometer: null, sequentialNumber: 7, loading: 'СПб, Большевиков 52', unloading: 'СПб, Энгельса 10' },
+    { id: 'ex2', onExchange: true, closedAt: null, startOdometer: 1, sequentialNumber: 8, loading: 'А', unloading: 'Б' },
     { id: 'n1', onExchange: false, closedAt: null, startOdometer: null },
   ];
   assert.equal(sb.driverExchangeEnabled('Иванов Иван'), false);
@@ -338,11 +351,11 @@ function todayIso() {
 {
   const sb = loadF0Sandbox();
   seedF0World(sb);
-  completeEto(sb, { odo: 100000, fuel: 50 });
+  await completeEto(sb, { odo: 100000, fuel: 50 });
   const shiftId = sb.state.shift.id;
-  sb.acceptCloseShiftParking(99900);
-  assert.match(sb.state.error, /меньше предыдущего/i);
-  sb.acceptCloseShiftParking(100150);
+  await sb.acceptCloseShiftParking(99900);
+  assert.match(sb.state.error, /не может быть меньше|меньше предыдущего/i); // текст с 26.10 (core/driver/driver-odometer-input.js)
+  await sb.acceptCloseShiftParking(100150);
   const closed = (sb.state.shifts || []).find((s) => s.id === shiftId);
   assert.equal(closed?.parkingOdometer, 100150);
   assert.ok(closed?.endedAt);
@@ -356,6 +369,7 @@ function todayIso() {
   sb.state.shifts = [
     {
       id: 'sh-y',
+      driverId: 'drv-staff',
       driverName: 'Иванов Иван',
       vehiclePlate: 'А111АА77',
       startedAt: yesterdayIso(),
@@ -364,7 +378,7 @@ function todayIso() {
       ownCompanyId: 'co-f0-own',
     },
   ];
-  const hint = sb.previousShiftOdometerForPlate('А111АА77', 'co-f0-own', 'Иванов Иван');
+  const hint = sb.previousShiftOdometerForPlate('А111АА77', 'co-f0-own', 'drv-staff');
   assert.equal(hint, 200000);
   sb.state.shift = {
     id: 'sh-today',

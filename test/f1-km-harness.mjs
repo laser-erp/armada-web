@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadTariffSandbox, seedCompany } from '../../scripts/qa-tariff-harness.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ADMIN = path.join(ROOT, 'admin.js');
+const ADMIN = path.join(ROOT, 'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-shift-day-groups.js'); // фаза 7.4: sumOrderMoney перенесена из admin.js
 
 export function loadF1KmSandbox(companyId = 'qa-f1-km-co') {
   const sb = loadTariffSandbox({ DRIVER: 'Тестовый водитель' });
@@ -18,7 +18,7 @@ export function loadF1KmSandbox(companyId = 'qa-f1-km-co') {
   sb.pushServerState = async () => {};
   sb.pushServerStateQueued = async () => {};
   sb.applyClientTariff = () => {};
-  const adminSrc = readFileSync(ADMIN, 'utf8');
+  const adminSrc = readFileSync(ADMIN, 'utf8') + '\n' + readFileSync(ADMIN.replace(/\.js$/, '-b.js'), 'utf8'); // пачка 37: две половины
   const sumStart = adminSrc.indexOf('function sumOrderMoney(list, shift)');
   const sumEnd = adminSrc.indexOf('function adminShiftGroupIsUnassigned(g)', sumStart);
   if (sumStart < 0 || sumEnd < 0) throw new Error('sumOrderMoney slice not found in admin.js');

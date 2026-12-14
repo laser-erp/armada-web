@@ -1,0 +1,69 @@
+/* АРМАДА — суперадмин заводит организацию и настраивает её кабинет (Евгений 28.10: «суперадмин может завести организацию,
+ * то есть руководителя… после этого переключиться в этот кабинет и настроить его дальше»). Сервер: POST /super/organizations. */
+
+function superNewOrgFormHtml() {
+  if (typeof isSuperAdmin !== 'function' || !isSuperAdmin()) return '';
+  const f = (id, label, attrs = '') => `<label class="fld"><span>${esc(label)}</span><input id="${id}" ${attrs} /></label>`;
+  return `<section class="card" style="margin-bottom:12px" id="super-new-org">
+    <h3>Новая организация</h3>
+    <p class="meta">Кабинет и его руководитель (как при саморегистрации). Руководитель войдёт на /a/ по телефону и PIN.</p>
+    ${f('sno-company', 'Название (ООО «…» или ИП …)')}
+    ${f('sno-inn', 'ИНН', 'inputmode="numeric" maxlength="12"')}
+    ${f('sno-contact', 'Руководитель — ФИО')}
+    ${f('sno-director', 'Должность (Генеральный директор / ИП)', 'value="Генеральный директор"')}
+    ${f('sno-phone', 'Телефон руководителя', 'inputmode="tel"')}
+    ${f('sno-pin', 'PIN руководителя (4–8 цифр)', 'type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"')}
+    <div class="error" id="sno-err" hidden></div>
+    <p class="hint" id="sno-ok" hidden></p>
+    <button type="button" class="primary" id="sno-save">Завести организацию</button>
+  </section>`;
+}
+
+function wireSuperNewOrgForm() {
+  const btn = typeof $ === 'function' ? $('sno-save') : null;
+  if (!btn) return;
+  btn.onclick = async () => {
+    const v = (id) => (($(id) || {}).value || '').trim();
+    const err = $('sno-err');
+    const ok = $('sno-ok');
+    if (err) err.hidden = true;
+    if (ok) ok.hidden = true;
+    const body = { company: v('sno-company'), inn: v('sno-inn').replace(/\D/g, ''), contactName: v('sno-contact'), director: v('sno-director'),
+      phone: typeof formatPhone === 'function' ? formatPhone(v('sno-phone')) : v('sno-phone'), pin: v('sno-pin') };
+    if (!body.company || !body.contactName || !body.phone || !/^\d{10}(\d{2})?$/.test(body.inn) || !/^\d{4,8}$/.test(body.pin)) {
+      if (err) { err.textContent = 'Заполните название, ИНН (10 или 12 цифр), ФИО и телефон руководителя, PIN 4–8 цифр.'; err.hidden = false; }
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const res = await fetchArmadaApi('/super/organizations', { method: 'POST', headers: armadaApiJsonHeaders(), body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (err) { err.textContent = data.message || ({ phone_taken: 'Этот телефон уже используется.', super_required: 'Включите режим суперадмина.' }[data.error]) || `Не удалось: ${data.error || res.status}`; err.hidden = false; }
+        return;
+      }
+      if (typeof pullRemoteUpdates === 'function') await pullRemoteUpdates('super-new-org').catch(() => {});
+      if (ok) { ok.innerHTML = `Организация «${esc(data.company)}» заведена. <button type="button" class="secondary" data-super-setup="${esc(data.spaceId)}">Настроить кабинет</button>`; ok.hidden = false; }
+      wireSuperCabinetSetupButtons(ok);
+    } catch (_) {
+      if (err) { err.textContent = 'Нет связи с сервером.'; err.hidden = false; }
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+
+/** «Настроить кабинет»: суперадмин переходит в кабинет (как руководитель) — сотрудники, роли, реквизиты. */
+function openSuperCabinetSetup(spaceId) {
+  if (!spaceId || typeof isSuperAdmin !== 'function' || !isSuperAdmin()) return;
+  state.adminOwnerFilter = spaceId;
+  if (typeof paintAdminOwnerFilters === 'function') paintAdminOwnerFilters();
+  if (typeof updateAdminChrome === 'function') updateAdminChrome();
+  if (typeof openCabinetSettings === 'function') openCabinetSettings('staff');
+}
+
+function wireSuperCabinetSetupButtons(root) {
+  (root || document).querySelectorAll('[data-super-setup]').forEach((b) => {
+    b.onclick = () => openSuperCabinetSetup(b.getAttribute('data-super-setup'));
+  });
+}

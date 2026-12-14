@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readOwnerDriverCabinetSource } from './owner-driver-cabinet-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -25,8 +27,8 @@ function findDriverRecordLikeApp(state, name, companyId) {
 }
 
 function loadOwnerDriverSandbox(state, driver, companyId, jwtExtra = {}) {
-  const smCode = readFileSync(path.join(root, 'space-modules.js'), 'utf8');
-  let odCode = readFileSync(path.join(root, 'owner-driver.js'), 'utf8');
+  const smCode = movedFullSource('space-modules.js');
+  let odCode = readOwnerDriverCabinetSource();
   odCode = odCode.replace(/\ninitOwnerDriverShell\(\);\s*$/, '\n');
   const sandbox = {
     URLSearchParams,

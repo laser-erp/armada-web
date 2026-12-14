@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" class="doc-page" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>АРМАДА — регистрация заказчика</title>
+  <meta name="theme-color" content="#E01F26" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2026-08-31-help-scroll4317b" />
+  <style>
+    body{background:#F3F3F1;padding:16px;font-family:Onest,system-ui,sans-serif}
+    .invite-wrap{max-width:420px;margin:32px auto;background:var(--surface,#fff);padding:24px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+    .invite-wrap h1{font-size:1.15rem;margin:0 0 8px}
+    .invite-wrap label{display:block;margin:12px 0 4px;font-size:.85rem;font-weight:600}
+    .invite-wrap input{width:100%;padding:10px 12px;border:1px solid #d8dee8;border-radius:8px;font-size:1rem;box-sizing:border-box}
+    .invite-wrap button.primary{width:100%;margin-top:16px;min-height:44px;padding:12px;border:0;border-radius:8px;background:#E01F26;color:#fff;font-weight:700;cursor:pointer}
+    .invite-wrap .err{color:#dc2626;font-size:.85rem;margin-top:8px}
+    .invite-wrap .muted{font-size:.8rem;color:#666;margin-top:8px;line-height:1.4}
+    .invite-wrap .check{font-size:.85rem;display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+  </style>
+</head>
+<body class="doc-page">
+  <div class="invite-wrap">
+    <p><a href="/z/">Портал заказчика</a></p>
+    <h1 id="ci-title">Регистрация в портале заказчика</h1>
+    <p id="ci-status" class="muted">Загрузка…</p>
+    <form id="ci-form" style="display:none" autocomplete="on">
+      <p id="ci-carrier" class="muted"></p>
+      <label for="ci-company">Название организации</label>
+      <input id="ci-company" name="organization" required />
+      <label for="ci-inn">ИНН</label>
+      <input id="ci-inn" name="inn" inputmode="numeric" maxlength="12" />
+      <label for="ci-contact">Контактное лицо</label>
+      <input id="ci-contact" name="contact" required />
+      <label for="ci-phone">Телефон для входа</label>
+      <input id="ci-phone" name="tel" inputmode="tel" required />
+      <label for="ci-pin">PIN (4–8 цифр)</label>
+      <input id="ci-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required />
+      <label for="ci-pin2">Повторите PIN</label>
+      <input id="ci-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required />
+      <label class="check">
+        <input type="checkbox" id="ci-consent" required />
+        <span>Согласен(на) на обработку персональных данных (152-ФЗ)</span>
+      </label>
+      <button type="submit" class="primary" id="ci-submit">Зарегистрироваться и войти</button>
+      <p id="ci-error" class="err" style="display:none"></p>
+    </form>
+  </div>
+  <script src="/armada-build.js?v=2026-10-20-rp1"></script>
+  <script src="/boot-loader.js?v=2026-10-20-rp1" data-mode="customer-invite"></script>
+</body>
+</html>

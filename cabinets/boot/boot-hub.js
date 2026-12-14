@@ -1,0 +1,42 @@
+/* АРМАДА boot — хаб ролей / (фаза 5.1) */
+(function (g) {
+  var b = g.ARMADA_BOOT_SHELL;
+  if (!b) return;
+  b.routes.hub = [
+    'qrcode.min.js',
+    'doc-forms-1c.js',
+    'company-requisites.js',
+    'customer-invoice.js',
+    'invoice-payments.js',
+    'core/themes/thm-portal-role-label.js',
+    'entry-share.js',
+    'entry-share-max.js',
+    'print-window.js',
+    'order-documents.js',
+    'doc-templates.js',
+    'doc-expiry.js',
+    'sign-operator-letters.js',
+    'operator-letters.js',
+    'admin-profile.js',
+    'admin-cabinet-settings.js',
+    'staff-permissions.js',
+    'super-new-org.js',
+    'epd-sign.js',
+    'driver.js',
+    'etrn.js',
+    'fleet-rates.js',
+    'fleet-rates-ui.js',
+    'auth.js',
+    'vehicle-catalog-ui.js',
+    'catalog-duplicates.js',
+    'super-state-sync.js',
+    'admin-super-cabinet-picker.js',
+    'admin.js',
+    'admin-docs.js',
+    'admin-plans-scenarios.js',
+    'admin-plans.js',
+    'admin-runs.js',
+    'customer.js',
+    'onboarding.js',
+  ];
+})(typeof globalThis !== 'undefined' ? globalThis : window);

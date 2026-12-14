@@ -147,13 +147,14 @@ function assertCancelFields(o, { reason, role, namePart }) {
 
 // —— admin claim биржа: срочный → cancelOrderFromExchangeSigned (не только блок) ——
 {
-  const adminJs = readFileSync(
-    path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'admin.js'),
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const claimSrc = readFileSync(
+    path.join(root, 'cabinets/tk/roles/logist/blocks/exchange/logist-exchange-claim.js'),
     'utf8',
   );
-  const claimStart = adminJs.indexOf('function confirmClaimExchangeAfterGuard');
+  const claimStart = claimSrc.indexOf('function confirmClaimExchangeAfterGuard');
   assert.ok(claimStart >= 0, 'confirmClaimExchangeAfterGuard');
-  const claimBlock = adminJs.slice(claimStart, claimStart + 4500);
+  const claimBlock = claimSrc.slice(claimStart, claimStart + 4500);
   assert.match(claimBlock, /conflict\.urgent/, 'биржа: срочный конфликт отдельно от обычного');
   assert.match(claimBlock, /cancelOrderFromExchangeSigned/, 'биржа: отмена подписанного через единую функцию');
 }

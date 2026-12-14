@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сроки документов — снимок</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/redesign-light.css?v=2026-10-19-doc-expiry" />
+  <script src="/armada-build.js?v=2026-10-19-doc-expiry"></script>
+  <script src="/core/themes/thm-data-1.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-data-2.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-th-lum.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-normalize-space-theme-config.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-resolve-portal-carrier-space.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-paint-admin-entry-carrier.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-suggest-readable-accent.js"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/themes.js"></script>
+</head>
+<body>
+  <div id="shell" class="wide">
+    <main id="admin-cabinet-settings-screen" class="screen show" style="padding:16px;max-width:720px;margin:0 auto">
+      <h1 id="cabinet-settings-title">Сроки документов</h1>
+      <div id="cabinet-settings-form"></div>
+    </main>
+  </div>
+  <script>
+    function esc(s){ return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+    function $(id){ return typeof id==='string'?document.getElementById(id):id; }
+    const state={ vehicles:[
+      { id:'v1', companyId:'co1', plate:'А123ВС77', osagoValidUntil:'2026-10-25', diagnosticCardValidUntil:'2026-09-01', maintenanceValidUntil:'' }
+    ], drivers:[
+      { id:'d1', companyId:'co1', name:'Иванов И.И.', licenseValidUntil:'2026-10-22', medicalCertValidUntil:'2027-01-01' }
+    ], spaces:[{ id:'sp1', name:'Демо', docExpiryReminders:{ warnDays:30, urgentDays:7 } }] };
+    function findSpaceById(id){ return (state.spaces||[]).find(s=>s.id===id)||null; }
+    function currentSpaceId(){ return 'sp1'; }
+    function currentOwnCompany(){ return { id:'co1' }; }
+    function companyInMySpace(){ return true; }
+    function fleetDriversForCompany(){ return state.drivers; }
+    function cabinetSettingsEffectiveSpaceId(){ return 'sp1'; }
+    function persist(){}
+    function bumpDataEpoch(){}
+    function flashCatOk(){}
+    var catalogTab='vehicles', cabinetSettingsFromHub=true;
+    function openCatalogs(){}
+  </script>
+  <script src="/core/doc-expiry/doc-expiry-normalize-doc-expiry-reminders.js"></script><!-- 7.4: часть doc-expiry.js; при склейке убирается -->
+  <script src="/core/doc-expiry/doc-expiry-doc-expiry-collect-alerts.js"></script><!-- 7.4: часть doc-expiry.js; при склейке убирается -->
+  <script src="/doc-expiry.js"></script>
+  <script>
+    if(typeof armadaApplyDefaultAppTheme==='function') armadaApplyDefaultAppTheme();
+    renderCabinetDocExpirySettings(document.getElementById('cabinet-settings-form'));
+  </script>
+</body>
+</html>

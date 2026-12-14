@@ -9,12 +9,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadF0Sandbox, seedF0World, setDriverSession } from './f0-eto-harness.mjs';
+import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
 import {
   chainFetchHandlers,
   guardFetch,
   handleDriverShiftFetch,
   jsonResponse,
-  patchStoreSrcForNodeTests,
+  runStoreStackInSandbox,
 } from './armada-test-fetch.mjs';
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,9 +111,7 @@ function loadStoreSandbox(fetchImpl) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  const storeSrc = patchStoreSrcForNodeTests(readFileSync(path.join(WP, 'store.js'), 'utf8'));
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState;
+  runStoreStackInSandbox(sandbox);
   if (!sandbox.state.shifts) sandbox.state.shifts = [];
   return sandbox;
 }
@@ -240,7 +239,7 @@ test('ЕТО «Не заправлялся»: fuelLiters=0, цена с прош
 });
 
 test('mirrorDriverSessionToGlobal: enterAsDriver выставляет globalThis.DRIVER', () => {
-  const driverJs = readFileSync(path.join(WP, 'driver.js'), 'utf8');
+  const driverJs = readDriverCabinetSource();
   assert.match(driverJs, /function mirrorDriverSessionToGlobal/);
   assert.match(driverJs, /mirrorDriverSessionToGlobal\(\)/);
 });
@@ -282,7 +281,8 @@ test('F0.6 staging: sync-токен → verify-driver → ЕТО «Заправ�
   seedF0World(sb);
   setDriverSession(sb, 'Иванов Иван');
   sb.API_BASE = 'http://localhost/armada-api';
-  sb.localStorage.setItem(LEGACY_KEY, syncTok);
+  // перенос старого ключа токена — один раз при загрузке (migrateArmadaApiTokenStorage); кладём штатно (02.11)
+  sb.setArmadaApiSyncToken(syncTok);
   const driverPin = '1234';
   sb.reconcileBeforePush = async () => {};
   sb.pushServerStateQueued = async () => sb.pushServerState();
@@ -331,7 +331,8 @@ test('F0.6: без verify-driver при sync JWT push ЕТО уходит в syn
     if (String(url).includes('/auth/login')) return jsonResponse(200, { token: syncTok });
     return jsonResponse(404, {});
   });
-  sb.localStorage.setItem(LEGACY_KEY, syncTok);
+  // перенос старого ключа токена — один раз при загрузке (migrateArmadaApiTokenStorage); кладём штатно (02.11)
+  sb.setArmadaApiSyncToken(syncTok);
   sb.globalThis.DRIVER = 'Иванов Иван';
   sb.reconcileBeforePush = async () => {};
   sb.snapshotForApiPush = () => ({ dataEpoch: 1, shifts: [] });

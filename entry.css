@@ -1,4 +1,101 @@
-/* АРМАДА — оформление отдельных входов (/v /a /z) */
+/* АРМАДА — оформление отдельных входов (/v /a /z /o) */
+html[data-armada-entry-mode="driver"]{
+  --entry-accent:var(--accent,#E01F26);
+  --entry-bg:linear-gradient(160deg,#f8f8f6 0%,#fff 55%,#f3f3f1 100%);
+  --entry-aside-text:#17181B;--entry-aside-title:#17181B;--entry-aside-muted:#5F6168;
+  --entry-aside-border:rgba(0,0,0,.08);
+}
+html[data-armada-entry-mode="admin"]{
+  --entry-accent:#E5242A;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#fbfbfa 45%,#f2f2f1 100%);
+}
+html[data-armada-entry-mode="customer"]{
+  --entry-accent:#E5242A;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#f2f2f1 100%);
+}
+html[data-armada-entry-mode="owner"]{
+  --entry-accent:#E01F26;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#fbfbfa 45%,#f2f2f1 100%);
+}
+html[data-armada-entry] body{
+  overflow:auto;-webkit-overflow-scrolling:touch;
+  background:var(--entry-bg, var(--bg0));
+}
+html[data-armada-entry] .phone{
+  max-width:none;width:100%;height:auto;min-height:100dvh;max-height:none;
+  margin:0;background:transparent;overflow:visible;
+}
+html[data-armada-entry] .screen{background:transparent}
+html[data-armada-entry] #admin-pin.show,
+html[data-armada-entry] #driver-login.show,
+html[data-armada-entry] #owner-login.show,
+html[data-armada-entry] #customer-login.show{
+  display:flex;align-items:stretch;justify-content:center;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  position:relative;inset:auto;min-height:100dvh;background:transparent;
+}
+html[data-armada-entry] #admin-pin.show .center,
+html[data-armada-entry] #driver-login.show .center,
+html[data-armada-entry] #owner-login.show .center,
+html[data-armada-entry] #customer-login.show .center{
+  flex:1;flex-direction:row;align-items:center;justify-content:center;
+  gap:clamp(20px,4vw,48px);max-width:1040px;margin:0 auto;
+  padding:28px 20px 40px;text-align:left;width:100%;display:flex;
+}
+html[data-armada-entry] #admin-pin.show .auth-panel,
+html[data-armada-entry] #driver-login.show .auth-panel,
+html[data-armada-entry] #owner-login.show .auth-panel,
+html[data-armada-entry] #customer-login.show .auth-panel{
+  flex:0 1 380px;width:100%;max-width:380px;
+  background:#fff;border-radius:16px;padding:24px 22px;
+  box-shadow:0 12px 40px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.06);
+  border:1px solid rgba(0,0,0,.06);
+  border-top:4px solid var(--entry-accent,#ef4444);
+}
+html[data-armada-entry] .auth-panel .logo{width:56px;margin-bottom:4px}
+html[data-armada-entry] .auth-panel h2{font-size:1.2rem}
+html[data-armada-entry] .auth-back{
+  font-size:.85rem;color:var(--entry-accent);border:0;background:transparent;
+  cursor:pointer;padding:0;margin-bottom:8px;font-weight:600;
+}
+/* Карточка входа — всегда светлая АРМАДА; data-armada-theme кабинета не перекрашивает */
+html[data-armada-entry] .auth-panel .armada-wordmark-name{color:#17181B!important}
+html[data-armada-entry] .auth-panel h2,
+html[data-armada-entry] .auth-panel .sub,
+html[data-armada-entry] .auth-panel label,
+html[data-armada-entry] .auth-panel .hint,
+html[data-armada-entry] .auth-panel .entry-login-foot-hint{color:#4b5563!important}
+html[data-armada-entry] .auth-panel h2{color:#111827!important}
+html[data-armada-entry] .auth-panel label{color:#5f6168!important}
+html[data-armada-entry] #admin-pin.show .auth-panel,
+html[data-armada-entry] #driver-login.show .auth-panel,
+html[data-armada-entry] #owner-login.show .auth-panel,
+html[data-armada-entry] #customer-login.show .auth-panel{
+  background:#fff!important;
+  box-shadow:0 12px 40px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.06)!important;
+  border:1px solid rgba(0,0,0,.06)!important;
+  border-top:4px solid var(--entry-accent,#ef4444)!important;
+  border-radius:16px!important;
+}
+html[data-armada-entry] .auth-panel input,
+html[data-armada-entry] .auth-panel select{
+  background:#f2f2ef!important;
+  border:1px solid #d8d8d4!important;
+  border-radius:12px!important;
+  color:#17181b!important;
+}
+html[data-armada-entry] .auth-panel button.primary{
+  background:var(--entry-accent,var(--accent,#1e5aa8))!important;
+  color:var(--on-accent,#fff)!important;
+  border-radius:999px!important;
+}
+html[data-armada-entry] .auth-panel button.primary:disabled{
+  background:#c5c9d0!important;
+  color:#fff!important;
+}
+.cust-session-resume{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
+.cust-session-resume .sub{margin:0 0 4px;line-height:1.45;color:#374151}
+.cust-session-resume .primary,.cust-session-resume .secondary{width:100%}
 body.entry-page{
   overflow:auto;
   -webkit-overflow-scrolling:touch;
@@ -83,28 +180,38 @@ body.entry-driver{
   --entry-aside-border:rgba(0,0,0,.08);
 }
 body.entry-admin{
-  --entry-accent:#E01F26;
-  --entry-bg:linear-gradient(160deg,#eef4fb 0%,#f9fafb 45%,#e8eef5 100%);
+  --entry-accent:#E5242A;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#fbfbfa 45%,#f2f2f1 100%);
 }
 body.entry-customer{
-  --entry-accent:#1e5aa8;
-  --entry-bg:linear-gradient(160deg,#f8fafc 0%,#eef4fb 100%);
+  /* Евгений 10.11 (4б): входы — красный/графит знака АРМАДА вместо синего */
+  --entry-accent:#E5242A;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#f2f2f1 100%);
+}
+body.entry-owner{
+  --entry-accent:#E5242A;
+  --entry-bg:linear-gradient(160deg,#f8f8f7 0%,#fbfbfa 45%,#f2f2f1 100%);
 }
 body.entry-customer .entry-aside-carrier-wrap{
-  background:rgba(30,90,168,.08);border:1px solid rgba(30,90,168,.15);
+  background:rgba(41,43,45,.05);border:1px solid rgba(41,43,45,.12);
   border-radius:12px;padding:14px 16px;margin-bottom:16px;
 }
 .entry-carrier-brand{display:flex;align-items:center;gap:14px;text-align:left}
 .entry-carrier-avatar{
   flex:0 0 52px;width:52px;height:52px;border-radius:14px;
-  background:linear-gradient(145deg,#1e5aa8,#2563eb);color:#fff;
+  background:#292B2D;color:#fff;
   font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 14px rgba(30,90,168,.25);
+  box-shadow:0 4px 14px rgba(41,43,45,.2);
 }
 .entry-carrier-logo{
-  flex:0 0 52px;width:52px;height:52px;border-radius:14px;object-fit:cover;
-  border:1px solid rgba(0,0,0,.08);background:#fff;
+  flex:0 1 auto;width:auto;max-width:min(240px,72vw);height:40px;max-height:40px;min-height:32px;
+  border-radius:10px;object-fit:contain;object-position:left center;
+  border:1px solid rgba(0,0,0,.08);background:#fff;padding:2px 6px;box-sizing:border-box;
 }
+.entry-space-brand-slot .entry-carrier-brand{align-items:center}
+.entry-space-brand-slot .entry-carrier-logo{max-width:min(280px,85vw);height:44px;max-height:44px}
+.entry-space-brand-slot{margin-bottom:12px}
+.entry-space-brand-slot .entry-aside-carrier-wrap{margin-bottom:0}
 .entry-carrier-inn{margin:4px 0 0;font-size:.75rem;color:var(--entry-aside-muted,#6b7280)}
 .share-sheet{
   position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;
@@ -150,6 +257,10 @@ body.entry-customer .entry-aside-carrier-wrap{
 }
 .admin-link-card .share-row a.secondary{border:1px solid var(--border,#e2e8f0);color:var(--accent,#1e5aa8);background:#fff}
 @media (max-width:768px){
+  html[data-armada-entry] #driver-login.show .center,
+  html[data-armada-entry] #admin-pin.show .center,
+  html[data-armada-entry] #owner-login.show .center,
+  html[data-armada-entry] #customer-login.show .center,
   body.entry-page #driver-login.show .center,
   body.entry-page #admin-pin.show .center,
   body.entry-page #customer-login.show .center{
@@ -164,13 +275,13 @@ body.entry-customer .entry-aside-carrier-wrap{
   .entry-aside-list li{padding:5px 0}
   .entry-aside-foot{margin-top:10px;font-size:.75rem}
   .entry-aside-list li{text-align:left}
-  body.entry-page .auth-panel{max-width:none}
-  body.entry-customer #customer-login.show .entry-aside{display:none}
-  body.entry-customer #customer-login.show .center{
-    justify-content:flex-start;padding-top:max(12px, env(safe-area-inset-top,0));
-  }
-  body.entry-admin #admin-pin.show .entry-aside{display:none}
-  body.entry-driver .entry-aside{
+  body.entry-page .auth-panel,
+  html[data-armada-entry] #admin-pin.show .auth-panel,
+  html[data-armada-entry] #driver-login.show .auth-panel,
+  html[data-armada-entry] #owner-login.show .auth-panel,
+  html[data-armada-entry] #customer-login.show .auth-panel{max-width:none}
+  body.entry-driver .entry-aside,
+  html[data-armada-entry-mode="driver"] .entry-aside{
     margin-bottom:8px;
     padding:14px 16px;
     border-radius:12px;
@@ -178,3 +289,14 @@ body.entry-customer .entry-aside-carrier-wrap{
     border:1px solid rgba(0,0,0,.08);
   }
 }
+
+.auth-pin-field{
+  display:flex;align-items:stretch;gap:8px;margin-bottom:4px;
+}
+.auth-pin-field #pin-input{flex:1;min-width:0;margin:0}
+.auth-pin-reveal{
+  flex:0 0 auto;align-self:center;padding:8px 10px;font-size:.78rem;
+  border:1px solid var(--border,#d1d5db);border-radius:8px;background:var(--bg1,#f9fafb);
+  color:var(--text,#374151);cursor:pointer;white-space:nowrap;
+}
+.auth-pin-reveal:focus-visible{outline:2px solid var(--entry-accent,#2563eb);outline-offset:2px}

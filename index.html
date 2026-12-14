@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru" translate="no">
+<html lang="ru" translate="no" data-armada-theme-boot="1">
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-build" content="2026-10-24-phase6-docs-fn-6.3">
+  <script src="/armada-theme-early.js"></script>
   <meta name="google" content="notranslate" />
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content" />
@@ -16,23 +18,26 @@
   <meta name="apple-mobile-web-app-title" content="АРМАДА" />
   <meta name="application-name" content="АРМАДА" />
   <meta name="description" content="Учёт перевозок, ЕТО, заказы и финансы" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest?v=2026-10-24-phase6-docs-fn-6.3" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2026-10-24-phase6-docs-fn-6.3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2026-10-24-phase6-docs-fn-6.3" />
   <meta http-equiv="Cache-Control" content="no-cache" />
-    <link rel="stylesheet" href="/styles.css?v=2026-09-01-legal4317" />
-    <link rel="stylesheet" href="/brand/armada-wordmark.css?v=2026-10-18-splash" />
-    <link rel="stylesheet" href="/entry.css?v=2026-09-01-legal4317" />
-    <link rel="stylesheet" href="/redesign-light.css?v=2026-10-17-redesign-light" />
-    <link rel="stylesheet" href="/redesign-docs.css?v=2026-10-17-redesign-docs" />
-    <link rel="stylesheet" href="/redesign-profile.css?v=2026-10-17-redesign-profile" />
+    <link rel="stylesheet" href="/styles.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/brand/armada-wordmark.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/entry.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <script src="/entry-route-early.js"></script>
+    <link rel="stylesheet" href="/redesign-light.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/redesign-theme-bind.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/redesign-docs.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/redesign-profile.css?v=2026-10-24-phase6-docs-fn-6.3" />
+    <link rel="stylesheet" href="/redesign-catalog.css?v=2026-10-24-phase6-docs-fn-6.3" />
 
 </head>
 <body>
 <div class="phone" id="shell">
   <div id="splash" class="screen show"><div class="center splash-shell">
     <div class="armada-wordmark armada-wordmark--splash" aria-label="АРМАДА">
-      <span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span>
+      <span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span>
       <span class="armada-wordmark-name">АРМАДА</span>
     </div>
     <div class="splash-progress" role="progressbar" aria-label="Загрузка"><span class="splash-progress-bar"></span></div>
@@ -101,9 +106,22 @@
   </div></div>
 
   <div id="owner-login" class="screen"><div class="center">
+    <div class="entry-aside" data-entry-aside-static="1">
+      <div class="entry-aside-inner">
+        <span class="entry-aside-badge">Перевозчик</span>
+        <h1>Кабинет частного перевозчика</h1>
+        <p class="entry-aside-lead">Свой парк, заявки и документы — без отдельного приложения.</p>
+        <ul class="entry-aside-list">
+          <li>Регистрация и свой автопарк</li>
+          <li>Заявки и смены</li>
+          <li>Тарифы и документы</li>
+        </ul>
+        <p class="entry-aside-foot"><a href="help.html?role=owner">Помощь</a> · <a href="/kp-owner.html">Для перевозчика</a></p>
+      </div>
+    </div>
     <div class="auth-panel">
       <button type="button" class="auth-back" id="owner-login-back">← Назад</button>
-      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
+      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
       <h2>Вход частного перевозчика</h2>
       <div class="sub">Телефон и PIN вашей учётки. Сразу откроется кабинет частного перевозчика.</div>
       <label for="owner-login-phone">Телефон</label>
@@ -112,14 +130,28 @@
       <input id="owner-login-pin" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
       <div class="error" id="owner-login-error"></div>
       <button class="primary" id="owner-login-ok">Войти</button>
-      <div class="hint">Нет учётки? <a href="/owner-register.html">Регистрация</a>. Наёмным — <a href="/v/">/v/</a>, логистам — <a href="/a/">/a/</a>.</div>
+      <p class="hint" style="text-align:center;margin-top:10px"><a href="/pin-reset.html" id="owner-pin-forgot-link">Забыли PIN?</a></p>
+      <div class="hint">Нет учётки? <a href="/owner-register.html">Регистрация</a>. Наёмный водитель — <a href="/v/">приложение водителя</a>, логист — <a href="/a/">кабинет логиста</a>.</div>
     </div>
   </div></div>
 
   <div id="driver-login" class="screen"><div class="center">
+    <div class="entry-aside" data-entry-aside-static="1">
+      <div class="entry-aside-inner">
+        <span class="entry-aside-badge">Водитель</span>
+        <h1>В дороге — всё в одном месте</h1>
+        <p class="entry-aside-lead">Смена, ЕТО и заказы на телефоне. Не нужно устанавливать приложение — откройте ссылку и добавьте на экран.</p>
+        <ul class="entry-aside-list">
+          <li>Открыть и закрыть смену</li>
+          <li>Пройти ЕТО перед выездом</li>
+          <li>Заявки, одометры, статусы</li>
+        </ul>
+        <p class="entry-aside-foot"><a href="help.html?role=driver">Инструкция для водителя</a> · <a href="kp.html">О сервисе</a></p>
+      </div>
+    </div>
     <div class="auth-panel">
       <button type="button" class="auth-back" id="driver-login-back">← Назад</button>
-      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
+      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
       <h2>Вход водителя</h2>
       <div class="sub">Телефон и PIN наёмного водителя. Частному перевозчику — отдельный вход <a href="/o/">/o/</a>.</div>
       <label for="drv-login-phone">Телефон</label>
@@ -135,40 +167,110 @@
       <div class="error" id="drv-login-error"></div>
       <button class="primary" id="drv-login-phone-ok">Продолжить</button>
       <button class="primary" id="drv-login-ok" style="display:none">Войти</button>
-      <div class="hint">PIN задаёт админ в «Справочники → Водители».</div>
+      <div class="hint">PIN задаёт админ в «Настройки кабинета → Сотрудники».</div>
     </div>
   </div></div>
 
   <div id="admin-pin" class="screen"><div class="center">
+    <div class="entry-aside" data-entry-aside-static="1">
+      <div class="entry-aside-inner">
+        <span class="entry-aside-badge">Администратор</span>
+        <h1>Кабинет диспетчера</h1>
+        <p class="entry-aside-lead">Заявки, внутренняя биржа между перевозчиками, справочники и ЭТрН — для микро-парка.</p>
+        <ul class="entry-aside-list">
+          <li>Создание и контроль заявок</li>
+          <li>Биржа и назначение водителей</li>
+          <li>Водители, авто, тарифы</li>
+          <li>ЭТрН и биллинг в одном окне</li>
+        </ul>
+        <p class="entry-aside-foot"><a href="help.html?role=admin">Помощь</a> · <a href="kp-logist.html">Для логиста</a> · <a href="/downloads/">Материалы</a></p>
+      </div>
+    </div>
     <div class="auth-panel">
       <button type="button" class="auth-back" id="pin-back">← Назад</button>
-      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
+      <div id="admin-entry-brand-slot" class="entry-space-brand-slot" hidden></div>
+      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
       <h2>Вход администратора</h2>
       <div class="sub">Телефон или ИНН организации и PIN</div>
       <label for="admin-login-inn">Телефон или ИНН</label>
       <input id="admin-login-inn" inputmode="text" autocomplete="username" placeholder="+7… или 10/12 цифр ИНН" maxlength="18" />
       <label for="pin-input">PIN</label>
-      <input id="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+      <div class="auth-pin-field">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+        <button type="button" class="auth-pin-reveal" id="pin-input-reveal" aria-pressed="false" aria-label="Показать PIN">Показать</button>
+      </div>
       <div class="error" id="pin-error"></div>
       <div class="hint" id="pin-recovery-hint" style="display:none;margin-bottom:8px;padding:8px;background:rgba(245,158,11,.12);border-radius:8px;font-size:.78rem"></div>
       <button type="button" class="primary" id="pin-ok">Войти</button>
+      <p class="hint" style="text-align:center;margin-top:10px"><a href="/pin-reset.html" id="pin-forgot-link">Забыли PIN?</a></p>
     </div>
   </div></div>
 
+  <div id="staff-mechanic" class="screen">
+    <header class="staff-cabinet-head">
+      <div class="staff-cabinet-brand">АРМАДА · механик</div>
+      <div class="staff-cabinet-user" id="staff-mechanic-user"></div>
+      <button type="button" class="secondary" id="staff-mechanic-profile">Профиль</button>
+      <button type="button" class="secondary" id="staff-mechanic-logout">Выход</button>
+    </header>
+    <div class="staff-cabinet-tabs">
+      <button type="button" class="on" data-staff-mech-tab="eto">ЕТО и выпуск</button>
+      <button type="button" data-staff-mech-tab="tech-journal">Журнал техконтроля</button>
+    </div>
+    <div id="staff-mechanic-body" class="staff-cabinet-body"></div>
+  </div>
+
+  <div id="staff-medical" class="screen">
+    <header class="staff-cabinet-head">
+      <div class="staff-cabinet-brand">АРМАДА · медработник</div>
+      <div class="staff-cabinet-user" id="staff-medical-user"></div>
+      <button type="button" class="secondary" id="staff-medical-profile">Профиль</button>
+      <button type="button" class="secondary" id="staff-medical-logout">Выход</button>
+    </header>
+    <div class="staff-cabinet-tabs">
+      <button type="button" class="on" data-staff-med-tab="shifts">Водители на смене</button>
+      <button type="button" data-staff-med-tab="med-journal">Журнал медосмотров</button>
+    </div>
+    <div id="staff-medical-body" class="staff-cabinet-body"></div>
+  </div>
+
   <div id="customer-login" class="screen"><div class="center">
+    <div class="entry-aside" data-entry-aside-static="1">
+      <div class="entry-aside-inner">
+        <div id="customer-entry-carrier-slot" class="entry-aside-carrier-wrap" hidden></div>
+        <span class="entry-aside-badge">Заказчик</span>
+        <h1>Портал заказчика</h1>
+        <p class="entry-aside-lead">Отправьте заявку и смотрите расчёт минимальной цены. Статус заказа — в личном кабинете.</p>
+        <ul class="entry-aside-list">
+          <li>Новая заявка с телефона</li>
+          <li>Минимальная цена до отправки</li>
+          <li>Статус: биржа, назначен, в работе</li>
+        </ul>
+        <p class="entry-aside-foot entry-aside-foot-js"><a href="/help.html?role=customer">Как это работает</a> · <a href="/kp-zakaz.html">Для заказчика</a></p>
+      </div>
+    </div>
     <div class="auth-panel">
       <button type="button" class="auth-back" id="cust-login-back">← Назад</button>
-      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
+      <div id="customer-entry-brand-slot" class="entry-space-brand-slot" hidden></div>
+      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span><span class="armada-wordmark-name">АРМАДА</span></div>
       <h2>Вход заказчика</h2>
+      <div id="cust-session-resume" class="cust-session-resume" hidden>
+        <p class="sub" id="cust-session-resume-line"></p>
+        <button type="button" class="primary" id="cust-session-continue">Продолжить</button>
+        <button type="button" class="secondary" id="cust-session-other">Войти другим заказчиком</button>
+      </div>
+      <div id="cust-login-form">
       <div class="sub">Телефон и PIN из карточки заказчика</div>
       <p class="hint" id="cust-login-scope" style="display:none"></p>
-      <label for="cust-login-phone">Телефон</label>
-      <input id="cust-login-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+      <label for="cust-login-phone">Телефон или ИНН</label>
+      <input id="cust-login-phone" inputmode="tel" placeholder="+7… или ИНН" autocomplete="tel" />
       <label for="cust-login-pin">PIN</label>
       <input id="cust-login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
       <div class="error" id="cust-login-error"></div>
       <button class="primary" id="cust-login-ok">Войти</button>
-      <div class="hint">Перевозчик включает портал в «Справочники → компания → Заказчик».</div>
+      <p class="hint" style="text-align:center;margin-top:10px"><a href="/pin-reset.html" id="cust-pin-forgot-link">Забыли PIN?</a></p>
+      <p class="hint entry-login-foot-hint" id="cust-login-foot-hint">Нет доступа? Попросите ссылку для входа у компании, с которой работаете.</p>
+      </div>
     </div>
   </div></div>
 
@@ -186,6 +288,7 @@
         <button type="button" data-cust-tab="calendar" role="tab" aria-selected="false">Календарь броней</button>
         <button type="button" data-cust-tab="docs" role="tab" aria-selected="false">Бух доки<span class="cust-tab-badge" id="cust-docs-badge" hidden></span></button>
         <button type="button" data-cust-tab="orders" role="tab" aria-selected="false">Мои заявки<span class="cust-tab-badge" id="cust-orders-badge" hidden></span></button>
+        <button type="button" data-cust-tab="profile" role="tab" aria-selected="false">Профиль</button>
       </nav>
       <div class="admin-form-scroll" id="cust-portal-scroll">
         <p class="cat-panel-hint" id="cust-portal-sub"></p>
@@ -253,7 +356,7 @@
                   </div>
                 </div>
                 <fieldset class="cust-cargo-dims-fieldset">
-                <legend id="cust-req-dims-label">Габариты, м (Д × Ш × В)</legend>
+                <legend id="cust-req-dims-label">Габариты груза, м (Д × Ш × В) <span class="req">*</span></legend>
                 <div class="form-triple cust-cargo-dims-row">
                   <input id="cust-req-l" class="cust-cargo-dim-input" inputmode="decimal" placeholder="Д" aria-label="Длина, м" />
                   <span class="cust-dim-sep" aria-hidden="true">×</span>
@@ -261,6 +364,7 @@
                   <span class="cust-dim-sep" aria-hidden="true">×</span>
                   <input id="cust-req-h" class="cust-cargo-dim-input" inputmode="decimal" placeholder="В" aria-label="Высота, м" />
                 </div>
+                <p class="hint warn" id="cust-req-h-warn" hidden></p><!-- 14.12 БАГИ №226: предупреждение о негабарите по высоте (>4 м с декой) -->
                 </fieldset>
                 <label for="cust-weight-value">Вес груза</label>
                 <div class="form-pair">
@@ -319,8 +423,8 @@
                 <div class="form-pair">
                   <div><input id="cust-loading-contact-name" placeholder="ФИО" autocomplete="name" /></div>
                   <div>
-                    <label for="cust-loading-contact-phone">Телефон</label>
-                    <input id="cust-loading-contact-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+                    <label for="cust-loading-contact-phone">Телефон на погрузке <span class="req">*</span></label>
+                    <input id="cust-loading-contact-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" required />
                   </div>
                 </div>
                 <label class="cust-check-item cust-shipper-toggle">
@@ -350,10 +454,14 @@
                 <div class="form-pair">
                   <div><input id="cust-unloading-contact-name" placeholder="ФИО" autocomplete="name" /></div>
                   <div>
-                    <label for="cust-unloading-contact-phone">Телефон</label>
-                    <input id="cust-unloading-contact-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+                    <label for="cust-unloading-contact-phone">Телефон на выгрузке <span class="req">*</span></label>
+                    <input id="cust-unloading-contact-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" required />
                   </div>
                 </div>
+                <label class="cust-check-item">
+                  <input type="checkbox" id="cust-unload-phone-same" />
+                  <span>Тот же номер, что на погрузке</span>
+                </label>
                 <div class="cust-route-map-wrap" id="cust-route-map-wrap">
                   <div class="cust-route-map" id="cust-route-map" aria-hidden="true"></div>
                   <p class="hint" id="cust-route-km-hint">Укажите адреса — построим маршрут для грузового транспорта.</p>
@@ -612,11 +720,16 @@
             <div id="cust-invoices-list"></div>
           </section>
           <section class="form-section">
+            <h2 class="form-section-title">Мои реквизиты</h2>
+            <div id="cust-requisites"></div>
+          </section>
+          <section class="form-section">
             <h2 class="form-section-title">Акты, договоры и ЭТрН по заявкам</h2>
             <p class="hint">Рамочный договор, заявка на перевозку, договор‑заявка, акт и ЭТрН. T1 подписывает грузоотправитель на погрузке.</p>
             <div id="cust-docs-by-order"></div>
           </section>
         </div>
+        <div id="cust-tab-profile" class="cust-portal-tab-panel" role="tabpanel" hidden></div>
         <div id="cust-tab-orders" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <p class="hint" id="cust-orders-day-hint" hidden></p>
           <div id="cust-orders-list"></div>
@@ -635,7 +748,7 @@
     <div class="admin-layout">
       <aside class="admin-sidebar" id="admin-sidebar" aria-label="Меню админки">
         <div class="admin-sidebar-brand">
-          <img class="admin-sidebar-logo" src="/icons/icon-192.png" alt="" width="28" height="28" />
+          <img class="admin-sidebar-logo" src="/icons/icon-192.png?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="28" height="28" />
           <span>АРМАДА</span>
         </div>
         <div class="admin-sidebar-user" id="admin-sidebar-user"></div>
@@ -647,7 +760,13 @@
           <button type="button" class="admin-nav-item" data-nav="catalogs" id="admin-catalogs"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Справочники</button>
           <button type="button" class="admin-nav-item" data-nav="links" id="admin-links"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 007 0l1-1a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-1 1a5 5 0 007 7l1-1"/></svg>Ссылки</button>
           <button type="button" class="admin-nav-item" data-nav="documents" id="admin-documents"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Документы</button>
-          <button type="button" class="admin-nav-item" data-nav="profile" id="admin-profile"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 6.5-4 8-4s6.5 0 8 4"/></svg>Профиль логиста</button>
+          <button type="button" class="admin-nav-item" data-nav="customer-debts" id="admin-customer-debts"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Долги</button>
+          <button type="button" class="admin-nav-item" data-nav="profile" id="admin-profile"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 6.5-4 8-4s6.5 0 8 4"/></svg><span class="admin-nav-label">Профиль логиста</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:profile-company" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="admin-nav-label">Профиль компании</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:staff" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c1-3.5 4-4.5 6-4.5s5 1 6 4.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c2 0 4 1 5 4"/></svg><span class="admin-nav-label">Сотрудники</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:fleet" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="11" height="8" rx="1"/><path d="M14 10h3l3 3v3h-6v-6z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="admin-nav-label">Свой автопарк</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:counterparties" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg><span class="admin-nav-label">Контрагенты</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:billing" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="admin-nav-label">Тарифы и оплата</span></button>
           <button type="button" class="admin-nav-item" data-nav="connect-leads" id="admin-connect-leads" style="display:none">Заявки на подключение<span class="admin-filter-badge" id="admin-connect-leads-badge" hidden></span></button>
           <button type="button" class="admin-nav-item" data-nav="social" id="admin-social" style="display:none">Соцсети</button>
           <button type="button" class="admin-nav-item" data-nav="activity" id="admin-activity" style="display:none">Активность</button>
@@ -672,10 +791,17 @@
             <span class="admin-topbar-brand-sub" id="admin-topbar-brand-sub">Кабинет</span>
           </div>
           <h1 id="admin-title">Парк</h1>
+          <button type="button" class="admin-park-hint" id="admin-park-hint" hidden aria-label="Парк и биржа" title="Парк и биржа">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </button>
+          <div class="admin-topbar-cabinet" id="admin-topbar-cabinet" hidden></div>
           <div class="park-ex-switch" id="admin-park-ex" role="tablist" aria-label="Парк или биржа">
             <button type="button" class="on" data-park-ex="park" id="admin-goto-park">Парк</button>
             <button type="button" data-park-ex="exchange" id="admin-goto-exchange">Биржа</button>
           </div>
+          <button type="button" class="admin-super-elevate-btn" id="admin-super-elevate-btn" hidden aria-label="Суперадмин" title="Суперадмин">
+            <svg class="admin-super-elevate-ico" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </button>
           <button type="button" class="admin-top-settings" id="admin-cabinet-settings-btn" aria-label="Настройки кабинета" title="Настройки кабинета" hidden>
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -689,7 +815,7 @@
           <div class="admin-view-toggle" id="admin-orders-view-toggle" role="tablist" aria-label="Вид заказов">
             <button type="button" data-orders-view="list">Список</button>
             <button type="button" data-orders-view="kanban" class="on">Канбан</button>
-            <button type="button" data-orders-view="timeline">Лента дня</button>
+            <button type="button" data-orders-view="timeline">Лента<span class="m-hide"> дня</span></button>
           </div>
           <button type="button" class="admin-kanban-inbox-link" id="admin-kanban-inbox-link" hidden></button>
         </div>
@@ -698,6 +824,7 @@
           <button data-filter="inbox" class="admin-filter-inbox">Входящие<span class="admin-filter-badge" id="admin-inbox-badge" hidden></span></button>
           <button data-filter="assigned">Назначен</button>
           <button data-filter="progress">В работе</button>
+          <button data-filter="overdue" class="admin-filter-overdue">Просроченные<span class="admin-filter-badge" id="admin-overdue-badge" hidden></span></button>
           <button data-filter="etrn-sign" class="admin-filter-etrn">ЭТрН · моя подпись<span class="admin-filter-badge" id="admin-etrn-sign-badge" hidden></span></button>
           <button data-filter="etrn-wait-customer" class="admin-filter-etrn">ЭТрН · T1<span class="admin-filter-badge" id="admin-etrn-t1-badge" hidden></span></button>
           <button data-filter="etrn-wait-driver" class="admin-filter-etrn">ЭТрН · водитель<span class="admin-filter-badge" id="admin-etrn-driver-badge" hidden></span></button>
@@ -726,8 +853,8 @@
               <label for="create-copy-from">Скопировать с прошлого заказа</label>
               <select id="create-copy-from"><option value="">— новый заказ —</option></select>
               <p class="hint" id="create-copy-hint">Выберите заказ — подставим заказчика, маршрут, груз и цены. Дату подачи и водителя укажите заново.</p>
-              <p class="form-section-hint">Номер за день и фирма по договору — от неё же берётся парк</p>
-              <fieldset class="create-day-fieldset">
+              <p class="form-section-hint">Фирма по договору — от неё же берётся парк</p>
+              <fieldset class="create-day-fieldset" hidden><!-- Евгений 23.11: номер за день из нового заказа убран — программа ставит сама (dayNumber=1, номер заказа — nextSequentialNumber) -->
               <legend id="create-day-label">Номер за день</legend>
               <div class="nums" id="create-day"><button type="button" data-cday="1">1</button><button type="button" data-cday="2">2</button><button type="button" data-cday="3">3</button><button type="button" data-cday="4">4</button><button type="button" data-cday="5">5</button></div>
               </fieldset>
@@ -741,16 +868,21 @@
           <div class="cust-form-block" data-admin-step="customer">
             <div class="cust-form-block-head">2. Заказчик</div>
             <div class="cust-form-block-body">
-              <p class="form-section-hint">ИНН → «Загрузить» из ЕГРЮЛ ФНС (на сервере). Полный адрес: ключ API-ФНС в Активность.</p>
-              <label for="create-customer-inn">ИНН заказчика</label>
-              <div class="row" style="gap:8px;align-items:center">
-                <input id="create-customer-inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр" style="flex:1" />
-                <button type="button" class="secondary" id="create-customer-inn-lookup" style="width:auto;flex:0 0 auto;padding:8px 12px">Загрузить</button>
+              <div class="form-pair cust-inn-pair"><!-- Евгений 23.11: блок «Заказчик» компактнее — ИНН и наименование в одну строку, без длинной подсказки -->
+                <div>
+                  <label for="create-customer-inn">ИНН</label>
+                  <div class="row" style="gap:6px;align-items:center">
+                    <input id="create-customer-inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр" style="flex:1;min-width:0" />
+                    <button type="button" class="secondary" id="create-customer-inn-lookup" title="Реквизиты из ЕГРЮЛ ФНС по ИНН" style="width:auto;flex:0 0 auto;padding:8px 10px">Найти</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="create-customer">Заказчик</label>
+                  <input id="create-customer" placeholder="Название компании" />
+                </div>
               </div>
               <div class="hint" id="create-customer-inn-status"></div>
-              <label for="create-customer">Заказчик (наименование)</label>
-              <input id="create-customer" placeholder="Название компании" />
-              <div class="form-pair">
+              <div class="form-pair cust-contact-pair">
                 <div>
                   <label for="create-contact-name">Контактное лицо</label>
                   <input id="create-contact-name" placeholder="ФИО контакта" />
@@ -781,34 +913,46 @@
           <div class="cust-form-block" data-admin-step="route">
             <div class="cust-form-block-head">4. Маршрут</div>
             <div class="cust-form-block-body">
-              <label for="create-route-template">Шаблон маршрута</label>
-              <div class="row bulk-route-row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-                <select id="create-route-template" style="flex:1;min-width:160px"><option value="">— выберите шаблон —</option></select>
-                <button type="button" class="secondary" id="create-route-template-apply" style="width:auto;flex:0 0 auto;padding:8px 12px">Применить</button>
-                <button type="button" class="secondary" id="create-route-template-save" style="width:auto;flex:0 0 auto;padding:8px 12px">Сохранить</button>
-                <button type="button" class="secondary" id="create-route-template-del" style="width:auto;flex:0 0 auto;padding:8px 12px" title="Удалить выбранный шаблон">✕</button>
+              <!-- Евгений 23.11: блок «Маршрут» компактнее — шаблон одной строкой; адрес, контакт, телефон точки в одну строку -->
+              <div class="row bulk-route-row route-tpl-row">
+                <select id="create-route-template" aria-label="Шаблон маршрута"><option value="">Шаблон маршрута…</option></select>
+                <button type="button" class="secondary" id="create-route-template-apply">Применить</button>
+                <button type="button" class="secondary" id="create-route-template-save" title="Сохранить маршрут как шаблон" aria-label="Сохранить маршрут как шаблон">＋</button>
+                <button type="button" class="secondary" id="create-route-template-del" title="Удалить выбранный шаблон">✕</button>
               </div>
-              <p class="hint" id="create-route-template-hint">Типовые маршруты фирмы — быстрее, чем копировать из прошлого заказа.</p>
-              <label for="create-load">Адрес загрузки</label>
-              <textarea id="create-load" rows="2" placeholder="Город, улица, дом" autocomplete="off"></textarea>
-              <label for="create-loading-contact-name">Контакт на загрузке</label>
-              <div class="form-pair">
-                <div><input id="create-loading-contact-name" placeholder="ФИО" /></div>
+              <p class="hint" id="create-route-template-hint"></p>
+              <div class="route-point-row">
+                <div class="route-point-addr">
+                  <label for="create-load">Адрес загрузки</label>
+                  <textarea id="create-load" rows="1" placeholder="Город, улица, дом" autocomplete="off"></textarea>
+                </div>
                 <div>
-                  <label for="create-loading-contact-phone">Телефон</label>
-                  <input id="create-loading-contact-phone" inputmode="tel" placeholder="+79990000000" />
+                  <label for="create-loading-contact-name">Контакт</label>
+                  <input id="create-loading-contact-name" placeholder="ФИО" />
+                </div>
+                <div>
+                  <label for="create-loading-contact-phone">Телефон <span class="req">*</span></label>
+                  <input id="create-loading-contact-phone" inputmode="tel" placeholder="+79990000000" required />
                 </div>
               </div>
-              <label for="create-unload">Адрес выгрузки</label>
-              <textarea id="create-unload" rows="2" placeholder="Город, улица, дом" autocomplete="off"></textarea>
-              <label for="create-unloading-contact-name">Контакт на выгрузке</label>
-              <div class="form-pair">
-                <div><input id="create-unloading-contact-name" placeholder="ФИО" /></div>
+              <div class="route-point-row">
+                <div class="route-point-addr">
+                  <label for="create-unload">Адрес выгрузки</label>
+                  <textarea id="create-unload" rows="1" placeholder="Город, улица, дом" autocomplete="off"></textarea>
+                </div>
                 <div>
-                  <label for="create-unloading-contact-phone">Телефон</label>
-                  <input id="create-unloading-contact-phone" inputmode="tel" placeholder="+79990000000" />
+                  <label for="create-unloading-contact-name">Контакт</label>
+                  <input id="create-unloading-contact-name" placeholder="ФИО" />
+                </div>
+                <div>
+                  <label for="create-unloading-contact-phone">Телефон <span class="req">*</span></label>
+                  <input id="create-unloading-contact-phone" inputmode="tel" placeholder="+79990000000" required />
                 </div>
               </div>
+              <label class="cust-check-item">
+                <input type="checkbox" id="create-unload-phone-same" />
+                <span>Тот же номер, что на погрузке</span>
+              </label>
               <p class="hint" id="create-route-km-hint">Укажите адреса — построим маршрут для расчёта км и стоимости.</p>
             </div>
           </div>
@@ -823,7 +967,7 @@
               </select>
               <p class="form-section-hint">Для биржи и подбора: тоннаж и габариты кузова</p>
               <fieldset class="create-req-dims-fieldset">
-              <legend id="create-req-dims-label">Грузоподъёмность и кузов (т / Д × Ш × В)</legend>
+              <legend id="create-req-dims-label">Тоннаж и габариты груза (т / Д × Ш × В) <span class="req">*</span></legend>
               <div class="form-triple cust-cargo-dims-row">
                 <input id="create-req-pay" class="cust-cargo-dim-input" inputmode="decimal" placeholder="т" title="Грузоподъёмность, т" aria-label="Тоннаж, т" />
                 <input id="create-req-l" class="cust-cargo-dim-input" inputmode="decimal" placeholder="Д" title="Длина кузова, м" aria-label="Длина, м" />
@@ -967,12 +1111,20 @@
         <div class="form-meta" id="detail-meta"></div>
       </header>
       <div class="admin-form-scroll" id="detail-form"></div>
-      <div class="admin-form-actions" id="detail-actions" style="display:none">
+      <div class="admin-form-actions admin-detail-form-actions" id="detail-actions" style="display:none">
         <div class="ok" id="detail-ok" style="display:none">Сохранено — маршрут и ЗП обновлены</div>
-        <button class="primary" id="detail-save">Сохранить</button>
-        <button class="secondary" id="detail-copy-order">Повторить заказ</button>
-        <button class="secondary" id="detail-return-exchange" style="display:none">На биржу снова</button>
-        <button class="secondary" id="detail-cancel-order" style="display:none">Отменить заказ</button>
+        <div class="admin-detail-actions-bar">
+          <button class="primary" id="detail-save">Сохранить</button>
+          <details class="admin-detail-more-menu">
+            <summary class="secondary admin-detail-more-btn" aria-label="Другие действия">⋯</summary>
+            <div class="admin-detail-more-panel">
+              <button type="button" class="secondary" id="detail-copy-order">Повторить заказ</button>
+              <button type="button" class="secondary" id="detail-unpublish-exchange" style="display:none">Снять с биржи</button>
+              <button type="button" class="secondary" id="detail-return-exchange" style="display:none">На биржу снова</button>
+              <button type="button" class="secondary" id="detail-cancel-order" style="display:none">Отменить заказ</button>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </div>
@@ -988,7 +1140,7 @@
     </div>
   </div>
 
-  <div id="admin-catalogs-screen" class="screen">
+  <div id="admin-catalogs-screen" class="screen adm-catalog-ui-v2">
     <div class="admin-form-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="cat-back">← Назад</button>
@@ -1070,6 +1222,16 @@
     </div>
   </div>
 
+  <div id="admin-debts-screen" class="screen">
+    <div class="admin-form-shell">
+      <header class="form-topbar">
+        <button type="button" class="form-back" id="debts-back">← Назад</button>
+        <h1>Долги заказчиков</h1>
+      </header>
+      <div class="admin-form-scroll" id="admin-debts-body"></div>
+    </div>
+  </div>
+
   <div id="admin-docs-screen" class="screen adm-docs-ui-v2">
     <div class="admin-form-shell adm-docs-shell">
       <header class="form-topbar">
@@ -1117,7 +1279,7 @@
     </div>
   </div>
 
-  <div id="admin-vehicle-card" class="screen">
+  <div id="admin-vehicle-card" class="screen adm-entity-card-v2">
     <div class="admin-form-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="veh-card-back">← Авто</button>
@@ -1127,7 +1289,7 @@
     </div>
   </div>
 
-  <div id="admin-driver-card" class="screen">
+  <div id="admin-driver-card" class="screen adm-entity-card-v2">
     <div class="admin-form-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="drv-card-back">← Водители</button>
@@ -1188,9 +1350,25 @@
     </div>
   </div>
 </div>
-  <script src="/armada-build.js?v=2026-10-19-fix409"></script>
-  <script src="/guest-landing-redirect.js?v=2026-10-17-delta-save"></script>
+  <div id="admin-super-elevate-modal" class="admin-super-elevate-modal" hidden>
+    <div class="admin-super-elevate-dialog" role="dialog" aria-labelledby="admin-super-elevate-title">
+      <h3 id="admin-super-elevate-title">Режим суперадмина</h3>
+      <p class="hint">Введите тот же PIN, что при входе</p>
+      <label for="admin-super-elevate-pin" class="sr-only">PIN</label>
+      <div class="auth-pin-field admin-super-elevate-pin-field">
+        <input type="password" id="admin-super-elevate-pin" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••" />
+        <button type="button" class="auth-pin-reveal" id="admin-super-elevate-pin-reveal" aria-pressed="false" aria-label="Показать PIN">Показать</button>
+      </div>
+      <p id="admin-super-elevate-err" class="error" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" id="admin-super-elevate-cancel">Отмена</button>
+        <button type="button" class="primary" id="admin-super-elevate-ok">Войти</button>
+      </div>
+    </div>
+  </div>
+  <script src="/armada-build.js?v=2026-10-24-phase6-docs-fn-6.3"></script>
+  <script src="/guest-landing-redirect.js?v=2026-10-24-phase6-docs-fn-6.3"></script>
   <script src="/entry-route.js"></script>
-  <script src="/boot-loader.js?v=2026-10-19-fix409"></script>
+  <script src="/boot-loader.js?v=2026-10-24-phase6-docs-fn-6.3"></script>
 </body>
 </html>

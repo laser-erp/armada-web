@@ -6,12 +6,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadTariffSandbox, seedCompany } from '../../scripts/qa-tariff-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function loadARefSandbox(companyId = 'qa-a-ref-co') {
   const sb = loadTariffSandbox();
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'vehicle-podbor.js'), 'utf8'), sb, {
+  vm.runInNewContext(movedFullSource('vehicle-podbor.js'), sb, {
     filename: 'vehicle-podbor.js',
   });
   seedCompany(sb, companyId);

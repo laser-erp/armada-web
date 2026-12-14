@@ -28,6 +28,13 @@ function fakeSyncJwt() {
   return `hdr.${payload}.sig`;
 }
 
+function fakeCustomerJwt() {
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'customer', companyId: 'co1', exp: 9999999999 })
+  ).toString('base64');
+  return `hdr.${payload}.sig`;
+}
+
 const sb = loadOrderSaveSandbox(async () => ({ ok: false, status: 404 }));
 
 sb.localStorage.setItem('armada_api_role_token_v1', fakeAdminJwt({ adminId: 'logist-1', isSuper: false, spaceId: 'sp1' }));
@@ -36,6 +43,11 @@ setCurrentAdmin(sb, { id: 'admin-super', name: 'Супер', isSuper: true, spac
 
 assert.equal(sb.armadaAdminJwtMatchesSession(), false, 'super session vs logist JWT');
 assert.equal(sb.armadaApiToken(), '', 'no bearer with mismatched admin JWT (no sync fallback)');
+
+sb.setArmadaApiRoleToken(fakeCustomerJwt());
+setCurrentAdmin(sb, { id: 'logist-1', name: 'Логист', isSuper: false, spaceId: 'sp1' });
+assert.equal(sb.armadaAdminJwtMatchesSession(), false, 'admin session vs customer JWT (портал в том же ctx)');
+assert.equal(sb.armadaApiTokenRole(), 'admin', 'роль API в кабинете логиста — admin');
 
 sb.setArmadaApiRoleToken(fakeAdminJwt({ adminId: 'admin-super', isSuper: true, spaceId: 'sp-armada' }));
 setCurrentAdmin(sb, { id: 'admin-super', name: 'Супер', isSuper: true, spaceId: 'sp-armada' });

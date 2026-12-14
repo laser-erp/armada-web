@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const code = readFileSync(path.join(root, 'space-modules.js'), 'utf8');
+const code = movedFullSource('space-modules.js');
 
 function runWithState(state) {
   const sandbox = {
@@ -156,6 +157,27 @@ const baseState = { platform: null, companies: [] };
   s.extendOwnerPaidUntilOnSpace(sp, 30);
   assert.ok(sp.ownerPaidUntil);
   assert.equal(sp.ownerPaidUntil, sp.ownerPilotEndsAt);
+}
+
+// пробный период частника: все модули и лимит «Максимального» до окончания, потом — тариф (решение Евгения 02.11)
+{
+  const s2 = runWithState({ ...baseState });
+  const future = new Date(Date.now() + 10 * 86400000).toISOString();
+  const past = new Date(Date.now() - 86400000).toISOString();
+  const trial = { id: 'sp-t', cabinetKind: 'owner_driver', productTariffId: 'owner_basic', ownerTrial: true, ownerPilotEndsAt: future, ownerPaidUntil: future };
+  const m = s2.resolveSpaceModules(trial);
+  ['orders_earnings', 'fuel', 'docs', 'counterparties', 'maintenance', 'exchange', 'branding'].forEach((k) => assert.equal(m[k], true, `trial: ${k}`));
+  assert.equal(m.medical, false, 'opt-in модули на пробном не включаются');
+  assert.equal(s2.resolveEntitlements('owner_driver', trial).maxVehicles, 10);
+  const ended = { ...trial, ownerPilotEndsAt: past, ownerPaidUntil: past };
+  assert.equal(s2.resolveSpaceModules(ended).fuel, false, 'после окончания — тариф owner_basic');
+  assert.equal(s2.resolveEntitlements('owner_driver', ended).maxVehicles, 1);
+  assert.equal(s2.resolveSpaceModules({ ...trial, ownerTrial: false }).fuel, false, 'ownerTrial:false — не пробный');
+  const c5 = new Date(Date.now() - 5 * 86400000).toISOString();
+  const e30 = new Date(Date.now() + 25 * 86400000).toISOString();
+  assert.equal(s2.resolveSpaceModules({ cabinetKind: 'owner_driver', productTariffId: 'owner_basic', createdAt: c5, ownerPilotEndsAt: e30, ownerPaidUntil: e30 }).fuel, true, 'старая регистрация без флага');
+  const e60 = new Date(Date.now() + 55 * 86400000).toISOString();
+  assert.equal(s2.resolveSpaceModules({ cabinetKind: 'owner_driver', productTariffId: 'owner_basic', createdAt: c5, ownerPilotEndsAt: e60, ownerPaidUntil: e60 }).fuel, false, 'оплата продлена — тариф');
 }
 
 console.log('space-entitlements.test.mjs: ok');

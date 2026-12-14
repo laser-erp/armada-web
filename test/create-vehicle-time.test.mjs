@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 /**
  * Поле «время подачи» при создании заказа (readVehicleAtFromDom без мутации DOM).
  * Запуск: node web-preview/test/create-vehicle-time.test.mjs
@@ -9,7 +10,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const appSrc = readFileSync(path.join(root, 'app.js'), 'utf8');
+const appSrc = srcWithModules('app.js') /* фаза 7.4: функции — в core/app */;
 
 function sliceBetween(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);

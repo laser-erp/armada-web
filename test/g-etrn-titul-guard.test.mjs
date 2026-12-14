@@ -16,6 +16,9 @@ assert.equal(sb.signEtrnTitul(order.id, 't2', 'перевозчик'), false);
 setPortalCustomer(sb, G_SHIPPER, 'ГО G');
 sb.signEtrnTitul(order.id, 't1', 'ГО');
 assert.equal(order.etrn.tituls.t1, 'signed');
+// №129: T2 перевозчика — только после НЭП водителя «груз принял»
+assert.equal(sb.signEtrnTitul(order.id, 't2', 'перевозчик'), false);
+assert.equal(sb.driverConfirmEtrnNep(order.id, 'load'), true);
 assert.equal(sb.signEtrnTitul(order.id, 't2', 'перевозчик'), true);
 
 const order2 = makeEtrnOrder({ id: 'ord-g-tok' });

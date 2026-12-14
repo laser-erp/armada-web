@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
@@ -5,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const storeSrc = readFileSync(path.join(root, 'store.js'), 'utf8');
+const storeSrc = srcWithModules('store.js'); // фаза 7.4: функции — в core/store
 
 function loadNormalize() {
   const sandbox = {

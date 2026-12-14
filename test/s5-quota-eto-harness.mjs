@@ -1,3 +1,4 @@
+import { loadAppCoreParts } from './app-core-parts.mjs';
 /**
  * Harness: localStorage с квотой ~5 МБ и тяжёлый app_state как на staging.
  */
@@ -5,7 +6,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { guardFetch, patchStoreSrcForNodeTests } from './armada-test-fetch.mjs';
+import {
+  guardFetch,
+  runStoreStackInSandbox,
+  runTenantGuardsInSandbox,
+} from './armada-test-fetch.mjs';
+import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WP = path.join(ROOT, 'web-preview');
@@ -47,10 +54,15 @@ export function createQuotaLocalStorage(maxBytes = LS_QUOTA_BYTES) {
 
 /** Наполнить state «как staging»: много смен/заказов с чатом. */
 export function seedStagingHeavyState(state, driverName, companyId, spaceId) {
-  const pad = 'hist-'.repeat(400);
+  // 02.11: масштаб уменьшен (было repeat(400), 220 смен, 1800 заявок ≈150 МБ state, ~700 МБ памяти Node —
+  // на сервере 176 с почтой тест падал по памяти). Сейчас ≈6–7 МБ: всё ещё больше квоты 5 МБ — суть проверки та же.
+  const pad = 'hist-'.repeat(80);
+  const driverId = 'drv-stg';
   const mkOrder = (i, shiftId) => ({
     id: `ord-stg-${shiftId}-${i}`,
     driverName,
+    driverId,
+    ownFleetDriverId: driverId,
     ownCompanyId: companyId,
     spaceId,
     customer: `Заказчик ${i}`,
@@ -60,7 +72,7 @@ export function seedStagingHeavyState(state, driverName, companyId, spaceId) {
     chat: Array.from({ length: 8 }, (_, j) => ({ t: j, body: pad })),
   });
   const shifts = [];
-  for (let s = 0; s < 220; s += 1) {
+  for (let s = 0; s < 60; s += 1) {
     const id = `sh-stg-${s}`;
     const orders = Array.from({ length: 6 }, (_, i) => mkOrder(i, id));
     shifts.push({
@@ -68,13 +80,14 @@ export function seedStagingHeavyState(state, driverName, companyId, spaceId) {
       startedAt: new Date(Date.UTC(2024, 0, 1 + (s % 28))).toISOString(),
       endedAt: s % 3 === 0 ? new Date(Date.UTC(2024, 0, 2 + (s % 28))).toISOString() : null,
       driverName: s % 17 === 0 ? 'Другой Водитель' : driverName,
+      driverId: s % 17 === 0 ? 'drv-other' : driverId,
       ownCompanyId: companyId,
       vehiclePlate: 'А111АА77',
       orders,
       messages: Array.from({ length: 25 }, (_, j) => ({ author: 'driver', text: `shift ${s} line ${j} ${pad}` })),
     });
   }
-  const topOrders = Array.from({ length: 1800 }, (_, i) => mkOrder(i, 'top'));
+  const topOrders = Array.from({ length: 300 }, (_, i) => mkOrder(i, 'top'));
   state.spaces = [{ id: spaceId, name: 'Staging space', ownCompanyId: companyId }];
   state.companies = [{ id: companyId, name: 'Перевозчик staging', roles: ['own'], spaceId }];
   state.vehicles = [
@@ -186,17 +199,17 @@ export function loadS5QuotaSandbox({ localStorage, fetchImpl, apiBase = 'http://
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  const appSrc = readFileSync(path.join(WP, 'app.js'), 'utf8');
+  const appSrc = movedFullSource('app.js');
   const bootMarker = '// Сессию на /a/ /v/ /z/ восстанавливает boot()';
   const bootAt = appSrc.indexOf(bootMarker);
   const appNoBoot = bootAt > 0 ? appSrc.slice(0, bootAt).trimEnd() : appSrc;
 
-  const storeSrc = patchStoreSrcForNodeTests(readFileSync(path.join(WP, 'store.js'), 'utf8'));
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
-  vm.runInNewContext(readFileSync(path.join(WP, 'auth.js'), 'utf8'), sandbox, { filename: 'auth.js' });
+  runStoreStackInSandbox(sandbox);
+  vm.runInNewContext(movedFullSource('auth.js'), sandbox, { filename: 'auth.js' });
+  runTenantGuardsInSandbox(sandbox);
+  loadAppCoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/app до app.js
   vm.runInNewContext(appNoBoot, sandbox, { filename: 'app.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'driver.js'), 'utf8'), sandbox, { filename: 'driver.js' });
+  vm.runInNewContext(readDriverCabinetSource(), sandbox, { filename: 'driver.js' });
 
   sandbox.armadaRuFieldValidity = () => {};
   sandbox.renderDriverBanner = () => {};

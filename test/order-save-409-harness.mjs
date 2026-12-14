@@ -1,3 +1,4 @@
+import { loadAppCoreParts } from './app-core-parts.mjs';
 /**
  * Песочница для push/reconcile при 409 (remote_ahead, state_guard_shrink).
  */
@@ -5,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { runStoreStackInSandbox, runTenantGuardsInSandbox } from './armada-test-fetch.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -104,19 +107,18 @@ export function loadOrderSaveSandbox(fetchImpl) {
   sandbox.globalThis = sandbox;
   sandbox.localStorage.setItem('armada_api_token_v1', fakeAdminJwt());
 
-  let storeSrc = readFileSync(path.join(WP, 'store.js'), 'utf8');
-  storeSrc = storeSrc.replace('const state={', 'var state = globalThis.__armadaState = {');
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'auth.js'), 'utf8'), sandbox, { filename: 'auth.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
+  runStoreStackInSandbox(sandbox);
+  vm.runInNewContext(movedFullSource('auth.js'), sandbox, { filename: 'auth.js' });
   if (!sandbox.state.orders) sandbox.state.orders = [];
   if (!sandbox.state.shifts) sandbox.state.shifts = [];
   if (sandbox.state.dataEpoch == null) sandbox.state.dataEpoch = 0;
 
-  const appSrc = readFileSync(path.join(WP, 'app.js'), 'utf8');
+  const appSrc = movedFullSource('app.js');
   const bootMarker = '// Сессию на /a/ /v/ /z/ восстанавливает boot()';
   const bootAt = appSrc.indexOf(bootMarker);
   const appNoBoot = bootAt > 0 ? appSrc.slice(0, bootAt).trimEnd() : appSrc;
+  runTenantGuardsInSandbox(sandbox);
+  loadAppCoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/app до app.js
   vm.runInNewContext(appNoBoot, sandbox, { filename: 'app.js' });
 
   return sandbox;

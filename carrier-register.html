@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Регистрация транспортной компании — АРМАДА</title>
+  <meta name="description" content="Самостоятельная регистрация кабинета транспортной компании: пробный период 30 дней." />
+  <meta name="theme-color" content="#F3F3F1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=2026-10-20-ux1" />
+  <link rel="stylesheet" href="/brand/armada-wordmark.css?v=2026-10-20-ux1" />
+  <link rel="stylesheet" href="/redesign-light.css?v=2026-10-20-ux1" />
+  <link rel="stylesheet" href="/logist-register.css?v=2026-10-20-ux1" />
+</head>
+<body class="logist-register-page carrier-register-page">
+  <div class="logist-reg-shell">
+    <div class="logist-reg-top">
+      <div class="armada-wordmark" aria-hidden="true"><span class="armada-wordmark-name">АРМАДА</span></div>
+      <a href="/a/">Уже есть кабинет → войти</a>
+    </div>
+    <div class="logist-reg-card">
+      <h1>Регистрация транспортной компании</h1>
+      <p class="logist-reg-lead">Для ИП или ООО с автопарком. После отправки откроется <strong>кабинет логиста</strong>, пробный период <strong>30 дней</strong>. Вход — телефон и PIN, которые укажете ниже.</p>
+      <form id="logist-reg-form" class="logist-reg-form">
+        <label>ИНН организации <span class="req">*</span>
+          <div class="logist-reg-inn-row">
+            <input type="text" id="logist-reg-inn" required inputmode="numeric" autocomplete="off" placeholder="10 или 12 цифр" />
+            <button type="button" id="logist-reg-inn-btn">Проверить</button>
+          </div>
+        </label>
+        <label>Название компании <span class="req">*</span>
+          <input type="text" id="logist-reg-company" required autocomplete="organization" />
+        </label>
+        <label>Телефон для входа <span class="req">*</span>
+          <input type="tel" id="logist-reg-phone" required autocomplete="tel" placeholder="+7 …" />
+        </label>
+        <label>PIN (от 4 цифр) <span class="req">*</span>
+          <input type="password" id="logist-reg-pin" required inputmode="numeric" maxlength="8" autocomplete="new-password" />
+        </label>
+        <label>Контактное лицо
+          <input type="text" id="logist-reg-name" autocomplete="name" placeholder="ФИО ответственного" />
+        </label>
+        <div class="logist-reg-captcha" id="logist-reg-captcha-box">
+          <label id="logist-reg-captcha-label">Проверка: сколько будет …?</label>
+          <input type="text" id="logist-reg-captcha-answer" required inputmode="numeric" autocomplete="off" placeholder="Ответ числом" />
+        </div>
+        <p class="logist-reg-status" id="logist-reg-status" hidden></p>
+        <button type="submit" class="logist-reg-submit" id="logist-reg-submit">Создать кабинет</button>
+        <p class="logist-reg-legal">Нажимая «Создать кабинет», вы соглашаетесь на обработку данных. <a href="/legal.html#privacy">Политика ПДн</a></p>
+      </form>
+      <div id="logist-reg-success" hidden>
+        <p><strong>Кабинет создан.</strong> Сейчас откроется вход в кабинет логиста.</p>
+        <a class="logist-reg-submit" href="/a/" style="display:inline-block;text-align:center;text-decoration:none">Перейти в кабинет</a>
+      </div>
+    </div>
+    <p class="logist-reg-legal" style="margin-top:16px;text-align:center"><a href="/help.html">Помощь</a> · <a href="/kp.html">О продукте для перевозчика</a></p>
+  </div>
+  <script src="/core/themes/thm-data-1.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-data-2.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-th-lum.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-normalize-space-theme-config.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-resolve-portal-carrier-space.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-paint-admin-entry-carrier.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-suggest-readable-accent.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/themes.js?v=2026-10-20-ux1"></script>
+  <script src="/logist-register.js?v=2026-10-20-ux1"></script>
+</body>
+</html>

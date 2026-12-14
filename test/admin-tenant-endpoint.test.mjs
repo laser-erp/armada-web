@@ -2,11 +2,12 @@
  * Супер-админ: настройки через PATCH /tenant/settings, не целиком PATCH /state.
  */
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { jsonResponse, loadOrderSaveSandbox } from './order-save-409-harness.mjs';
 
 function fakeSuperJwt() {
   const payload = Buffer.from(
-    JSON.stringify({ role: 'admin', isSuper: true, exp: 9999999999 })
+    JSON.stringify({ role: 'admin', adminId: 'adm-s', isSuper: true, superCapable: true, superUntil: 9999999999, exp: 9999999999 }) // с 22.10 — щит (superUntil)
   ).toString('base64');
   return `hdr.${payload}.sig`;
 }
@@ -31,8 +32,9 @@ const sb = loadOrderSaveSandbox(async (url, init) => {
   return jsonResponse(404, {});
 });
 
-sb.localStorage.setItem('armada_api_token_v1', fakeSuperJwt());
-sb.currentAdmin = { id: 'adm-s', name: 'Супер', isSuper: true, spaceId: null };
+// токен — штатно (перенос старого ключа идёт один раз при загрузке); currentAdmin — внутри песочницы (02.11)
+sb.setArmadaApiRoleToken(fakeSuperJwt());
+vm.runInContext(`currentAdmin = { id: 'adm-s', name: 'Супер', isSuper: true, spaceId: null };`, sb);
 sb.state.dataEpoch = 10;
 sb.state.settings = { dadataToken: 'x' };
 sb.state.finance = { markupPercent: 7 };

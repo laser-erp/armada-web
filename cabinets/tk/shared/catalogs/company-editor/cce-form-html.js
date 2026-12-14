@@ -1,0 +1,96 @@
+/* Редактор компании в «Справочниках» (catalogCompanyEditorOpen из catalog-company-editor.js): HTML формы. Разделение 7.4, пачка 28 — код перенесён без изменений, локальные переменные переданы параметрами (contacts/vehicles/drivers — в общем объекте ed). */
+function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
+    const {isOwn,isCust,isCarr,canonicalOwn,foreignOwn,foreignSpace,lockOwnRole}=f;
+    return `
+      <div class="row co-editor-span-full" style="align-items:center;margin-bottom:4px">
+        <h3 style="margin:0;flex:1;font-size:.95rem">${company?'Профиль компании':'Новая компания'}</h3>
+        <button type="button" class="icon-btn" id="co-cancel" title="Закрыть">×</button>
+      </div>
+      <div class="co-editor-cols-2 co-editor-span-full">
+      <label>ИНН</label>
+      <div class="row co-editor-span-full" style="gap:8px;align-items:center">
+        <input id="co-inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр" value="${esc(c.inn||'')}" style="flex:1" />
+        <button type="button" class="primary" id="co-inn-lookup" style="width:auto;flex:0 0 auto;padding:8px 12px">Заполнить по ИНН</button>
+      </div>
+      <div class="hint co-editor-span-full" id="co-inn-status"></div>
+      <label>Название</label><input id="co-name" value="${esc(c.name)}" />
+      <div class="form-pair">
+        <div><label>ОГРН</label><input id="co-ogrn" value="${esc(c.ogrn||'')}" /></div>
+        <div><label>КПП</label><input id="co-kpp" value="${esc(c.kpp||'')}" /></div>
+      </div>
+      <label>Юр. адрес</label><input id="co-address" value="${esc(c.address||'')}" />
+      <label>Почтовый адрес</label><input id="co-postal-address" value="${esc(c.postalAddress||'')}" placeholder="если отличается от юридического" />
+      <label>E‑mail для документов</label><input id="co-doc-email" type="email" value="${esc(c.docEmail||'')}" placeholder="счета, акты" />
+      ${typeof companyRequisitesChangeHtml==='function'?companyRequisitesChangeHtml(c):''}
+      </div>
+      ${isOwn?`<p class="hint co-profile-own-note co-editor-span-full">Тарифы — «Свой автопарк» → «Тариф». Водители и сотрудники — «Сотрудники». Машины — «Свой автопарк». Договоры и адреса заказчиков — «Контрагенты».</p>`:''}
+      <div class="role-toggles">
+        <label class="role-tog"><input type="checkbox" id="co-role-o" ${isOwn?'checked':''}${lockOwnRole?' disabled':''}/> Наша фирма</label>
+        <label class="role-tog"><input type="checkbox" id="co-role-c" ${isCust?'checked':''}/> Заказчик</label>
+        <label class="role-tog"><input type="checkbox" id="co-role-r" ${isCarr?'checked':''}/> Перевозчик</label>
+      </div>
+      ${foreignOwn&&foreignSpace&&allCabinets?`<p class="hint">Это «наша фирма» кабинета «${esc(foreignSpace.name)}», не контрагент текущего справочника. Чтобы добавить её как партнёра — создайте <strong>новую</strong> карточку (+) в нужном кабинете.</p>`:''}
+      ${canonicalOwn&&!foreignOwn?`<p class="hint">Это основная «наша фирма» кабинета — роль нельзя снять. Для пилота партнёра создайте отдельного админа в «Активность».</p>`:''}
+      <label>Заметка</label><input id="co-note" value="${esc(c.note||'')}" />
+      <h4>Контактные лица</h4>
+      <div class="hint" style="margin:0 0 4px">Телефон контакта — в карточке компании; у водителя с тем же ФИО подтянется сам</div>
+      <div id="co-contacts"></div>
+      <button type="button" class="secondary" id="co-add-contact">+ Контакт</button>
+      <div id="co-own-kind" style="display:${isOwn?'block':'none'}">
+        <label class="role-tog"><input type="checkbox" id="co-dispatcher" ${(typeof isDispatcherCompany==='function'?isDispatcherCompany(c):c.logistKind==='broker')?'checked':''}/> Диспетчер — кнопка «Биржа»</label>
+        <p class="hint">Логист и диспетчер — одна должность. Парк как обычно. Если включить диспетчера, появится Биржа (остаток партнёрам). Биржа уже в тарифе «Бизнес».</p>
+        <label for="co-vat-payer">НДС перевозчика (для портала заказчика)</label>
+        <select id="co-vat-payer">
+          <option value="none" ${(typeof companyVatPayer==='function'?companyVatPayer(c):'none')==='none'?'selected':''}>Без НДС — заказчик платит перевозчику без НДС</option>
+          <option value="vat" ${(typeof companyVatPayer==='function'?companyVatPayer(c):'none')==='vat'?'selected':''}>С НДС — счёт перевозчика с НДС</option>
+        </select>
+        <p class="hint">Если перевозчик на УСН, заказчик с НДС не передаёт НДС перевозчику — в портале одна сумма без НДС.</p>
+      </div>
+      <h4>Банковские реквизиты (для счетов, актов и QR СБП)</h4>
+      <label>Банк</label><input id="co-bank-name" placeholder="Сбербанк" value="${esc((c.bank&&c.bank.bankName)||c.bankName||'')}" />
+      <div class="form-pair">
+        <div><label>БИК</label><input id="co-bank-bik" inputmode="numeric" maxlength="9" placeholder="044525225" value="${esc((c.bank&&c.bank.bankBik)||c.bankBik||'')}" /></div>
+        <div><label>Р/с</label><input id="co-bank-account" inputmode="numeric" maxlength="20" placeholder="40802810…" value="${esc((c.bank&&c.bank.bankAccount)||c.bankAccount||'')}" /></div>
+      </div>
+      <label>К/с</label><input id="co-bank-corr" inputmode="numeric" maxlength="20" placeholder="30101810…" value="${esc((c.bank&&c.bank.bankCorrAccount)||c.bankCorrAccount||'')}" />
+      <p class="hint">Банк — у любой фирмы (Евгений 28.10: реквизиты у всех сторон, как в 1С). Для своей фирмы — ещё и QR по стандарту СБП в счёте заказчика (после назначения водителя и договор‑заявки).</p>
+      <div id="co-own-fleet" style="display:${isOwn?'block':'none'}">
+        <h4>Водители фирмы (телефоны)</h4>
+        <div class="hint" style="margin:0 0 4px">Парк «нашей фирмы» — ФИО и телефон. Правки сохраняются в справочник водителей.</div>
+        <div id="co-own-drivers"></div>
+        <h4 style="margin-top:12px">Авто парка</h4>
+        <div class="hint" style="margin:0 0 4px">Тоннаж и ТО — вкладка «Авто» или кнопка «Ремонт и ТО».</div>
+        <div id="co-own-vehicles"></div>
+      </div>
+      <div id="co-customer-fields" style="display:${isCust?'block':'none'}">
+        <h4>Портал заказчика (самостоятельные заявки)</h4>
+        <label class="check"><input type="checkbox" id="co-portal-enabled" ${c.portalEnabled?'checked':''}/> Разрешить вход в портал</label>
+        <label>Телефон для входа</label>
+        <input id="co-portal-phone" inputmode="tel" placeholder="+7…" value="${esc(c.portalPhone||contactPhone(c.contacts&&c.contacts[0])||'')}" />
+        <label>PIN (от 4 цифр)</label>
+        <input id="co-portal-pin" inputmode="numeric" maxlength="8" placeholder="${c.portalEnabled&&c.portalPhone?'новый PIN (пусто — без изменений)':'PIN'}" value="${esc(c.portalPin||'')}" />
+        <p class="hint">Ссылка для этого заказчика: <a href="${esc(customerPortalPageUrl({companyId:c.id}))}" target="_blank" rel="noopener">${esc(customerPortalPageUrl({companyId:c.id}))}</a></p>
+        <button type="button" class="secondary" id="co-portal-invite" style="margin:8px 0">Ссылка для регистрации заказчика</button>
+        <p class="hint" id="co-portal-invite-last" hidden></p>
+        <p class="hint">Одноразовая ссылка на 7 дней: заказчик сам задаёт PIN и входит в портал. Без SMS.</p>
+        <p class="hint">Заявки идут на биржу с проверкой минимальной цены.</p>
+        <h4>Рамочный договор</h4>
+        <div id="co-framework-contract">${typeof frameworkContractPanelHtml==='function'?frameworkContractPanelHtml(c):''}</div>
+        <h4>Адреса заказчика</h4>
+        <label>Загрузки (каждый с новой строки)</label>
+        <textarea id="co-loads" rows="3">${esc((c.loadingAddresses||[]).join('\n'))}</textarea>
+        <label>Выгрузки</label>
+        <textarea id="co-unloads" rows="3">${esc((c.unloadingAddresses||[]).join('\n'))}</textarea>
+      </div>
+      <div id="co-carrier-fields" style="display:${isCarr?'block':'none'}">
+        <h4>ТС перевозчика</h4>
+        <div id="co-vehicles"></div>
+        <button type="button" class="secondary" id="co-add-veh">+ ТС</button>
+        <h4>Водители перевозчика</h4>
+        <div id="co-drivers"></div>
+        <button type="button" class="secondary" id="co-add-drv">+ Водитель перевозчика</button>
+      </div>
+      ${(c.id&&(isCust||isCarr))?((typeof counterpartyContractsTabHtml==='function'?counterpartyContractsTabHtml(c.id):'')+'<div id="co-contract-editor" class="co-editor-box"></div>'):''}
+      <button class="primary cat-add-btn co-editor-span-full" id="co-save" style="margin-top:8px">Сохранить</button>
+    `;
+}

@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadF0Sandbox, seedF0World, setDriverSession } from './f0-eto-harness.mjs';
+import { runStoreStackInSandbox } from './armada-test-fetch.mjs';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const WP = path.join(__dir, '..');
@@ -69,10 +70,7 @@ function loadStoreSandbox() {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  let storeSrc = readFileSync(path.join(WP, 'store.js'), 'utf8');
-  storeSrc = storeSrc.replace('const state={', 'var state = globalThis.__armadaState = {');
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState;
+  runStoreStackInSandbox(sandbox);
   return sandbox;
 }
 

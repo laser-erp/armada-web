@@ -575,7 +575,8 @@ body.landing--night-kp .landing-lead-form .req {
 }
 
 body.landing--night-kp .landing-lead-form input,
-body.landing--night-kp .landing-lead-form textarea {
+body.landing--night-kp .landing-lead-form textarea,
+body.landing--night-kp .landing-lead-form select.owner-reg-select {
   font: inherit;
   font-weight: 500;
   color: #f2f2f4;
@@ -583,6 +584,36 @@ body.landing--night-kp .landing-lead-form textarea {
   border: 1px solid #2a2c35;
   border-radius: 10px;
   padding: 10px 12px;
+}
+
+body.landing--night-kp .landing-lead-form select.owner-reg-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #a9aab2 50%),
+    linear-gradient(135deg, #a9aab2 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 2px), calc(100% - 12px) calc(50% + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+body.landing--night-kp .landing-field-hint {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #7a7d88;
+  margin-top: 4px;
+}
+
+body.landing--night-kp .owner-reg-floor-field--open {
+  border-left: 3px solid #ff6b6b;
+  padding-left: 10px;
+  margin-left: -2px;
+}
+
+body.landing--night-kp .owner-reg-floor-field input[aria-invalid='true'] {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.35);
 }
 
 body.landing--night-kp .landing-lead-status {

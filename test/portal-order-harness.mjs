@@ -6,6 +6,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadTariffSandbox } from '../../scripts/qa-tariff-harness.mjs';
+import { readCustomerCabinetSource } from './customer-boot-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -94,15 +96,23 @@ export function loadPortalOrderSandbox(overrides = {}) {
     return [];
   };
 
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'billing.js'), 'utf8'), sb, { filename: 'billing.js' });
+  vm.runInNewContext(movedFullSource('billing.js'), sb, { filename: 'billing.js' });
   if (typeof overrides.billingGuardWithServer === 'function') {
     sb.billingGuardWithServer = overrides.billingGuardWithServer;
   }
   vm.runInNewContext('wireAddressAutocomplete = function(){};', sb);
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'customer.js'), 'utf8'), sb, { filename: 'customer.js' });
+  vm.runInNewContext(
+    readCustomerCabinetSource().replace(/\nwireCustomerPortal\(\);\s*\n/, '\n'),
+    sb,
+    { filename: 'customer-cabinet.js' },
+  );
 
   sb.persist = () => {};
   sb.pushServerStateQueued = async () => {};
+  // с 21.10 (d5f12e27) заявка заказчика — сначала POST /customer/orders, потом в списке; здесь — ответ сервера
+  const postImpl = overrides.portalPostCustomerOrder || (async (order) => ({ ok: true, order, orderNumber: 101 }));
+  sb.__qaPortalPost = postImpl;
+  vm.runInNewContext('portalPostCustomerOrder = function (o) { return globalThis.__qaPortalPost(o); };', sb);
 
   return { sb, getEl };
 }
@@ -170,4 +180,8 @@ export function fillMinimalCustomerForm(getEl, marker = 'PORTAL-MARKER-QA') {
   getEl('unload-m').checked = true;
   set('cust-loading-contact-name', 'Контакт');
   set('cust-loading-contact-phone', '+79001234567');
+  set('cust-unloading-contact-phone', '+79001234567');
+  set('cust-req-l', '2');
+  set('cust-req-w', '1.2');
+  set('cust-req-h', '1.5');
 }

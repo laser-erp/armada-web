@@ -5,6 +5,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import {
+  runAuthApiModuleInSandbox,
+  runCoreBeforeAppInSandbox,
+  runSyncModulesInSandbox,
+} from './armada-test-fetch.mjs';
+import { shellRouteFiles } from './boot-shell-harness.mjs';
+import { realBootFiles } from './real-boot-files.mjs';
+import { MOVED_PARTS } from './app-core-parts.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WP = path.join(ROOT, 'web-preview');
@@ -12,6 +20,7 @@ const WP = path.join(ROOT, 'web-preview');
 function domEl(id = '') {
   return {
     id,
+    dataset: {},
     style: { display: '' },
     value: '',
     textContent: '',
@@ -33,18 +42,10 @@ function domEl(id = '') {
   };
 }
 
-/** Список файлов для pathname /a/ — как в boot-loader shellScripts(). */
+/** Список файлов для pathname /a/ — как строит boot-loader.js (02.11: с ядром core/ и блоками кабинетов). */
 export function adminRouteScriptBundle() {
-  const bootSrc = readFileSync(path.join(WP, 'boot-loader.js'), 'utf8');
-  const isABlock = bootSrc.match(/} else if \(isA\) \{([\s\S]*?)\}\s*else if \(isZ\)/);
-  if (!isABlock) throw new Error('isA block missing in boot-loader.js');
-  const fromA = [...isABlock[1].matchAll(/'([^']+\.js)'/g)].map((m) => m[1]);
-  const tail = ['vehicle-podbor.js', 'app.js'];
-  const head = ['store.js', 'billing.js'];
-  const build = bootSrc.includes("files.unshift('armada-build.js')");
-  const files = [...head, ...fromA, ...tail];
-  if (build && !files.includes('armada-build.js')) files.unshift('armada-build.js');
-  return files;
+  const themeParts = (MOVED_PARTS.find((x) => x[0] === 'themes.js') || [null, []])[1]; // 7.4 пачка 31: части themes.js — тоже без них
+  return realBootFiles('/a/').filter((f) => f !== 'themes.js' && !themeParts.includes(f));
 }
 
 export function createAdminBootSandbox(overrides = {}) {
@@ -151,6 +152,12 @@ export function createAdminBootSandbox(overrides = {}) {
 /**
  * @param {string} stopAfter — имя файла, после которого остановиться (включительно)
  */
+/** 02.11: после разделения кода функции админки — в файлах кабинета ТК после admin.js; «до app.js» = всё до app.js. */
+export function lastScriptBeforeApp() {
+  const b = adminRouteScriptBundle();
+  return b[b.indexOf('app.js') - 1];
+}
+
 export function loadAdminBootScripts(stopAfter, sandbox = createAdminBootSandbox()) {
   const bundle = adminRouteScriptBundle();
   const stopIdx = bundle.indexOf(stopAfter);
@@ -158,9 +165,13 @@ export function loadAdminBootScripts(stopAfter, sandbox = createAdminBootSandbox
   const toLoad = bundle.slice(0, stopIdx + 1);
   for (const f of toLoad) {
     let src = readFileSync(path.join(WP, f), 'utf8');
+    if (/store-head-\d+\.js$/.test(f)) src = src.replace('const state={', 'var state = globalThis.__armadaState = {'); // 7.4 пачка 33: начало store.js
     if (f === 'store.js') {
       src = src.replace('const state={', 'var state = globalThis.__armadaState = {');
+      vm.runInNewContext(src, sandbox, { filename: f });
+      continue;
     }
+    // ядро (core/sync, core/session, core/tenant-guards…) — уже в списке boot-loader (02.11)
     if (f === 'app.js') {
       const bootMarker = '// Сессию на /a/ /v/ /z/ восстанавливает boot()';
       const bootAt = src.indexOf(bootMarker);

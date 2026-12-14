@@ -1,3 +1,4 @@
+import { withMovedParts } from './app-core-parts.mjs';
 /**
  * Загрузка скриптов / (хаб ролей) в порядке boot-loader.js shellScripts(), else branch.
  */
@@ -5,9 +6,32 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { shellRouteFiles } from './boot-shell-harness.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WP = path.join(ROOT, 'web-preview');
+
+/** Блоки кабинета заказчика — как CUSTOMER_CABINET_BLOCKS в boot-loader.js */
+export function customerCabinetBlockPaths() {
+  const bootSrc = readFileSync(path.join(WP, 'boot-loader.js'), 'utf8');
+  const m = bootSrc.match(/var CUSTOMER_CABINET_BLOCKS = \[([\s\S]*?)\];/);
+  if (!m) throw new Error('CUSTOMER_CABINET_BLOCKS missing in boot-loader.js');
+  return [...m[1].matchAll(/'([^']+\.js)'/g)].map((x) => x[1]);
+}
+
+export function readCustomerCabinetSource() {
+  return customerCabinetBlockPaths()
+    .map((f) => readFileSync(path.join(WP, f), 'utf8'))
+    .join('');
+}
+
+function injectCustomerCabinetBeforeStub(files) {
+  const ci = files.indexOf('customer.js');
+  if (ci < 0) return files;
+  const insert = customerCabinetBlockPaths().filter((p) => files.indexOf(p) < 0);
+  if (!insert.length) return files;
+  return files.slice(0, ci).concat(insert, files.slice(ci));
+}
 
 function domEl(id = '') {
   return {
@@ -40,18 +64,24 @@ function domEl(id = '') {
   };
 }
 
-/** Список файлов для pathname / — как в boot-loader shellScripts() (не /a/, /v/, /z/). */
+/** Список файлов для pathname / — hub из boot-hub.js (без injectCoreModules). */
 export function customerRouteScriptBundle() {
   const bootSrc = readFileSync(path.join(WP, 'boot-loader.js'), 'utf8');
-  const hubBlock = bootSrc.match(/\n\s*else if \(isZ\)[^\n]+\n\s*else \{([\s\S]*?)\}\n\s*files\.push\('vehicle-podbor\.js'/);
-  if (!hubBlock) throw new Error('hub (else) block missing in boot-loader.js');
-  const fromHub = [...hubBlock[1].matchAll(/'([^']+\.js)'/g)].map((m) => m[1]);
-  const tail = ['vehicle-podbor.js', 'app.js'];
+  const raw = shellRouteFiles('hub');
   const head = ['store.js', 'billing.js'];
+  const fromHub = raw.filter((f) => !head.includes(f) && f !== 'vehicle-podbor.js' && f !== 'app.js');
+  const tail = ['vehicle-podbor.js', 'app.js'];
   const build = bootSrc.includes("files.unshift('armada-build.js')");
-  const files = [...head, ...fromHub, ...tail];
+  let files = [...head, ...fromHub, ...tail];
   if (build && !files.includes('armada-build.js')) files.unshift('armada-build.js');
-  return files;
+  // как boot-loader injectLogistBlocksBeforeAdmin: блоки логиста/кабинета ТК — перед admin.js (фаза 7.4)
+  const m = bootSrc.match(/var LOGIST_INBOX = \[([\s\S]*?)\];/);
+  const ai = files.indexOf('admin.js');
+  if (m && ai >= 0) {
+    const logist = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).filter((f) => !files.includes(f));
+    files = [...files.slice(0, ai), ...logist, ...files.slice(ai)];
+  }
+  return withMovedParts(injectCustomerCabinetBeforeStub(files)); // фаза 7.4
 }
 
 export function createCustomerBootSandbox(overrides = {}) {
@@ -168,10 +198,11 @@ export function loadCustomerBootScripts(stopAfter, sandbox = createCustomerBootS
   const toLoad = bundle.slice(0, stopIdx + 1);
   for (const f of toLoad) {
     let src = readFileSync(path.join(WP, f), 'utf8');
+    if (/store-head-\d+\.js$/.test(f)) src = src.replace('const state={', 'var state = globalThis.__armadaState = {'); // 7.4 пачка 33: начало store.js
     if (f === 'store.js') {
       src = src.replace('const state={', 'var state = globalThis.__armadaState = {');
     }
-    if (f === 'customer.js') {
+    if (f === 'customer.js' || f.endsWith('customer-portal-part15.js')) {
       src = src.replace(/\nwireCustomerPortal\(\);\s*\n/, '\n');
     }
     vm.runInNewContext(src, sandbox, { filename: f });

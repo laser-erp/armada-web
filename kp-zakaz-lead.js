@@ -1,6 +1,6 @@
-/* kp-zakaz.html — заявка «Хочу отправлять грузы» (CSP: без inline onclick) */
+/* kp-zakaz.html — заявка «Хочу отправлять грузы» → POST /public/leads */
 (function () {
-  var BUILD = '2026-08-31-customer-lead4317';
+  var BUILD = '2026-10-22-public-leads';
   var modal = null;
   var form = null;
   var statusEl = null;
@@ -42,18 +42,20 @@
     });
   }
 
-  function ensureStore() {
-    if (typeof appendCustomerPortalLead === 'function') return Promise.resolve();
-    return loadScript('/store.js?v=' + encodeURIComponent(BUILD));
+  function ensureLeadApi() {
+    if (typeof submitPublicCustomerLead === 'function') return Promise.resolve();
+    return loadScript('/public-lead-api.js?v=' + encodeURIComponent(BUILD));
   }
 
   function readForm() {
     return {
+      kind: 'portal',
       company: (qs('lead-company') && qs('lead-company').value || '').trim(),
       inn: (qs('lead-inn') && qs('lead-inn').value || '').trim(),
       phone: (qs('lead-phone') && qs('lead-phone').value || '').trim(),
       contactName: (qs('lead-name') && qs('lead-name').value || '').trim(),
       comment: (qs('lead-comment') && qs('lead-comment').value || '').trim(),
+      source: 'kp-zakaz.html',
       carrierHint: (function () {
         var q = new URLSearchParams(location.search || '');
         return (q.get('carrier') || '').trim();
@@ -79,11 +81,11 @@
     if (btn) btn.disabled = true;
     showStatus('Отправляем заявку…', null);
     try {
-      await ensureStore();
-      if (typeof appendCustomerPortalLead !== 'function') {
-        throw new Error('sync');
+      await ensureLeadApi();
+      if (typeof submitPublicCustomerLead !== 'function') {
+        throw new Error('api');
       }
-      var res = await appendCustomerPortalLead(data);
+      var res = await submitPublicCustomerLead(data);
       if (!res || !res.ok) {
         throw new Error((res && res.error) || 'Не удалось сохранить');
       }

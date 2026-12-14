@@ -144,6 +144,47 @@ function openSignOperatorLetterPrint(spaceId, templateId, bodyOverride) {
   if (typeof openPrintHtml === 'function') openPrintHtml(title, html);
 }
 
+function portalSignOperatorLetterContext() {
+  const co = typeof currentPortalCompany === 'function' ? currentPortalCompany() : null;
+  const today = typeof dayOnly === 'function' ? dayOnly(new Date().toISOString()) : '';
+  return {
+    '{{today}}': today,
+    '{{carrier.name}}': (co && co.name) || '—',
+    '{{carrier.inn}}': (co && co.inn) || '—',
+    '{{carrier.address}}': (co && (co.legalAddress || co.address)) || '—'
+  };
+}
+
+function fillPortalSignOperatorLetterBody(body) {
+  const ctx = portalSignOperatorLetterContext();
+  let out = String(body || '');
+  Object.keys(ctx).forEach(k => { out = out.split(k).join(String(ctx[k] != null ? ctx[k] : '')); });
+  return out;
+}
+
+function renderPortalSignOperatorLetterPreviewHtml(templateId) {
+  const filled = fillPortalSignOperatorLetterBody(defaultSignOperatorLetterBody(templateId));
+  const inner = typeof renderDocTemplateTextToHtml === 'function' ? renderDocTemplateTextToHtml(filled) : esc(filled);
+  const meta = signOperatorLetterMeta(templateId);
+  const co = typeof currentPortalCompany === 'function' ? currentPortalCompany() : null;
+  const head = co
+    ? `<p class="adm-tpl-cat">${esc(co.name || 'Организация')}${co.inn ? ` · ИНН ${esc(co.inn)}` : ''}</p>`
+    : '';
+  return `<article class="adm-letter-page adm-tpl-preview cust-portal-letter">${head}
+    ${meta ? `<p class="adm-tpl-cat">${esc(meta.title)}</p>` : ''}
+    <div class="adm-tpl-body">${inner}</div>
+    ${typeof armadaServiceFooterHtml === 'function' ? armadaServiceFooterHtml() : ''}
+  </article>`;
+}
+
+/** Письмо оператору ЭПД из портала заказчика (реквизиты организации входа /z). */
+function openPortalSignOperatorLetter(templateId) {
+  const id = templateId || 'signCustomer';
+  const html = renderPortalSignOperatorLetterPreviewHtml(id);
+  const title = (signOperatorLetterMeta(id) || {}).title || 'Письмо оператору подписи';
+  if (typeof openPrintHtml === 'function') openPrintHtml(title, html);
+}
+
 function canShowKonturIntegrationLetters() {
   return typeof adminSuperUiActive === 'function' && adminSuperUiActive();
 }

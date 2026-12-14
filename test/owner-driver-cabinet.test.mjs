@@ -3,12 +3,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readOwnerDriverCabinetSource } from './owner-driver-cabinet-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadOwnerDriverActiveCheck() {
-  const sm = readFileSync(path.join(root, 'space-modules.js'), 'utf8');
-  const od = readFileSync(path.join(root, 'owner-driver.js'), 'utf8');
+  const sm = movedFullSource('space-modules.js');
+  const od = readOwnerDriverCabinetSource();
   const activeFn = od.match(/function isOwnerDriverCabinetActive\(\)\{[\s\S]*?\n\}/);
   assert.ok(activeFn, 'isOwnerDriverCabinetActive');
   assert.doesNotMatch(activeFn[0], /isOwnerDriverPreviewEnabled/, 'active must not depend on preview flag');
@@ -36,7 +38,7 @@ function runSpaceModules(state, driver, companyId, jwtExtra = {}) {
     decodeArmadaJwtPayload: (t) => (t === jwtExtra.token ? jwtExtra.payload || null : null),
     ...jwtExtra.sandbox,
   };
-  vm.runInNewContext(readFileSync(path.join(root, 'space-modules.js'), 'utf8'), sandbox);
+  vm.runInNewContext(movedFullSource('space-modules.js'), sandbox);
   return sandbox;
 }
 

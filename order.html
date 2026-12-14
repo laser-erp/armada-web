@@ -2,19 +2,20 @@
 <html lang="ru" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-build" content="2026-10-24-phase6-docs-fn-6.3">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Заказать транспорт — ООО «Армада» · app.armada.sx</title>
   <meta name="description" content="Заявка на шаланду, манипулятор или другой транспорт ООО «Армада». Укажите адрес и время — диспетчер свяжется с вами." />
   <meta name="theme-color" content="#0f766e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/landing.css?v=2026-08-31-armada-logist4317" />
+  <link rel="stylesheet" href="/landing.css?v=2026-10-24-phase6-docs-fn-6.3" />
 </head>
 <body class="landing landing--customer landing--order">
   <header class="landing-top">
     <div class="landing-top-inner">
       <a class="landing-brand armada-wordmark armada-wordmark--on-dark" href="https://armada.sx" rel="noopener">
-        <span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg" alt="" width="22" height="22" decoding="async" /></span>
+        <span class="armada-wordmark-icon" aria-hidden="true"><img src="/brand/armada-mark.svg?v=2026-10-24-phase6-docs-fn-6.3" alt="" width="22" height="22" decoding="async" /></span>
         <span class="armada-wordmark-name">АРМАДА</span>
       </a>
       <nav class="landing-role-nav" aria-label="Навигация">
@@ -57,6 +58,18 @@
           <label id="order-unload-wrap"><span class="field-label">Адрес выгрузки <span class="req">*</span></span>
             <input type="text" id="order-unload" name="unloadAddress" placeholder="Куда везём груз" />
           </label>
+          <div class="landing-order-contacts">
+            <label><span class="field-label">Телефон на погрузке <span class="req">*</span></span>
+              <input type="tel" id="order-loading-phone" inputmode="tel" autocomplete="tel" placeholder="+7 …" />
+            </label>
+            <label><span class="field-label">Телефон на выгрузке <span class="req">*</span></span>
+              <input type="tel" id="order-unloading-phone" inputmode="tel" autocomplete="tel" placeholder="+7 …" />
+            </label>
+            <label class="landing-order-legal-check">
+              <input type="checkbox" id="order-unload-phone-same" />
+              <span>Тот же номер, что на погрузке</span>
+            </label>
+          </div>
           <div class="landing-order-datetime">
             <label><span class="field-label">Дата подачи <span class="req">*</span></span>
               <input type="date" id="order-date" name="date" required />
@@ -69,7 +82,7 @@
             <input type="number" id="order-cargo-weight" name="cargoWeightKg" min="1" step="1" inputmode="numeric" placeholder="Например 5000" />
           </label>
           <fieldset class="landing-order-cargo-dims">
-            <legend>Габариты груза, м <span class="landing-optional">по желанию</span></legend>
+            <legend>Габариты груза, м (Д × Ш × В) <span class="req">*</span></legend>
             <div class="landing-order-dim-row">
               <label>Длина <input type="text" id="order-cargo-l" inputmode="decimal" placeholder="6" autocomplete="off" /></label>
               <label>Ширина <input type="text" id="order-cargo-w" inputmode="decimal" placeholder="2,4" autocomplete="off" /></label>
@@ -79,6 +92,10 @@
           </fieldset>
           <label><span class="field-label">Что перевозим / комментарий <span class="req">*</span></span>
             <textarea id="order-comment" name="comment" rows="3" required placeholder="Что везём, упаковка, особенности погрузки…"></textarea>
+          </label>
+          <label class="landing-order-honeypot" aria-hidden="true" hidden>
+            <span>Сайт компании</span>
+            <input type="text" id="order-honeypot" name="companyWebsite" tabindex="-1" autocomplete="off" />
           </label>
           <div class="landing-order-law-warn" id="order-height-law-warn" hidden role="alert"></div>
           <p class="landing-lead-status" id="order-status" hidden></p>
@@ -92,6 +109,7 @@
 
         <div class="landing-lead-success landing-order-success" id="order-success" hidden>
           <p class="landing-lead-intro" data-order-num>Заявка принята. Диспетчер ООО «Армада» свяжется с вами в рабочее время.</p>
+          <p class="landing-lead-intro" data-order-track hidden></p>
           <p class="landing-lead-intro">Телефон: <a href="tel:+79650730002">+7 (965) 073-00-02</a> · <a href="mailto:hello@armada.sx">hello@armada.sx</a></p>
           <div class="landing-hero-cta">
             <a class="landing-btn landing-btn-primary" href="https://armada.sx" rel="noopener">На сайт armada.sx</a>
@@ -108,9 +126,21 @@
     <p>ООО «Армада» · app.armada.sx</p>
   </footer>
 
-  <script src="/armada-build.js?v=2026-10-19-fix409"></script>
+  <script src="/armada-build.js?v=2026-10-24-phase6-docs-fn-6.3"></script>
+  <script src="/core/themes/thm-data-1.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-data-2.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-th-lum.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-normalize-space-theme-config.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-resolve-portal-carrier-space.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-paint-admin-entry-carrier.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
+  <script src="/core/themes/thm-armada-suggest-readable-accent.js?v=2026-10-16-mirror-driver"></script><!-- 7.4: часть themes.js; при склейке убирается -->
   <script src="/themes.js?v=2026-10-16-mirror-driver"></script>
-  <script src="/vehicle-podbor.js?v=owner-drv-1"></script>
-  <script src="/order-public.js?v=owner-drv-1"></script>
+  <script src="/core/vehicle-podbor/vpod-order-cargo-items-total-kg.js?v=owner-drv-2"></script><!-- 7.4: часть vehicle-podbor.js; при склейке убирается -->
+  <script src="/vehicle-podbor.js?v=owner-drv-2"></script>
+  <script src="/core/order-public/opub-qs.js?v=owner-drv-2"></script><!-- 7.4: часть order-public.js; при склейке убирается -->
+  <script src="/core/order-public/opub-refresh-height-law-warn.js?v=owner-drv-2"></script><!-- 7.4: часть order-public.js; при склейке убирается -->
+  <script src="/core/order-public/opub-validate.js?v=owner-drv-2"></script><!-- 7.4: часть order-public.js; при склейке убирается -->
+  <script src="/core/order-public/opub-wire.js?v=owner-drv-2"></script><!-- 7.4: часть order-public.js; при склейке убирается -->
+  <script src="/order-public.js?v=owner-drv-2"></script>
 </body>
 </html>

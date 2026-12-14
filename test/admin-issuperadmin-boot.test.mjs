@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import {
   adminRouteScriptBundle,
   loadAdminBootScripts,
+  lastScriptBeforeApp,
 } from './admin-boot-harness.mjs';
 
 function setCurrentAdmin(sandbox, row) {
@@ -28,7 +29,7 @@ test('isSuperAdmin в auth.js (до admin.js в бандле /a/)', () => {
 });
 
 test('updateAdminChrome после admin.js без app.js — как ранний loginAdmin в браузере', () => {
-  const { sandbox } = loadAdminBootScripts('admin.js');
+  const { sandbox } = loadAdminBootScripts(lastScriptBeforeApp());
   assert.equal(typeof sandbox.loginAdmin, 'function');
   assert.equal(typeof sandbox.updateAdminChrome, 'function');
   setCurrentAdmin(sandbox, { id: 'adm1', name: 'Логист', isSuper: false, spaceId: 'sp1' });
@@ -45,6 +46,7 @@ test('updateAdminChrome после admin.js без app.js — как ранни�
   }
   sandbox.updateAdminChrome();
   assert.equal(sandbox.isSuperAdmin(), false);
+  // с 22.10 (щит): флаг isSuper в записи без повторного PIN (JWT superUntil) — не суперадмин
   setCurrentAdmin(sandbox, { id: 'adm1', name: 'Логист', isSuper: true, spaceId: 'sp1' });
-  assert.equal(sandbox.isSuperAdmin(), true);
+  assert.equal(sandbox.isSuperAdmin(), false, 'без щита — не суперадмин');
 });

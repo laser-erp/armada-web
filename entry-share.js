@@ -1,8 +1,11 @@
 /** QR + шаблоны SMS для входов и портала (вариант B + элементы C). */
 function carrierInitials(name){
-  const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
+  // №195: «ООО «Армада»» давало «О«» — форму собственности и кавычки не берём
+  const clean=String(name||'').replace(/[«»"'„“”()]/g,' ')
+    .replace(/(^|\s)(ООО|ОАО|ЗАО|ПАО|АО|НАО|ИП|ТК|ТЭК|ГК|ООО\s*ТК)(?=\s|$)/gi,' ');
+  const parts=clean.trim().split(/\s+/).filter(w=>/[A-Za-zА-Яа-яЁё0-9]/.test(w));
   if(!parts.length) return 'А';
-  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  if(parts.length===1) return parts[0][0].toUpperCase();
   return (parts[0][0]+parts[1][0]).toUpperCase();
 }
 function portalScopeCarrierSpace(scope){
@@ -31,7 +34,7 @@ function smsTemplate(kind, opts){
     return `${carrier}: портал заказчика — подать заявку и смотреть статус.\n${url}`;
   }
   if(kind==='driverInvite'){
-    return `${carrier}: вход в АРМАДА для водителя (ссылка до ${exp}).\n${url}\n\nОткройте, задайте PIN.`;
+    return `${carrier}: вход в АРМАДА для водителя (ссылка до ${exp}).\n${url}\n\nОткройте, задайте PIN.${typeof MAX_DRIVER_BOT_URL==='string'?`\nИли напишите боту АРМАДА в MAX: ${MAX_DRIVER_BOT_URL}`:''}`;
   }
   if(kind==='driverEntry'){
     return `${carrier}: вход водителя в АРМАДА — смена, ЕТО, заказы.\n${url}`;
@@ -73,6 +76,7 @@ function renderQrInto(el, text, size){
 }
 function openShareSheet(opts){
   const o=opts&&typeof opts==='object'?opts:{};
+  if(typeof initShareSheet==='function') initShareSheet();
   const sheet=$('share-sheet');
   if(!sheet) return;
   const title=$('share-sheet-title');
@@ -93,6 +97,7 @@ function openShareSheet(opts){
   sheet.dataset.shareSms=body;
   sheet.hidden=false;
   sheet.classList.add('show');
+  if(typeof shareSheetMaxBlock==='function') shareSheetMaxBlock(sheet, o); // №18 «Через MAX»
 }
 function closeShareSheet(){
   const sheet=$('share-sheet');
@@ -152,7 +157,7 @@ function carrierBrandHtml(label, space){
     <div class="entry-carrier-brand">${avatar}
       <div>
         <p class="entry-aside-carrier">${esc(name)}</p>
-        <p class="entry-aside-lead" style="margin:0">Ваш перевозчик</p>
+        <p class="entry-aside-lead" style="margin:0">${esc(typeof portalRoleLabelForSpace==='function'?portalRoleLabelForSpace(sp):'Ваш логистический партнёр')}</p>
         ${inn}
       </div>
     </div>

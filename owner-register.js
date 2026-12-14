@@ -1,4 +1,4 @@
-/* owner-register.html — самостоятельная регистрация собственника-водителя */
+/* owner-register.html — самостоятельная регистрация собственника-водителя (без данных машины) */
 (function () {
   var API_BASE = '';
   try {
@@ -41,10 +41,9 @@
       pin: (qs('owner-reg-pin') && qs('owner-reg-pin').value || '').trim(),
       firmName: (qs('owner-reg-firm') && qs('owner-reg-firm').value || '').trim(),
       inn: (qs('owner-reg-inn') && qs('owner-reg-inn').value || '').trim(),
-      plate: (qs('owner-reg-plate') && qs('owner-reg-plate').value || '').trim(),
     };
-    if (!body.name || !body.phone || body.pin.length < 4 || !body.plate) {
-      showStatus('Заполните ФИО, телефон, PIN и госномер', false);
+    if (!body.name || !body.phone || body.pin.length < 4) {
+      showStatus('Заполните ФИО, телефон и PIN (от 4 цифр)', false);
       return;
     }
     var btn = qs('owner-reg-submit');

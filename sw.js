@@ -1,6 +1,6 @@
 /* АРМАДА PWA — HTML network-first + offline fallback; кэш привязан к APP_BUILD (?v= в URL sw.js) */
 /** Ревизия оболочки SW (поднимать при деплое вместе с APP_BUILD). */
-const SW_SHELL_REV = 'v126';
+const SW_SHELL_REV = 'v170';
 const SW_BUILD = (() => {
   try {
     return new URL(self.location.href).searchParams.get('v') || 'dev';
@@ -70,7 +70,17 @@ const SHELL = [
   './brand/armada-mark.svg',
   './brand/armada-wordmark.css',
   './space-modules.js',
+  './doc-forms-1c.js',
+  './company-requisites.js',
+  './staff-permissions.js',
+  './super-new-org.js',
+  './core/cabinet-module-guard.js',
   './owner-driver.js',
+  './logist-register.html',
+  './logist-register.js',
+  './logist-register.css',
+  './redesign-light.css',
+  './themes.js',
   './admin-entitlements.js',
 ];
 

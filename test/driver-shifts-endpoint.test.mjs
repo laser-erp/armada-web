@@ -66,7 +66,7 @@ await okAsync('pushServerState driver → PATCH /shifts, no PATCH /state', async
     return jsonResponse(404, { error: 'not_found' });
   });
 
-  sb.localStorage.setItem('armada_api_token_v1', fakeDriverJwt());
+  sb.setArmadaApiRoleToken(fakeDriverJwt()); // штатно: перенос старого ключа — один раз при загрузке (02.11)
   sb.DRIVER = 'Иванов Иван';
   sb.state.dataEpoch = 5;
   sb.state.shift = {
@@ -108,7 +108,7 @@ await okAsync('persistDriverShiftImmediate → PATCH /shifts с rev', async () =
     return jsonResponse(404, {});
   });
 
-  sb.localStorage.setItem('armada_api_token_v1', fakeDriverJwt());
+  sb.setArmadaApiRoleToken(fakeDriverJwt()); // штатно: перенос старого ключа — один раз при загрузке (02.11)
   sb.DRIVER = 'Иванов';
   sb.state.shift = {
     id: 'sh-rev',

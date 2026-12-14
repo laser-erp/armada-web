@@ -1,0 +1,43 @@
+/* Саморегистрация логиста / ТК — светлый стиль (redesign-light + themes) */
+.logist-reg-inn-row button{min-height:44px}
+.logist-reg-submit{min-height:44px}
+html[data-armada-theme] body.logist-register-page{
+  margin:0;min-height:100vh;background:var(--rl-sheet,#F3F3F1);color:var(--rl-ink,#17181B);
+  font-family:Onest,system-ui,sans-serif;
+}
+.logist-reg-shell{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.logist-reg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.logist-reg-top a{color:var(--accent,#E01F26);font-weight:700;text-decoration:none;font-size:.9rem}
+.logist-reg-card{
+  background:#fff;border:1px solid var(--rl-line,#E2E2DE);border-radius:14px;padding:20px 18px;
+  box-shadow:0 1px 0 rgba(0,0,0,.04);
+}
+.logist-reg-card h1{margin:0 0 8px;font-size:1.35rem;font-weight:800;line-height:1.2}
+.logist-reg-lead{margin:0 0 16px;color:var(--rl-muted,#5F6168);font-size:.92rem;line-height:1.45}
+.logist-reg-form label{display:block;margin:0 0 12px;font-size:.82rem;font-weight:600;color:var(--rl-muted)}
+.logist-reg-form input{
+  display:block;width:100%;margin-top:4px;padding:12px 14px;border-radius:10px;border:1px solid var(--rl-field-border,#C9C9C4);
+  font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;
+}
+.logist-reg-inn-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.logist-reg-inn-row input{flex:1;min-width:140px}
+.logist-reg-inn-row button{
+  flex:0 0 auto;padding:10px 14px;border-radius:10px;border:1px solid var(--rl-line);background:#fff;
+  font-weight:600;cursor:pointer;font-size:.88rem;
+}
+.logist-reg-captcha{
+  padding:12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,#fff);
+  border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
+}
+.logist-reg-status{font-size:.88rem;margin:8px 0 0;min-height:1.2em}
+.logist-reg-status.is-ok{color:#0f766e}
+.logist-reg-status.is-err{color:#b91c1c}
+.logist-reg-submit{
+  width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:var(--accent,#E01F26);
+  color:#fff;font-size:1rem;font-weight:700;cursor:pointer;
+}
+.logist-reg-submit:disabled{opacity:.55;cursor:not-allowed}
+.logist-reg-legal{font-size:.78rem;color:var(--rl-muted);margin:12px 0 0;line-height:1.4}
+.logist-reg-legal a{color:var(--accent)}
+.logist-reg-success p{margin:0 0 12px}
+.req{color:var(--accent)}

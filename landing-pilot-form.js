@@ -1,6 +1,6 @@
-/* landing.html — заявка «Пилотный проект» → appendCustomerPortalLead (kind pilot, pilotProject) */
+/* landing.html / kp*.html — заявка «Пилотный проект» → POST /public/leads */
 (function () {
-  var BUILD = '2026-10-17-landing-pilot';
+  var BUILD = '2026-10-22-public-leads';
 
   function qs(id) {
     return document.getElementById(id);
@@ -20,9 +20,9 @@
     });
   }
 
-  function ensureStore() {
-    if (typeof appendCustomerPortalLead === 'function') return Promise.resolve();
-    return loadScript('/store.js?v=' + encodeURIComponent(BUILD));
+  function ensureLeadApi() {
+    if (typeof submitPublicCustomerLead === 'function') return Promise.resolve();
+    return loadScript('/public-lead-api.js?v=' + encodeURIComponent(BUILD));
   }
 
   function showStatus(text, ok) {
@@ -43,7 +43,7 @@
       company: (qs('landing-pilot-company') && qs('landing-pilot-company').value) || '',
       fleetSize: (qs('landing-pilot-fleet') && qs('landing-pilot-fleet').value) || '',
       workNeeds: (qs('landing-pilot-needs') && qs('landing-pilot-needs').value) || '',
-      source: 'landing.html#pilot',
+      source: (location.pathname || 'landing.html') + '#pilot',
     };
   }
 
@@ -69,14 +69,13 @@
     if (btn) btn.disabled = true;
     showStatus('Отправляем заявку…', null);
     try {
-      await ensureStore();
-      if (typeof formatPhone === 'function') data.phone = formatPhone(data.phone);
+      await ensureLeadApi();
       data.contactName = String(data.contactName).trim();
       data.company = String(data.company).trim();
       data.fleetSize = String(data.fleetSize).trim();
       data.workNeeds = String(data.workNeeds).trim();
-      if (typeof appendCustomerPortalLead !== 'function') throw new Error('sync');
-      var res = await appendCustomerPortalLead(data);
+      if (typeof submitPublicCustomerLead !== 'function') throw new Error('api');
+      var res = await submitPublicCustomerLead(data);
       if (!res || !res.ok) throw new Error((res && res.error) || 'Не удалось сохранить');
       var form = qs('landing-pilot-form');
       if (form) form.reset();

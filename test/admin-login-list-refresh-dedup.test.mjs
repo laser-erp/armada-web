@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -5,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const storeSrc = readFileSync(path.join(root, 'store.js'), 'utf8');
+const storeSrc = srcWithModules('store.js'); // фаза 7.4: функции — в core/store
 const bootSrc = readFileSync(path.join(root, 'boot-loader.js'), 'utf8');
 
 assert.match(storeSrc, /refreshAdminListForLoginInflight/, 'dedup inflight promise in store.js');
-assert.match(storeSrc, /REFRESH_ADMIN_LOGIN_LIST_TIMEOUT_MS\s*=\s*10000/, 'login list timeout 10s');
+assert.match(storeSrc, /ensureArmadaApiToken\s*\(\s*\{\s*pin:\s*'sync'/, 'login screen warms sync token only');
 assert.match(
   storeSrc,
   /refreshAdminListForLogin[\s\S]*?return true;/,

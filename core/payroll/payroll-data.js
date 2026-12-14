@@ -1,0 +1,41 @@
+/* ЗП водителя: данные из state для payroll-calc.js (Евгений 18.11). Смены и заявки водителя — по id, иначе по ФИО
+ * (как в остальной программе: samePersonName). Сумма для % — как прежде (payrollRate: ставка «наличные» без хранения),
+ * либо «без НДС» / «с НДС» по выбору руководителя. Выплаты — в записи водителя d.payPayments (сохраняется вместе с водителем). */
+function payrollSamePerson(a,b){
+  if(typeof samePersonName==='function') return samePersonName(a,b);
+  return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+}
+function payrollIsDriversItem(x, d){
+  if(!x||!d) return false;
+  if(x.driverId&&d.id) return String(x.driverId)===String(d.id);
+  return !!(x.driverName&&d.name&&payrollSamePerson(x.driverName,d.name));
+}
+function payrollOrderBase(o, base){
+  if(base==='withVat') return Number(o.rateWithVat)||0;
+  if(base==='withoutVat') return Number(o.rateWithoutVat)||0;
+  if(typeof payrollRate==='function'){ const v=payrollRate(o); return v==null?0:Number(v)||0; }
+  return Number(o.rateCash)||0;
+}
+/** Итог по одному водителю за период (key «2026-11-2»; пусто — текущий). */
+function payrollForDriver(driver, periodKey){
+  const p=periodKey?payrollPeriodByKey(periodKey):payrollPeriodOf(new Date());
+  const d=driver||{};
+  const sameCo=(x)=>!d.companyId||!x.ownCompanyId||x.ownCompanyId===d.companyId;
+  return payrollCompute({
+    driver:d,
+    shifts:(state.shifts||[]).filter(s=>payrollIsDriversItem(s,d)&&sameCo(s)),
+    orders:(state.orders||[]).filter(o=>payrollIsDriversItem(o,d)&&sameCo(o)),
+    payments:(Array.isArray(d.payPayments)?d.payPayments:[]).concat((state.driverPayments||[]).filter(x=>x&&String(x.driverId)===String(d.id))),
+    period:p,
+    orderBase:payrollOrderBase,
+    orderBonus:(o)=>Number(o.salaryBonus)||0,
+  });
+}
+/** Итоги по всем водителям кабинета (своего парка) за период + общие суммы. */
+function payrollForSpace(spaceId, periodKey){
+  const drivers=(state.drivers||[]).filter(d=>d&&!d.deletedAt&&(!spaceId||!d.spaceId||d.spaceId===spaceId));
+  const rows=drivers.map(d=>({ driver:d, r:payrollForDriver(d,periodKey) }));
+  const sum=(k)=>Math.round(rows.reduce((a,x)=>a+(x.r[k]||0),0)*100)/100;
+  return { period:rows[0]?rows[0].r.period:(periodKey?payrollPeriodByKey(periodKey):payrollPeriodOf(new Date())),
+    rows, accrued:sum('accrued'), paid:sum('paid'), due:sum('due') };
+}

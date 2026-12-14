@@ -34,12 +34,17 @@ function setDriverSession(sb) {
   );
   sb.globalThis.DRIVER = DRIVER_NAME;
   sb.globalThis.DRIVER_COMPANY_ID = COMPANY_ID;
+  sb.localStorage.setItem(
+    'armada_driver_session_v1',
+    JSON.stringify({ name: DRIVER_NAME, id: 'drv-stg', companyId: COMPANY_ID }),
+  );
 }
 
 async function runEtoThroughLights(sb, pushLog) {
   sb.state.shift = {
     id: 'sh-eto-quota',
     startedAt: new Date().toISOString(),
+    driverId: 'drv-stg',
     driverName: DRIVER_NAME,
     ownCompanyId: COMPANY_ID,
     spaceId: SPACE_ID,
@@ -134,7 +139,7 @@ test('ЕТО до фар: POST /shifts вызывается даже при Quot
   sb.pushServerStateQueued = () => pushServerStateDirect();
   seedStagingHeavyState(sb.state, DRIVER_NAME, COMPANY_ID, SPACE_ID);
   for (const s of sb.state.shifts || []) {
-    if (s && !s.endedAt && sb.samePersonName(s.driverName, DRIVER_NAME)) {
+    if (s && !s.endedAt && s.driverId === 'drv-stg') {
       s.endedAt = s.startedAt || new Date().toISOString();
     }
   }

@@ -1,0 +1,84 @@
+/* Редактор компании в «Справочниках» (catalogCompanyEditorOpen из catalog-company-editor.js): кнопки и поля. Разделение 7.4, пачка 28 — код перенесён без изменений, локальные переменные переданы параметрами (contacts/vehicles/drivers — в общем объекте ed). */
+function catalogCompanyEditorWire(c,box,f,ed,p){
+    const {isOwn,isCust,isCarr}=f;
+    const {paintContacts,paintOwnDrivers,paintOwnVehicles,paintVehicles,paintDrivers}=p;
+    paintContacts(); paintOwnDrivers(); paintOwnVehicles(); paintVehicles(); paintDrivers();
+    if((isOwn||isCarr)&&typeof window!=='undefined'&&window.armadaFleetRatesUi&&window.armadaFleetRatesUi.wireCompanyRatesByType){
+      window.armadaFleetRatesUi.wireCompanyRatesByType(c, box);
+    }
+    if((isOwn||isCarr)&&typeof window!=='undefined'&&window.armadaFleetRatesUi&&window.armadaFleetRatesUi.wireCompanyPolicies){
+      window.armadaFleetRatesUi.wireCompanyPolicies(c, box);
+    }
+    if(isCust&&typeof wireFrameworkContractPanel==='function') wireFrameworkContractPanel(c, box);
+    const syncRoleVisibility=()=>{
+      $('co-customer-fields').style.display=$('co-role-c').checked?'block':'none';
+      $('co-carrier-fields').style.display=$('co-role-r').checked?'block':'none';
+      const ownBox=$('co-own-fleet');
+      const ownKind=$('co-own-kind');
+      const on=!!($('co-role-o')&&$('co-role-o').checked);
+      if(ownBox) ownBox.style.display=on?'block':'none';
+      if(ownKind) ownKind.style.display=on?'block':'none';
+    };
+    $('co-role-c').onchange=syncRoleVisibility;
+    $('co-role-r').onchange=syncRoleVisibility;
+    $('co-role-o')&&($('co-role-o').onchange=syncRoleVisibility);
+    $('co-add-contact').onclick=()=>{ ed.contacts.push({id:uuid(),name:'',title:'',phones:[],isPrimary:!ed.contacts.length}); paintContacts(); };
+    $('co-add-veh').onclick=()=>{ ed.vehicles.push({id:uuid(),plate:'',makeModel:'',bodyTypeId:null,payloadTons:null,hasTrailer:false,trailerPlate:'',bodyLengthM:null,bodyWidthM:null,bodyHeightM:null,loadingFloorHeightM:null}); paintVehicles(); };
+    $('co-add-drv').onclick=()=>{ ed.drivers.push({id:uuid(),name:'',phone:'',vehicleId:null}); paintDrivers(); };
+    $('co-cancel').onclick=()=>{
+      catalogActiveCompanyId=null;
+      setCatalogEditorOpen(false);
+      box.classList.remove('show');
+      box.innerHTML='';
+      openCatalogs();
+    };
+    $('co-inn-lookup')&&($('co-inn-lookup').onclick=async()=>{
+      const st=$('co-inn-status');
+      const inn=(($('co-inn')||{}).value||'').trim();
+      if(st) st.textContent='Загрузка…';
+      try{
+        const existing=findCompanyByInn(inn);
+        if(existing && existing.id!==c.id){
+          if(st) st.textContent='ИНН уже в справочнике: '+existing.name;
+          return;
+        }
+        const party=await lookupPartyByInn(inn);
+        if($('co-name')) $('co-name').value=party.name||($('co-name').value||'');
+        if($('co-inn')) $('co-inn').value=party.inn||inn;
+        if($('co-ogrn')) $('co-ogrn').value=party.ogrn||'';
+        if($('co-kpp')) $('co-kpp').value=party.kpp||'';
+        if($('co-address')) $('co-address').value=party.address||'';
+        if(st) st.textContent='Реквизиты загружены';
+      }catch(err){
+        if(st) st.textContent=String(err.message||err);
+      }
+    });
+    const portalInviteBtn=$('co-portal-invite');
+    if(portalInviteBtn) portalInviteBtn.onclick=async()=>{
+      if(!c.id){ alert('Сначала сохраните карточку заказчика'); return; }
+      if(typeof armadaApiCreateCustomerPortalInvite!=='function'){
+        alert('Приглашения доступны при работе через сервер (API).');
+        return;
+      }
+      portalInviteBtn.disabled=true;
+      const res=await armadaApiCreateCustomerPortalInvite(c.id);
+      portalInviteBtn.disabled=false;
+      if(!res.ok){ alert(res.message||'Не удалось создать ссылку'); return; }
+      const exp=res.expiresAt?new Date(res.expiresAt).toLocaleDateString('ru-RU'):'7 дней';
+      const lastEl=$('co-portal-invite-last');
+      if(lastEl && res.url){
+        lastEl.hidden=false;
+        lastEl.innerHTML=`Последняя ссылка (до ${esc(exp)}): <a href="${esc(res.url)}" target="_blank" rel="noopener">${esc(res.url)}</a>`;
+      }
+      if(/\/z\/invite\//i.test(String(res.url||''))){
+        try{ c.lastPortalInviteUrl=res.url; }catch(_){}
+      }
+      openShareSheet({
+        kind:'customerPortalInvite',
+        url:res.url,
+        title:'Регистрация заказчика',
+        carrier:c.name||'Заказчик',
+        expires:exp
+      });
+    };
+}

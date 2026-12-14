@@ -1,3 +1,4 @@
+import { loadStoreParts } from './app-core-parts.mjs';
 /**
  * Узкий localStorage-кэш: space водителя из сессии (DRIVER + company / JWT).
  */
@@ -6,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { patchStoreSrcForNodeTests, runSyncModulesInSandbox } from './armada-test-fetch.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,10 +50,12 @@ function loadSandbox() {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  let storeSrc = readFileSync(path.join(WP, 'store.js'), 'utf8');
-  storeSrc = storeSrc.replace('const state={', 'var state = globalThis.__armadaState = {');
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'space-modules.js'), 'utf8'), sandbox, {
+  loadStoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/store до store.js
+  vm.runInNewContext(patchStoreSrcForNodeTests(movedFullSource('store.js')), sandbox, {
+    filename: 'store.js',
+  });
+  runSyncModulesInSandbox(sandbox);
+  vm.runInNewContext(movedFullSource('space-modules.js'), sandbox, {
     filename: 'space-modules.js',
   });
   sandbox.state = sandbox.__armadaState;

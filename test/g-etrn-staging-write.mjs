@@ -838,7 +838,7 @@ async function logistAssignOrder(page, mark, orderId = '') {
         return { ok: false, err: 'no_fleet', drivers: drivers.length, vehicles: vehicles.length };
       }
       if (typeof applyOwnFleetAssignment !== 'function') return { ok: false, err: 'no_apply' };
-      const res = applyOwnFleetAssignment(o, driver, plate, firmId, {
+      const res = await applyOwnFleetAssignment(o, driver, plate, firmId, {
         skipDocsConfirm: true,
         allowMismatch: true,
       });

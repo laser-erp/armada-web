@@ -1,0 +1,134 @@
+/* Функции из customer-invoice.js (adminOrderInvoiceBlockHtml, wireAdminOrderInvoice, mergeLocalInvoices, customerInvoiceDocBody …) — перенесено без изменений, фаза 7.4. Грузится ДО customer-invoice.js. */
+function adminOrderInvoiceBlockHtml(o){
+  if(!o) return '';
+  const inv=findInvoiceByOrderId(o.id);
+  const sup=findSupplementInvoiceByOrderId(o.id);
+  const canIssue=orderReadyForCustomerInvoice(o);
+  if(!inv&&!sup&&!canIssue) return '';
+  const ready=inv&&typeof invoiceReadyForCustomer==='function'&&invoiceReadyForCustomer(o, inv);
+  let actions='';
+  if(inv&&ready){
+    actions=`<button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">Открыть счёт</button>`;
+  }else if(inv){
+    actions=`<span class="hint">Счёт № ${esc(inv.number)} · QR после согласования цены</span>
+      <button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">Просмотр</button>`;
+  }else if(canIssue){
+    actions=`<button type="button" class="primary admin-invoice-issue" data-order-id="${esc(o.id)}">Выставить счёт</button>`;
+  }
+  if(sup){
+    actions+=` <button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(sup.id)}">Доплата · ${esc(fmt(sup.amount))} ₽</button>`;
+  }else if(typeof looksClosedOrder==='function'&&looksClosedOrder(o)&&inv){
+    actions+=` <span class="hint">Доплата появится, если факт рейса больше суммы счёта</span>`;
+  }
+  return `<section class="form-section admin-order-invoice">
+    <h2 class="form-section-title">Счёт заказчику</h2>
+    <p class="form-section-hint">После назначения водителя и договор‑заявки, до выезда. После закрытия — доплата по факту, если сумма выше.</p>
+    <div class="doc-actions">${actions}</div>
+  </section>`;
+}
+function wireAdminOrderInvoice(orderId){
+  document.querySelectorAll('#detail-form .admin-invoice-issue').forEach(btn=>{
+    btn.onclick=()=>{
+      const inv=ensureCustomerInvoiceForOrder(orderId);
+      if(!inv){
+        alert('Нельзя выставить счёт: нужны перевозчик, водитель, ТС, договор‑заявка и рейс ещё не начат.');
+        return;
+      }
+      if(typeof openDetail==='function') openDetail(orderId);
+      else if(typeof openCustomerInvoice==='function') openCustomerInvoice(inv.id, orderId);
+    };
+  });
+  document.querySelectorAll('#detail-form .admin-invoice-open').forEach(btn=>{
+    btn.onclick=()=>{
+      const iid=btn.getAttribute('data-invoice-id');
+      if(typeof openCustomerInvoice==='function') openCustomerInvoice(iid, orderId);
+    };
+  });
+}
+function mergeLocalInvoices(localInvoices){
+  if(!Array.isArray(localInvoices)||!localInvoices.length) return false;
+  let changed=false;
+  const root=ensureInvoicesRoot();
+  const byId=new Map(root.map(x=>[x.id,x]));
+  const byOrder=new Map();
+  root.filter(x=>x&&x.orderId).forEach(x=>{
+    if(isSupplementCustomerInvoice(x)) return;
+    if(!byOrder.has(x.orderId)) byOrder.set(x.orderId,x);
+  });
+  localInvoices.forEach(li=>{
+    if(!li||!li.id) return;
+    const cur=byId.get(li.id)||(li.orderId&&!isSupplementCustomerInvoice(li)?byOrder.get(li.orderId):null);
+    if(!cur){
+      root.push(li);
+      byId.set(li.id, li);
+      if(li.orderId&&!isSupplementCustomerInvoice(li)&&!byOrder.has(li.orderId)) byOrder.set(li.orderId, li);
+      changed=true;
+      return;
+    }
+    if(!cur.amount&&li.amount){ cur.amount=li.amount; changed=true; }
+    if(!cur.route&&li.route){ cur.route=li.route; changed=true; }
+  });
+  return changed;
+}
+function customerInvoiceDocBody(invoice){
+  const order=(state.orders||[]).find(o=>o.id===invoice.orderId)||{};
+  const carrier=findCompanyById(invoice.carrierId||order.ownCompanyId)||null;
+  const customer=findCompanyById(invoice.customerId||order.customerId)||null;
+  const bank=companyBankDetails(carrier);
+  const amount=invoice.amount||invoiceAmountForOrder(order);
+  const amtLine=amount>0?`${fmt(amount)} ₽`:(invoice.pricePending?'уточняется перевозчиком':'—');
+  const bankLines=[
+    bank.bankName?`Банк: ${esc(bank.bankName)}`:null,
+    bank.bankBik?`БИК: ${esc(bank.bankBik)}`:null,
+    bank.bankAccount?`Р/с: ${esc(bank.bankAccount)}`:null,
+    bank.bankCorrAccount?`К/с: ${esc(bank.bankCorrAccount)}`:null
+  ].filter(Boolean).join('<br>');
+  return `
+    <div class="doc-head">
+      <div class="brand">АРМАДА</div>
+      <h1>Счёт на оплату №${esc(invoice.number)}</h1>
+      <div class="muted">от ${esc(typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(invoice.createdAt):invoice.createdAt)}</div>
+    </div>
+    <table><thead><tr><th>Поле</th><th>Значение</th></tr></thead><tbody>
+      <tr><td>Получатель</td><td>${esc(invoice.carrierName||carrier&&carrier.name||'—')}${carrier&&carrier.inn?`<br>ИНН ${esc(carrier.inn)}`:''}</td></tr>
+      <tr><td>Плательщик</td><td>${esc(invoice.customerName||customer&&customer.name||'—')}${customer&&customer.inn?`<br>ИНН ${esc(customer.inn)}`:''}</td></tr>
+      <tr><td>Основание</td><td>Заявка №${esc(invoice.orderSeq||invoice.number)} · ${esc(invoice.route||routeText(order))}</td></tr>
+    </tbody></table>
+    <p><strong>К оплате: ${amtLine}</strong></p>
+    <p>${esc(invoiceVatText(carrier||{}, amount))}</p>
+    ${bankLines?`<p>${bankLines}</p>`:''}`;
+}
+function openCustomerInvoiceHtmlTab(html, title){
+  const w=window.open('', '_blank');
+  if(!w){
+    alert('Разрешите всплывающие окна в браузере, чтобы открыть счёт.');
+    return false;
+  }
+  try{
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }catch(err){
+    console.warn('openCustomerInvoice', err);
+    try{ w.close(); }catch(_){}
+    alert('Не удалось открыть счёт во вкладке');
+    return false;
+  }
+  try{ if(title) w.document.title=title; }catch(_){}
+  return true;
+}
+function openCustomerInvoice(invoiceId, orderId){
+  let inv=invoiceId?findInvoiceById(invoiceId):null;
+  if(!inv&&orderId) inv=findInvoiceByOrderId(orderId);
+  if(!inv){ alert('Счёт не найден — обновите страницу или нажмите «Обновить» в шапке портала'); return; }
+  if(!invoiceId) invoiceId=inv.id;
+  const order=(state.orders||[]).find(o=>o.id===inv.orderId)||{};
+  if(typeof invoiceReadyForCustomer==='function'&&!invoiceReadyForCustomer(order, inv)){
+    alert('QR для оплаты появится после согласования цены.');
+    return;
+  }
+  const html=customerInvoiceHtml(inv);
+  if(!html){ alert('Не удалось сформировать счёт'); return; }
+  const title=`Счёт №${inv.number||invoiceId}`;
+  if(!openCustomerInvoiceHtmlTab(html, title)) downloadCustomerInvoice(invoiceId);
+}

@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 /**
  * Портал /z: «Повторить» — какие поля копируются, дата пустая, новый номер при отправке.
  * node --test web-preview/test/customer-repeat-order.test.mjs
@@ -8,11 +9,12 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readCustomerCabinetSource } from './customer-boot-harness.mjs';
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadAppSlice() {
-  const src = readFileSync(path.join(WP, 'app.js'), 'utf8');
+  const src = srcWithModules('app.js') /* фаза 7.4: функции — в core/app */;
   const start = src.indexOf('function orderAddressByKind');
   const end = src.indexOf('function looksClosedOrder', start);
   assert.ok(start >= 0 && end > start, 'orderRepeat slice');
@@ -61,15 +63,15 @@ test('orderRepeatSourceFields — копирует груз, маршрут, к�
 });
 
 test('customerApplyRepeatSourceToForm — дата и цена пустые', () => {
-  const customerSrc = readFileSync(path.join(WP, 'customer.js'), 'utf8');
+  const customerSrc = readCustomerCabinetSource();
   assert.match(customerSrc, /function customerClearRepeatPricingFields/);
   assert.match(customerSrc, /cust-vehicle-date/);
   assert.match(customerSrc, /orderRepeatSourceFields/);
   assert.match(customerSrc, /function customerRepeatOrderById/);
 });
 
-test('submit создаёт новый sequentialNumber (контракт в customer.js)', () => {
-  const customerSrc = readFileSync(path.join(WP, 'customer.js'), 'utf8');
-  assert.match(customerSrc, /nextSequentialNumber\(\)/);
-  assert.match(customerSrc, /persistCustomerPortalOrderImmediate/);
+test('submit: номер заявки с сервера (контракт портала)', () => {
+  const customerSrc = readCustomerCabinetSource();
+  assert.match(customerSrc, /portalPostCustomerOrder/);
+  assert.match(customerSrc, /pushResult\.orderNumber/);
 });

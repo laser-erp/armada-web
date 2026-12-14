@@ -5,20 +5,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { movedFullSource } from './app-core-parts.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadFleetRates(sandbox) {
-  vm.runInNewContext(readFileSync(path.join(root, 'fleet-rates.js'), 'utf8'), sandbox, {
+  vm.runInNewContext(movedFullSource('fleet-rates.js'), sandbox, {
     filename: 'fleet-rates.js',
   });
 }
 
 function loadTimeline(sandbox) {
-  vm.runInNewContext(readFileSync(path.join(root, 'admin-day-timeline.js'), 'utf8'), sandbox, {
-    filename: 'admin-day-timeline.js',
-  });
+  const tl = 'cabinets/tk/roles/logist/blocks/eto-board/logist-day-timeline.js';
+  vm.runInNewContext(movedFullSource(tl), sandbox, { filename: tl }); // фаза 7.4: части + остаток
 }
 
 const stubs = `
@@ -51,6 +51,9 @@ function orderHasDriverVehicleAssigned(o){ return o && o._assigned; }
 function vehicleBusyAt(){ return false; }
 function fleetVehiclesMatchingOrder(v){ return v; }
 function adminFleetCompanyId(){ return 'co-arm'; }
+function orderNeverStartedTrip(o){ return !!(o && o.startOdometer==null && o.departOdometer==null); }
+function orderHasDriverVehicleAssigned(o){ return o && o._assigned; }
+function looksClosedOrder(o){ return !!(o && o.closedAt); }
 `;
 
 const sandbox = { state: { orders: [] }, console };
@@ -169,9 +172,9 @@ const inbox906 = {
   reqBodyType: 'board',
 };
 const hint906 = sandbox.adminDayTimelineFitsHint(inbox906);
-assert.match(hint906, /свободных машин к 10:00 нет/);
+assert.match(hint906, /свободных машин к 13:00 нет/);
 assert.match(hint906, /ближайшая:\s*Петров П\.П\./);
-assert.match(hint906, /с 15:00/);
+assert.match(hint906, /с 18:00/);
 
 // ——— строка «Партнёры с биржи» ———
 sandbox.state.orders = [
@@ -185,5 +188,64 @@ const boardHtml = sandbox.renderAdminDayTimelineBoard();
 assert.match(boardHtml, /day-tl-row--partner/);
 assert.match(boardHtml, /Партнёры с биржи/);
 assert.match(boardHtml, /day-tl-bar/);
+
+// ——— перетаскивание: можно / нельзя ———
+assert.equal(sandbox.adminDayTimelineOrderDraggable({ id: 'd1', vehicleAt: t08, startOdometer: 1 }), false);
+assert.equal(sandbox.adminDayTimelineOrderDraggable({ id: 'd2', vehicleAt: t08 }), true);
+assert.equal(sandbox.adminDayTimelineOrderDraggable({ id: 'd3', vehicleAt: t08, partnerSpaceId: 'x' }), false);
+
+const t08ms = Date.parse(t08);
+const snapMs = sandbox.adminDayTimelineSnapMs(t08ms + 7 * 60000, ymd);
+assert.equal((snapMs - t08ms) % (sandbox.DAY_TL_SNAP_MINUTES * 60000), 0);
+
+const vehDrag = { id: 'v1', plate: 'А111АА77' };
+sandbox.state.orders = [
+  { id: 'o1', vehiclePlate: 'А111АА77', vehicleAt: t08 },
+  { id: 'o2', vehiclePlate: 'А111АА77', vehicleAt: t09 },
+];
+const moveOrder = { id: 'o2', vehiclePlate: 'А111АА77', vehicleAt: t09 };
+const overlapMin = sandbox.adminDayTimelineMoveOverlapMinutes(vehDrag, moveOrder, sandbox.state.orders, Date.parse(t08));
+assert.ok(overlapMin > 0);
+
+sandbox.state.orders = [{ id: 'dr1', vehiclePlate: 'А111АА77', vehicleAt: t08, ownCompanyId: 'co-arm' }];
+sandbox.fleetVehiclesForCompany = function () {
+  return [veh];
+};
+assert.match(sandbox.renderAdminDayTimelineBoard(), /day-tl-bar--draggable/);
+
+assert.equal(
+  sandbox.adminDayTimelineOrderHeadLabel({ sequentialNumber: 42 }),
+  '№ 42 · Москва — Тула',
+);
+assert.equal(
+  sandbox.adminDayTimelineOrderHeadLabel({ id: 'no-seq', vehicleAt: t08 }),
+  'Заказ Москва — Тула',
+);
+assert.doesNotMatch(
+  sandbox.renderAdminDayTimelineBoard(),
+  /day-tl-bar-num">№—/,
+);
+
+// ——— окно дня и «сегодня» — Europe/Moscow (+03:00) ———
+const win = sandbox.adminDayTimelineDayWindowMs('2026-10-16');
+assert.equal(win.start, Date.parse('2026-10-16T06:00:00+03:00'));
+assert.equal(win.end, Date.parse('2026-10-16T22:00:00+03:00'));
+
+sandbox.state.orders = [
+  {
+    id: 'canc1',
+    vehiclePlate: 'А111АА77',
+    vehicleAt: t10,
+    cancelledAt: t11,
+    cancelReason: 'очистка тестов',
+  },
+];
+sandbox.fleetVehiclesForCompany = function () {
+  return [veh];
+};
+sandbox.state.adminDayTimelineYmd = ymd;
+const withCancel = sandbox.renderAdminDayTimelineBoard();
+assert.match(withCancel, /order-status cancelled/);
+assert.doesNotMatch(withCancel, /свободна весь день/);
 
 console.log('admin-day-timeline.test.mjs: ok');

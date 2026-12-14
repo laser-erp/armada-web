@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { describe, it } from 'node:test';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,7 +36,7 @@ function themeSandbox(host, search) {
 }
 
 function loadThemes(host = 'localhost', search = '') {
-  const code = readFileSync(path.join(root, 'themes.js'), 'utf8');
+  const code = movedFullSource('themes.js');
   const sandbox = themeSandbox(host, search);
   vm.runInNewContext(code, sandbox);
   return sandbox.globalThis;
@@ -74,14 +75,14 @@ describe('armada themes (шаг 2)', () => {
   });
 
   it('?theme= игнорируется вне staging/localhost', () => {
-    const code = readFileSync(path.join(root, 'themes.js'), 'utf8');
+    const code = movedFullSource('themes.js');
     const sandbox = themeSandbox('app.armada.sx', '?theme=night');
     vm.runInNewContext(code, sandbox);
     assert.equal(sandbox.globalThis.armadaParseThemeQuery(), null);
   });
 
   it('armadaResolvePortalCarrierSpace: slug из URL /z/', () => {
-    const code = readFileSync(path.join(root, 'themes.js'), 'utf8');
+    const code = movedFullSource('themes.js');
     const sandbox = themeSandbox('armada-theme.localtest.me', '');
     sandbox.location.pathname = '/z/theme-step3/';
     sandbox.state = {
@@ -124,6 +125,15 @@ describe('armada themes (шаг 2)', () => {
     const preset = g.armadaApplyDefaultAppTheme();
     assert.ok(preset);
     assert.equal(preset.bg, '#FFFFFF');
+  });
+
+  it('armadaThemeEffectiveRadius: квадрат только brutal, road → 11', () => {
+    const g = loadThemes();
+    assert.equal(g.armadaThemeEffectiveRadius('brutal', 0), 0);
+    assert.equal(g.armadaThemeEffectiveRadius('road', 0), 11);
+    assert.equal(g.armadaThemeEffectiveRadius('violet', 16), 16);
+    const night = g.armadaThemePresetForUi(g.armadaThemePresetFromId('night'));
+    assert.ok(night.radius >= 10);
   });
 
   it('16 пресетов студии: id, note, brutal и minimal', () => {

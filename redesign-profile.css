@@ -80,6 +80,27 @@ html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-g
 @media (min-width:640px){
   html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (min-width:1200px){
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-form-shell{
+    max-width:min(1180px,calc(100vw - 260px));
+  }
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .adm-profile-scroll{
+    max-height:calc(100dvh - 72px);overflow-y:auto;padding-bottom:24px;
+  }
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;align-items:start;
+  }
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields label,
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields .hint,
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields .primary,
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields .toast-ok,
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields .err{
+    grid-column:1/-1;
+  }
+  html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
 html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .doc-photo-row{
   display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;border:1px solid var(--prof-line);background:#FAFAF9;
 }
@@ -104,3 +125,66 @@ html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-p
 html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2 .admin-profile-sample{
   position:relative;min-height:88px;margin-top:4px;padding:8px;background:#fff;border-radius:8px;border:1px solid var(--prof-line);
 }
+
+/* «Сотрудники» → «Новый сотрудник» (Евгений 16.11: «уродство»): переключатели способа входа были растянуты на всю ширину, подписи уезжали за край */
+.cab-staff-form-wrap{max-width:640px}
+.cab-staff-login-modes{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px}
+.cab-staff-login-modes label{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;font-size:14px;cursor:pointer}
+.cab-staff-login-modes input[type="radio"]{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;padding:0;border:0;box-shadow:none;background:none}
+.cab-staff-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cab-staff-form-actions button{width:auto;flex:1 1 180px}
+
+/* «Сотрудники» — таблица (макет 16.11): сотрудники и водители вместе */
+.cab-staff-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+.cab-staff-tools input[type="search"]{width:300px;max-width:100%;flex:0 1 300px}
+.cab-staff-chip{width:auto;padding:7px 14px;border-radius:999px;border:1px solid var(--border,#D5D2CB);background:var(--surface,#fff);color:inherit;font-size:14px;cursor:pointer}
+.cab-staff-chip.on{background:#1D2433;border-color:#1D2433;color:#fff}
+.cab-staff-table-wrap{overflow-x:auto;border:1px solid var(--border,#E4E2DD);border-radius:14px;background:var(--surface,#fff)}
+.cab-staff-table{width:100%;border-collapse:collapse;font-size:14px}
+.cab-staff-table th{text-align:left;font-weight:600;padding:10px 14px;color:var(--muted,#555F70);background:rgba(0,0,0,.02)}
+.cab-staff-table td{padding:10px 14px;border-top:1px solid var(--border,#EFEDE8);vertical-align:middle}
+.cab-staff-name{font-weight:500}
+.cab-staff-role{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.cab-staff-login{color:var(--muted,#555F70);white-space:nowrap}
+.cab-staff-act{text-align:right}
+.cab-staff-act button{width:auto;padding:6px 12px;font-size:13px}
+/* «Контрагенты» таблицей (макет 16.11) */
+.cab-cp-name{background:none;border:0;padding:0;width:auto;font:inherit;font-weight:500;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cab-cp-on{color:#2F6B2F;font-weight:500}
+.cab-cp-meta{color:var(--muted,#555F70);white-space:nowrap}
+/* «Тарифы и оплата» кабинета ТК (макет 16.11) */
+.cab-bill-now{display:flex;flex-wrap:wrap;gap:18px 28px;padding:16px 18px;border:1px solid var(--border,#E4E2DD);border-radius:14px;background:var(--surface,#fff);margin-bottom:8px}
+.cab-bill-now .lbl{display:block;font-size:12px;color:var(--muted,#555F70)}
+.cab-bill-now b{font-size:17px}
+.cab-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.cab-plan{border:1px solid var(--border,#E4E2DD);border-radius:14px;padding:14px 16px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:4px}
+.cab-plan.cur{border:2px solid #E01F26}
+.cab-plan-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cab-plan-badge{font-size:12px;font-weight:600;color:#9E1218}
+.cab-plan-price{font-size:20px;font-weight:700}
+.cab-plan-price span{font-size:13px;font-weight:500;color:var(--muted,#555F70)}
+.cab-ledger{border:1px solid var(--border,#E4E2DD);border-radius:14px;background:var(--surface,#fff);padding:4px 14px}
+.cab-ledger-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border,#EFEDE8);font-size:14px}
+.cab-ledger-row:first-child{border-top:0}
+.cab-cp-debt{white-space:nowrap}
+.cab-cp-debt-bad{color:#9E1218;font-weight:600}
+/* Телефон (Евгений 18.11, снимок «Контрагенты»: таблица не помещалась, названия обрезаны): строки таблиц
+   «Сотрудники» и «Контрагенты» — карточками: название и × сверху, поля с подписями ниже. */
+@media (max-width: 640px) {
+  .cab-staff-table-wrap { overflow: visible; border: 0; background: transparent; }
+  .cab-staff-table, .cab-staff-table tbody { display: block; width: 100%; }
+  .cab-staff-table thead { display: none; }
+  .cab-staff-table tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; margin: 0 0 8px;
+    border: 1px solid var(--border, #E4E2DD); border-radius: 12px; background: var(--surface, #fff); }
+  .cab-staff-table td { display: block; padding: 0; border: 0; grid-column: 1; min-width: 0; font-size: 13px; }
+  .cab-staff-table td:first-child { font-size: 15px; font-weight: 600; }
+  .cab-staff-table td:first-child .cab-cp-name { white-space: normal; text-align: left; }
+  .cab-staff-table td.cab-staff-act { grid-column: 2; grid-row: 1; align-self: start; }
+  .cab-staff-table td[data-l]::before { content: attr(data-l) ": "; color: var(--muted, #555F70); }
+  .cab-staff-table td[data-l]:empty, .cab-staff-table td.cab-cp-meta:empty { display: none; }
+  .cab-staff-table td[colspan] { grid-column: 1 / -1; }
+}
+/* «Настройки кабинета» на телефоне (Евгений 18.11): плитки не обрезают текст — высота по содержимому. */
+.cabinet-block-open { height: auto !important; min-height: 0; max-height: none !important; white-space: normal; text-align: left; display: block; overflow: visible; }
+.cabinet-block-open .cabinet-block-meta, .cabinet-block-open .cabinet-block-hint { white-space: normal; overflow-wrap: anywhere; }
+.cabinet-block { flex-shrink: 0; height: auto !important; overflow: visible !important; }

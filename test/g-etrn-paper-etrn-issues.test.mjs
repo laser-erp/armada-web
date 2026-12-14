@@ -9,13 +9,17 @@ import { loadGEtrnSandbox, seedGWorld, G_SPACE, G_CARRIER } from './g-etrn-harne
 const sb = loadGEtrnSandbox();
 seedGWorld(sb);
 
+// Бумага: ГО=ГП (один ИНН), не «ГО=заказчик» (с 13.10 там ЭТрН)
 const order = {
   id: 'ord-paper-etrn',
   spaceId: G_SPACE,
   ownCompanyId: G_CARRIER,
   carrierCompanyId: G_CARRIER,
   sequentialNumber: 99001,
-  shipperSameAsCustomer: true,
+  shipperSameAsCustomer: false,
+  shipperInn: '7034066997',
+  consigneeInn: '7034066997',
+  transportDocMode: 'paper_tn',
   driverName: 'Водитель',
   vehiclePlate: 'А111АА77',
   closedAt: new Date().toISOString(),

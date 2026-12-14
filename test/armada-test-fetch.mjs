@@ -1,9 +1,12 @@
+import { loadStoreParts } from './app-core-parts.mjs';
 /**
  * Локальные web-preview тесты: не ходить на прод/staging, только localhost-моки.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -110,5 +113,51 @@ export function patchStoreSrcForNodeTests(storeSrc) {
 
 export function readPatchedStoreSrc() {
   const wp = path.join(__dir, '..');
-  return patchStoreSrcForNodeTests(readFileSync(path.join(wp, 'store.js'), 'utf8'));
+  return patchStoreSrcForNodeTests(movedFullSource('store.js'));
+}
+
+/** После store.js: persist/push/pull → core/sync (как boot-loader). */
+export function runSyncModulesInSandbox(sandbox) {
+  const wp = path.join(__dir, '..');
+  // 7.1: события ядра — до sync-core (как boot-loader SYNC_CORE)
+  for (const rel of ['core/core-events.js', 'core/sync/sync-core.js', 'core/sync/sync-entity.js']) {
+    const file = path.join(wp, rel);
+    vm.runInNewContext(movedFullSource(rel), sandbox, { filename: path.basename(rel) }); // фаза 7.4: части + остаток
+  }
+}
+
+/** Перед app.js: tenant + order core (как boot-loader). */
+export function runCoreBeforeAppInSandbox(sandbox) {
+  const wp = path.join(__dir, '..');
+  for (const rel of [
+    'core/tenant-guards.js',
+    'core/order/order-model.js',
+    'core/order/order-final-price.js',
+    'core/order/order-guards.js',
+    'core/order/order-portal-api.js',
+  ]) {
+    vm.runInNewContext(movedFullSource(rel), sandbox, { filename: path.basename(rel) }); // фаза 7.4: части + остаток
+  }
+}
+
+/** @deprecated use runCoreBeforeAppInSandbox */
+export function runTenantGuardsInSandbox(sandbox) {
+  runCoreBeforeAppInSandbox(sandbox);
+}
+
+/** store.js + sync + auth-api — порядок как в boot-loader после store. */
+export function runStoreStackInSandbox(sandbox) {
+  loadStoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/store до store.js
+  vm.runInNewContext(readPatchedStoreSrc(), sandbox, { filename: 'store.js' });
+  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
+  runSyncModulesInSandbox(sandbox);
+  runAuthApiModuleInSandbox(sandbox);
+}
+
+/** После store.js: ensureArmadaApiToken и verify-* живут в core/session/auth-api.js */
+export function runAuthApiModuleInSandbox(sandbox) {
+  const wp = path.join(__dir, '..');
+  vm.runInNewContext(movedFullSource('core/session/auth-api.js'), sandbox, {
+    filename: 'auth-api.js',
+  });
 }

@@ -1,3 +1,4 @@
+import { srcWithModules, cutAtFileBoundary } from './src-with-modules.mjs';
 /**
  * QA раздел D — «Рабочее время и планирование» (docs/СПИСОК_СЦЕНАРИЕВ_ТЕСТОВОГО_МИРА.md)
  * Локальные проверки формул из web-preview/app.js (без staging-записи).
@@ -7,16 +8,19 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const appSrc = readFileSync(path.join(root, 'app.js'), 'utf8');
+const appSrc = srcWithModules('app.js') /* фаза 7.4: функции — в core/app */;
+const orderGuardSrc = movedFullSource('core/order/order-guards.js');
 
 function sliceBetween(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
   assert.ok(start >= 0, `marker not found: ${startMarker}`);
   const end = src.indexOf(endMarker, start + startMarker.length);
-  assert.ok(end > start, `end marker not found after ${startMarker}`);
-  return src.slice(start, end);
+  // фаза 7.4: метка конца могла остаться в app.js, а функции — в core/app: тогда до конца файла
+  if (!(end > start)) return cutAtFileBoundary(src.slice(start));
+  return cutAtFileBoundary(src.slice(start, end));
 }
 
 const timeFns = sliceBetween(
@@ -25,8 +29,10 @@ const timeFns = sliceBetween(
   'function orderTimesLines(o)',
 );
 const closedFn = sliceBetween(appSrc, 'function looksClosedOrder(o)', 'function orderCancelled(o)');
-const busyFn = sliceBetween(appSrc, 'function vehicleBusyAt', 'function availableFleetForCustomer');
+const busyFn = sliceBetween(appSrc, 'function vehicleBusyAt', '/* availableFleetForCustomer →'); // фаза 7.3: на месте функции — указатель
 const freeFn = sliceBetween(appSrc, 'function computeFreeAt', 'function applyOrderSchedule');
+// 02.11: настоящие функции брони/линковки из app.js (упрощённая копия не знала флаг линковки км)
+const bookLinkFns = sliceBetween(appSrc, 'function snapshotOrderBookAndLink(o)', '/** Слить две копии одного заказа');
 const linkFns = sliceBetween(
   appSrc,
   'function findOrderAwaitingEmptyAfterLink',
@@ -41,6 +47,8 @@ function isUnassignedPortalOrder(){ return false; }
 function orderKeepsLogist(){ return false; }
 function orderNeverStartedTrip(o){ return !!(o && o.startOdometer==null && o.departOdometer==null); }
 function samePersonName(a,b){ return String(a||'').trim()===String(b||'').trim(); }
+function orderAssignedDriverId(o){ return String(o?.driverId||o?.ownFleetDriverId||'').trim(); }
+function sessionDriverIdForName(){ return 'drv1'; }
 function applyClientTariff(){}
 function bumpDataEpoch(){}
 function upsertOrder(){}
@@ -48,7 +56,9 @@ function orderById(id){ return (state.orders||[]).find(o=>o&&o.id===id)||null; }
 `;
 
 const sandbox = { state: { orders: [] } };
-vm.runInNewContext(stubs + closedFn + timeFns + busyFn + freeFn + linkFns, sandbox);
+// фаза 7.3: linkEmptyAfterFromNextEmptyBefore — в кабинете водителя
+const movedKmFns = readFileSync(path.join(root, 'cabinets/driver-employee/blocks/driver-km-eto-autoclose.js'), 'utf8');
+vm.runInNewContext(stubs + closedFn + timeFns + busyFn + freeFn + linkFns + movedKmFns, sandbox);
 
 const {
   recomputeOrderTimes,
@@ -161,7 +171,11 @@ const freeEst = computeFreeAt('2026-10-11T08:00:00.000Z', { estimateWorkHours: 3
 assert.equal(freeEst, '2026-10-11T12:00:00.000Z', 'мин. 4 ч если estimate меньше');
 
 // D3: после GET /state поля брони не затираются при merge (гонка с POST /admin/orders)
-const mergeFns = sliceBetween(appSrc, 'function shouldBlockPhantomCloseMerge', 'function mergeLocalOrders');
+const mergeFns = sliceBetween(
+  orderGuardSrc,
+  'function shouldBlockPhantomCloseMerge',
+  'function mergeLocalOrders',
+);
 const mergeSandbox = {
   state: { orders: [] },
   structuredClone: (v) => JSON.parse(JSON.stringify(v)),
@@ -177,6 +191,8 @@ function mergeOrderAssignmentFields(){ return false; }
 function mergeOrderEtrn(){ return false; }
 function healPhantomPortalClose(){ return false; }
 function orderAssignmentSnapshot(){ return {}; }
+function orderAssignmentMergeRevision(){ return 0; }
+${bookLinkFns}
 function restoreOrderAssignmentIfLost(){ return false; }
 function healOrderDriverAssignment(){ return false; }
 ${mergeFns}
@@ -255,6 +271,7 @@ sandbox.state.orders = [
     linkEmptyAfterToNext: true,
     vehiclePlate: 'Е555ЕЕ77',
     driverName: 'Иванов',
+    driverId: 'drv1',
   },
 ];
 const next = {
@@ -264,6 +281,7 @@ const next = {
   arrivedAt: '2026-10-11T15:00:00.000Z',
   vehiclePlate: 'Е555ЕЕ77',
   driverName: 'Иванов',
+  driverId: 'drv1',
 };
 const linked = linkEmptyAfterFromNextEmptyBefore(next);
 assert.ok(linked && linked.id === 'prev');

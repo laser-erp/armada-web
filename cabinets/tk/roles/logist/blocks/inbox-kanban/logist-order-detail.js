@@ -1,0 +1,27 @@
+/* АРМАДА logist / inbox-kanban — карточка заказа openDetail (фаза 3, шаг A.4) */
+function openDetail(id){
+  const run=async()=>{
+  state.detailId=id;
+  if(typeof armadaSuperHydrateOrderIfNeeded==='function') await armadaSuperHydrateOrderIfNeeded(id);
+  let o=state.orders.find(x=>x.id===id);
+  if(!o){
+    console.warn('openDetail: заявка не в state после hydrate', id);
+    show('admin');
+    if(typeof renderAdmin==='function') renderAdmin();
+    return;
+  }
+  if(typeof isLogistInboxOrder==='function' && isLogistInboxOrder(o)) markAdminInboxOrdersSeen([o]);
+  if(!canAdminSeeOrder(o)){ alert('Чужой заказ — нет доступа'); show('admin'); renderAdmin(); return; }
+  recomputeOrderTimes(ensureOrderTimeStamps(o));
+  adminHydrateOrderReqsForDisplay(o);
+  const m=metrics(o);
+  const {readPointsFromDom,renderRouteEditor}=logistOrderDetailRouteEditor(o);
+  const ctx=logistOrderDetailFormCtx(o,id,m);
+  $('detail-form').innerHTML=logistOrderDetailFormHtml(o,id,ctx);
+  logistOrderDetailWire2(o,id,renderRouteEditor,logistOrderDetailWire1(o,id,renderRouteEditor));
+  $('detail-save').style.display='';
+  $('detail-save').onclick=logistOrderDetailSaveHandler(id,readPointsFromDom);
+  if(typeof logistOrderDetailApplyClosedLock==='function') logistOrderDetailApplyClosedLock(o,id); // №193
+  };
+  return run();
+}

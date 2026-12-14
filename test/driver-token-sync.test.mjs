@@ -8,12 +8,13 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
 import {
   chainFetchHandlers,
   guardFetch,
   handleDriverShiftFetch,
   jsonResponse,
-  patchStoreSrcForNodeTests,
+  runStoreStackInSandbox,
 } from './armada-test-fetch.mjs';
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,9 +106,7 @@ function loadStoreSandbox(fetchImpl, docQuerySelector) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  const storeSrc = patchStoreSrcForNodeTests(readFileSync(path.join(WP, 'store.js'), 'utf8'));
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
+  runStoreStackInSandbox(sandbox);
   if (!sandbox.state.shifts) sandbox.state.shifts = [];
   return sandbox;
 }
@@ -210,7 +209,7 @@ test('pushServerState: sync — syncReadOnly; driver — не read-only', async 
 });
 
 test('enterAsDriver не вызывает ensureArmadaApiToken(sync) при driver JWT', async () => {
-  const driverJs = readFileSync(path.join(WP, 'driver.js'), 'utf8');
+  const driverJs = readDriverCabinetSource();
   assert.match(
     driverJs,
     /armadaApiPreserveDriverJwtInCabinet/,

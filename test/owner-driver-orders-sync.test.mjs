@@ -43,7 +43,7 @@ await okAsync('owner_driver: POST /admin/orders при persist', async () => {
   });
 
   vm.runInContext(
-    "armadaApiTokenRole = () => 'owner_driver'; armadaApiToken = () => 'tok';",
+    "armadaApiTokenRole = () => 'owner_driver'; armadaApiToken = () => 'tok'; decodeArmadaJwtPayload = () => ({ role: 'owner_driver', spaceId: 'sp-owner' });",
     sb,
   );
   const order = {
@@ -77,7 +77,7 @@ await okAsync('owner_driver: order_already_exists при повторном POST
   });
 
   vm.runInContext(
-    "armadaApiTokenRole = () => 'owner_driver'; armadaApiToken = () => 'tok';",
+    "armadaApiTokenRole = () => 'owner_driver'; armadaApiToken = () => 'tok'; decodeArmadaJwtPayload = () => ({ role: 'owner_driver', spaceId: 'sp-owner' });",
     sb,
   );
   sb.state.orders = [

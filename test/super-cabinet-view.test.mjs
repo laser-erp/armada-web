@@ -10,6 +10,8 @@ function setCurrentAdmin(sb, row) {
 }
 
 const sb = loadOrderSaveSandbox(async () => ({ ok: false, status: 404 }));
+// с 22.10 суперадмин — только со щитом (JWT после повторного PIN); здесь щит включён (имитация)
+vm.runInContext('armadaAdminIsSuperSession = function () { return !!(currentAdmin && currentAdmin.isSuper); };', sb);
 setCurrentAdmin(sb, { id: 'admin-super', name: 'Супер', isSuper: true, spaceId: 'sp-armada' });
 sb.state.spaces = [
   { id: 'sp-armada', name: 'АРМАДА', ownCompanyId: 'co-a' },

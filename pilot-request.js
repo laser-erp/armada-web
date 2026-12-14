@@ -1,6 +1,6 @@
-/* pilot.html — заявка на пилот 30 дней (без mailto) */
+/* pilot.html — заявка на пилот 30 дней → POST /public/leads */
 (function () {
-  var BUILD = '2026-10-17-kp1';
+  var BUILD = '2026-10-22-public-leads';
   var form = null;
   var statusEl = null;
 
@@ -25,9 +25,9 @@
     });
   }
 
-  function ensureStore() {
-    if (typeof appendCustomerPortalLead === 'function') return Promise.resolve();
-    return loadScript('/store.js?v=' + encodeURIComponent(BUILD));
+  function ensureLeadApi() {
+    if (typeof submitPublicCustomerLead === 'function') return Promise.resolve();
+    return loadScript('/public-lead-api.js?v=' + encodeURIComponent(BUILD));
   }
 
   function showStatus(text, ok) {
@@ -110,9 +110,9 @@
     if (btn) btn.disabled = true;
     showStatus('Отправляем заявку…', null);
     try {
-      await ensureStore();
-      if (typeof appendCustomerPortalLead !== 'function') throw new Error('sync');
-      var res = await appendCustomerPortalLead(data);
+      await ensureLeadApi();
+      if (typeof submitPublicCustomerLead !== 'function') throw new Error('api');
+      var res = await submitPublicCustomerLead(data);
       if (!res || !res.ok) throw new Error((res && res.error) || 'Не удалось сохранить');
       if (form) form.hidden = true;
       var okBox = qs('pilot-success');
@@ -129,14 +129,11 @@
   function wire() {
     form = qs('pilot-form');
     statusEl = qs('pilot-status');
-    applyPageMeta(readQuery());
+    var params = readQuery();
+    applyPageMeta(params);
     if (form) form.addEventListener('submit', submitPilot);
     var again = qs('pilot-again');
     if (again) again.addEventListener('click', resetForm);
-    if (location.hash === '#needs') {
-      var needsEl = qs('pilot-needs');
-      if (needsEl) setTimeout(function () { needsEl.focus(); }, 120);
-    }
   }
 
   if (document.readyState === 'loading') {

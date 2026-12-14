@@ -1,3 +1,4 @@
+import { loadAppCoreParts, loadEtrnParts } from './app-core-parts.mjs';
 /**
  * Песочница QA G (ЭТрН T1–T4): store + app + billing + etrn (+ driver для startLeaveLoading).
  */
@@ -5,11 +6,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
 import {
   defaultLocalMockFetch,
   guardFetch,
-  patchStoreSrcForNodeTests,
+  runStoreStackInSandbox,
+  runTenantGuardsInSandbox,
 } from './armada-test-fetch.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WP = path.join(ROOT, 'web-preview');
@@ -123,19 +127,20 @@ export function loadGEtrnSandbox(overrides = {}) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  const appSrc = readFileSync(path.join(WP, 'app.js'), 'utf8');
+  const appSrc = movedFullSource('app.js');
   const bootMarker = '// Сессию на /a/ /v/ /z/ восстанавливает boot()';
   const bootAt = appSrc.indexOf(bootMarker);
   const appNoBoot = bootAt > 0 ? appSrc.slice(0, bootAt).trimEnd() : appSrc;
 
-  const storeSrc = patchStoreSrcForNodeTests(readFileSync(path.join(WP, 'store.js'), 'utf8'));
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
-  vm.runInNewContext(readFileSync(path.join(WP, 'auth.js'), 'utf8'), sandbox, { filename: 'auth.js' });
+  runStoreStackInSandbox(sandbox);
+  vm.runInNewContext(movedFullSource('auth.js'), sandbox, { filename: 'auth.js' });
+  runTenantGuardsInSandbox(sandbox);
+  loadAppCoreParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/app до app.js
   vm.runInNewContext(appNoBoot, sandbox, { filename: 'app.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'billing.js'), 'utf8'), sandbox, { filename: 'billing.js' });
+  vm.runInNewContext(movedFullSource('billing.js'), sandbox, { filename: 'billing.js' });
+  loadEtrnParts((c, f) => vm.runInNewContext(c, sandbox, { filename: f })); // фаза 7.4: core/etrn до etrn.js
   vm.runInNewContext(readFileSync(path.join(WP, 'etrn.js'), 'utf8'), sandbox, { filename: 'etrn.js' });
-  vm.runInNewContext(readFileSync(path.join(WP, 'driver.js'), 'utf8'), sandbox, { filename: 'driver.js' });
+  vm.runInNewContext(readDriverCabinetSource(), sandbox, { filename: 'driver.js' });
 
   sandbox.persist = () => {};
   sandbox.persistAdminPinImmediate = async () => {};
@@ -208,13 +213,16 @@ export function runSandboxEtrnChain(sb, order) {
   order.arrivedAt = new Date().toISOString();
   setPortalCustomer(sb, G_SHIPPER, 'ГО G');
   sb.signEtrnTitul(order.id, 't1', 'ГО G');
+  // №129 (Евгений 27.10): НЭП водителя «принял» → T2 перевозчика; «сдал» → T4 перевозчика → T3 грузополучателя
+  sb.driverConfirmEtrnNep(order.id, 'load');
   sb.signEtrnTitul(order.id, 't2', 'перевозчик');
   const qrOk = sb.orderEtrnQrAllowed(order);
   if (!qrOk) throw new Error('QR должен быть доступен после T2');
   order.loadedDepartAt = new Date().toISOString();
   order.endOdometer = 1050;
-  sb.signEtrnTitul(order.id, 't3', 'грузополучатель');
+  sb.driverConfirmEtrnNep(order.id, 'unload');
   sb.signEtrnTitul(order.id, 't4', 'перевозчик');
+  sb.signEtrnTitul(order.id, 't3', 'грузополучатель');
   order.loadedKm = 40;
   order.emptyKmAfter = 5;
   order.closedAt = new Date().toISOString();

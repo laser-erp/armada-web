@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const admin = readFileSync(path.join(root, 'admin.js'), 'utf8');
+const admin = ['logist-shift-day-groups.js', 'logist-shift-day-groups-b.js'].map((f) => readFileSync(path.join(root, 'cabinets/tk/roles/logist/blocks/inbox-kanban', f), 'utf8')).join('\n'); // пачка 37: две половины // фаза 7.4: перенесено из admin.js
 const start = admin.indexOf('function adminShiftGroupIsUnassigned(g)');
 const end = admin.indexOf('function buildAdminShiftDayGroups(orders)', start);
 assert.ok(start >= 0 && end > start, 'slice admin.js: adminShiftGroupIsUnassigned');

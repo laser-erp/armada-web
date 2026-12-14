@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const adminSrc = readFileSync(path.join(root, 'admin.js'), 'utf8');
+const adminSrc = srcWithModules('admin.js') /* фаза 7.4: функции — в cabinets/ */;
 const start = adminSrc.indexOf('function isTestSpaceForSuperAdmin(sp)');
 const end = adminSrc.indexOf('function renderAdminActivity()', start);
 assert.ok(start >= 0 && end > start, 'slice admin.js: activity helpers');

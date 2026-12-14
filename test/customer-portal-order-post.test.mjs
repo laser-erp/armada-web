@@ -8,6 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { runStoreStackInSandbox } from './armada-test-fetch.mjs';
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SYNC_KEY = 'armada_api_sync_token_v1';
@@ -58,7 +59,8 @@ function loadStoreOnly(fetchImpl) {
     sessionStorage: { _: {}, getItem() { return null; }, setItem() {} },
     document: {
       ...ev,
-      querySelector: () => ({ id: 'customer-portal', classList: { contains: () => true } }),
+      // только портал заказчика; «#admin.show» — нет (иначе приложение считает открытым кабинет логиста, 02.11)
+      querySelector: (sel) => (/admin/.test(String(sel)) ? null : { id: 'customer-portal', classList: { contains: () => true } }),
       getElementById: () => null,
       createElement: () => ({ style: {}, classList: { add() {}, remove() {} } }),
       querySelectorAll: () => [],
@@ -98,10 +100,7 @@ function loadStoreOnly(fetchImpl) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
 
-  let storeSrc = readFileSync(path.join(WP, 'store.js'), 'utf8');
-  storeSrc = storeSrc.replace('const state={', 'var state = globalThis.__armadaState = {');
-  vm.runInNewContext(storeSrc, sandbox, { filename: 'store.js' });
-  sandbox.state = sandbox.__armadaState || sandbox.globalThis.__armadaState;
+  runStoreStackInSandbox(sandbox);
   if (!sandbox.state.shifts) sandbox.state.shifts = [];
   if (!sandbox.state.orders) sandbox.state.orders = [];
   return sandbox;
@@ -203,6 +202,8 @@ async function runCustomerDup409Test(sb, dupBody) {
   Object.assign(sb, { fetch: fetchImpl });
   sb.localStorage.setItem(SYNC_KEY, fakeJwt('sync'));
   const { order } = seedPortalOrderWorld(sb);
+  // с 21.10 заявку заказчика шлёт только токен заказчика (не sync) — как после входа заказчика по PIN
+  sb.setArmadaApiRoleToken(fakeJwt('customer'));
   sb.enqueueCustomerPortalSync(order.id);
 
   const first = await sb.flushCustomerPortalSyncQueue();

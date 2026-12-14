@@ -3,6 +3,7 @@
  * Запуск: node web-preview/test/g-etrn.test.mjs
  */
 import './g-etrn-epd-env-isolate.mjs';
+import { movedFullSource } from './app-core-parts.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ import {
 } from './g-etrn-harness.mjs';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
-const epdSignSrc = readFileSync(path.join(__dir, '..', 'epd-sign.js'), 'utf8');
+const epdSignSrc = movedFullSource('epd-sign.js'); // фаза 7.4: части + остаток
 
 const results = [];
 
@@ -71,15 +72,16 @@ function record(id, status, fact) {
   sb.state.error = '';
   const gate2 = sb.orderEtrnReadyForLeaveLoading(order);
   assert.equal(gate2.ok, false);
-  assert.match(gate2.message, /T2/i);
+  // №129 (Евгений 27.10): после T1 водитель подтверждает «Груз принял» (НЭП); T2 подписывает перевозчик у себя
+  assert.match(gate2.message, /Груз принял/i);
   sb.startLeaveLoading(order.id);
-  assert.match(sb.state.error, /T2/i);
-  sb.signEtrnTitul(order.id, 't2', 'перевозчик');
+  assert.match(sb.state.error, /Груз принял/i);
+  assert.equal(sb.driverConfirmEtrnNep(order.id, 'load'), true);
   sb.state.error = '';
   sb.startLeaveLoading(order.id);
   assert.equal(sb.state.error, '');
   assert.ok(order.loadedDepartAt);
-  record('G3', '✅', 'без T1/T2 startLeaveLoading блокирует; после T1+T2 выезд ok');
+  record('G3', '✅', 'без T1/«груз принял» startLeaveLoading блокирует; после T1 + НЭП водителя выезд ok');
 }
 
 // —— G4 ГО≠заказчик, T1 по ссылке ——

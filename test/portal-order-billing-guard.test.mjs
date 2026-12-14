@@ -16,14 +16,21 @@ function orderWithMarker(sb, marker) {
   return (sb.state.orders || []).find((o) => String(o.cargoDescription || '').includes(marker));
 }
 
+/** Текст ошибки формы: приложение пишет innerHTML (с кнопкой «Повторить»), в песочнице textContent не обновляется */
+function formErrorText(el) {
+  const html = String((el && (el.innerHTML || el.textContent)) || '');
+  return html.replace(/<p[^>]*>[\s\S]*?<\/p>/g, '').replace(/<[^>]*>/g, '').trim();
+}
+
 describe('портал заказчика — billing guard и state.orders', () => {
   it('после await submitCustomerOrderAsync заказ в state, когда guard отвечает с задержкой', async () => {
+    // с 21.10 проверка оплаты перевозчика — на сервере в POST /customer/orders (ответ с задержкой)
     let guardCalls = 0;
     const { sb, getEl } = loadPortalOrderSandbox({
-      billingGuardWithServer: () =>
+      portalPostCustomerOrder: (order) =>
         new Promise((resolve) => {
           guardCalls++;
-          setTimeout(() => resolve({ ok: true }), 40);
+          setTimeout(() => resolve({ ok: true, order, orderNumber: 102 }), 40);
         }),
     });
     seedPortalCustomerWorld(sb);
@@ -33,7 +40,7 @@ describe('портал заказчика — billing guard и state.orders', ()
     await sb.submitCustomerOrderAsync();
     const hit = orderWithMarker(sb, MARKER);
     assert.ok(hit, 'заказ с маркером должен быть в state.orders сразу после await submitCustomerOrderAsync');
-    assert.equal(guardCalls, 1, 'billing guard вызван один раз');
+    assert.equal(guardCalls, 1, 'POST на сервер (с проверкой оплаты) — один раз');
     assert.ok(sb.state.orders.length > before, 'число заказов выросло');
   });
 
@@ -63,7 +70,10 @@ describe('портал заказчика — billing guard и state.orders', ()
   });
 
   it('readonly billing — сообщение в cust-form-error, заказ не создаётся', async () => {
-    const { sb, getEl } = loadPortalOrderSandbox();
+    // сервер отвечает 403 billing_guard (кабинет перевозчика в режиме просмотра)
+    const { sb, getEl } = loadPortalOrderSandbox({
+      portalPostCustomerOrder: async () => ({ ok: false, err: 'billing_guard', status: 'suspended' }),
+    });
     const { sp } = seedPortalCustomerWorld(sb);
     sb.state.billing.spaces[sp] = {
       planId: 'start',
@@ -73,7 +83,7 @@ describe('портал заказчика — billing guard и state.orders', ()
     fillMinimalCustomerForm(getEl, `${MARKER}-BLOCK`);
     await sb.submitCustomerOrderAsync();
     assert.ok(!orderWithMarker(sb, `${MARKER}-BLOCK`), 'заказ не создан при readonly');
-    const err = (getEl('cust-form-error').textContent || '').trim();
+    const err = formErrorText(getEl('cust-form-error'));
     assert.ok(err.length > 0, 'показана ошибка биллинга, не пустой cust-form-error');
   });
 
@@ -81,13 +91,13 @@ describe('портал заказчика — billing guard и state.orders', ()
     const saasMsg =
       'Период оплаты истёк — режим только просмотра. Оплатите подписку или продлите пилот.';
     const { sb, getEl } = loadPortalOrderSandbox({
-      billingGuardWithServer: async () => ({ ok: false, message: saasMsg }),
+      portalPostCustomerOrder: async () => ({ ok: false, err: 'billing_guard', message: saasMsg }),
     });
     seedPortalCustomerWorld(sb);
     fillMinimalCustomerForm(getEl, `${MARKER}-NEUTRAL`);
     await sb.submitCustomerOrderAsync();
     assert.ok(!orderWithMarker(sb, `${MARKER}-NEUTRAL`), 'заказ не создан');
-    const err = (getEl('cust-form-error').textContent || '').trim();
+    const err = formErrorText(getEl('cust-form-error'));
     assert.equal(err, 'Перевозчик временно не принимает заявки');
     assert.doesNotMatch(err, /подписк/i);
     assert.doesNotMatch(err, /оплат/i);

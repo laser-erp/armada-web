@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const app = readFileSync(path.join(root, 'app.js'), 'utf8');
+const app = srcWithModules('app.js') /* фаза 7.4: функции — в core/app */;
 const start = app.indexOf('function looksClosedOrder(o)');
 const end = app.indexOf('function orderAwaitingFinalize(o)', start);
 assert.ok(start >= 0 && end > start, 'slice app.js: looksClosedOrder block');

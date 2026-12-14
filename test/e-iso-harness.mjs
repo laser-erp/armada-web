@@ -6,9 +6,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadTariffSandbox } from '../../scripts/qa-tariff-harness.mjs';
+import { etrnFullSource } from './app-core-parts.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ETRN = path.join(ROOT, 'etrn.js');
 
 export function loadEIsoSandbox(overrides = {}) {
   const sb = loadTariffSandbox(overrides);
@@ -16,9 +17,9 @@ export function loadEIsoSandbox(overrides = {}) {
   sb.persist = () => {};
   sb.pushServerState = async () => {};
   sb.pushServerStateQueued = async () => {};
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'billing.js'), 'utf8'), sb, { filename: 'billing.js' });
+  vm.runInNewContext(movedFullSource('billing.js'), sb, { filename: 'billing.js' });
 
-  const etrnSrc = readFileSync(ETRN, 'utf8');
+  const etrnSrc = etrnFullSource(); // фаза 7.4: функции etrn.js в core/etrn
   const sliceStart = etrnSrc.indexOf('function orderShipperSameAsCustomer');
   const sliceEnd = etrnSrc.indexOf('function orderShipperInfo', sliceStart);
   if (sliceStart < 0 || sliceEnd < 0) throw new Error('etrn portal slice not found');

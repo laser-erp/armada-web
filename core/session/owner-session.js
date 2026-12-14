@@ -1,3 +1,4 @@
+/* АРМАДА core/session — вход частника (/o). */
 /* Вход собственника-водителя (/o/) — отдельно от auth.js (логист) и driver.js (наёмный). */
 const OWNER_SESSION_FLAG_KEY = 'armada_owner_driver_session_v1';
 
@@ -28,17 +29,23 @@ function isOwnerDriverApiSession() {
 
 function openOwnerLogin() {
   if (typeof show === 'function') show('owner-login');
+  try {
+    if (typeof applyEntrySkin === 'function') applyEntrySkin('owner-login');
+  } catch (_) {}
   ownerLoginShowErr('');
   const phone = ownerLoginPhoneEl();
   if (phone) phone.value = '';
   const pin = $('owner-login-pin');
   if (pin) pin.value = '';
+  const okBtn = $('owner-login-ok');
+  if (okBtn) okBtn.disabled = false;
   setTimeout(() => {
     if (phone && phone.focus) phone.focus();
   }, 50);
 }
 
 async function loginOwnerDriver() {
+  if (typeof armadaDeferUntilBoot === 'function' && armadaDeferUntilBoot('owner', loginOwnerDriver, ownerLoginShowErr)) return;
   ownerLoginShowErr('');
   const phone = formatPhone((ownerLoginPhoneEl() && ownerLoginPhoneEl().value) || '');
   const pin = String(($('owner-login-pin') && $('owner-login-pin').value) || '').trim();
@@ -52,10 +59,21 @@ async function loginOwnerDriver() {
   }
   if (navigator.onLine !== false && typeof armadaApiVerifyOwnerDriver === 'function' && API_BASE) {
     const verified = await armadaApiVerifyOwnerDriver(phone, pin);
-    if (verified && verified.driver) {
+    if (verified && verified.token) {
       markOwnerDriverSession();
-      if (typeof enterAsDriver === 'function') enterAsDriver({ ...verified.driver, accountKind: 'owner_driver' });
-      return;
+      if (typeof applyOwnerDriverJwtToDriverSession === 'function') applyOwnerDriverJwtToDriverSession();
+      const fromApi =
+        verified.driver && typeof verified.driver === 'object'
+          ? { ...verified.driver, accountKind: 'owner_driver' }
+          : null;
+      const rec =
+        fromApi ||
+        (typeof ownerDriverSessionRecord === 'function' ? ownerDriverSessionRecord() : null) ||
+        (typeof ownerDriverRecordFromJwtClaims === 'function' ? ownerDriverRecordFromJwtClaims() : null);
+      if (rec && typeof enterAsDriver === 'function') {
+        void enterAsDriver({ ...rec, accountKind: 'owner_driver' });
+        return;
+      }
     }
     if (verified && verified.__verifyFail) {
       if (verified.error === 'wrong_pin' || verified.error === 'phone_not_found') {
@@ -94,8 +112,11 @@ function restoreOwnerDriverSession() {
     return false;
   }
   if (typeof applyOwnerDriverJwtToDriverSession === 'function') applyOwnerDriverJwtToDriverSession();
+  // 14.12 БАГИ №218: сразу после регистрации локальной записи ещё нет — берём данные из JWT (как во входе по PIN),
+  // иначе кабинет не открывался сам и человек видел экран входа.
   const rec =
-    typeof ownerDriverSessionRecord === 'function' ? ownerDriverSessionRecord() : null;
+    (typeof ownerDriverSessionRecord === 'function' ? ownerDriverSessionRecord() : null)
+    || (typeof ownerDriverRecordFromJwtClaims === 'function' ? ownerDriverRecordFromJwtClaims() : null);
   if (!rec) {
     clearOwnerDriverSessionFlag();
     return false;
@@ -108,9 +129,9 @@ function restoreOwnerDriverSession() {
   return false;
 }
 
-/** Бандл /o/ грузит owner-auth.js вместо auth.js — те же имена, что ждёт app.js/driver.js. */
+/** №174 (03.11): раньше — в owner-auth.js (не выполнялся: дубль OWNER_SESSION_FLAG_KEY). /o/ без admin-auth.js — те же имена, что ждёт app.js. */
 function isSuperAdmin() {
-  return !!(currentAdmin && currentAdmin.isSuper);
+  return !!(typeof currentAdmin !== 'undefined' && currentAdmin && currentAdmin.isSuper);
 }
 function superAdminCabinetViewActive() {
   if (!isSuperAdmin()) return false;

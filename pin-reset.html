@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" class="doc-page" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>АРМАДА — восстановление PIN</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#E01F26" />
+  <style>
+    body{background:#F3F3F1;margin:0;padding:16px;font-family:Onest,system-ui,sans-serif;color:#1d2433}
+    .pr-wrap{max-width:420px;margin:32px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+    .pr-wrap h1{font-size:1.15rem;margin:0 0 8px}
+    .pr-wrap label{display:block;margin:12px 0 4px;font-size:.85rem;font-weight:600}
+    .pr-wrap input{width:100%;padding:10px 12px;border:1px solid #d8dee8;border-radius:8px;font-size:1rem;box-sizing:border-box}
+    .pr-wrap button{width:100%;margin-top:16px;min-height:44px;padding:12px;border:0;border-radius:8px;background:#E01F26;color:#fff;font-weight:700;cursor:pointer}
+    .pr-wrap button:disabled{opacity:.6;cursor:default}
+    .pr-err{color:#dc2626;font-size:.85rem;margin-top:8px}
+    .pr-ok{color:#15803d;font-weight:600}
+    .pr-muted{font-size:.85rem;color:#555;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="pr-wrap">
+    <h1 id="pr-title">Восстановление PIN</h1>
+    <p id="pr-status" class="pr-muted">Загрузка…</p>
+    <form id="pr-ask" hidden>
+      <p class="pr-muted">Введите почту, которую вы подтвердили в профиле. Придёт письмо со ссылкой на новый PIN.</p>
+      <label for="pr-email">Почта</label>
+      <input id="pr-email" type="email" autocomplete="email" required />
+      <button type="submit" id="pr-ask-btn">Прислать ссылку</button>
+    </form>
+    <form id="pr-set" hidden>
+      <label for="pr-pin">Новый PIN (4–8 цифр)</label>
+      <input id="pr-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required />
+      <label for="pr-pin2">Повторите PIN</label>
+      <input id="pr-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required />
+      <button type="submit" id="pr-set-btn">Сохранить PIN</button>
+    </form>
+    <p id="pr-error" class="pr-err" hidden></p>
+    <p id="pr-links" class="pr-muted" hidden><a href="/a/">Вход логиста</a> · <a href="/o/">Кабинет частника</a> · <a href="/z/">Портал заказчика</a></p>
+  </div>
+  <script src="/pin-reset.js?v=2026-11-10-pin12"></script>
+</body>
+</html>

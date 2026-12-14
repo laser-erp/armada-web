@@ -8,6 +8,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -49,7 +50,7 @@ function loadContractsSandbox() {
     companyHasRole: () => false,
   };
   sb.globalThis = sb;
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'contracts.js'), 'utf8'), sb, {
+  vm.runInNewContext(movedFullSource('contracts.js'), sb, {
     filename: 'contracts.js',
   });
   return sb;

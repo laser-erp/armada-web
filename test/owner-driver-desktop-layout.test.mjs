@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readOwnerDriverCabinetSource } from './owner-driver-cabinet-harness.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const od = readFileSync(path.join(root, 'owner-driver.js'), 'utf8');
+const od = readOwnerDriverCabinetSource();
 const css = readFileSync(path.join(root, 'styles.css'), 'utf8');
 
 assert.match(od, /owner-driver-shell/, 'shell layout in owner-driver.js');

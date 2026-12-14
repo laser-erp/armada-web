@@ -9,12 +9,13 @@ import vm from 'node:vm';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadTariffSandbox } from '../../scripts/qa-tariff-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadBillingAppSandbox() {
   const sb = loadTariffSandbox();
-  vm.runInNewContext(readFileSync(path.join(ROOT, 'billing.js'), 'utf8'), sb, { filename: 'billing.js' });
+  vm.runInNewContext(movedFullSource('billing.js'), sb, { filename: 'billing.js' });
   return sb;
 }
 

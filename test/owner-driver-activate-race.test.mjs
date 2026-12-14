@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readOwnerDriverCabinetSource } from './owner-driver-cabinet-harness.mjs';
+import { movedFullSource } from './app-core-parts.mjs'; // фаза 7.4: части + остаток
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -75,9 +77,9 @@ function makeDom() {
 
 function loadSandbox(dom) {
   const state = { drivers: [], companies: [], admins: [], spaces: [] };
-  let odCode = readFileSync(path.join(root, 'owner-driver.js'), 'utf8');
+  let odCode = readOwnerDriverCabinetSource();
   odCode = odCode.replace(/\ninitOwnerDriverShell\(\);\s*$/, '\n');
-  const smCode = readFileSync(path.join(root, 'space-modules.js'), 'utf8');
+  const smCode = movedFullSource('space-modules.js');
   const sandbox = {
     URLSearchParams,
     state,
@@ -187,7 +189,7 @@ await (async () => {
 })();
 
 {
-  const od = readFileSync(path.join(root, 'owner-driver.js'), 'utf8');
+  const od = readOwnerDriverCabinetSource();
   assert.match(od, /function ownerDriverMaybeActivateCabinetUi/, 'maybe activate helper');
   assert.match(od, /patchShowForOwnerDriverCabinet/, 'show() patch');
   const syncFn = od.match(/function syncOwnerDriverChrome\(\)\{[\s\S]*?\n\}/);

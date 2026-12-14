@@ -18,9 +18,15 @@ function jsonResponse(status, body) {
   };
 }
 
-function fakeJwt(role) {
-  const payload = Buffer.from(JSON.stringify({ role })).toString('base64url');
-  return `h.${payload}.s`;
+function fakeJwt(claims) {
+  const payload =
+    typeof claims === 'string'
+      ? { role: claims }
+      : claims && typeof claims === 'object'
+        ? claims
+        : {};
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  return `h.${body}.s`;
 }
 
 test('tryDriverPhoneLogin: пустой state + API → шаг PIN без sync', async () => {
@@ -93,6 +99,74 @@ test('doLoginDriverPin: verify-driver 200 → enterAsDriver при пустом 
   assert.ok(entered);
   assert.equal(entered.id, 'drv-hired');
   assert.equal(sb.armadaApiRoleToken(), driverTok);
+});
+
+test('doLoginDriverPin: verify 200 без имени → кабинет по JWT (телефон как имя)', async () => {
+  const driverTok = fakeJwt({
+    role: 'driver',
+    driverId: 'drv-jwt-only',
+    spaceId: 'sp-x',
+    companyId: 'co-x',
+  });
+  let entered = null;
+  const sb = loadF0Sandbox({
+    fetch: async (url) => {
+      const u = String(url);
+      if (u.includes('/auth/verify-driver')) {
+        return jsonResponse(200, { token: driverTok });
+      }
+      return jsonResponse(404, {});
+    },
+  });
+  sb.state.drivers = [];
+  sb.API_BASE = 'http://localhost/armada-api';
+  sb.formatPhone = (p) => String(p || '').replace(/\D/g, '').replace(/^8/, '7');
+  sb.findDriversByPhone = () => [];
+  sb.enterAsDriver = (rec) => {
+    entered = rec;
+    sb.DRIVER = rec.name;
+  };
+  sb.driverLoginPhoneEl = () => ({ value: '+79001234567' });
+  sb.$('drv-login-pin').value = '4567';
+  sb.driverLoginStep = 'pin';
+  await sb.doLoginDriverPin((msg) => {
+    if (msg) throw new Error(msg);
+  });
+  assert.ok(entered);
+  assert.equal(entered.id, 'drv-jwt-only');
+  assert.equal(entered.name, '79001234567');
+  assert.equal(entered._namePendingSync, true);
+});
+
+test('doLoginDriverPin: неизвестный телефон → сообщение: где админ указывает телефон (Настройки кабинета → Сотрудники)', async () => {
+  const sb = loadF0Sandbox({
+    fetch: async (url) => {
+      const u = String(url);
+      if (u.includes('/auth/verify-driver')) {
+        return jsonResponse(401, { error: 'phone_not_found' });
+      }
+      if (u.includes('/auth/verify-owner-driver')) {
+        return jsonResponse(401, { error: 'wrong_pin' });
+      }
+      return jsonResponse(404, {});
+    },
+  });
+  sb.state.drivers = [];
+  sb.API_BASE = 'http://localhost/armada-api';
+  sb.formatPhone = (p) => String(p || '').replace(/\D/g, '').replace(/^8/, '7');
+  sb.findDriversByPhone = () => [];
+  sb.driverLoginPhoneEl = () => ({ value: '+79990001122' });
+  sb.$('drv-login-pin').value = '9999';
+  sb.driverLoginStep = 'pin';
+  let msg = '';
+  await sb.doLoginDriverPin((m) => {
+    msg = m || '';
+  });
+  assert.match(
+    msg,
+    /Телефон не найден.*Настройки кабинета.*Сотрудники/,
+    'phone_not_found не подменяется wrong_pin от verify-owner-driver'
+  );
 });
 
 test('doLoginDriverPin: собственник на /v/ → редирект /o/ по verify-owner-driver', async () => {

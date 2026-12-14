@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import {
   adminRouteScriptBundle,
   loadAdminBootScripts,
+  lastScriptBeforeApp,
 } from './admin-boot-harness.mjs';
 
 function setCurrentAdmin(sandbox, row) {
@@ -35,7 +36,7 @@ test('allOrders после store.js (до app.js)', () => {
 });
 
 test('renderAdmin после admin.js без app.js — как loginAdmin при заказах в state', () => {
-  const { sandbox } = loadAdminBootScripts('admin.js');
+  const { sandbox } = loadAdminBootScripts(lastScriptBeforeApp());
   assert.equal(typeof sandbox.renderAdmin, 'function');
   setCurrentAdmin(sandbox, { id: 'adm1', name: 'Логист', isSuper: false, spaceId: 'sp1' });
   vm.runInContext(

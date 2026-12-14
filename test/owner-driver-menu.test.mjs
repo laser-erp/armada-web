@@ -1,3 +1,4 @@
+import { srcWithModules } from './src-with-modules.mjs';
 /**
  * Пункт «Водитель-собственник» в меню админки (/a/).
  * Причина бага: на /a/ не грузится driver.js → openDriverLogin undefined → кнопка молчала.
@@ -8,22 +9,25 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { movedFullSource } from './app-core-parts.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (f) => readFileSync(path.join(root, f), 'utf8');
+const read = (f) => movedFullSource(f); // фаза 7.4: для разделённых файлов — части + остаток
 
 // 1. Корневая причина: бандл /a/ без driver.js, обработчик меню не должен зависеть от openDriverLogin
 {
   const boot = read('boot-loader.js');
-  const aList = boot.match(/else if \(isA\) \{\s*files\.push\(([^)]*)\)/);
-  assert.ok(aList, 'список файлов /a/ найден');
-  assert.ok(!aList[1].includes("'driver.js'"), '/a/ не грузит driver.js');
+  // после разделения (фаза 5.1, 24.10) список файлов /a/ — boot.routes.tk в cabinets/boot/boot-tk.js
+  assert.match(boot, /if \(isA\) return boot\.routes\.tk/, 'список файлов /a/ найден');
+  const tk = read('cabinets/boot/boot-tk.js');
+  assert.ok(/routes\.tk/.test(tk), 'routes.tk задан');
+  assert.ok(!/['"]driver\.js['"]/.test(tk), '/a/ не грузит driver.js');
   const app = read('app.js');
   const wire = app.match(/\$\('admin-as-driver'\)&&[^\n]*/);
   assert.ok(wire, 'обработчик admin-as-driver есть');
   assert.ok(!wire[0].includes('openDriverLogin'), 'кнопка не вызывает openDriverLogin (его нет на /a/)');
   assert.ok(wire[0].includes('openAdminOwnerDriverCabinet'));
-  assert.ok(read('admin.js').includes('syncAdminAsDriverNav()'), 'updateAdminChrome обновляет пункт меню');
+  assert.ok(srcWithModules('admin.js') /* фаза 7.4: функции — в cabinets/ */.includes('syncAdminAsDriverNav()'), 'updateAdminChrome обновляет пункт меню');
   // /v/ с сессией админа: restoreAdminSession → updateAdminChrome (нет admin.js) падал и ломал восстановление водителя
   assert.ok(
     /early === 'admin-pin' && typeof canAutoRestoreAdmin === 'function' && canAutoRestoreAdmin\(\)/.test(boot),
