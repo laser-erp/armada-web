@@ -24,6 +24,13 @@ async function syncAdminFleetEntitiesFromState(opts={}){
       if(!fleetNeedsPush(kind, item)) continue;
       const r=await upsertFleetEntityOnServer(kind, item);
       if(r&&r.fallbackLegacy) return { ok:false, fallbackLegacy:true };
+      // 15.12: неполная legacy-карточка (валидация 400: «Заполните: длина кузова…») или устаревшая ревизия
+      // не должны срывать весь push — иначе не сохранялись профиль/контакты/телефон. Пропускаем такую запись.
+      if(r&&!r.ok&&(r.status===400||r.err==='rev_conflict'||/params_required|required|invalid/i.test(String(r.err||'')+' '+String(r.message||'')))){
+        try{ markFleetPushed(kind, item); }catch(_){}
+        if(typeof console!=='undefined'&&console.warn) console.warn('admin fleet sync: пропущена запись', kind, item&&item.id, r.message||r.err);
+        continue;
+      }
       if(r&&!r.ok) return r;
     }
   }

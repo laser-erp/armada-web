@@ -90,10 +90,10 @@ async function upsertFleetEntityOnServer(kind, item){
     }
     if(!res.ok){
       if(res.status===403&&data.error==='space_mismatch'){
-        return { ok:false, err:'space_mismatch', message:fleetSpaceMismatchUserMessage() };
+        return { ok:false, err:'space_mismatch', status:res.status, message:fleetSpaceMismatchUserMessage() };
       }
       const msg=data.message||data.error||(`HTTP ${res.status}`);
-      return { ok:false, err:data.error||'fleet_failed', message:String(msg) };
+      return { ok:false, err:data.error||'fleet_failed', status:res.status, message:String(msg) };
     }
     await applyFleetApiResponse(kind, data);
     return { ok:true, rev:data.rev, dataEpoch:data.dataEpoch };

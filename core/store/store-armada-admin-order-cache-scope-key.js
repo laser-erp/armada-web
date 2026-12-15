@@ -159,6 +159,14 @@ async function syncAdminOrdersAndShiftsFromState(opts={}){
     if(!adminOrderNeedsPush(order)) continue;
     const r=await upsertAdminOrderOnServer(order);
     if(r&&r.fallbackLegacy) return { ok:false, fallbackLegacy:true };
+    // 15.12: один устаревший заказ (rev_conflict — изменён на другом устройстве) больше НЕ срывает
+    // весь push: иначе не доходило до админов/профиля/парка и «Сохранить» в «Профиле логиста»
+    // (телефон/ФИО) молча терялось. Устаревший заказ пропускаем — он обновится из /state.
+    if(r&&!r.ok&&r.err==='rev_conflict'){
+      markAdminOrderPushed(order);
+      if(typeof console!=='undefined'&&console.warn) console.warn('admin order rev_conflict — пропущен', order.id);
+      continue;
+    }
     if(r&&!r.ok) return r;
   }
   for(const shift of state.shifts||[]){
@@ -169,6 +177,11 @@ async function syncAdminOrdersAndShiftsFromState(opts={}){
     if(!adminShiftNeedsPush(shift)) continue;
     const r=await upsertAdminShiftOnServer(shift);
     if(r&&r.fallbackLegacy) return { ok:false, fallbackLegacy:true };
+    if(r&&!r.ok&&r.err==='rev_conflict'){
+      markAdminShiftPushed(shift);
+      if(typeof console!=='undefined'&&console.warn) console.warn('admin shift rev_conflict — пропущен', shift.id);
+      continue;
+    }
     if(r&&!r.ok) return r;
   }
   return { ok:true, ordersShiftsSync:true };
