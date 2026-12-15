@@ -91,6 +91,10 @@ function armadaIsEntryLoginVisible(ctx) {
   if (ctx === 'cabinet') {
     var cab = document.getElementById('admin');
     if (cab && cab.classList.contains('show')) return false;
+    // 15.12: админ уже вошёл, а открыт подэкран (настройки/оформление/профиль), где у #admin нет .show,
+    // а data-armada-entry ещё «admin-pin» → это НЕ экран входа. Иначе обновление состояния (sync) сбрасывало
+    // тему кабинета на дефолтную «Светлую» (красный акцент) — «оформление само меняется».
+    if (typeof currentAdmin !== 'undefined' && currentAdmin && currentAdmin.id) return false;
   }
   if (ctx === 'driver') {
     var drv = document.getElementById('driver');
