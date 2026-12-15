@@ -23,12 +23,24 @@ async function patchContractPayload(contract, expectedRev){
     ? `/spaces/${encodeURIComponent(sid)}/contracts`
     : `/contracts/${encodeURIComponent(cid)}`;
   const method=useCreate&&sid?'POST':'PATCH';
-  const res=await fetchArmadaApi(url, {
+  let res=await fetchArmadaApi(url, {
     method,
     headers:armadaApiJsonHeaders(),
     body:JSON.stringify(body),
   }, PATCH_TIMEOUT_MS, true);
-  const data=await res.json().catch(()=>({}));
+  let data=await res.json().catch(()=>({}));
+  // 15.12: legacy-договор, которого ещё нет в коллекции (например, ctr-mig-fw-… из старой карточки заказчика):
+  // PATCH → 404 not_found. Создаём его POST-ом, иначе падал весь push (профиль/контакты не сохранялись).
+  if(res.status===404&&sid&&cid&&!useCreate){
+    const createBody={ contract:fleetEntityCloneForApi(contract) };
+    const res2=await fetchArmadaApi(`/spaces/${encodeURIComponent(sid)}/contracts`, {
+      method:'POST',
+      headers:armadaApiJsonHeaders(),
+      body:JSON.stringify(createBody),
+    }, PATCH_TIMEOUT_MS, true);
+    const data2=await res2.json().catch(()=>({}));
+    return { res:res2, data:data2, createdAfter404:true };
+  }
   return { res, data };
 }
 async function patchInvoicePayload(invoice, expectedRev){
@@ -41,12 +53,21 @@ async function patchInvoicePayload(invoice, expectedRev){
     ? `/spaces/${encodeURIComponent(sid)}/invoices`
     : `/invoices/${encodeURIComponent(iid)}`;
   const method=useCreate&&sid?'POST':'PATCH';
-  const res=await fetchArmadaApi(url, {
+  let res=await fetchArmadaApi(url, {
     method,
     headers:armadaApiJsonHeaders(),
     body:JSON.stringify(body),
   }, PATCH_TIMEOUT_MS, true);
-  const data=await res.json().catch(()=>({}));
+  let data=await res.json().catch(()=>({}));
+  if(res.status===404&&sid&&iid&&!useCreate){
+    const res2=await fetchArmadaApi(`/spaces/${encodeURIComponent(sid)}/invoices`, {
+      method:'POST',
+      headers:armadaApiJsonHeaders(),
+      body:JSON.stringify({ invoice:fleetEntityCloneForApi(invoice) }),
+    }, PATCH_TIMEOUT_MS, true);
+    const data2=await res2.json().catch(()=>({}));
+    return { res:res2, data:data2, createdAfter404:true };
+  }
   return { res, data };
 }
 async function patchSpaceDocumentsBundle(spaceId, expectedRev){
@@ -133,7 +154,15 @@ async function syncAdminDocumentsFromState(){
     if(res.status===503&&(data.error==='contracts_entity_disabled'||data.error==='invoices_entity_disabled')){
       return { ok:false, fallbackLegacy:true };
     }
-    if(!res.ok) return { ok:false, err:data.error||'contract_failed', message:data.message||data.error };
+    if(!res.ok){
+      // 15.12: конфликт/валидация одного договора не срывает весь push (иначе не сохранялись профиль/контакты)
+      if(res.status===400||res.status===409){
+        armadaDocumentsPushedSig.set(`contract:${c.id}`, sig);
+        if(typeof console!=='undefined'&&console.warn) console.warn('admin docs sync: договор пропущен', c.id, data.error||res.status);
+        continue;
+      }
+      return { ok:false, err:data.error||'contract_failed', message:data.message||data.error };
+    }
     await applyDocumentsApiPayload(data);
     armadaDocumentsPushedSig.set(`contract:${c.id}`, sig);
   }
@@ -146,7 +175,14 @@ async function syncAdminDocumentsFromState(){
     if(res.status===503&&data.error==='invoices_entity_disabled'){
       return { ok:false, fallbackLegacy:true };
     }
-    if(!res.ok) return { ok:false, err:data.error||'invoice_failed', message:data.message||data.error };
+    if(!res.ok){
+      if(res.status===400||res.status===409){
+        armadaDocumentsPushedSig.set(`invoice:${inv.id}`, sig);
+        if(typeof console!=='undefined'&&console.warn) console.warn('admin docs sync: счёт пропущен', inv.id, data.error||res.status);
+        continue;
+      }
+      return { ok:false, err:data.error||'invoice_failed', message:data.message||data.error };
+    }
     await applyDocumentsApiPayload(data);
     armadaDocumentsPushedSig.set(`invoice:${inv.id}`, sig);
   }
