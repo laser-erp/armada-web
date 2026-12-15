@@ -1,6 +1,14 @@
 /* АРМАДА — внешний загрузчик (CSP script-src 'self' без unsafe-inline) */
 (function () {
   var APP_BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-10-24-phase6-docs-fn-6.3';
+  // 15.12: data-mode тега читаем СИНХРОННО при исполнении boot-loader.js. Раньше scriptBundle() вызывался
+  // в .then() после загрузки манифеста — там document.currentScript уже null → customer-invite.html
+  // грузил полный shell (без customer-invite.js) и висел на «Загрузка…» (/z/invite/<token>).
+  var BOOT_MODE = '';
+  try {
+    var bootTagNow = document.currentScript;
+    BOOT_MODE = (bootTagNow && bootTagNow.getAttribute && bootTagNow.getAttribute('data-mode')) || '';
+  } catch (_) {}
   var OWNER_DRIVER_PREVIEW_KEY = 'armada_owner_driver_preview_v1';
   var OWNER_DRIVER_PREVIEW_PARAM = 'ownerDriverPreview';
 
@@ -1135,7 +1143,7 @@
 
   function scriptBundle() {
     var tag = document.currentScript;
-    var mode = tag && tag.getAttribute('data-mode');
+    var mode = (tag && tag.getAttribute('data-mode')) || BOOT_MODE;
     if (mode === 'invite') return inviteScripts();
     if (mode === 'customer-invite') return customerInviteScripts();
     return shellScripts();
