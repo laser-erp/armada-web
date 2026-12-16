@@ -302,26 +302,129 @@ body.entry-customer .entry-aside-carrier-wrap{
 .auth-pin-reveal:focus-visible{outline:2px solid var(--entry-accent,#2563eb);outline-offset:2px}
 
 
-/* 16.12: вкладка «Контрагенты» в кабинете заказчика (/z) — справочник ГО/ГП */
-.cpdir-wrap{display:flex;flex-direction:column;gap:12px}
-.cpdir-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
-.cpdir-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cpdir-toolbar select{max-width:220px}
-.cpdir-toolbar input{flex:1;min-width:180px}
-.cpdir-list{display:flex;flex-direction:column;gap:10px}
-.cpdir-card{padding:12px 14px}
-.cpdir-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
-.cpdir-badges{display:flex;flex-wrap:wrap;gap:6px}
-.cpdir-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600;white-space:nowrap}
-.cpdir-badge.ok{background:#e8f7ef;color:#0f7a43;border:1px solid #b8e6cc}
-.cpdir-badge.warn{background:#fff6e5;color:#9a5b00;border:1px solid #f3d9a4}
-.cpdir-row{display:flex;gap:8px;font-size:.86rem;line-height:1.45;padding:1px 0}
-.cpdir-lbl{flex:0 0 108px;color:var(--muted,#6b7280)}
-.cpdir-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cpdir-status{margin:4px 0;font-size:.86rem;font-weight:600}
-.cpdir-status.ok{color:#0f7a43}
-.cpdir-status.err{color:#b42318}
-.cpdir-form .form-fields{display:flex;flex-direction:column;gap:8px}
-.cpdir-form label{font-size:.8rem;font-weight:600;color:var(--muted,#6b7280)}
-.cpdir-form input,.cpdir-form select{width:100%}
-@media (max-width:640px){.cpdir-lbl{flex-basis:92px}.cpdir-row{font-size:.82rem}}
+/* 16.12: вкладка «Контрагенты» в /z — Вариант A («как в Точке»): список + карточка справа; банк. реквизиты */
+.cpd-wrap{display:flex;flex-direction:column;gap:12px}
+.cpd-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.cpd-title{font-size:22px;margin:0 0 4px;letter-spacing:-.2px;font-weight:800}
+.cpd-sub{margin:0;color:#6b7280;font-size:13px;line-height:1.45;max-width:640px}
+.cpd-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;font-family:inherit;line-height:1.2}
+.cpd-btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.cpd-btn.primary{background:#d81f2a;color:#fff}
+.cpd-btn.primary:hover{background:#bd1a24}
+.cpd-btn.primary:disabled{opacity:.6;cursor:default}
+.cpd-btn.outline{background:#fff;color:#111827;border-color:#d1d5db}
+.cpd-btn.outline:hover{background:#f9fafb}
+.cpd-btn.danger{background:transparent;color:#b42318;border-color:#f1c4c0;margin-left:auto}
+.cpd-btn.danger:hover{background:#fef3f2}
+.cpd-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.cpd-card{background:#fff;border:1px solid #eceef1;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.cpd-listcard{padding:14px}
+.cpd-detail{padding:16px}
+.cpd-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.cpd-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:7px 11px;color:#6b7280;font-size:13px;flex:1;min-width:180px}
+.cpd-search input{border:0;outline:0;font:inherit;flex:1;color:#111827;background:transparent;min-width:0}
+.cpd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.cpd-chipbtn{padding:6px 11px;border-radius:999px;font-size:12.5px;border:1px solid #e5e7eb;background:#fff;color:#374151;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cpd-chipbtn.on{background:#111827;color:#fff;border-color:#111827;font-weight:600}
+.cpd-rows{display:flex;flex-direction:column;gap:2px}
+.cpd-row{position:relative;display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.cpd-row:hover{background:#f9fafb}
+.cpd-row.on{background:#fff5f5;border-color:#f6d2d0}
+.cpd-ava{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex:0 0 auto}
+.cpd-ava.big{width:52px;height:52px;font-size:19px}
+.cpd-row-main{min-width:0;flex:1}
+.cpd-row-name{font-weight:700;font-size:14.5px;line-height:1.25;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpd-row-sub{font-size:12.5px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpd-row-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.cpd-dots{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#6b7280;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.cpd-dots:hover{background:#f3f4f6}
+.cpd-menu{position:absolute;right:8px;top:46px;z-index:30;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.16);padding:5px;min-width:150px;display:flex;flex-direction:column}
+.cpd-menu button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:#111827}
+.cpd-menu button:hover{background:#f3f4f6}
+.cpd-menu button.danger{color:#b42318}
+.cpd-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.cpd-chip.green{background:#e8f7ef;color:#0f7a43;border:1px solid #c4ead4}
+.cpd-chip.grey{background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb}
+.cpd-chip.amber{background:#fff6e5;color:#9a5b00;border:1px solid #f3d9a4}
+.cpd-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cpd-detail-title{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#6b7280;font-weight:700}
+.cpd-person{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cpd-person-name{font-weight:800;font-size:16px;line-height:1.25}
+.cpd-person-role{font-size:12.5px;color:#6b7280;margin-top:2px}
+.cpd-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.cpd-kv{display:grid;grid-template-columns:112px 1fr;gap:7px 10px;font-size:13px;line-height:1.4}
+.cpd-kv .cpd-k{color:#6b7280}
+.cpd-kv .cpd-v{color:#111827;font-weight:500;overflow-wrap:anywhere}
+.cpd-v.muted{color:#6b7280;font-weight:400}
+.cpd-bank{display:grid;grid-template-columns:112px 1fr;gap:5px 10px;font-size:13px;line-height:1.4}
+.cpd-bank .cpd-k{color:#6b7280}
+.cpd-bank .cpd-v{color:#111827;font-weight:500;overflow-wrap:anywhere}
+.cpd-bank-empty{margin:2px 0 0;font-size:12.5px;color:#6b7280}
+.cpd-hr{height:1px;background:#f0f1f3;margin:12px 0}
+.cpd-section{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#6b7280;font-weight:700;margin:2px 0 8px}
+.cpd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cpd-note{margin-top:12px;font-size:12px;color:#6b7280;line-height:1.45;background:#f9fafb;border:1px solid #f0f1f3;border-radius:10px;padding:9px 11px}
+.cpd-status{margin:2px 0;font-size:13px;font-weight:600}
+.cpd-status.ok{color:#0f7a43}
+.cpd-status.err{color:#b42318}
+.cpd-empty{color:#6b7280;font-size:13px;padding:10px 4px}
+.cpd-empty-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 16px;color:#4b5563;font-size:13.5px;line-height:1.5}
+.cpd-empty-ava{width:48px;height:48px;border-radius:50%;background:#f3f4f6;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:24px}
+.cpd-detail-empty{padding:16px 4px;text-align:center;color:#6b7280;font-size:13.5px}
+.cpd-detail-empty p{margin:0 0 10px}
+/* форма-модалка */
+.cpd-overlay{position:fixed;inset:0;z-index:2000;background:rgba(17,24,39,.45);display:flex;align-items:flex-start;justify-content:center;padding:34px 14px;overflow:auto}
+.cpd-modal{background:#fff;border-radius:18px;width:760px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:none}
+.cpd-modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #f0f1f3}
+.cpd-modal-head h2{margin:0;font-size:18px}
+.cpd-x{border:0;background:transparent;font-size:24px;line-height:1;color:#6b7280;cursor:pointer;padding:2px 6px;border-radius:8px}
+.cpd-x:hover{background:#f3f4f6}
+.cpd-modal-body{padding:16px 22px}
+.cpd-hint{margin:0 0 12px;font-size:12.5px;color:#6b7280;line-height:1.45}
+.cpd-muted{color:#6b7280;font-weight:400}
+.cpd-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:12px}
+.cpd-f{min-width:0}
+.cpd-f.full{grid-column:1/-1}
+.cpd-f label{display:block;font-size:12px;font-weight:600;color:#4b5563;margin-bottom:4px}
+.cpd-f input,.cpd-f select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 11px;font:inherit;font-size:13.5px;background:#fff;color:#111827;min-width:0}
+.cpd-f input:focus,.cpd-f select:focus{outline:2px solid rgba(216,31,42,.25);border-color:#d81f2a}
+.cpd-innrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cpd-innrow input{flex:1;min-width:150px;max-width:260px}
+.cpd-form-status{margin:6px 0 0;font-size:12.5px;font-weight:600;line-height:1.45;padding:8px 10px;border-radius:9px;background:#f9fafb;border:1px solid #f0f1f3}
+.cpd-form-status.ok{color:#0f7a43;background:#f0faf4;border-color:#c4ead4}
+.cpd-form-status.err{color:#b42318;background:#fef3f2;border-color:#f6c9c6}
+.cpd-modal-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 22px;border-top:1px solid #f0f1f3;background:#fbfbfc;border-radius:0 0 18px 18px}
+.cpd-modal-btns{margin-left:auto;display:flex;gap:8px}
+@media (max-width:900px){
+  .cpd-grid{grid-template-columns:1fr}
+  .cpd-detail{order:0}
+  .cpd-chips{margin-left:0}
+  .cpd-actions .cpd-btn.danger{margin-left:0}
+  .cpd-kv,.cpd-bank{grid-template-columns:100px 1fr}
+}
+@media (max-width:640px){
+  .cpd-fgrid{grid-template-columns:1fr}
+  .cpd-title{font-size:20px}
+  .cpd-overlay{padding:0}
+  .cpd-modal{border-radius:0;min-height:100vh}
+  .cpd-modal-foot{border-radius:0}
+  .cpd-row-right .cpd-chip.grey{display:none}
+}
+
+/* 16.12: глобальное правило `button.primary {width:100%}` растягивало кнопки «Контрагентов» на всю ширину — перебиваем */
+.cpd-wrap button.cpd-btn,
+.cpd-overlay button.cpd-btn{width:auto;min-height:0;border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.2;text-align:center}
+.cpd-wrap button.cpd-btn.sm,
+.cpd-overlay button.cpd-btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.cpd-wrap button.cpd-dots{width:30px;min-height:0;padding:0;border-radius:8px}
+.cpd-wrap button.cpd-x,.cpd-overlay button.cpd-x{width:auto;min-height:0;padding:2px 6px}
+.cpd-wrap button.cpd-chipbtn{width:auto;min-height:0;padding:6px 11px}
+.cpd-wrap button.cpd-menu-item{width:100%;min-height:0}
+
+/* 16.12: экраны настроек админки (#admin-*-screen) — прямые дети body и накрывают боковое меню (220px);
+   на десктопе сдвигаем их вправо от меню, иначе заголовки/поля уезжают под сайдбар (скрин «Профиль компании»).
+   Плюс «Профиль компании» (каталоги) не должен обрезаться по ширине. */
+@media (min-width:800px){
+  body > .screen[id^="admin-"]:not(#admin){left:220px}
+  #admin-catalogs-screen.adm-catalog-ui-v2>.admin-form-shell{max-width:min(1480px,calc(100vw - 244px));width:100%}
+}

@@ -95,8 +95,17 @@ function show(id){
   if(id==='driver'||id==='admin'||id==='admin-detail'||id==='admin-create'||id==='admin-claim'||id==='admin-catalogs-screen'||id==='admin-cabinet-settings-screen'||id==='admin-activity-screen'||id==='admin-connect-leads-screen'||id==='admin-social-screen'||id==='admin-billing-screen'||id==='admin-plans-screen'||id==='admin-runs-screen'||id==='admin-debts-screen'||id==='admin-docs-screen'||id==='admin-links-screen'||id==='admin-vehicle-card'||id==='admin-driver-card'||id==='customer-portal'){
     if(typeof clearEntrySkin==='function') clearEntrySkin();
   }
-  document.querySelectorAll('.phone > .screen').forEach(s=>s.classList.remove('show'));
-  $(id).classList.add('show');
+  // 16.12 (Евгений: «Профиль компании не открывается», наложение экранов): скрываем ВСЕ экраны, кроме целевого.
+  // Экраны админки (#admin-*-screen) — прямые дети body; раньше скрывались только .phone > .screen, поэтому
+  // «Профиль компании» (каталоги) оставался поверх «Сотрудников»/«Своего автопарка» и они накладывались.
+  const isAdminOverlay = id !== 'admin' && String(id).indexOf('admin-') === 0;
+  document.querySelectorAll('.screen').forEach(s=>{
+    if(!s || s.id === id) return;
+    if(isAdminOverlay && s.id === 'admin') return; // подложка админки (с боковым меню) остаётся
+    s.classList.remove('show');
+  });
+  const targetEl = $(id);
+  if(targetEl) targetEl.classList.add('show');
   if(id==='admin'){
     try{
       const fn=typeof syncAdminNav==='function'?syncAdminNav:(typeof window!=='undefined'?window.__armadaSyncAdminNav:null);

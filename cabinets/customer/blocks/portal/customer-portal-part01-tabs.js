@@ -13,6 +13,8 @@ function setCustomerPortalTab(tab, opts){
   if(!CUST_PORTAL_TABS.includes(tab)) tab='new';
   custPortalTab=tab;
   saveCustomerPortalTab(tab);
+  // 16.12: ушли с «Новой заявки» — закрываем обучающий тур, чтобы «окно сверху» не висело над вкладкой (скрин Евгения)
+  if(tab!=='new'&&typeof custCpDismissOnboarding==='function') custCpDismissOnboarding();
   syncCustomerPortalTabUi();
   if(!opts||!opts.skipScroll){
     const scroll=$('cust-portal-scroll');
@@ -35,6 +37,7 @@ function syncCustomerPortalTabUi(){
   if(custPortalTab==='profile'&&typeof mountCustomerProfileTab==='function') mountCustomerProfileTab();
   // 16.12: отдельная вкладка «Контрагенты» — полноценный справочник ГО/ГП
   if(custPortalTab==='counterparties'&&typeof renderCustomerCounterpartiesTab==='function') renderCustomerCounterpartiesTab();
+  if(custPortalTab!=='new'&&typeof custCpDismissOnboarding==='function') custCpDismissOnboarding();
 }
 function customerDocsTabBadgeCount(){
   let n=0;

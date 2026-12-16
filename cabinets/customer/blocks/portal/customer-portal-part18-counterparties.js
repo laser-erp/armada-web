@@ -1,9 +1,11 @@
-/* АРМАДА customer-portal — блок 18: вкладка «Контрагенты» — полноценный справочник ГО/ГП (16.12, Евгений:
- * «Нужна отдельная вкладка. И по каждому должны заполняться все данные. Должен быть полноценный справочник.»)
- *  - список всех контрагентов заказчика (роли: грузоотправитель / грузополучатель), поиск, фильтр по роли;
- *  - карточка: роль, название, ИНН, КПП, ОГРН, адрес, руководитель, контактное лицо, телефон, email; отметка полноты;
- *  - добавление/правка/удаление; «Найти по ИНН» (ЕГРЮЛ) и «Сверить с ФНС»; «В заявку» — подставить в форму заявки;
- *  - хранение — на компании заказчика: POST/DELETE /customer/counterparties (API), список приходит в /state.
+/* АРМАДА customer-portal — блок 18: вкладка «Контрагенты» — справочник ГО/ГП (Вариант A «как в Точке», 16.12).
+ * Евгений 16.12: «Вариант А нравится», «Банковские реквизиты по желанию, можно и не заполнять»,
+ * «А где заполнение по ИНН?» → в форме «Найти по ИНН» (ЕГРЮЛ) + «Сверить с ФНС».
+ *  - список слева: поиск, фильтр по роли, строки с аватарами-инициалами, ИНН/КПП, бейдж «сверено», «⋮» (В заявку/Изменить/Удалить);
+ *  - карточка справа: полные реквизиты + «Банковские реквизиты» (Банк, БИК, Р/с, К/с — по желанию) + действия;
+ *  - форма (модальное окно): основные данные + банковские реквизиты + «Найти по ИНН» / «Сверить с ФНС»;
+ *  - «В заявку» подставляет реквизиты в форму заявки; при переходе на вкладку тур («окно сверху») закрывается;
+ *  - хранение: company.counterparties (POST/DELETE /customer/counterparties), bank — как у компании: {bankName, bankBik, bankAccount, bankCorrAccount}.
  * Зависимости из других модулей: $, resolveCustomerPortalCompany, findCompanyById, currentCustomer, isValidInn,
  * formatPhone, lookupPartyByInn, custPartyApplySaved, setCustomerPortalTab, armadaConfirm, API_BASE, armadaApiToken.
  */
@@ -13,18 +15,27 @@ var CUST_CP_FIELD_LABELS = {
   director: 'руководитель', contactName: 'контактное лицо', contactPhone: 'телефон', email: 'email',
 };
 var CUST_CP_FIELDS = {
-  role: 'cpdir-role', name: 'cpdir-name', inn: 'cpdir-inn', kpp: 'cpdir-kpp', ogrn: 'cpdir-ogrn',
-  address: 'cpdir-address', director: 'cpdir-director', email: 'cpdir-email',
+  role: 'cpdir-role', inn: 'cpdir-inn', name: 'cpdir-name', kpp: 'cpdir-kpp', ogrn: 'cpdir-ogrn',
+  email: 'cpdir-email', address: 'cpdir-address', director: 'cpdir-director',
   contactName: 'cpdir-contact-name', contactPhone: 'cpdir-contact-phone',
 };
-var custCpState = { formOpen: false, editingId: '', filter: 'all', query: '', status: '', statusKind: '', verify: { at: '', status: '', source: '' } };
+var CUST_CP_BANK_FIELDS = {
+  bankName: 'cpdir-bank-name', bankBik: 'cpdir-bank-bik', bankAccount: 'cpdir-bank-acc', bankCorrAccount: 'cpdir-bank-corr',
+};
+var CUST_CP_BANK_LABELS = { bankName: 'Банк', bankBik: 'БИК', bankAccount: 'Р/с', bankCorrAccount: 'К/с' };
+var custCpState = {
+  selectedId: '', filter: 'all', query: '', status: '', statusKind: '',
+  formOpen: false, editingId: '', draft: null, formStatus: '', formStatusKind: '', found: false,
+  verify: { at: '', status: '', source: '' }, menuId: '', _docBound: false,
+};
 
-function custCpEl(id) { return (typeof $ === 'function' ? $('cpdir-' + id) : null) || document.getElementById('cpdir-' + id) || document.getElementById('cpdir-' + id.replace(/^cpdir-/, '')); }
 function custCpByDom(id) { return (typeof $ === 'function' ? $(id) : null) || document.getElementById(id); }
+/** Совместимость: имя из первой версии блока (проверка «функции не пропадают», scripts/check-functions-moved.py). */
+function custCpEl(id) { return custCpByDom(id); }
 function custCpEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function custCpDigits(v, max) { return String(v == null ? '' : v).replace(/\D/g, '').slice(0, max || 15); }
+function custCpDigits(v, max) { return String(v == null ? '' : v).replace(/\D/g, '').slice(0, max || 20); }
 function custCpClean(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 400); }
 function custCpDateLabel(iso) {
   if (!iso) return '';
@@ -33,6 +44,24 @@ function custCpDateLabel(iso) {
   const p = (n) => String(n).padStart(2, '0');
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
+function custCpInitials(name) {
+  let s = custCpClean(name, 200);
+  s = s.replace(/^(ООО|ОАО|ЗАО|ПАО|АО|ИП|ФГУП|МУП|ГУП)\s+/i, '').replace(/^[«"']+/, '');
+  const m = s.match(/[A-Za-zА-Яа-яЁё]/);
+  return m ? m[0].toUpperCase() : '—';
+}
+function custCpAvatarColor(role) { return role === 'shipper' ? '#d81f2a' : (role === 'consignee' ? '#2f6fed' : '#6b7280'); }
+function custCpBank(item) {
+  const it = item || {};
+  const b = (it.bank && typeof it.bank === 'object') ? it.bank : it;
+  return {
+    bankName: custCpClean(b.bankName, 200),
+    bankBik: custCpDigits(b.bankBik, 9),
+    bankAccount: custCpDigits(b.bankAccount, 20),
+    bankCorrAccount: custCpDigits(b.bankCorrAccount, 20),
+  };
+}
+function custCpBankAny(b) { return !!(b && (b.bankName || b.bankBik || b.bankAccount || b.bankCorrAccount)); }
 function custCpCompany() {
   try {
     if (typeof resolveCustomerPortalCompany === 'function') {
@@ -54,7 +83,7 @@ function custCpList() {
     return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
   });
 }
-/** Каких полей не хватает для полноценной карточки (КПП не требуется для ИП с 12-значным ИНН). */
+/** Чего не хватает для полноценной карточки (КПП не нужен для ИП с 12-значным ИНН; email и банк — по желанию). */
 function custCpMissing(item) {
   const it = item || {};
   const miss = [];
@@ -74,7 +103,7 @@ function custCpMissingText(item) {
   const miss = custCpMissing(item);
   return miss.map((k) => CUST_CP_FIELD_LABELS[k] || k).join(', ');
 }
-/** Проверка формы: все данные заполнены и корректны. → {ok, errors:[]} */
+/** Проверка формы: обязательные поля + форматы; банк — по желанию (если заполняется, то банк+БИК+р/с обязательны). */
 function custCpValidate(data) {
   const d = data || {};
   const errors = [];
@@ -100,11 +129,25 @@ function custCpValidate(data) {
   if (!custCpClean(d.contactName)) errors.push('Укажите контактное лицо');
   const email = custCpClean(d.email, 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Проверьте email');
+  // Банковские реквизиты — по желанию; если заполняются, то банк + БИК (9) + р/с (20); к/с — если указан, 20 цифр.
+  const bank = custCpBank(d);
+  if (custCpBankAny(bank)) {
+    if (!bank.bankName) errors.push('Банковские реквизиты: укажите название банка (или очистите блок)');
+    if (!bank.bankBik || bank.bankBik.length !== 9) errors.push('Банковские реквизиты: БИК — 9 цифр');
+    if (!bank.bankAccount || bank.bankAccount.length !== 20) errors.push('Банковские реквизиты: расчётный счёт — 20 цифр');
+    if (bank.bankCorrAccount && bank.bankCorrAccount.length !== 20) errors.push('Банковские реквизиты: корр. счёт — 20 цифр');
+  }
   return { ok: errors.length === 0, errors };
 }
-/** Данные формы → объект контрагента (для API). */
+/** Данные формы → объект контрагента. */
 function custCpFormData() {
   const val = (id) => { const el = custCpByDom(id); return el ? String(el.value || '').trim() : ''; };
+  const bank = {
+    bankName: custCpClean(val(CUST_CP_BANK_FIELDS.bankName), 200),
+    bankBik: custCpDigits(val(CUST_CP_BANK_FIELDS.bankBik), 9),
+    bankAccount: custCpDigits(val(CUST_CP_BANK_FIELDS.bankAccount), 20),
+    bankCorrAccount: custCpDigits(val(CUST_CP_BANK_FIELDS.bankCorrAccount), 20),
+  };
   return {
     role: val(CUST_CP_FIELDS.role) || 'consignee',
     name: custCpClean(val(CUST_CP_FIELDS.name), 300),
@@ -116,17 +159,33 @@ function custCpFormData() {
     email: custCpClean(val(CUST_CP_FIELDS.email), 120),
     contactName: custCpClean(val(CUST_CP_FIELDS.contactName), 120),
     contactPhone: (() => { const p = val(CUST_CP_FIELDS.contactPhone); return typeof formatPhone === 'function' ? formatPhone(p) : p; })(),
+    bank,
   };
 }
-/** Заполнить поля формы значениями (пустые — очистить). */
 function custCpFillForm(data) {
   const d = data || {};
   Object.keys(CUST_CP_FIELDS).forEach((k) => {
     const el = custCpByDom(CUST_CP_FIELDS[k]);
     if (el) el.value = d[k] == null ? '' : String(d[k]);
   });
+  const b = custCpBank(d);
+  Object.keys(CUST_CP_BANK_FIELDS).forEach((k) => {
+    const el = custCpByDom(CUST_CP_BANK_FIELDS[k]);
+    if (el) el.value = b[k] || '';
+  });
 }
-/** Подстановка данных ЕГРЮЛ: пустые поля — всегда; overwrite=true — заменить все (кроме контактов). */
+/** Если банковские реквизиты пусты, а ИНН совпадает с нашей компанией — подставить банк из карточки компании. */
+function custCpApplyCompanyBank(data) {
+  const d = Object.assign({}, data || {});
+  const b = custCpBank(d);
+  if (custCpBankAny(b)) return d;
+  const co = custCpCompany();
+  if (co && co.bank && d.inn && custCpDigits(co.inn, 12) === custCpDigits(d.inn, 12)) {
+    d.bank = custCpBank(co);
+  }
+  return d;
+}
+/** Подстановка данных ЕГРЮЛ: пустые поля — всегда; overwrite=true — заменить реквизиты (контакты и банк не трогаем). */
 function custCpLookupFill(data, fresh, opts) {
   const d = Object.assign({}, data || {});
   const f = fresh || {};
@@ -144,6 +203,7 @@ function custCpPayload(data, id) {
     role: data.role, name: data.name, inn: data.inn, kpp: data.kpp, ogrn: data.ogrn,
     address: data.address, director: data.director, email: data.email || '',
     contactName: data.contactName, contactPhone: data.contactPhone,
+    bank: custCpBank(data),
   };
   if (id) p.id = id;
   if (custCpState.verify && custCpState.verify.at) {
@@ -153,23 +213,26 @@ function custCpPayload(data, id) {
   }
   return p;
 }
-function custCpSetStatus(text, kind) {
-  custCpState.status = text || '';
-  custCpState.statusKind = kind || '';
+/** Закрыть обучающий тур («окно сверху»), когда уходим с вкладки «Новая заявка» (16.12, скрин Евгения). */
+function custCpDismissOnboarding() {
+  try {
+    if (typeof endTour === 'function') endTour(true);
+    else if (typeof destroyTour === 'function') destroyTour();
+  } catch (_) {}
+  try {
+    document.body.classList.remove('onboard-active');
+    document.querySelectorAll('.onboard-tooltip, .onboard-overlay, .onboard-welcome').forEach((e) => e.remove());
+  } catch (_) {}
 }
 async function custCpRequest(method, path, body) {
   if (typeof ensureCustomerPortalApiToken === 'function') await ensureCustomerPortalApiToken();
   const base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
   const token = typeof armadaApiToken === 'function' ? armadaApiToken() : '';
   if (!base || !token) throw new Error('Нет связи с сервером — войдите заново');
-  // 16.12: без тела (DELETE) Content-Type не ставим — иначе Fastify отвечает «Body cannot be empty when content-type is set…»
+  // без тела (DELETE) Content-Type не ставим — иначе Fastify отвечает «Body cannot be empty…»
   const headers = { Accept: 'application/json', Authorization: 'Bearer ' + token };
   if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(base + path, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.ok === false) throw new Error(data.message || data.error || ('Ошибка сервера (' + res.status + ')'));
   return data;
@@ -179,26 +242,69 @@ function custCpApplyServerList(list) {
   if (co && Array.isArray(list)) co.counterparties = list;
   if (typeof custPartyRefreshList === 'function') { custPartyRefreshList('shipper'); custPartyRefreshList('consignee'); }
 }
+function custCpSetStatus(text, kind) { custCpState.status = text || ''; custCpState.statusKind = kind || ''; }
+function custCpSetFormStatus(text, kind) {
+  custCpState.formStatus = text || '';
+  custCpState.formStatusKind = kind || '';
+  const el = custCpByDom('cpdir-form-status');
+  if (el) { el.textContent = custCpState.formStatus; el.className = 'cpd-form-status' + (kind ? ' ' + kind : ''); el.hidden = !custCpState.formStatus; }
+}
+function custCpRenderFoundChip() {
+  const el = custCpByDom('cpdir-found');
+  if (el) el.hidden = !custCpState.found;
+}
+function custCpOpenForm(id) {
+  const item = id ? custCpList().find((x) => String(x.id) === String(id)) : null;
+  custCpState.formOpen = true;
+  custCpState.editingId = item ? String(item.id) : '';
+  custCpState.verify = item && item.verifiedAt ? { at: item.verifiedAt, status: item.verifyStatus || 'ok', source: item.verifySource || 'egrul' } : { at: '', status: '', source: '' };
+  custCpState.found = !!(item && item.verifiedAt);
+  custCpState.formStatus = ''; custCpState.formStatusKind = '';
+  custCpState.menuId = '';
+  const role = custCpState.filter === 'shipper' ? 'shipper' : 'consignee';
+  custCpState.draft = item ? {
+    role: item.role || 'consignee', name: item.name || '', inn: item.inn || '', kpp: item.kpp || '', ogrn: item.ogrn || '',
+    address: item.address || '', director: item.director || '', email: item.email || '', contactName: item.contactName || '', contactPhone: item.contactPhone || '',
+    bank: custCpBank(item),
+  } : { role, bank: { bankName: '', bankBik: '', bankAccount: '', bankCorrAccount: '' } };
+  renderCustomerCounterpartiesTab();
+  const focusEl = custCpByDom(CUST_CP_FIELDS.inn);
+  if (focusEl && focusEl.focus) focusEl.focus();
+}
+function custCpCloseForm() {
+  custCpState.formOpen = false; custCpState.editingId = ''; custCpState.draft = null;
+  custCpState.formStatus = ''; custCpState.formStatusKind = ''; custCpState.found = false;
+  custCpState.verify = { at: '', status: '', source: '' };
+  renderCustomerCounterpartiesTab();
+}
 async function custCpSave() {
-  const data = custCpFormData();
+  const data = custCpApplyCompanyBank(custCpFormData());
   const check = custCpValidate(data);
-  if (!check.ok) { custCpSetStatus(check.errors.join('; '), 'err'); renderCustomerCounterpartiesTab(); return; }
+  if (!check.ok) {
+    custCpSetFormStatus(check.errors.join('; '), 'err');
+    return;
+  }
   const payload = custCpPayload(data, custCpState.editingId || undefined);
   try {
-    custCpSetStatus('Сохраняю…', '');
-    renderCustomerCounterpartiesTab();
+    custCpSetFormStatus('Сохраняю…', '');
+    const btn = custCpByDom('cpdir-save'); if (btn) btn.disabled = true;
     const res = await custCpRequest('POST', '/customer/counterparties', { counterparty: payload });
     if (res.counterparties) custCpApplyServerList(res.counterparties);
-    custCpState.formOpen = false; custCpState.editingId = ''; custCpState._draft = null; custCpState.verify = { at: '', status: '', source: '' };
-    custCpSetStatus('Контрагент сохранён в справочнике.', 'ok');
+    const savedId = (res.counterparty && res.counterparty.id) || custCpState.editingId || '';
+    custCpState.formOpen = false; custCpState.editingId = ''; custCpState.draft = null; custCpState.found = false;
+    custCpState.verify = { at: '', status: '', source: '' };
+    if (savedId) custCpState.selectedId = String(savedId);
+    custCpSetStatus(custCpState.editingId ? 'Контрагент сохранён.' : 'Контрагент добавлен в справочник.', 'ok');
+    renderCustomerCounterpartiesTab();
   } catch (e) {
-    custCpSetStatus('Не сохранилось: ' + (e.message || e), 'err');
+    custCpSetFormStatus('Не сохранилось: ' + (e.message || e), 'err');
+    const btn = custCpByDom('cpdir-save'); if (btn) btn.disabled = false;
   }
-  renderCustomerCounterpartiesTab();
 }
 async function custCpDelete(id) {
   const item = custCpList().find((x) => String(x.id) === String(id));
   if (!item) return;
+  custCpState.menuId = '';
   const ok = typeof armadaConfirm === 'function'
     ? await armadaConfirm({ title: 'Удалить контрагента?', message: `Удалить «${item.name || item.inn}» из справочника? В уже поданных заявках данные останутся.`, okLabel: 'Удалить', cancelLabel: 'Отмена' })
     : (typeof confirm === 'function' ? confirm('Удалить контрагента «' + (item.name || item.inn) + '»?') : false);
@@ -213,7 +319,8 @@ async function custCpDelete(id) {
       if (co && Array.isArray(co.counterparties)) co.counterparties = co.counterparties.filter((x) => String(x && x.id) !== String(id));
       if (typeof custPartyRefreshList === 'function') { custPartyRefreshList('shipper'); custPartyRefreshList('consignee'); }
     }
-    if (custCpState.editingId === String(id)) { custCpState.formOpen = false; custCpState.editingId = ''; }
+    if (custCpState.selectedId === String(id)) custCpState.selectedId = '';
+    if (custCpState.editingId === String(id)) { custCpState.formOpen = false; custCpState.editingId = ''; custCpState.draft = null; }
     custCpSetStatus('Контрагент удалён из справочника.', 'ok');
   } catch (e) {
     custCpSetStatus('Не удалилось: ' + (e.message || e), 'err');
@@ -223,6 +330,7 @@ async function custCpDelete(id) {
 function custCpUse(id) {
   const item = custCpList().find((x) => String(x.id) === String(id));
   if (!item || !CUST_CP_ROLES[item.role]) return;
+  custCpState.menuId = '';
   const role = item.role;
   const sameEl = custCpByDom(role === 'shipper' ? 'cust-shipper-same' : 'cust-consignee-same');
   if (sameEl && sameEl.checked) {
@@ -234,164 +342,249 @@ function custCpUse(id) {
     const ph = custCpByDom('cust-shipper-phone');
     if (ph && !ph.value && item.contactPhone) ph.value = item.contactPhone;
   }
-  custCpState.formOpen = false; custCpState.editingId = ''; custCpState._draft = null;
   if (typeof setCustomerPortalTab === 'function') setCustomerPortalTab('new');
   setTimeout(() => {
     const el = document.querySelector(role === 'shipper' ? '[data-cust-step="route"]' : '[data-cust-step="consignee"]');
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 120);
 }
-function custCpOpenForm(id) {
-  const item = id ? custCpList().find((x) => String(x.id) === String(id)) : null;
-  custCpState.formOpen = true;
-  custCpState.editingId = item ? String(item.id) : '';
-  custCpState.verify = item && item.verifiedAt ? { at: item.verifiedAt, status: item.verifyStatus || 'ok', source: item.verifySource || 'egrul' } : { at: '', status: '', source: '' };
-  custCpSetStatus('', '');
-  const role = custCpState.filter === 'shipper' ? 'shipper' : (custCpState.filter === 'consignee' ? 'consignee' : 'consignee');
-  custCpState._draft = item ? {
-    role: item.role || 'consignee', name: item.name || '', inn: item.inn || '', kpp: item.kpp || '', ogrn: item.ogrn || '',
-    address: item.address || '', director: item.director || '', email: item.email || '', contactName: item.contactName || '', contactPhone: item.contactPhone || '',
-  } : { role };
+function custCpSelect(id) {
+  if (custCpState.selectedId === String(id)) return;
+  custCpState.selectedId = String(id);
+  custCpState.menuId = '';
   renderCustomerCounterpartiesTab();
-  const nameEl = custCpByDom(CUST_CP_FIELDS.name);
-  if (nameEl && nameEl.focus) nameEl.focus();
+  try {
+    if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+      const card = document.querySelector('.cpd-detail');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } catch (_) {}
 }
 async function custCpLookup(overwrite) {
-  const data = custCpFormData();
-  const inn = custCpDigits((custCpByDom(CUST_CP_FIELDS.inn) || {}).value, 12);
-  if (!inn || (inn.length !== 10 && inn.length !== 12)) { custCpSetStatus('Введите ИНН (10 или 12 цифр) и нажмите «Найти по ИНН».', 'err'); renderCustomerCounterpartiesTab(); return; }
-  if (typeof lookupPartyByInn !== 'function') { custCpSetStatus('Поиск по ИНН недоступен.', 'err'); renderCustomerCounterpartiesTab(); return; }
+  const innEl = custCpByDom(CUST_CP_FIELDS.inn);
+  const inn = custCpDigits(innEl ? innEl.value : '', 12);
+  if (!inn || (inn.length !== 10 && inn.length !== 12)) { custCpSetFormStatus('Введите ИНН (10 или 12 цифр) и нажмите «Найти по ИНН».', 'err'); return; }
+  if (typeof lookupPartyByInn !== 'function') { custCpSetFormStatus('Поиск по ИНН недоступен.', 'err'); return; }
   try {
-    custCpSetStatus('Ищу в ЕГРЮЛ…', '');
-    renderCustomerCounterpartiesTab();
+    custCpSetFormStatus('Ищу в ЕГРЮЛ…', '');
     const party = await lookupPartyByInn(inn);
+    const data = custCpFormData();
     const merged = custCpLookupFill(data, party, { overwrite: !!overwrite });
     custCpFillForm(merged);
     if (party) {
       custCpState.verify = { at: new Date().toISOString(), status: 'ok', source: 'egrul' };
-      const emptyLeft = custCpMissing(Object.assign({}, custCpFormData(), { role: data.role || 'consignee' }));
-      const addrNow = custCpClean(merged.address);
-      const addrRegionOnly = !!(addrNow && addrNow.length <= 40 && !/[0-9]/.test(addrNow));
-      const addrHint = addrRegionOnly ? ' Адрес из ЕГРЮЛ неполный (только регион) — впишите улицу и дом.' : '';
-      custCpSetStatus((overwrite
-        ? 'Данные сверены с ФНС и обновлены — проверьте контактное лицо и телефон, затем «Сохранить».'
-        : (emptyLeft.length ? 'Найдено в ЕГРЮЛ; осталось заполнить: ' + custCpMissingText(Object.assign({}, custCpFormData(), { role: data.role || 'consignee' })) + '.'
-          : 'Найдено в ЕГРЮЛ — все данные заполнены, проверьте и нажмите «Сохранить».')) + addrHint, 'ok');
-      renderCustomerCounterpartiesTab();
-      return;
+      custCpState.found = true;
+      custCpRenderFoundChip();
+      const left = custCpMissing(Object.assign({}, merged, { role: data.role || 'consignee' }));
+      const addr = custCpClean(merged.address);
+      const regionOnly = !!(addr && addr.length <= 40 && !/[0-9]/.test(addr));
+      const extra = (regionOnly ? ' Адрес из ЕГРЮЛ неполный (только регион) — впишите улицу и дом.' : '')
+        + ' Контакт, телефон, email и банковские реквизиты — вручную (в ЕГРЮЛ их нет).';
+      custCpSetFormStatus((overwrite ? 'Реквизиты сверены с ФНС и обновлены.' : 'Реквизиты подставлены из ЕГРЮЛ.')
+        + (left.length ? ' Осталось заполнить: ' + custCpMissingText(Object.assign({}, merged, { role: data.role || 'consignee' })) + '.' : '')
+        + extra, 'ok');
     }
   } catch (e) {
-    custCpSetStatus('ЕГРЮЛ: ' + (e.message || e), 'err');
+    custCpState.found = false; custCpRenderFoundChip();
+    custCpSetFormStatus('ЕГРЮЛ: ' + (e.message || e), 'err');
   }
-  renderCustomerCounterpartiesTab();
+}
+function custCpAutoLookup() {
+  if (custCpState.found) return;
+  const innEl = custCpByDom(CUST_CP_FIELDS.inn);
+  const nameEl = custCpByDom(CUST_CP_FIELDS.name);
+  const inn = custCpDigits(innEl ? innEl.value : '', 12);
+  if ((inn.length !== 10 && inn.length !== 12) || (nameEl && custCpClean(nameEl.value))) return;
+  if (typeof isValidInn === 'function' && !isValidInn(inn)) return;
+  void custCpLookup(false);
+}
+function custCpRowHtml(it) {
+  const miss = custCpMissing(it);
+  const roleLabel = CUST_CP_ROLES[it.role] || it.role || '—';
+  const verified = it.verifiedAt
+    ? `<span class="cpd-chip green">✓ сверено с ФНС</span>`
+    : `<span class="cpd-chip grey">не сверено</span>`;
+  const warn = miss.length ? `<span class="cpd-chip amber" title="Не заполнено: ${custCpEsc(custCpMissingText(it))}">⚠ не всё заполнено</span>` : '';
+  const menuOpen = custCpState.menuId === String(it.id);
+  const menu = menuOpen ? `<div class="cpd-menu" data-cpdir-menu="${custCpEsc(it.id || '')}">
+      <button type="button" data-cpdir-menu-use="${custCpEsc(it.id || '')}">В заявку</button>
+      <button type="button" data-cpdir-menu-edit="${custCpEsc(it.id || '')}">Изменить</button>
+      <button type="button" class="danger" data-cpdir-menu-del="${custCpEsc(it.id || '')}">Удалить</button>
+    </div>` : '';
+  const on = custCpState.selectedId === String(it.id);
+  return `<div class="cpd-row${on ? ' on' : ''}" data-cpdir-row="${custCpEsc(it.id || '')}">
+    <div class="cpd-ava" style="background:${custCpAvatarColor(it.role)}">${custCpEsc(custCpInitials(it.name))}</div>
+    <div class="cpd-row-main">
+      <div class="cpd-row-name">${custCpEsc(it.name || 'Без названия')}</div>
+      <div class="cpd-row-sub">${custCpEsc(roleLabel)} · ИНН ${custCpEsc(it.inn || '—')} · КПП ${custCpEsc(it.kpp || '—')}</div>
+    </div>
+    <div class="cpd-row-right">${warn}${verified}<button type="button" class="cpd-dots" data-cpdir-dots="${custCpEsc(it.id || '')}" aria-label="Действия">⋯</button></div>
+    ${menu}
+  </div>`;
+}
+function custCpCardHtml(it) {
+  if (!it) return `<div class="cpd-detail-empty"><p>Выберите контрагента в списке слева или добавьте нового.</p><button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button></div>`;
+  const miss = custCpMissing(it);
+  const roleLabel = CUST_CP_ROLES[it.role] || it.role || '—';
+  const badges = (miss.length
+    ? `<span class="cpd-chip amber">⚠ не всё заполнено: ${custCpEsc(custCpMissingText(it))}</span>`
+    : `<span class="cpd-chip green">✓ все данные заполнены</span>`)
+    + (it.verifiedAt ? `<span class="cpd-chip green">✓ сверено с ФНС ${custCpEsc(custCpDateLabel(it.verifiedAt))}</span>` : `<span class="cpd-chip grey">не сверено с ФНС</span>`);
+  const b = custCpBank(it);
+  const bankHtml = custCpBankAny(b)
+    ? `<div class="cpd-bank"><div class="cpd-k">${custCpEsc(CUST_CP_BANK_LABELS.bankName)}</div><div class="cpd-v">${custCpEsc(b.bankName || '—')}</div>
+       <div class="cpd-k">${custCpEsc(CUST_CP_BANK_LABELS.bankBik)}</div><div class="cpd-v">${custCpEsc(b.bankBik || '—')}</div>
+       <div class="cpd-k">${custCpEsc(CUST_CP_BANK_LABELS.bankAccount)}</div><div class="cpd-v">${custCpEsc(b.bankAccount || '—')}</div>
+       <div class="cpd-k">${custCpEsc(CUST_CP_BANK_LABELS.bankCorrAccount)}</div><div class="cpd-v">${custCpEsc(b.bankCorrAccount || '—')}</div></div>`
+    : `<p class="cpd-bank-empty">не указаны — можно вписать в «Изменить» (необязательно)</p>`;
+  return `<div class="cpd-detail-head"><div class="cpd-detail-title">Карточка контрагента</div></div>
+    <div class="cpd-person">
+      <div class="cpd-ava big" style="background:${custCpAvatarColor(it.role)}">${custCpEsc(custCpInitials(it.name))}</div>
+      <div><div class="cpd-person-name">${custCpEsc(it.name || 'Без названия')}</div><div class="cpd-person-role">${custCpEsc(roleLabel)}</div></div>
+    </div>
+    <div class="cpd-badges">${badges}</div>
+    <div class="cpd-kv">
+      <div class="cpd-k">ИНН</div><div class="cpd-v">${custCpEsc(it.inn || '—')}</div>
+      <div class="cpd-k">КПП</div><div class="cpd-v">${custCpEsc(it.kpp || '—')}</div>
+      <div class="cpd-k">ОГРН</div><div class="cpd-v">${custCpEsc(it.ogrn || '—')}</div>
+      <div class="cpd-k">Адрес</div><div class="cpd-v">${custCpEsc(it.address || '—')}</div>
+      <div class="cpd-k">Руководитель</div><div class="cpd-v">${custCpEsc(it.director || '—')}</div>
+      <div class="cpd-k">Контакт</div><div class="cpd-v">${custCpEsc(it.contactName || '—')}</div>
+      <div class="cpd-k">Телефон</div><div class="cpd-v">${custCpEsc(it.contactPhone || '—')}</div>
+      <div class="cpd-k">Email</div><div class="cpd-v${it.email ? '' : ' muted'}">${custCpEsc(it.email || 'не указан')}</div>
+    </div>
+    <div class="cpd-hr"></div>
+    <div class="cpd-section">Банковские реквизиты</div>
+    ${bankHtml}
+    <div class="cpd-hr"></div>
+    <div class="cpd-actions">
+      <button type="button" class="cpd-btn primary" data-cpdir-use="${custCpEsc(it.id || '')}">В заявку</button>
+      <button type="button" class="cpd-btn outline" data-cpdir-edit="${custCpEsc(it.id || '')}">Изменить</button>
+      <button type="button" class="cpd-btn danger" data-cpdir-del="${custCpEsc(it.id || '')}">Удалить</button>
+    </div>
+    <div class="cpd-note">При выборе «В заявку» реквизиты подставятся в форму заявки, ЭТрН и ТН. Банковские реквизиты — для счетов, актов и договоров (необязательно).</div>`;
+}
+function custCpModalHtml() {
+  if (!custCpState.formOpen) return '';
+  const d = custCpState.draft || {};
+  const roleOpts = Object.keys(CUST_CP_ROLES).map((r) => `<option value="${r}"${(d.role === r ? ' selected' : '')}>${custCpEsc(CUST_CP_ROLES[r])}</option>`).join('');
+  const v = (k) => custCpEsc(d[k] == null ? '' : d[k]);
+  const b = custCpBank(d);
+  return `<div class="cpd-overlay" data-cpdir-overlay>
+    <div class="cpd-modal" role="dialog" aria-modal="true" aria-label="Контрагент">
+      <div class="cpd-modal-head"><h2>${custCpState.editingId ? 'Изменить контрагента' : 'Новый контрагент'}</h2><button type="button" class="cpd-x" id="cpdir-close" aria-label="Закрыть">×</button></div>
+      <div class="cpd-modal-body">
+        <p class="cpd-hint">Быстрое заполнение: впишите <b>ИНН</b> и нажмите <b>«Найти по ИНН»</b> — название, КПП, ОГРН, адрес и руководитель подтянутся из ЕГРЮЛ. Контакт, телефон, email и банковские реквизиты — вручную (в ЕГРЮЛ их нет).</p>
+        <div class="cpd-section">Основные данные</div>
+        <div class="cpd-fgrid">
+          <div class="cpd-f full"><label for="${CUST_CP_FIELDS.inn}">ИНН <span class="cpd-muted">— введите ИНН и нажмите «Найти по ИНН»</span></label>
+            <div class="cpd-innrow">
+              <input id="${CUST_CP_FIELDS.inn}" inputmode="numeric" placeholder="10 или 12 цифр" value="${v('inn')}" />
+              <button type="button" class="cpd-btn primary sm" id="cpdir-find">Найти по ИНН</button>
+              <button type="button" class="cpd-btn outline sm" id="cpdir-verify">Сверить с ФНС</button>
+              <span class="cpd-chip green" id="cpdir-found"${custCpState.found ? '' : ' hidden'}>✓ найдено в ЕГРЮЛ</span>
+            </div>
+          </div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.role}">Роль</label><select id="${CUST_CP_FIELDS.role}">${roleOpts}</select></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.name}">Название</label><input id="${CUST_CP_FIELDS.name}" value="${v('name')}" placeholder="ООО «…» / ИП …" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.kpp}">КПП</label><input id="${CUST_CP_FIELDS.kpp}" inputmode="numeric" placeholder="9 цифр" value="${v('kpp')}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.ogrn}">ОГРН / ОГРНИП</label><input id="${CUST_CP_FIELDS.ogrn}" inputmode="numeric" placeholder="13 или 15 цифр" value="${v('ogrn')}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.email}">Email <span class="cpd-muted">(если есть)</span></label><input id="${CUST_CP_FIELDS.email}" inputmode="email" placeholder="для документов" value="${v('email')}" /></div>
+          <div class="cpd-f full"><label for="${CUST_CP_FIELDS.address}">Адрес</label><input id="${CUST_CP_FIELDS.address}" placeholder="Индекс, город, улица, дом" value="${v('address')}" autocomplete="off" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.director}">Руководитель</label><input id="${CUST_CP_FIELDS.director}" placeholder="ФИО руководителя" value="${v('director')}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.contactName}">Контактное лицо</label><input id="${CUST_CP_FIELDS.contactName}" placeholder="ФИО" value="${v('contactName')}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_FIELDS.contactPhone}">Телефон</label><input id="${CUST_CP_FIELDS.contactPhone}" inputmode="tel" placeholder="+7…" value="${v('contactPhone')}" /></div>
+        </div>
+        <div class="cpd-section">Банковские реквизиты <span class="cpd-muted" style="text-transform:none;letter-spacing:0;font-weight:500">— для счетов, актов и договоров; можно не заполнять</span></div>
+        <div class="cpd-fgrid">
+          <div class="cpd-f full"><label for="${CUST_CP_BANK_FIELDS.bankName}">Банк</label><input id="${CUST_CP_BANK_FIELDS.bankName}" placeholder="Название банка" value="${custCpEsc(b.bankName)}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_BANK_FIELDS.bankBik}">БИК</label><input id="${CUST_CP_BANK_FIELDS.bankBik}" inputmode="numeric" placeholder="9 цифр" value="${custCpEsc(b.bankBik)}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_BANK_FIELDS.bankCorrAccount}">Корр. счёт</label><input id="${CUST_CP_BANK_FIELDS.bankCorrAccount}" inputmode="numeric" placeholder="20 цифр" value="${custCpEsc(b.bankCorrAccount)}" /></div>
+          <div class="cpd-f"><label for="${CUST_CP_BANK_FIELDS.bankAccount}">Расчётный счёт</label><input id="${CUST_CP_BANK_FIELDS.bankAccount}" inputmode="numeric" placeholder="20 цифр" value="${custCpEsc(b.bankAccount)}" /></div>
+        </div>
+        <p class="cpd-form-status${custCpState.formStatusKind ? ' ' + custCpState.formStatusKind : ''}" id="cpdir-form-status"${custCpState.formStatus ? '' : ' hidden'}>${custCpEsc(custCpState.formStatus)}</p>
+      </div>
+      <div class="cpd-modal-foot">
+        <span class="cpd-muted" style="font-size:12px">Проверка: БИК — 9 цифр, счета — 20 цифр</span>
+        <div class="cpd-modal-btns"><button type="button" class="cpd-btn outline" id="cpdir-cancel">Отмена</button><button type="button" class="cpd-btn primary" id="cpdir-save">Сохранить</button></div>
+      </div>
+    </div>
+  </div>`;
 }
 function renderCustomerCounterpartiesTab() {
   const host = custCpByDom('cust-counterparties-host');
   if (!host) return;
-  // при перерисовке открытой формы — сохранить введённое, чтобы не потерять при ошибке/поиске
-  if (custCpState.formOpen && custCpByDom('cpdir-name')) {
-    custCpState._draft = Object.assign({}, custCpState._draft || {}, custCpFormData());
-  }
   const co = custCpCompany();
   if (!co) { host.innerHTML = '<p class="hint">Кабинет заказчика не найден — обновите страницу или войдите заново.</p>'; return; }
   const all = custCpList();
+  if (all.length && !all.some((x) => String(x.id) === String(custCpState.selectedId))) custCpState.selectedId = String(all[0].id || '');
+  if (!all.length) custCpState.selectedId = '';
   const q = String(custCpState.query || '').trim().toLowerCase();
   const shown = all.filter((x) => {
     if (custCpState.filter !== 'all' && x.role !== custCpState.filter) return false;
     if (!q) return true;
-    return [x.name, x.inn, x.kpp, x.ogrn, x.address, x.director, x.contactName, x.contactPhone, x.email].some((v) => String(v || '').toLowerCase().includes(q));
+    const b = custCpBank(x);
+    return [x.name, x.inn, x.kpp, x.ogrn, x.address, x.director, x.contactName, x.contactPhone, x.email, b.bankName, b.bankBik, b.bankAccount]
+      .some((v) => String(v || '').toLowerCase().includes(q));
   });
-  const roleOpts = Object.keys(CUST_CP_ROLES).map((r) => `<option value="${r}"${(custCpState.filter === r ? ' selected' : '')}>${custCpEsc(CUST_CP_ROLES[r])}</option>`).join('');
-  const formRoleOpts = Object.keys(CUST_CP_ROLES).map((r) => `<option value="${r}">${custCpEsc(CUST_CP_ROLES[r])}</option>`).join('');
-  const cards = shown.length ? shown.map((it) => {
-    const miss = custCpMissing(it);
-    const roleLabel = CUST_CP_ROLES[it.role] || it.role || '—';
-    const badge = miss.length
-      ? `<span class="cpdir-badge warn" title="Не заполнено: ${custCpEsc(custCpMissingText(it))}">⚠ не всё заполнено: ${custCpEsc(custCpMissingText(it))}</span>`
-      : '<span class="cpdir-badge ok">✓ все данные заполнены</span>';
-    const verified = it.verifiedAt ? `<span class="cpdir-badge ok">✓ сверено с ФНС ${custCpEsc(custCpDateLabel(it.verifiedAt))}</span>` : '';
-    const row = (label, val) => (val ? `<div class="cpdir-row"><span class="cpdir-lbl">${custCpEsc(label)}</span><span>${custCpEsc(val)}</span></div>` : '');
-    return `<section class="card cpdir-card" data-cpdir-card="${custCpEsc(it.id || '')}">
-      <div class="cpdir-head">
-        <div><span class="chip">${custCpEsc(roleLabel)}</span> <strong>${custCpEsc(it.name || 'Без названия')}</strong></div>
-        <div class="cpdir-badges">${badge} ${verified}</div>
-      </div>
-      ${row('ИНН', it.inn)}${row('КПП', it.kpp)}${row('ОГРН', it.ogrn)}${row('Адрес', it.address)}${row('Руководитель', it.director)}${row('Контакт', it.contactName)}${row('Телефон', it.contactPhone)}${row('Email', it.email)}
-      <div class="cpdir-actions">
-        <button type="button" class="primary" data-cpdir-use="${custCpEsc(it.id || '')}">В заявку</button>
-        <button type="button" class="secondary" data-cpdir-edit="${custCpEsc(it.id || '')}">Изменить</button>
-        <button type="button" class="secondary" data-cpdir-del="${custCpEsc(it.id || '')}">Удалить</button>
-      </div>
-    </section>`;
-  }).join('') : `<p class="hint">${all.length ? 'Никого не найдено по фильтру.' : 'Справочник пока пуст. Добавьте грузоотправителя и грузополучателя — они будут подставляться в заявки, ЭТрН и ТН.'}</p>`;
-  const statusHtml = custCpState.status ? `<p class="cpdir-status ${custCpState.statusKind === 'err' ? 'err' : (custCpState.statusKind === 'ok' ? 'ok' : '')}">${custCpEsc(custCpState.status)}</p>` : '';
-  const formHtml = custCpState.formOpen ? `<section class="form-section cpdir-form" id="cpdir-form">
-      <h2 class="form-section-title">${custCpState.editingId ? 'Изменить контрагента' : 'Новый контрагент'}</h2>
-      <p class="hint">Заполните все поля — они уходят в заявку, ЭТрН и ТН. КПП можно не заполнять только для ИП (ИНН из 12 цифр).</p>
-      <div class="form-fields">
-        <label for="cpdir-role">Роль</label>
-        <select id="cpdir-role">${formRoleOpts}</select>
-        <div class="form-pair">
-          <div><label for="cpdir-inn">ИНН</label><input id="cpdir-inn" inputmode="numeric" placeholder="10 или 12 цифр" /></div>
-          <div><label for="cpdir-name">Название</label><input id="cpdir-name" placeholder="ООО «…» / ИП …" /></div>
-        </div>
-        <div class="form-pair">
-          <div><label for="cpdir-kpp">КПП</label><input id="cpdir-kpp" inputmode="numeric" placeholder="9 цифр" /></div>
-          <div><label for="cpdir-ogrn">ОГРН / ОГРНИП</label><input id="cpdir-ogrn" inputmode="numeric" placeholder="13 или 15 цифр" /></div>
-        </div>
-        <label for="cpdir-address">Адрес</label>
-        <input id="cpdir-address" placeholder="Индекс, город, улица, дом" autocomplete="off" />
-        <div class="form-pair">
-          <div><label for="cpdir-director">Руководитель</label><input id="cpdir-director" placeholder="ФИО руководителя" /></div>
-          <div><label for="cpdir-email">Email</label><input id="cpdir-email" inputmode="email" placeholder="для документов (если есть)" /></div>
-        </div>
-        <div class="form-pair">
-          <div><label for="cpdir-contact-name">Контактное лицо</label><input id="cpdir-contact-name" placeholder="ФИО" /></div>
-          <div><label for="cpdir-contact-phone">Телефон</label><input id="cpdir-contact-phone" inputmode="tel" placeholder="+7…" /></div>
-        </div>
-        <div class="cpdir-actions">
-          <button type="button" class="secondary" id="cpdir-find">Найти по ИНН (ЕГРЮЛ)</button>
-          <button type="button" class="secondary" id="cpdir-verify">Сверить с ФНС</button>
-          <button type="button" class="primary" id="cpdir-save">Сохранить</button>
-          <button type="button" class="secondary" id="cpdir-cancel">Отмена</button>
-        </div>
-      </div>
-    </section>` : '';
-  host.innerHTML = `<div class="cpdir-wrap">
-    <div class="cpdir-top">
-      <div>
-        <h2 class="form-section-title" style="margin:0">Контрагенты</h2>
-        <p class="hint" style="margin:4px 0 0">Справочник грузоотправителей и грузополучателей. В заявке выбираются из этого списка; данные подставляются в заявку, ЭТрН и ТН.</p>
-      </div>
-      <button type="button" class="primary" id="cpdir-add">+ Добавить контрагента</button>
-    </div>
-    <div class="cpdir-toolbar">
-      <select id="cpdir-filter" aria-label="Фильтр по роли"><option value="all"${custCpState.filter === 'all' ? ' selected' : ''}>Все роли</option>${roleOpts}</select>
-      <input id="cpdir-search" placeholder="Поиск: название, ИНН, адрес, контакт…" value="${custCpEsc(custCpState.query || '')}" />
+  const sel = all.find((x) => String(x.id) === String(custCpState.selectedId)) || null;
+  const statusHtml = custCpState.status ? `<p class="cpd-status ${custCpState.statusKind === 'err' ? 'err' : (custCpState.statusKind === 'ok' ? 'ok' : '')}">${custCpEsc(custCpState.status)}</p>` : '';
+  const chips = [['all', 'Все'], ['shipper', 'Грузоотправители'], ['consignee', 'Грузополучатели']]
+    .map(([k, l]) => `<button type="button" class="cpd-chipbtn${custCpState.filter === k ? ' on' : ''}" data-cpdir-filter="${k}">${l}</button>`).join('');
+  const listHtml = all.length
+    ? `<div class="cpd-toolbar">
+         <div class="cpd-search"><span aria-hidden="true">🔍</span><input id="cpdir-search" placeholder="Поиск: название, ИНН, адрес, контакт…" value="${custCpEsc(custCpState.query || '')}" /></div>
+         <div class="cpd-chips">${chips}</div>
+       </div>
+       <div class="cpd-rows">${shown.length ? shown.map(custCpRowHtml).join('') : '<p class="cpd-empty">По фильтру ничего не найдено.</p>'}</div>`
+    : `<div class="cpd-empty-wrap"><div class="cpd-empty-ava">＋</div><p><b>Справочник пока пуст.</b><br>Добавьте грузоотправителя и грузополучателя — они будут подставляться в заявки, ЭТрН и ТН.</p><button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button></div>`;
+  host.innerHTML = `<div class="cpd-wrap">
+    <div class="cpd-head">
+      <div><h2 class="cpd-title">Контрагенты</h2><p class="cpd-sub">Справочник грузоотправителей и грузополучателей. Выбираются в заявке — данные подставляются в заявку, ЭТрН и ТН.</p></div>
+      <button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button>
     </div>
     ${statusHtml}
-    ${formHtml}
-    <div class="cpdir-list">${cards}</div>
+    ${all.length ? `<div class="cpd-grid"><div class="cpd-card cpd-listcard">${listHtml}</div><div class="cpd-card cpd-detail">${custCpCardHtml(sel)}</div></div>` : `<div class="cpd-card">${listHtml}</div>`}
+    ${custCpModalHtml()}
   </div>`;
   const wire = (id, fn) => { const el = custCpByDom(id); if (el) el.onclick = fn; };
-  wire('cpdir-add', () => custCpOpenForm(''));
-  wire('cpdir-save', () => { void custCpSave(); });
-  wire('cpdir-cancel', () => { custCpState.formOpen = false; custCpState.editingId = ''; custCpState._draft = null; custCpSetStatus('', ''); renderCustomerCounterpartiesTab(); });
-  wire('cpdir-find', () => { void custCpLookup(false); });
-  wire('cpdir-verify', () => { void custCpLookup(true); });
-  const flt = custCpByDom('cpdir-filter');
-  if (flt) flt.onchange = () => { custCpState.filter = flt.value || 'all'; renderCustomerCounterpartiesTab(); };
+  host.querySelectorAll('[data-cpdir-add]').forEach((b) => { b.onclick = () => custCpOpenForm(''); });
+  host.querySelectorAll('[data-cpdir-row]').forEach((r) => { r.onclick = () => custCpSelect(r.getAttribute('data-cpdir-row')); });
+  host.querySelectorAll('[data-cpdir-dots]').forEach((b) => {
+    b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); const id = b.getAttribute('data-cpdir-dots'); custCpState.menuId = custCpState.menuId === String(id) ? '' : String(id); renderCustomerCounterpartiesTab(); };
+  });
+  host.querySelectorAll('[data-cpdir-menu-use]').forEach((b) => { b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); custCpUse(b.getAttribute('data-cpdir-menu-use')); }; });
+  host.querySelectorAll('[data-cpdir-menu-edit]').forEach((b) => { b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); custCpState.menuId = ''; custCpOpenForm(b.getAttribute('data-cpdir-menu-edit')); }; });
+  host.querySelectorAll('[data-cpdir-menu-del]').forEach((b) => { b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); void custCpDelete(b.getAttribute('data-cpdir-menu-del')); }; });
+  host.querySelectorAll('[data-cpdir-use]').forEach((b) => { b.onclick = () => custCpUse(b.getAttribute('data-cpdir-use')); });
+  host.querySelectorAll('[data-cpdir-edit]').forEach((b) => { b.onclick = () => custCpOpenForm(b.getAttribute('data-cpdir-edit')); });
+  host.querySelectorAll('[data-cpdir-del]').forEach((b) => { b.onclick = () => { void custCpDelete(b.getAttribute('data-cpdir-del')); }; });
+  host.querySelectorAll('[data-cpdir-filter]').forEach((b) => { b.onclick = () => { custCpState.filter = b.getAttribute('data-cpdir-filter') || 'all'; custCpState.menuId = ''; renderCustomerCounterpartiesTab(); }; });
   const srch = custCpByDom('cpdir-search');
   if (srch) srch.oninput = () => {
     custCpState.query = srch.value || '';
     const pos = srch.selectionStart;
+    const active = document.activeElement === srch;
     renderCustomerCounterpartiesTab();
-    const s2 = custCpByDom('cpdir-search');
-    if (s2 && s2.focus) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (_) {} }
+    if (active) { const s2 = custCpByDom('cpdir-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (_) {} } }
   };
-  host.querySelectorAll('[data-cpdir-use]').forEach((b) => { b.onclick = () => custCpUse(b.getAttribute('data-cpdir-use')); });
-  host.querySelectorAll('[data-cpdir-edit]').forEach((b) => { b.onclick = () => custCpOpenForm(b.getAttribute('data-cpdir-edit')); });
-  host.querySelectorAll('[data-cpdir-del]').forEach((b) => { b.onclick = () => { void custCpDelete(b.getAttribute('data-cpdir-del')); }; });
-  // при открытой форме — подставить значения (черновик/запись)
-  if (custCpState.formOpen) custCpFillForm(custCpState._draft || {});
+  wire('cpdir-find', () => { void custCpLookup(false); });
+  wire('cpdir-verify', () => { void custCpLookup(true); });
+  wire('cpdir-save', () => { void custCpSave(); });
+  wire('cpdir-cancel', () => custCpCloseForm());
+  wire('cpdir-close', () => custCpCloseForm());
+  const innEl = custCpByDom(CUST_CP_FIELDS.inn);
+  if (innEl) innEl.onblur = () => { setTimeout(() => { try { custCpAutoLookup(); } catch (_) {} }, 120); };
+  const ov = host.querySelector('[data-cpdir-overlay]');
+  if (ov) ov.onclick = (ev) => { if (ev && ev.target === ov) custCpCloseForm(); };
+  if (!custCpState._docBound) {
+    custCpState._docBound = true;
+    document.addEventListener('click', (ev) => {
+      if (!custCpState.menuId) return;
+      const t = ev && ev.target;
+      if (t && typeof t.closest === 'function' && (t.closest('.cpd-menu') || t.closest('[data-cpdir-dots]'))) return;
+      custCpState.menuId = '';
+      renderCustomerCounterpartiesTab();
+    });
+  }
 }
