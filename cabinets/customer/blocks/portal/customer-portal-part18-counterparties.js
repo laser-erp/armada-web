@@ -162,9 +162,12 @@ async function custCpRequest(method, path, body) {
   const base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
   const token = typeof armadaApiToken === 'function' ? armadaApiToken() : '';
   if (!base || !token) throw new Error('Нет связи с сервером — войдите заново');
+  // 16.12: без тела (DELETE) Content-Type не ставим — иначе Fastify отвечает «Body cannot be empty when content-type is set…»
+  const headers = { Accept: 'application/json', Authorization: 'Bearer ' + token };
+  if (body) headers['Content-Type'] = 'application/json';
   const res = await fetch(base + path, {
     method,
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
@@ -267,10 +270,13 @@ async function custCpLookup(overwrite) {
     if (party) {
       custCpState.verify = { at: new Date().toISOString(), status: 'ok', source: 'egrul' };
       const emptyLeft = custCpMissing(Object.assign({}, custCpFormData(), { role: data.role || 'consignee' }));
-      custCpSetStatus(overwrite
+      const addrNow = custCpClean(merged.address);
+      const addrRegionOnly = !!(addrNow && addrNow.length <= 40 && !/[0-9]/.test(addrNow));
+      const addrHint = addrRegionOnly ? ' Адрес из ЕГРЮЛ неполный (только регион) — впишите улицу и дом.' : '';
+      custCpSetStatus((overwrite
         ? 'Данные сверены с ФНС и обновлены — проверьте контактное лицо и телефон, затем «Сохранить».'
         : (emptyLeft.length ? 'Найдено в ЕГРЮЛ; осталось заполнить: ' + custCpMissingText(Object.assign({}, custCpFormData(), { role: data.role || 'consignee' })) + '.'
-          : 'Найдено в ЕГРЮЛ — все данные заполнены, проверьте и нажмите «Сохранить».'), 'ok');
+          : 'Найдено в ЕГРЮЛ — все данные заполнены, проверьте и нажмите «Сохранить».')) + addrHint, 'ok');
       renderCustomerCounterpartiesTab();
       return;
     }
