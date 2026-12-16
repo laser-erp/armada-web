@@ -2,6 +2,9 @@
 function renderCustomerPortal(){
   if(typeof armadaSyncEntryBranding==='function') armadaSyncEntryBranding();
   const co=resolveCustomerPortalCompany();
+  // 16.12: обновить справочник ГО/ГП и авто-поля ГП при каждом рендере портала (после входа/синка состояния)
+  if(typeof custPartyRefreshList==='function'){ custPartyRefreshList('shipper'); custPartyRefreshList('consignee'); }
+  if(typeof syncCustomerConsigneeUi==='function') syncCustomerConsigneeUi();
   const carrier=customerCarrierForForm();
   const head=$('cust-portal-head');
   if(head) head.textContent=co?co.name:'Заказчик';
@@ -131,5 +134,6 @@ function renderCustomerPortal(){
   const chatInp=$('cust-chat-input');
   if(chatInp){ chatInp.setAttribute('enterkeyhint','enter'); chatInp.setAttribute('lang','ru'); }
   syncCustomerChatRepeatQuickAction();
+  if(typeof customerPrefillRouteFromLastOrder==='function') customerPrefillRouteFromLastOrder();  // 16.12: пустые адреса/контакты — из прошлой заявки заказчика
 }
 

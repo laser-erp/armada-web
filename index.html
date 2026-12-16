@@ -415,6 +415,8 @@
             <div class="cust-form-block" data-cust-step="route">
               <div class="cust-form-block-head">3. Маршрут</div>
               <div class="cust-form-block-body">
+                <p class="hint" id="cust-autofill-hint" hidden>↻ Адреса и контакты подставлены из вашей прошлой заявки — проверьте и при необходимости поправьте.
+                  <button type="button" id="cust-autofill-clear" class="cust-autofill-clear">Очистить</button></p>
                 <label for="cust-load">Адрес загрузки</label>
                 <input id="cust-load" placeholder="Город, улица, дом" autocomplete="off" />
                 <label for="cust-load-note">Комментарий к загрузке</label>
@@ -432,19 +434,40 @@
                   <span>Я грузоотправитель (подписывает ЭТрН на погрузке)</span>
                 </label>
                 <div id="cust-shipper-fields" class="cust-shipper-fields" hidden>
-                  <p class="hint">Грузоотправитель сдаёт груз и подписывает T1 в ЭТрН. Может отличаться от заказчика (кто платит за перевозку).</p>
-                  <label for="cust-shipper-name">Грузоотправитель</label>
-                  <input id="cust-shipper-name" placeholder="Организация или ФИО" />
+                  <p class="hint">Грузоотправитель сдаёт груз и подписывает T1 в ЭТрН. Может отличаться от заказчика (кто платит за перевозку). По умолчанию — вы; если другой — найдите по ИНН или выберите из сохранённых.</p>
+                  <label for="cust-shipper-list">Из сохранённых грузоотправителей</label>
+                  <select id="cust-shipper-list"><option value="">— выбрать из списка —</option></select>
                   <div class="form-pair">
                     <div>
-                      <label for="cust-shipper-phone">Телефон для подписи ЭТрН</label>
-                      <input id="cust-shipper-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+                      <label for="cust-shipper-inn">ИНН</label>
+                      <input id="cust-shipper-inn" inputmode="numeric" placeholder="10 или 12 цифр" />
                     </div>
                     <div>
-                      <label for="cust-shipper-inn">ИНН (если есть)</label>
-                      <input id="cust-shipper-inn" inputmode="numeric" placeholder="необязательно" />
+                      <label for="cust-shipper-name">Грузоотправитель</label>
+                      <input id="cust-shipper-name" placeholder="Организация или ФИО" />
                     </div>
                   </div>
+                  <div class="form-pair">
+                    <div>
+                      <label for="cust-shipper-kpp">КПП</label>
+                      <input id="cust-shipper-kpp" inputmode="numeric" placeholder="9 цифр" />
+                    </div>
+                    <div>
+                      <label for="cust-shipper-ogrn">ОГРН</label>
+                      <input id="cust-shipper-ogrn" inputmode="numeric" placeholder="13 или 15 цифр" />
+                    </div>
+                  </div>
+                  <label for="cust-shipper-address">Адрес грузоотправителя</label>
+                  <input id="cust-shipper-address" placeholder="Город, улица, дом" autocomplete="off" />
+                  <label for="cust-shipper-phone">Телефон для подписи ЭТрН</label>
+                  <input id="cust-shipper-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+                  <div class="cust-party-actions">
+                    <button type="button" class="secondary" id="cust-shipper-inn-lookup">Найти по ИНН</button>
+                    <button type="button" class="secondary" id="cust-shipper-verify">Сверить с ФНС</button>
+                  </div>
+                  <div id="cust-shipper-party-status" class="hint cust-party-status" hidden></div>
+                  <div id="cust-shipper-party-diff" class="cust-party-diff" hidden></div>
+                </div>
                 </div>
                 <label for="cust-unload">Адрес выгрузки</label>
                 <input id="cust-unload" placeholder="Город, улица, дом" autocomplete="off" />
@@ -471,6 +494,59 @@
                   <span class="cust-trip-badge" id="cust-trip-mode-display">—</span>
                 </div>
                 <input type="hidden" id="cust-trip-mode" value="auto" />
+              </div>
+            </div>
+            <div class="cust-form-block" data-cust-step="consignee">
+              <div class="cust-form-block-head">Грузополучатель <small>для ЭТрН и ТН</small></div>
+              <div class="cust-form-block-body">
+                <label class="cust-check-item">
+                  <input type="checkbox" id="cust-consignee-same" />
+                  <span>Получатель — я (заказчик)</span>
+                </label>
+                <div id="cust-consignee-fields" class="cust-shipper-fields">
+                  <p class="hint">Если получатель другой — введите ИНН и нажмите «Найти по ИНН» (реквизиты подтянутся) или выберите из сохранённых. Адрес по умолчанию — адрес выгрузки, его можно поправить. Для ЭТрН нужен ИНН получателя.</p>
+                  <label for="cust-consignee-list">Из сохранённых грузополучателей</label>
+                  <select id="cust-consignee-list"><option value="">— выбрать из списка —</option></select>
+                  <div class="form-pair">
+                    <div>
+                      <label for="cust-consignee-inn">ИНН</label>
+                      <input id="cust-consignee-inn" inputmode="numeric" placeholder="10 или 12 цифр" />
+                    </div>
+                    <div>
+                      <label for="cust-consignee-name">Грузополучатель</label>
+                      <input id="cust-consignee-name" placeholder="Организация или ФИО" />
+                    </div>
+                  </div>
+                  <div class="form-pair">
+                    <div>
+                      <label for="cust-consignee-kpp">КПП</label>
+                      <input id="cust-consignee-kpp" inputmode="numeric" placeholder="9 цифр" />
+                    </div>
+                    <div>
+                      <label for="cust-consignee-ogrn">ОГРН</label>
+                      <input id="cust-consignee-ogrn" inputmode="numeric" placeholder="13 или 15 цифр" />
+                    </div>
+                  </div>
+                  <label for="cust-consignee-address">Адрес грузополучателя</label>
+                  <input id="cust-consignee-address" placeholder="По умолчанию — адрес выгрузки" autocomplete="off" />
+                  <div class="form-pair">
+                    <div>
+                      <label for="cust-consignee-contact-name">Контакт на выгрузке (имя)</label>
+                      <input id="cust-consignee-contact-name" placeholder="ФИО" autocomplete="name" />
+                    </div>
+                    <div>
+                      <label for="cust-consignee-contact-phone">Телефон на выгрузке</label>
+                      <input id="cust-consignee-contact-phone" inputmode="tel" placeholder="+7…" autocomplete="tel" />
+                    </div>
+                  </div>
+                  <div class="cust-party-actions">
+                    <button type="button" class="secondary" id="cust-consignee-inn-lookup">Найти по ИНН</button>
+                    <button type="button" class="secondary" id="cust-consignee-verify">Сверить с ФНС</button>
+                  </div>
+                  <div id="cust-consignee-party-status" class="hint cust-party-status" hidden></div>
+                  <div id="cust-consignee-party-diff" class="cust-party-diff" hidden></div>
+                </div>
+                <p class="hint cust-party-warning" id="cust-parties-warning" hidden></p>
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="transport">

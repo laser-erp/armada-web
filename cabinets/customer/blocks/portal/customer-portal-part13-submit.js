@@ -24,6 +24,18 @@ function collectCustomerPortalFormErrors(){
   const shipper=readCustomerShipperFields();
   if(!shipper.shipperSameAsCustomer && !shipper.shipperName) add('Укажите грузоотправителя (кто подписывает ЭТрН на погрузке)');
   if(!shipper.shipperSameAsCustomer && !shipper.shipperPhone) add('Укажите телефон грузоотправителя для подписи ЭТрН');
+  // 16.12: ГО/ГП — ИНН/КПП/ОГРН проверяем по формату, если заполнены; сам ГП необязателен для отправки заявки
+  // (без ИНН ГП ЭТрН не оформить — предупреждение в форме/чек-листе, но заявка уйдёт).
+  const innOk=(v)=>!v||(typeof isValidInn==='function'?isValidInn(v):/^(\d{10}|\d{12})$/.test(v));
+  if(!shipper.shipperSameAsCustomer){
+    if(shipper.shipperInn && !innOk(shipper.shipperInn)) add('Проверьте ИНН грузоотправителя');
+    if(shipper.shipperKpp && !/^\d{9}$/.test(shipper.shipperKpp)) add('Проверьте КПП грузоотправителя');
+    if(shipper.shipperOgrn && !/^(\d{13}|\d{15})$/.test(shipper.shipperOgrn)) add('Проверьте ОГРН грузоотправителя');
+  }
+  const consignee=(typeof readCustomerConsigneeFields==='function')?readCustomerConsigneeFields():{};
+  if(consignee.consigneeInn && !innOk(consignee.consigneeInn)) add('Проверьте ИНН грузополучателя');
+  if(consignee.consigneeKpp && !/^\d{9}$/.test(consignee.consigneeKpp)) add('Проверьте КПП грузополучателя');
+  if(consignee.consigneeOgrn && !/^(\d{13}|\d{15})$/.test(consignee.consigneeOgrn)) add('Проверьте ОГРН грузополучателя');
   return errors;
 }
 function submitCustomerOrder(){

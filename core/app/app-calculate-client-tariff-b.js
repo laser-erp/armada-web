@@ -49,7 +49,7 @@ function updatePerKmPreview(order){
   `;
 }
 /* wirePerKmInputs → cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-form-helpers.js (фаза 7.3) */
-function variableShare(driverPercent){ return driverPercent/100 + 0.10; }
+function variableShare(driverPercent){ return driverPercent/100 + 0.05; } /* 16.12: подушка 5% — как в боте (Google «Основная»: (O+P+Q)*1/20) */
 function fixedCosts(fuelCost, rent, bonus){ return (fuelCost||0)+(rent||0)+(bonus||0); }
 function breakEvenRate(fixed, driverPercent){
   const den=1-variableShare(driverPercent);
@@ -63,7 +63,7 @@ function recommendedRate(fixed, driverPercent, markupPercent){
 }
 function totalCostAtRate(rate, fuelCost, rent, driverPercent, bonus){
   const pay=rate*driverPercent/100+bonus;
-  const cush=rate*0.1;
+  const cush=rate*0.05;
   return round2((fuelCost||0)+rent+pay+cush);
 }
 /** Км в metrics(): у закрытого заказа — как dayTotal (все участки), иначе tripKmForFuel. */
@@ -84,7 +84,7 @@ function metrics(o){
   const fuelCostCalc=(fuelLitersCalc!=null && price!=null)?round2(fuelLitersCalc*price):(o.fuelTotalCost??null);
   const rate=selectedRate(o);
   const payBase=payrollRate(o);
-  const cushion=payBase==null?null:round2(payBase*0.1);
+  const cushion=payBase==null?null:round2(payBase*0.05); // 16.12: 5% как в боте (было 10%)
   const bonus=o.salaryBonus||0;
   const percent=o.driverPercent??driverPercent(o.driverName||DRIVER, o.ownCompanyId);
   const driverPay=payBase==null?null:round2(payBase*percent/100+bonus);
@@ -96,6 +96,7 @@ function metrics(o){
   const rec=recommendedRate(fixed, percent, markup);
   const totalCost=payBase==null?null:totalCostAtRate(payBase, fuel, rent, percent, bonus);
   const netProfit=(rate!=null && driverPay!=null && cushion!=null)?round2(rate-driverPay-cushion-fuel-rent):null;
-  const costPerKmNoVat=(o.rateWithoutVat!=null && o.loadedKm>0)?round2(o.rateWithoutVat/o.loadedKm):null;
+  // 16.12: как в боте — ставка без НДС / ОБЩИЙ пробег за день (T=(O+P+Q)/M), было / loadedKm
+  const costPerKmNoVat=(o.rateWithoutVat!=null && km>0)?round2(o.rateWithoutVat/km):null;
   return {km,fuelLitersCalc,fuelCostCalc,rate,cushion,driverPay,costPerKmNoVat,netProfit,cons,percent,fixedCosts:fixed,totalCost,breakEvenRate:be,recommendedRate:rec,markupPercent:markup};
 }

@@ -58,7 +58,7 @@ export function manualMetrics(order, cons = 20, fuelPrice = 80) {
   const fuelCost = Math.round(fuelLiters * fuelPrice * 100) / 100;
   const rate = order.rateCash ?? order.rateWithVat ?? 0;
   const payBase = order.payrollRate != null ? order.payrollRate : rate;
-  const cushion = Math.round(payBase * 0.1 * 100) / 100;
+  const cushion = Math.round(payBase * 0.05 * 100) / 100; // как в боте: 5%
   const percent = order.driverPercent ?? 30;
   const bonus = order.salaryBonus || 0;
   const r2 = (v) => Math.round(v * 100) / 100;
@@ -66,8 +66,8 @@ export function manualMetrics(order, cons = 20, fuelPrice = 80) {
   const rent = order.vehicleRent || 0;
   const netProfit = r2(rate - driverPay - cushion - fuelCost - rent);
   const costPerKmNoVat =
-    order.rateWithoutVat != null && order.loadedKm > 0
-      ? Math.round((order.rateWithoutVat / order.loadedKm) * 100) / 100
+    order.rateWithoutVat != null && km > 0
+      ? Math.round((order.rateWithoutVat / km) * 100) / 100
       : null;
   return {
     km,

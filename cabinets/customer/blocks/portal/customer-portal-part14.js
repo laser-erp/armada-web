@@ -5,6 +5,12 @@ async function submitCustomerOrderAfterGuard(co, carrier, spaceId, load, unload,
     showCustomerSubmitError('Не найдена компания заказчика. Выйдите и войдите в портал снова.');
     return;
   }
+  // 16.12: грузополучатель и реквизиты ГО/ГП для ЭЗЗ/ЭТрН (+ даты сверки с ФНС)
+  const consignee=(typeof readCustomerConsigneeFields==='function')?readCustomerConsigneeFields():{
+    consigneeSameAsCustomer:false, consigneeName:'', consigneeInn:'', consigneeKpp:'', consigneeOgrn:'',
+    consigneeAddress:'', consigneePhone:'', consigneeContactName:'', consigneeVerifiedAt:'',
+    consigneeVerifyStatus:'', consigneeVerifySource:'', consigneeCompanyId:'', consigneeDirector:''
+  };
   let carrierResolved=carrier;
   if(!carrierResolved||!carrierResolved.id){
     carrierResolved=resolveCustomerPortalCarrier();
@@ -39,6 +45,27 @@ async function submitCustomerOrderAfterGuard(co, carrier, spaceId, load, unload,
     shipperName:shipper.shipperName||'',
     shipperInn:shipper.shipperInn||'',
     shipperPhone:shipper.shipperPhone||'',
+    shipperKpp:shipper.shipperKpp||'',
+    shipperOgrn:shipper.shipperOgrn||'',
+    shipperAddress:shipper.shipperAddress||'',
+    shipperDirector:shipper.shipperDirector||'',
+    shipperVerifiedAt:shipper.shipperVerifiedAt||'',
+    shipperVerifyStatus:shipper.shipperVerifyStatus||'',
+    shipperVerifySource:shipper.shipperVerifySource||'',
+    shipperCompanyId:shipper.shipperCompanyId||'',
+    consigneeSameAsCustomer:consignee.consigneeSameAsCustomer===true,
+    consigneeName:consignee.consigneeName||'',
+    consigneeInn:consignee.consigneeInn||'',
+    consigneeKpp:consignee.consigneeKpp||'',
+    consigneeOgrn:consignee.consigneeOgrn||'',
+    consigneeAddress:consignee.consigneeAddress||'',
+    consigneePhone:consignee.consigneePhone||'',
+    consigneeContactName:consignee.consigneeContactName||'',
+    consigneeDirector:consignee.consigneeDirector||'',
+    consigneeVerifiedAt:consignee.consigneeVerifiedAt||'',
+    consigneeVerifyStatus:consignee.consigneeVerifyStatus||'',
+    consigneeVerifySource:consignee.consigneeVerifySource||'',
+    consigneeCompanyId:consignee.consigneeCompanyId||'',
     transportDocMode:'etrn',
     cargoDescription:cargoText||'',
     cargoPlaces:draft.cargoPlaces||null,
@@ -143,6 +170,10 @@ async function submitCustomerOrderAfterGuard(co, carrier, spaceId, load, unload,
   if(pushResult.orderNumber!=null) saved.sequentialNumber=pushResult.orderNumber;
   await upsertOrder(saved);
   bumpDataEpoch('customer-portal-order');
+  // 16.12: ГО/ГП — в справочник заказчика (список на его компании; не блокирует отправку)
+  if(typeof customerPartiesSaveAfterSubmit==='function'){
+    try{ await customerPartiesSaveAfterSubmit(); }catch(_){}
+  }
   if(err) showCustomerSubmitError('');
   const chatErr=$('cust-chat-error'); if(chatErr) chatErr.textContent='';
   const inChat=customerOrderMode()==='chat';
@@ -153,6 +184,7 @@ async function submitCustomerOrderAfterGuard(co, carrier, spaceId, load, unload,
     customerFormAfterOrderSubmit(saved, null);
     resetCustomerOrderFormFields();
   }
+  if(typeof customerPrefillRouteFromLastOrder==='function') customerPrefillRouteFromLastOrder({reset:true, ignoreDraft:true});  // 16.12: следующая заявка — с адресами/контактами прошлой
   renderCustomerPortal();
 }
 

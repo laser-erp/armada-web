@@ -114,11 +114,19 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
     order.unloadingContactPhone=formatPhone((($('d-unloading-contact-phone')||{}).value||'').trim());
     order.shipperSameAsCustomer=!($('d-shipper-same')&&!$('d-shipper-same').checked);
     order.shipperName=(($('d-shipper-name')||{}).value||'').trim();
-    order.shipperInn=(($('d-shipper-inn')||{}).value||'').trim();
+    order.shipperInn=(($('d-shipper-inn')||{}).value||'').replace(/\D/g,'');
     order.shipperPhone=formatPhone((($('d-shipper-phone')||{}).value||'').trim());
+    // 16.12: реквизиты ГО/ГП (КПП/ОГРН/адрес) — для ЭЗЗ/ЭТрН; заказчик заполняет их в /z
+    order.shipperKpp=(($('d-shipper-kpp')||{}).value||'').replace(/\D/g,'');
+    order.shipperOgrn=(($('d-shipper-ogrn')||{}).value||'').replace(/\D/g,'');
+    order.shipperAddress=(($('d-shipper-address')||{}).value||'').trim();
     order.consigneeName=(($('d-consignee-name')||{}).value||'').trim();
-    order.consigneeInn=(($('d-consignee-inn')||{}).value||'').trim();
+    order.consigneeInn=(($('d-consignee-inn')||{}).value||'').replace(/\D/g,'');
     order.consigneePhone=formatPhone((($('d-consignee-phone')||{}).value||'').trim());
+    order.consigneeKpp=(($('d-consignee-kpp')||{}).value||'').replace(/\D/g,'');
+    order.consigneeOgrn=(($('d-consignee-ogrn')||{}).value||'').replace(/\D/g,'');
+    order.consigneeAddress=(($('d-consignee-address')||{}).value||'').trim();
+    order.consigneeContactName=order.unloadingContactName||order.consigneeContactName||'';
     if(!order.transportDocMode){
       order.transportDocMode='etrn';
     }

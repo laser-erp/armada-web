@@ -63,12 +63,25 @@ function readCustomerVehicleAt(){
 
 function readCustomerShipperFields(){
   const same=!($('cust-shipper-same')&&!$('cust-shipper-same').checked);
-  if(same) return {shipperSameAsCustomer:true, shipperName:'', shipperInn:'', shipperPhone:''};
+  const dig=(v,m)=>String(v==null?'':v).replace(/\D/g,'').slice(0,m);
+  const pm=(typeof custPartyMeta!=='undefined'&&custPartyMeta&&custPartyMeta.shipper)||{};
+  if(same) return {shipperSameAsCustomer:true, shipperName:'', shipperInn:'', shipperPhone:'',
+    shipperKpp:'', shipperOgrn:'', shipperAddress:'', shipperVerifiedAt:'', shipperVerifyStatus:'',
+    shipperVerifySource:'', shipperCompanyId:'', shipperDirector:''};
   return {
     shipperSameAsCustomer:false,
     shipperName:(($('cust-shipper-name')||{}).value||'').trim(),
-    shipperInn:(($('cust-shipper-inn')||{}).value||'').trim(),
-    shipperPhone:formatPhone((($('cust-shipper-phone')||{}).value||'').trim())
+    shipperInn:dig(($('cust-shipper-inn')||{}).value,12),
+    shipperPhone:formatPhone((($('cust-shipper-phone')||{}).value||'').trim()),
+    // 16.12: реквизиты ГО для ЭЗЗ/ЭТрН + отметка сверки с ФНС (в форме/черновике/заказе)
+    shipperKpp:dig(($('cust-shipper-kpp')||{}).value,9),
+    shipperOgrn:dig(($('cust-shipper-ogrn')||{}).value,15),
+    shipperAddress:(($('cust-shipper-address')||{}).value||'').trim(),
+    shipperVerifiedAt:pm.verifiedAt||'',
+    shipperVerifyStatus:pm.verifyStatus||'',
+    shipperVerifySource:pm.verifySource||'',
+    shipperCompanyId:pm.companyId||'',
+    shipperDirector:pm.director||''
   };
 }
 function syncCustomerShipperFields(){

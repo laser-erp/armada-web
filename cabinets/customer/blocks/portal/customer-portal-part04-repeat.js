@@ -37,7 +37,22 @@ function customerApplyRepeatSourceToForm(src){
   set('cust-shipper-name', src.shipperName);
   set('cust-shipper-inn', src.shipperInn);
   set('cust-shipper-phone', src.shipperPhone);
+  set('cust-shipper-kpp', src.shipperKpp);
+  set('cust-shipper-ogrn', src.shipperOgrn);
+  set('cust-shipper-address', src.shipperAddress);
+  const conSameEl=$('cust-consignee-same');
+  if(conSameEl) conSameEl.checked=src.consigneeSameAsCustomer===true;
+  set('cust-consignee-name', src.consigneeName);
+  set('cust-consignee-inn', src.consigneeInn);
+  set('cust-consignee-kpp', src.consigneeKpp);
+  set('cust-consignee-ogrn', src.consigneeOgrn);
+  set('cust-consignee-address', src.consigneeAddress);
+  set('cust-consignee-contact-name', src.consigneeContactName);
+  set('cust-consignee-contact-phone', src.consigneePhone);
+  if(typeof resetCustomerPartyState==='function') resetCustomerPartyState();
   syncCustomerShipperFields();
+  if(typeof syncCustomerConsigneeUi==='function') syncCustomerConsigneeUi();
+  if(typeof custPartyRefreshList==='function'){ custPartyRefreshList('shipper'); custPartyRefreshList('consignee'); }
   resetCustomerVehicleTypes();
   (src.vehicleTypeIds||[]).forEach(vtype=>{
     const el=document.querySelector(`#cust-vehicle-types [data-vtype="${vtype}"]`);

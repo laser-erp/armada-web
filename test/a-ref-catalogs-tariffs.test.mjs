@@ -274,10 +274,11 @@ describe('A. Справочники и тарифы', () => {
     assert.equal(sb.clientPriceFromCarrier(10000, 'agent', { type: 'fixed', value: 1500 }), 11500);
     assert.equal(sb.clientPriceFromCarrier(10000, 'agent', { type: 'by_type', value: 10 }), 11000);
 
-    const rec10 = sb.recommendedRate(8000, 30, 10);
-    const rec25 = sb.recommendedRate(8000, 30, 25);
-    assert.equal(rec10, 16000);
-    assert.equal(rec25, 22857.14);
+    // 16.12: подушка 5% (как в боте, было 10% в АРМАДА): den = 1 − ЗП% − 5% − наценка
+    const rec10 = sb.recommendedRate(8000, 30, 10); // 8000 / (1 − 0.30 − 0.05 − 0.10) = 14545.45
+    const rec25 = sb.recommendedRate(8000, 30, 25); // 8000 / (1 − 0.30 − 0.05 − 0.25) = 20000
+    assert.equal(rec10, 14545.45);
+    assert.equal(rec25, 20000);
     assert.ok(rec25 > rec10);
   });
 

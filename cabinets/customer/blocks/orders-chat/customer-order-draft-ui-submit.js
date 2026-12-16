@@ -89,6 +89,8 @@ function resetCustomerOrderFormFields(){
       el.checked=id==='cust-shipper-same';
     });
     syncCustomerShipperFields();
+    if(typeof resetCustomerPartyState==='function') resetCustomerPartyState();
+    if(typeof syncCustomerConsigneeUi==='function') syncCustomerConsigneeUi();
     const priceEl=$('cust-price');
     if(priceEl) delete priceEl.dataset.auto;
     const volEl=$('cust-cargo-volume');

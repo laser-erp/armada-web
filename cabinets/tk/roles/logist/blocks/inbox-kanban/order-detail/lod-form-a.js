@@ -58,6 +58,18 @@ function logistOrderDetailFormHtmlA(o,id,ctx){
           </div>
           <label for="d-shipper-inn">ИНН грузоотправителя</label>
           <input id="d-shipper-inn" value="${esc(o.shipperInn||'')}" placeholder="необязательно" />
+          <div class="form-pair">
+            <div>
+              <label for="d-shipper-kpp">КПП грузоотправителя</label>
+              <input id="d-shipper-kpp" value="${esc(o.shipperKpp||'')}" placeholder="9 цифр" />
+            </div>
+            <div>
+              <label for="d-shipper-ogrn">ОГРН грузоотправителя</label>
+              <input id="d-shipper-ogrn" value="${esc(o.shipperOgrn||'')}" placeholder="13/15 цифр" />
+            </div>
+          </div>
+          <label for="d-shipper-address">Адрес грузоотправителя</label>
+          <input id="d-shipper-address" value="${esc(o.shipperAddress||'')}" placeholder="Город, улица, дом" />
         </div>
         <div class="form-pair">
           <div>
@@ -71,6 +83,19 @@ function logistOrderDetailFormHtmlA(o,id,ctx){
         </div>
         <label for="d-consignee-inn">ИНН грузополучателя</label>
         <input id="d-consignee-inn" value="${esc(o.consigneeInn||'')}" placeholder="необязательно" />
+        <div class="form-pair">
+          <div>
+            <label for="d-consignee-kpp">КПП грузополучателя</label>
+            <input id="d-consignee-kpp" value="${esc(o.consigneeKpp||'')}" placeholder="9 цифр" />
+          </div>
+          <div>
+            <label for="d-consignee-ogrn">ОГРН грузополучателя</label>
+            <input id="d-consignee-ogrn" value="${esc(o.consigneeOgrn||'')}" placeholder="13/15 цифр" />
+          </div>
+        </div>
+        <label for="d-consignee-address">Адрес грузополучателя</label>
+        <input id="d-consignee-address" value="${esc(o.consigneeAddress||'')}" placeholder="По умолчанию — адрес выгрузки" />
+        ${o.shipperVerifiedAt||o.consigneeVerifiedAt?`<p class="hint">Сверка с ФНС: ГО ${o.shipperVerifiedAt?esc(String(o.shipperVerifiedAt).slice(0,10)):'—'}${o.shipperVerifyStatus==='kept'?' (расходится, оставлено)':''} · ГП ${o.consigneeVerifiedAt?esc(String(o.consigneeVerifiedAt).slice(0,10)):'—'}${o.consigneeVerifyStatus==='kept'?' (расходится, оставлено)':''}</p>`:''}
         <label for="d-loading-owner-inn">ИНН владельца объекта погрузки</label>
         <input id="d-loading-owner-inn" inputmode="numeric" maxlength="12" value="${esc(o.loadingOwnerInn||'')}" placeholder="для договор‑заявки" />
         <label for="d-transport-deadline">Срок перевозки (текст)</label>

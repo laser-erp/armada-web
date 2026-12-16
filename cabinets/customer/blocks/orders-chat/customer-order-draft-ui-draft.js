@@ -54,6 +54,7 @@ function applyCustomerOrderDraft(draft){
     syncCustomerTempField();
     syncCustomerVehicleDateCalVisibility();
     syncCustomerShipperFields();
+    if(typeof syncCustomerConsigneeUi==='function') syncCustomerConsigneeUi();
     if(draft.vehicleDateCal){
       customerVehicleDateCal.year=+draft.vehicleDateCal.year||customerVehicleDateCal.year;
       customerVehicleDateCal.month=+draft.vehicleDateCal.month||customerVehicleDateCal.month;

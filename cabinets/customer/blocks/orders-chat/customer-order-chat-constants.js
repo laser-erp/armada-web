@@ -34,13 +34,16 @@ const CUST_ORDER_DRAFT_FIELD_IDS=[
   'cust-load-note','cust-unload-note','cust-loading-contact-name','cust-loading-contact-phone',
   'cust-unloading-contact-name','cust-unloading-contact-phone',
   'cust-shipper-name','cust-shipper-inn','cust-shipper-phone',
+  'cust-shipper-kpp','cust-shipper-ogrn','cust-shipper-address',
+  'cust-consignee-name','cust-consignee-inn','cust-consignee-kpp','cust-consignee-ogrn','cust-consignee-address',
+  'cust-consignee-contact-name','cust-consignee-contact-phone',
   'cust-trip-price','cust-pricing-mode','cust-shift-code',
   'cust-trip-km-limit','cust-trip-load-min','cust-trip-unload-min',
   'cust-price',
   'cust-req-l','cust-req-w','cust-req-h','cust-book-plate','cust-fulfillment',
   'cust-body-type','cust-cargo-kind','cust-trip-mode'
 ];
-const CUST_ORDER_DRAFT_CHECK_IDS=['cust-cargo-fragile','cust-cargo-temp','cust-vehicle-date-cal-toggle','cust-load-match-all','cust-unload-match-all','cust-shipper-same','cust-unload-phone-same'];
+const CUST_ORDER_DRAFT_CHECK_IDS=['cust-cargo-fragile','cust-cargo-temp','cust-vehicle-date-cal-toggle','cust-load-match-all','cust-unload-match-all','cust-shipper-same','cust-consignee-same','cust-unload-phone-same'];
 let customerChat={messages:[], stepIndex:0, data:{}, summaryReady:false};
 /** Инициал бота в чате /z — кириллическая «А» (Armada), не латинская A. */
 const CUST_CHAT_BOT_AVATAR='\u0410';

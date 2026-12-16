@@ -18,6 +18,8 @@ function setCustomerPortalTab(tab, opts){
     const scroll=$('cust-portal-scroll');
     if(scroll) scroll.scrollTop=0;
   }
+  // 16.12: открыли «Новую заявку» — подставить адреса/контакты из прошлой заявки этого заказчика
+  if(tab==='new'&&typeof customerPrefillRouteFromLastOrder==='function') customerPrefillRouteFromLastOrder({reset:true});
 }
 function syncCustomerPortalTabUi(){
   document.querySelectorAll('#cust-portal-tabs [data-cust-tab]').forEach(btn=>{
