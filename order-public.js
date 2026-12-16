@@ -1,5 +1,5 @@
 /* order.html — публичная заявка с armada.sx (CSP: без inline) */
-var BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-10-24-phase5-view-only-5.4';
+var BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-12-16-rollback-528559af';
 var OFFLINE_MSG = 'Нет связи с сервером. Заявка не отправлена — проверьте интернет и нажмите «Отправить заявку» ещё раз.';
 var form = null;
 var statusEl = null;
