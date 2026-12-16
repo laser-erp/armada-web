@@ -74,6 +74,12 @@ function normalizeCompany(c){
   out.portalEnabled=!!c.portalEnabled;
   out.portalPhone=formatPhone(String(c.portalPhone||'').trim());
   out.portalPin=String(c.portalPin||'').trim();
+  // 16.12: справочник ГО/ГП заказчика (сохраняется /customer/counterparties на компании) — не терять при нормализации,
+  // иначе в /z выпадающий список «Из сохранённых …» пустой (баг: normalizeCompany не переносил поле).
+  out.portalLogin=String(c.portalLogin||'').trim();
+  if(Array.isArray(c.counterparties)&&c.counterparties.length){
+    out.counterparties=c.counterparties.filter(x=>x&&typeof x==='object').slice(-80);
+  }
   out.contractSigned=!!c.contractSigned;
   if(c.frameworkContract && typeof normalizeFrameworkContract==='function'){
     out.frameworkContract=normalizeFrameworkContract(c.frameworkContract);
