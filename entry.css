@@ -428,3 +428,14 @@ body.entry-customer .entry-aside-carrier-wrap{
   body > .screen[id^="admin-"]:not(#admin){left:220px}
   #admin-catalogs-screen.adm-catalog-ui-v2>.admin-form-shell{max-width:min(1480px,calc(100vw - 244px));width:100%}
 }
+
+/* 16.12: экраны админки (#admin-*-screen) — прямые дети body; в entry-режиме у .screen фон прозрачный,
+   поэтому сквозь «Сотрудников»/«Долги»/«Документы» и др. был виден «Парк». Даём им непрозрачный фон. */
+html[data-armada-entry] body > .screen[id^="admin-"]:not(#admin),
+body > .screen[id^="admin-"]:not(#admin){
+  background:var(--bg0,#f3f4f6);
+}
+html[data-armada-entry] body > .screen[id^="admin-"]:not(#admin).adm-catalog-ui-v2,
+body > .screen[id^="admin-"]:not(#admin).adm-catalog-ui-v2{
+  background:linear-gradient(180deg,#F3F4F6 0%,var(--bg0,#f3f4f6) 42%);
+}
