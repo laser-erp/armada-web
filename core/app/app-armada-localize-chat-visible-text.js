@@ -49,11 +49,19 @@ function plates(){
 }
 function vehicle(plate, companyId){
   const list=state.vehicles||[];
+  // 16.12: «М 277 НО 198» и «М277НО 198» — один номер (пробелы/регистр/латинские двойники);
+  // раньше точное сравнение не находило карточку ТС и бралась норма 20 вместо нормы авто.
+  const norm=(p)=>{
+    const lat={A:'А',B:'В',E:'Е',K:'К',M:'М',H:'Н',O:'О',P:'Р',C:'С',T:'Т',Y:'У',X:'Х'};
+    return String(p||'').toUpperCase().replace(/[\s\-_.]/g,'').replace(/[ABEKMHOPCTYX]/g,ch=>lat[ch]||ch);
+  };
+  const key=norm(plate);
+  const same=(v)=>v&&norm(v.plate)===key;
   if(companyId){
-    const hit=list.find(v=>v.plate===plate && v.companyId===companyId);
+    const hit=list.find(v=>same(v) && v.companyId===companyId);
     if(hit) return hit;
   }
-  return list.find(v=>v.plate===plate)||{plate,consumptionPer100Km:20};
+  return list.find(same)||{plate,consumptionPer100Km:20};
 }
 function normalizeWorkItem(w){
   if(w==null) return null;
