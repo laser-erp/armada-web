@@ -7,7 +7,7 @@ if(typeof globalThis.esc!=='function'){
 /* CUSTOMER_SESSION_KEY — в store.js (до customer-session.js на /z). */
 const CUST_URL_PREF_KEY='armada_cust_url_pref_v1';
 const CUST_PORTAL_TAB_KEY='armada_cust_portal_tab_v1';
-const CUST_PORTAL_TABS=['new','calendar','docs','orders','profile'];
+const CUST_PORTAL_TABS=['new','calendar','docs','orders','counterparties','profile'];
 let custPortalTab='new';
 let currentCustomer=null; // { companyId, name, phone, spaceId }
 

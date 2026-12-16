@@ -300,3 +300,28 @@ body.entry-customer .entry-aside-carrier-wrap{
   color:var(--text,#374151);cursor:pointer;white-space:nowrap;
 }
 .auth-pin-reveal:focus-visible{outline:2px solid var(--entry-accent,#2563eb);outline-offset:2px}
+
+
+/* 16.12: вкладка «Контрагенты» в кабинете заказчика (/z) — справочник ГО/ГП */
+.cpdir-wrap{display:flex;flex-direction:column;gap:12px}
+.cpdir-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.cpdir-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cpdir-toolbar select{max-width:220px}
+.cpdir-toolbar input{flex:1;min-width:180px}
+.cpdir-list{display:flex;flex-direction:column;gap:10px}
+.cpdir-card{padding:12px 14px}
+.cpdir-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cpdir-badges{display:flex;flex-wrap:wrap;gap:6px}
+.cpdir-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.cpdir-badge.ok{background:#e8f7ef;color:#0f7a43;border:1px solid #b8e6cc}
+.cpdir-badge.warn{background:#fff6e5;color:#9a5b00;border:1px solid #f3d9a4}
+.cpdir-row{display:flex;gap:8px;font-size:.86rem;line-height:1.45;padding:1px 0}
+.cpdir-lbl{flex:0 0 108px;color:var(--muted,#6b7280)}
+.cpdir-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cpdir-status{margin:4px 0;font-size:.86rem;font-weight:600}
+.cpdir-status.ok{color:#0f7a43}
+.cpdir-status.err{color:#b42318}
+.cpdir-form .form-fields{display:flex;flex-direction:column;gap:8px}
+.cpdir-form label{font-size:.8rem;font-weight:600;color:var(--muted,#6b7280)}
+.cpdir-form input,.cpdir-form select{width:100%}
+@media (max-width:640px){.cpdir-lbl{flex-basis:92px}.cpdir-row{font-size:.82rem}}

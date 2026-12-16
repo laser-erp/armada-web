@@ -33,6 +33,8 @@ function syncCustomerPortalTabUi(){
   });
   if(typeof syncCustomerOrderModeUi==='function') syncCustomerOrderModeUi();
   if(custPortalTab==='profile'&&typeof mountCustomerProfileTab==='function') mountCustomerProfileTab();
+  // 16.12: отдельная вкладка «Контрагенты» — полноценный справочник ГО/ГП
+  if(custPortalTab==='counterparties'&&typeof renderCustomerCounterpartiesTab==='function') renderCustomerCounterpartiesTab();
 }
 function customerDocsTabBadgeCount(){
   let n=0;

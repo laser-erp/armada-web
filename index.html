@@ -288,6 +288,7 @@
         <button type="button" data-cust-tab="calendar" role="tab" aria-selected="false">Календарь броней</button>
         <button type="button" data-cust-tab="docs" role="tab" aria-selected="false">Бух доки<span class="cust-tab-badge" id="cust-docs-badge" hidden></span></button>
         <button type="button" data-cust-tab="orders" role="tab" aria-selected="false">Мои заявки<span class="cust-tab-badge" id="cust-orders-badge" hidden></span></button>
+        <button type="button" data-cust-tab="counterparties" role="tab" aria-selected="false">Контрагенты<span class="cust-tab-badge" id="cust-counterparties-badge" hidden></span></button>
         <button type="button" data-cust-tab="profile" role="tab" aria-selected="false">Профиль</button>
       </nav>
       <div class="admin-form-scroll" id="cust-portal-scroll">
@@ -806,6 +807,9 @@
           </section>
         </div>
         <div id="cust-tab-profile" class="cust-portal-tab-panel" role="tabpanel" hidden></div>
+        <div id="cust-tab-counterparties" class="cust-portal-tab-panel" role="tabpanel" hidden>
+          <div id="cust-counterparties-host"></div>
+        </div>
         <div id="cust-tab-orders" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <p class="hint" id="cust-orders-day-hint" hidden></p>
           <div id="cust-orders-list"></div>

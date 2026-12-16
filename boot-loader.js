@@ -381,6 +381,7 @@
     'cabinets/customer/blocks/portal/customer-portal-part15.js',
     'cabinets/customer/blocks/portal/customer-portal-part16-parties.js',
     'cabinets/customer/blocks/portal/customer-portal-part17-autofill.js',
+    'cabinets/customer/blocks/portal/customer-portal-part18-counterparties.js',
     'cabinets/customer/blocks/portal/customer-portal-helpers.js',
     'cabinets/customer/blocks/portal/customer-sync-refresh.js',
   ];
