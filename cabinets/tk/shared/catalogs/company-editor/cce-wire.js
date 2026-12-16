@@ -43,12 +43,16 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
           return;
         }
         const party=await lookupPartyByInn(inn);
+        const freshAddr=String(party.address||'').trim();
+        const curAddr=String(($('co-address')||{}).value||'').trim();
+        // 16.12: ЕГРЮЛ-поиск может вернуть только регион («Г.Санкт-Петербург») — не затираем им уже введённый полный адрес
+        const freshRegionOnly=!!freshAddr && !/\d/.test(freshAddr);
         if($('co-name')) $('co-name').value=party.name||($('co-name').value||'');
         if($('co-inn')) $('co-inn').value=party.inn||inn;
         if($('co-ogrn')) $('co-ogrn').value=party.ogrn||'';
         if($('co-kpp')) $('co-kpp').value=party.kpp||'';
-        if($('co-address')) $('co-address').value=party.address||'';
-        if(st) st.textContent='Реквизиты загружены';
+        if($('co-address')) $('co-address').value=(freshRegionOnly&&/\d/.test(curAddr))?curAddr:(freshAddr||curAddr);
+        if(st) st.textContent=freshRegionOnly?('Реквизиты загружены; адрес — только регион, впишите улицу и дом'):'Реквизиты загружены';
       }catch(err){
         if(st) st.textContent=String(err.message||err);
       }
