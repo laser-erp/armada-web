@@ -62,6 +62,9 @@ function normalizeSpace(s){
   if(s.ownerPaidUntil) out.ownerPaidUntil=s.ownerPaidUntil;
   if(s.overloadLogistMode==='confirm') out.overloadLogistMode='confirm'; // по умолчанию — запрещать
   if(s.ownerPilotEndsAt) out.ownerPilotEndsAt=s.ownerPilotEndsAt;
+  // 17.12 P0: сохраняем маркер hub-проекции (slim space из super-hub) — по нему пропускаются
+  // ensureOwnCompanyForSpace / PATCH /spaces / push (см. armadaSuperMergeHub, migrateSpaces, tenant-sync).
+  if(s._hubSlim) out._hubSlim=true;
   if(s.theme&&typeof s.theme==='object'&&typeof normalizeSpaceThemeConfig==='function'){
     const th=normalizeSpaceThemeConfig(s.theme);
     if(th) out.theme=th;
@@ -85,20 +88,14 @@ function armadaEnsureAdminSpaceInState(){
   if(!sid) return null;
   let sp=findSpaceById(sid);
   if(sp) return sp;
-  const ownCo=typeof currentOwnCompany==='function'?currentOwnCompany():null;
-  sp=normalizeSpace({
-    id:sid,
-    name:(ownCo&&ownCo.name)||(currentAdmin&&currentAdmin.name)||'Кабинет',
-    adminId:currentAdmin&&currentAdmin.id,
-    adminName:currentAdmin&&currentAdmin.name,
-  });
-  state.spaces=state.spaces||[];
-  state.spaces.unshift(sp);
-  if(typeof persistLocalOnly==='function') persistLocalOnly();
+  // 17.12 P0 (инцидент staging 01:06): НЕ пересоздаём существующий кабинет stub-ом
+  // (имя = имя текущего админа, inn='', ownCompanyId=null) и НЕ кладём его в state/persist:
+  // такой stub затем уходил PATCH /spaces/:id на сервер, затирал реальный space (b713 → «ТЕСТ QA Механик»)
+  // и ломал вход по ИНН. Если space не найден в state — только подтягиваем с сервера и возвращаем null.
   if(typeof armadaHydrateAdminTenantFromApi==='function'){
-    armadaHydrateAdminTenantFromApi(sid).catch(()=>{});
+    try{ armadaHydrateAdminTenantFromApi(sid).catch(()=>{}); }catch(_){}
   }
-  return sp;
+  return null;
 }
 function armadaAdminSessionSpaceId(){
   try{

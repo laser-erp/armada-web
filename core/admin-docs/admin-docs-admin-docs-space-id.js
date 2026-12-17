@@ -161,7 +161,7 @@ function adminDocsBuhPanelHtml() {
     ? `<div class="adm-docs-buh-grid">${orders.slice(0, 40).map(o => adminDocsOrderGroupHtml(o, viewSpaceId)).join('')}</div>`
     : adminDocsEmptyBlock(
       'Нет заявок по фильтру',
-      'Создайте заказ в парке или уточните поиск: заказчик, номер заявки, роль в сделке.',
+      'Создайте заказ в разделе «Рабочий стол логиста» или уточните поиск: заказчик, номер заявки, роль в сделке.',
     );
   const more = orders.length > 40 ? `<p class="hint adm-docs-more-hint">Показаны последние 40 из ${orders.length}. Уточните поиск.</p>` : '';
   const waybillJournal = typeof renderWaybillJournalHtml === 'function'

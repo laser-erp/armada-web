@@ -38,24 +38,26 @@ function renderCustomerRequisites() {
   const b = co.bank || {};
   const ct = (co.contacts || [])[0] || {};
   const ph = ct.phones && ct.phones[0] ? ct.phones[0].number : '';
-  const inp = (id, label, val, attrs = '') => `<label>${esc(label)}</label><input id="${id}" value="${esc(val || '')}" ${attrs} /><div class="error" data-req-err="${id}" hidden></div>`;
+  const inp = (id, label, val, attrs = '', cls = '') => `<div class="cust-field${cls ? ' ' + cls : ''}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val || '')}" ${attrs} /><div class="error" data-req-err="${id}" hidden></div></div>`;
   box.innerHTML = `
-    <p class="hint">ИНН ${esc(co.inn || '—')} · ${esc(co.name || '')} — меняет перевозчик. Остальное заполните сами: реквизиты попадут в счета и акты.</p>
-    ${inp('cust-req-kpp', 'КПП', co.kpp, 'inputmode="numeric" maxlength="9"')}
-    ${inp('cust-req-ogrn', 'ОГРН / ОГРНИП', co.ogrn, 'inputmode="numeric" maxlength="15"')}
-    ${inp('cust-req-address', 'Юридический адрес', co.address)}
-    ${inp('cust-req-postal', 'Почтовый адрес (если другой)', co.postalAddress)}
-    ${inp('cust-req-bank-name', 'Банк', b.bankName)}
-    ${inp('cust-req-bik', 'БИК', b.bankBik, 'inputmode="numeric" maxlength="9"')}
-    ${inp('cust-req-account', 'Расчётный счёт', b.bankAccount, 'inputmode="numeric" maxlength="20"')}
-    ${inp('cust-req-corr', 'Корр. счёт', b.bankCorrAccount, 'inputmode="numeric" maxlength="20"')}
-    ${inp('cust-req-doc-email', 'E‑mail для счетов и актов', co.docEmail, 'type="email"')}
-    ${inp('cust-req-contact-name', 'Контактное лицо (ФИО)', ct.name)}
-    ${inp('cust-req-contact-phone', 'Телефон контакта', ph, 'inputmode="tel"')}
-    ${inp('cust-req-contact-email', 'E‑mail контакта', ct.email, 'type="email"')}
+    <p class="cust-req-note">ИНН ${esc(co.inn || '—')} · ${esc(co.name || '')} — меняет перевозчик. Остальное заполните сами.</p>
+    <div class="cust-fgrid">
+      ${inp('cust-req-kpp', 'КПП', co.kpp, 'inputmode="numeric" maxlength="9"')}
+      ${inp('cust-req-ogrn', 'ОГРН / ОГРНИП', co.ogrn, 'inputmode="numeric" maxlength="15"')}
+      ${inp('cust-req-address', 'Юридический адрес', co.address, '', 'cust-field-full')}
+      ${inp('cust-req-postal', 'Почтовый адрес (если другой)', co.postalAddress, '', 'cust-field-full')}
+      ${inp('cust-req-bank-name', 'Банк', b.bankName, '', 'cust-field-full')}
+      ${inp('cust-req-bik', 'БИК', b.bankBik, 'inputmode="numeric" maxlength="9"')}
+      ${inp('cust-req-account', 'Расчётный счёт', b.bankAccount, 'inputmode="numeric" maxlength="20"')}
+      ${inp('cust-req-corr', 'Корр. счёт', b.bankCorrAccount, 'inputmode="numeric" maxlength="20"')}
+      ${inp('cust-req-doc-email', 'E‑mail для счетов и актов', co.docEmail, 'type="email"')}
+      ${inp('cust-req-contact-name', 'Контактное лицо (ФИО)', ct.name)}
+      ${inp('cust-req-contact-phone', 'Телефон контакта', ph, 'inputmode="tel"')}
+      ${inp('cust-req-contact-email', 'E‑mail контакта', ct.email, 'type="email"')}
+    </div>
     <div class="error" id="cust-req-err" hidden></div>
     <p class="hint" id="cust-req-ok" hidden>Сохранено. Перевозчик увидит изменения в карточке.</p>
-    <button type="button" class="primary" id="cust-req-save">Сохранить реквизиты</button>`;
+    <div class="cust-req-actions"><button type="button" class="primary" id="cust-req-save">Сохранить реквизиты</button></div>`;
   const btn = $('cust-req-save');
   if (btn) btn.onclick = () => saveCustomerRequisites(co);
 }

@@ -319,6 +319,7 @@
     'cabinets/driver-employee/blocks/driver-order-helpers.js',
     'cabinets/driver-employee/blocks/driver-km-eto-autoclose.js',
     'cabinets/driver-employee/blocks/driver-sync-refresh.js',
+    'cabinets/driver-employee/blocks/driver-unified-ui.js',
   ];
 
   function injectDriverEmployeeBeforeDriver(files) {
@@ -451,6 +452,7 @@
     'core/store/store-armada-after-server-state-fetch.js',
     'core/store/store-armada-after-server-state-fetch-b.js',
     'core/store/store-armada-customer-must-not-patch-state.js',
+    'core/store/store-admin-order-pushable.js',
     'core/store/store-armada-admin-order-cache-scope-key.js',
     'core/store/store-fleet-vehicle-body-type-for-api.js',
     'core/store/store-fleet-vehicle-body-type-for-api-b.js',

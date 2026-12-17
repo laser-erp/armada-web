@@ -89,6 +89,19 @@ function seedAdminEntityPushBaselineAfterRemoteMerge(remote){
 /** GET /state + слияние: сервер полный, локальные новые/изменённые заказы и смены сохраняются. */
 function mergeFullRemotePreservingLocal(remote){
   if(!remote||typeof remote!=='object') return false;
+  // 17.12 P0 (инцидент staging 01:06): не мержим как полный state неполный/сырой payload.
+  //  - super-режим: entity-ответы отдают сырой (негидратированный) raw-state; полный state в super
+  //    грузится через /admin/super/hub|space (armadaSuperMergeHub/MergeSpace);
+  //  - hub/space-срез, payload без spaces или с пустыми spaces при локальных, без критичных коллекций —
+  //    это не полный /state; раньше это затирало state.spaces/companies и запускало dup-migrateSpaces.
+  try{ if(typeof armadaAdminIsSuperSession==='function'&&armadaAdminIsSuperSession()) return false; }catch(_){}
+  if(remote.superHub&&remote.superHub.mode) return false;
+  const localSpaces=Array.isArray(state.spaces)?state.spaces:[];
+  const hasSpaces=Array.isArray(remote.spaces);
+  if(hasSpaces&&!remote.spaces.length&&localSpaces.length) return false; // пустой spaces при локальных — не полный state
+  if(!hasSpaces&&localSpaces.length&&!Array.isArray(remote.admins)) return false; // урезанный снимок без spaces и admins
+  if(localSpaces.length&&Array.isArray(state.companies)&&state.companies.length&&!Array.isArray(remote.companies)) return false;
+  if(Array.isArray(state.orders)&&state.orders.length&&!Array.isArray(remote.orders)&&!('orders' in remote)) return false;
   const localShifts=(state.shifts||[]).map(s=>structuredClone(s));
   const localOrders=(state.orders||[]).map(o=>structuredClone(o));
   const preserve=typeof localOrdersToPreserveOnRemoteMerge==='function'

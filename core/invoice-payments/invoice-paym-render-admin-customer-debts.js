@@ -7,10 +7,12 @@ async function renderAdminCustomerDebts() {
   try {
     const sid = typeof currentSpaceId === 'function' ? currentSpaceId() : '';
     const data = await fetchCustomerDebtsFromApi(sid);
-    host.innerHTML = `<p class="cat-panel-hint">Долги по выставленным счетам заказчиков (по ИНН). Отметки оплат — в карточке заказа.</p>${adminCustomerDebtsTableHtml(
+    host.innerHTML = `<div class="debts-paycal-head"><p class="cat-panel-hint">Долги по выставленным счетам заказчиков (по ИНН). Отметки оплат — в карточке заказа. «Долги» считаются только по счетам АРМАДЫ; исторические строки и внешние счета/акты бота — в «Платёжном календаре».</p><button type="button" class="pc-link-btn" id="debts-goto-paycal">Платёжный календарь →</button></div>${adminCustomerDebtsTableHtml(
       data.customers
     )}`;
     wireAdminCustomerDebtsTable();
+    const goPaycal = $('debts-goto-paycal');
+    if (goPaycal) goPaycal.onclick = () => { if (typeof openAdminPaymentCalendar === 'function') openAdminPaymentCalendar(); };
   } catch (e) {
     host.innerHTML = `<p class="hint" style="color:var(--danger,#c00)">${esc(invoicePaymentErrorMessage(e))}</p>`;
   }

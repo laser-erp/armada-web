@@ -50,15 +50,15 @@ function renderAdminSocial(){
   else if(tab==='vk') body=marketingSocialVkBlockHtml();
   else body=marketingSocialSettingsPanelHtml();
   form.innerHTML=`
-    <p class="cat-panel-hint">Промо-каналы. Входящие лиды — «Заявки на подключение»; перевозки — канбан «Входящие».</p>
-    <div class="cat-tabs" id="social-tabs" role="tablist" aria-label="Соцсети">
+    <p class="cat-panel-hint sup-social-intro">Входящие лиды — «Заявки на подключение»; перевозки — канбан «Входящие».</p>
+    <div class="cat-tabs sup-tabs" id="social-tabs" role="tablist" aria-label="Соцсети">
       ${tabBtn('max','MAX')}
       ${tabBtn('tg','Telegram')}
       ${tabBtn('vk','VK')}
       ${tabBtn('settings','Настройки')}
     </div>
     <p class="hint max-status-banner ${adminSocialNotice&&adminSocialNotice.err?'err-hint':'ok'}" id="social-notice" ${adminSocialNotice?'':'hidden'}>${esc(adminSocialNotice?adminSocialNotice.msg:'')}</p>
-    ${body}`;
+    <div class="sup-social-body">${body}</div>`;
   $('social-back').onclick=()=>{ show('admin'); renderAdmin(); };
   document.querySelectorAll('#social-tabs [data-social-tab]').forEach(btn=>{
     btn.onclick=()=>{

@@ -27,6 +27,7 @@ function syncFleetVehiclesFromEditor(companyId, edited, meta){
     if(v.companyId!==companyId) return true;
     return savedIds.has(v.id);
   });
+  return [...savedIds];
 }
 function wireFleetTrailerToggles(root){
   (root||document).querySelectorAll('[data-veh-trailer-toggle]').forEach(cb=>{

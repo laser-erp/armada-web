@@ -3,6 +3,9 @@ let staffMechanicTab = 'eto';
 
 function renderStaffMechanic() {
   if (!currentAdmin) return;
+  const view = staffMechanicTab === 'tech-journal' ? 'tech-journal' : (staffMechanicTab === 'profile' ? 'profile' : 'eto');
+  if (typeof staffCabinetSetChrome === 'function') staffCabinetSetChrome('mechanic', view);
+  if (typeof staffCabinetRenderKpi === 'function') staffCabinetRenderKpi('mechanic', view);
   const userEl = $('staff-mechanic-user');
   if (userEl) {
     const sp = typeof findSpaceById === 'function' ? findSpaceById(currentAdmin.spaceId) : null;

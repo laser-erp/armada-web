@@ -145,6 +145,14 @@ async function pushServerState(prevPlainPins, opts={}){
         if(rec&&rec.unchanged) continue;
         if(rec&&rec.payload){
           pbRecordId=rec.id||pbRecordId;
+          // 17.12 P0: super-срез неполный — не мержим его как полный /state (иначе dup-пространства);
+          // применяем только super-merge и повторяем попытку.
+          if(rec.superScope){
+            const sf=state.adminOwnerFilter||'all';
+            if(sf==='all'&&typeof armadaSuperMergeHub==='function') armadaSuperMergeHub(rec.payload);
+            else if(sf!=='_none'&&typeof armadaSuperMergeSpace==='function') armadaSuperMergeSpace(rec.payload, sf);
+            continue;
+          }
           mergeFullRemotePreservingLocal(rec.payload);
           bumpDataEpoch('state-guard-shrink-merge');
           persistLocalOnly();

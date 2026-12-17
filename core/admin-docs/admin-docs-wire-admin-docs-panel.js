@@ -97,6 +97,8 @@ function renderAdminDocsBody() {
   if (ctor) ctor.innerHTML = adminDocsConstructorPanelHtml();
   wireAdminDocsPanel();
   if (adminDocsTab === 'constructor') wireAdminDocsConstructor();
+  // Платёжный календарь (task-42): блок «Счета и акты из бота (Точка)» в «Бух.доках» (API /payments/calendar/documents).
+  if (adminDocsTab === 'buh' && typeof paycalDocsExternalBlock === 'function') paycalDocsExternalBlock();
 }
 
 function renderAdminDocuments() {

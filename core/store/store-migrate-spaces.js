@@ -19,7 +19,12 @@ function migrateSpaces(){
     slugUsed.add(slug);
   });
   (state.admins||[]).forEach(a=>{
-    if(a.spaceId && findSpaceById(a.spaceId)) return;
+    if(!a) return;
+    // 17.12 P0 (инцидент staging 00:18): у админа УЖЕ есть spaceId — новый space не создаём,
+    // даже если его нет в текущем state.spaces. В super-режиме state.spaces может быть неполным
+    // срезом (slim hub / один кабинет / пустой monolith) — это не повод плодить dup-пространства
+    // и переписывать админам spaceId. Новый space — только для legacy-админов без spaceId.
+    if(String(a.spaceId||'').trim()) return;
     const byAdmin=state.spaces.find(s=>s.adminId===a.id);
     if(byAdmin){ a.spaceId=byAdmin.id; changed=true; return; }
     createSpaceForAdmin(a, {name:defaultFirmNameForAdmin(a.name)});
@@ -32,6 +37,7 @@ function migrateSpaces(){
     }
   });
   (state.spaces||[]).forEach(sp=>{
+    if(!sp || sp._hubSlim) return; // 17.12 P0: hub-проекция — не трогаем own-компанию/ИНН
     const before=sp.ownCompanyId;
     ensureOwnCompanyForSpace(sp);
     if(sp.ownCompanyId!==before) changed=true;

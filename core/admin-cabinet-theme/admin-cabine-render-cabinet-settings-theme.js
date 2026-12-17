@@ -11,7 +11,11 @@ function renderCabinetSettingsTheme(form) {
   if (cabinetThemePreserveDraft && cabinetThemeDraft) {
     cabinetThemePreserveDraft = false;
   } else {
-    cabinetThemeDraft = cloneThemeDraft(cabinetThemeSaved || defaultSpaceThemeConfig());
+    /* На staging/localhost с ?theme=… (предпросмотр темы) «Оформление» открываем с этой же темой
+       в черновике, чтобы предпросмотр не переключался на сохранённую. В проде ?theme= игнорируется. */
+    const urlPreset = typeof armadaParseThemeQuery === 'function' ? armadaParseThemeQuery() : null;
+    const draftBase = cabinetThemeSaved || (urlPreset ? { ...defaultSpaceThemeConfig(), preset: urlPreset.id || urlPreset.preset } : null) || defaultSpaceThemeConfig();
+    cabinetThemeDraft = cloneThemeDraft(draftBase);
   }
   const presets = cabinetThemePresetIds();
   const fonts = typeof ARMADA_THEME_FONT_OPTIONS !== 'undefined' ? ARMADA_THEME_FONT_OPTIONS : ['Onest'];

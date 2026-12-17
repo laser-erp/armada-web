@@ -1,5 +1,48 @@
 /* Данные тем themes.js (thARMADA_THEMES) — перенесено без изменений, разделение 7.4, пачка 31. Грузится ДО themes.js. Часть 1. */
 var thARMADA_THEMES = {
+  /* Брендбук 2.0 — официальный стиль АРМАДЫ (Golos Text, #E5242A, графит, Warm Paper,
+     линии #E3E5E5, официальный логотип). Опциональная тема компании: без выбранной
+     темы кабинеты работают в прежнем виде (тёмно-зелёный/красный/Onest).
+     Доп. поля (line, border, fieldBorder, fieldBg, ink, muted, menuText, menuBgTop,
+     bgTop, lineSoft, accentDark, officialLogo) читает armadaThemeVars/thm-th-lum.js;
+     для старых пресетов они не заданы — их вид не меняется. */
+  brandbook: {
+    name: 'Брендбук 2.0',
+    note: 'официальный стиль: Golos Text, графит, #E5242A',
+    accent: '#E5242A',
+    accentDark: '#C71E23',
+    menuBg: '#17191A',
+    menuBgTop: '#292B2D',
+    menuText: '#DADCDD',
+    menuMuted: '#A6A9AB',
+    bg: '#F4F4F2',
+    bgTop: '#F8F8F6',
+    surface: '#FFFFFF',
+    surfaceHover: '#F8F8F6',
+    surface2: '#F8F8F6',
+    ink: '#17191A',
+    ink2: '#292B2D',
+    muted: '#5C6064',
+    muted2: '#75797B',
+    muted3: '#9A9D9D',
+    line: '#E3E5E5',
+    lineSoft: '#ECEEEE',
+    border: '#E3E5E5',
+    fieldBorder: '#CFD2D2',
+    fieldBg: '#FFFFFF',
+    font: 'Golos Text',
+    head: 'Golos Text',
+    radius: 14,
+    button: 'fill',
+    card: 'border',
+    status: 'pill',
+    menuPos: 'left',
+    layout: 'kanban',
+    texture: 'none',
+    bw: 1,
+    caps: false,
+    officialLogo: true,
+  },
   graphite: {
     name: 'Графит',
     note: 'фирменный стиль АРМАДЫ',

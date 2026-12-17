@@ -1,5 +1,10 @@
 /* Хранилище (store.js): createSpaceForAdmin, ensureAdminDriverMirror, isAutoSeedVehiclePlate … — перенесено из store.js без изменений, фаза 7.4. Грузится ДО store.js. */
 function createSpaceForAdmin(admin, firm){
+  // 17.12 P0: не создавать второй space админу, у которого уже есть spaceId (защита от dup-миграции).
+  // Если space уже есть в state — вернём его; если нет (частичный срез) — не создаём и не меняем spaceId.
+  if(admin && String(admin.spaceId||'').trim()){
+    return (typeof findSpaceById==='function' && findSpaceById(admin.spaceId)) || null;
+  }
   const space=normalizeSpace({
     id:uuid(),
     name:(firm&&firm.name)||defaultFirmNameForAdmin(admin.name),

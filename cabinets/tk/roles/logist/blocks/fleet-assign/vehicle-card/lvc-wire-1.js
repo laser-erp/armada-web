@@ -51,9 +51,9 @@ function logistVehicleCardWire1(v,vi,box,titleEl){
     if(typeof setVehicleCrew==='function') setVehicleCrew(v, ids, ($('vc-crew-name')||{}).value||'');
     bumpDataEpoch('veh-crew');
     let ok=true;
-    if(typeof persistAdminFleetEntityImmediate==='function'){
-      const r=await persistAdminFleetEntityImmediate('vehicle', v.id);
-      ok=!!(r&&r.ok);
+    if(typeof saveVehicleCardNow==='function'){
+      const r=await saveVehicleCardNow(v);
+      ok=!!(r&&(r.ok||r.offline||r.local));
       if(!ok) alert(fleetApiFailureMessage(r, 'Не удалось сохранить экипаж на сервере'));
     }else persist();
     if(ok) flashCatOk('Экипаж сохранён');
@@ -90,29 +90,46 @@ function logistVehicleCardWire1(v,vi,box,titleEl){
     if(!vehDupOk) return;
     state.vehicles[vi]=draft;
     bumpDataEpoch('veh-card-head');
-    persist();
+    // 16.12: раньше здесь был только persist() (отложенный общий push на 2.2 с): любой пришедший в это окно
+    // полный remote-payload (ответ по другой машине/смене, pull, reconcile) возвращал state.vehicles к серверной
+    // копии — введённая «Погрузочная высота» терялась до PATCH. Теперь сразу entity PATCH + pending-защита.
+    let savePromise=null;
+    if(typeof saveVehicleCardNow==='function') savePromise=saveVehicleCardNow(draft);
+    else persist();
     openVehicleCard(v.id);
+    if(savePromise){
+      const r=await savePromise;
+      if(!(r&&(r.ok||r.offline||r.local))){
+        alert(fleetApiFailureMessage(r, 'Не удалось сохранить машину на сервере'));
+      }
+    }
   };
-  $('vc-save-docs')&&($('vc-save-docs').onclick=()=>{
+  $('vc-save-docs')&&($('vc-save-docs').onclick=async ()=>{
     v.stsSeries=String((($('vc-sts-ser')||{}).value||'').trim());
     v.stsNumber=String((($('vc-sts-num')||{}).value||'').trim());
     if(typeof readVehicleDocExpiryFromDom==='function'&&typeof applyDocExpiryFieldsToVehicle==='function'){
       applyDocExpiryFieldsToVehicle(v, readVehicleDocExpiryFromDom(box));
     }
     bumpDataEpoch('veh-card-docs');
-    persist();
+    if(typeof saveVehicleCardNow==='function'){
+      const r=await saveVehicleCardNow(v);
+      if(!(r&&(r.ok||r.offline||r.local))){
+        alert(fleetApiFailureMessage(r, 'Не удалось сохранить документы на сервере'));
+        return;
+      }
+    }else persist();
     flashCatOk('Документы сохранены');
   });
-  $('vc-sts-photo')&&bindDocPhotoInput($('vc-sts-photo'), data=>{
+  $('vc-sts-photo')&&bindDocPhotoInput($('vc-sts-photo'), async data=>{
     v.stsPhoto=data;
     bumpDataEpoch('veh-sts-photo');
-    persist();
+    if(typeof saveVehicleCardNow==='function') await saveVehicleCardNow(v); else persist();
     openVehicleCard(v.id);
   });
-  $('vc-sts-clear')&&($('vc-sts-clear').onclick=()=>{
+  $('vc-sts-clear')&&($('vc-sts-clear').onclick=async ()=>{
     v.stsPhoto=null;
     bumpDataEpoch('veh-sts-clear');
-    persist();
+    if(typeof saveVehicleCardNow==='function') await saveVehicleCardNow(v); else persist();
     openVehicleCard(v.id);
   });
 }

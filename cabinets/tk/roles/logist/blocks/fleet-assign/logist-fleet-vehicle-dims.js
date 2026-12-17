@@ -1,6 +1,9 @@
 /* Парк: поля размеров и высоты авто — перенесено из admin.js без изменений, фаза 7.4. */
 function fleetVehicleFieldIdsCatalog(i){
-  return {plate:null, bodyTypeId:'veh-body-'+i, payloadTons:'veh-pay-'+i, bodyLengthM:'veh-l-'+i, bodyWidthM:'veh-w-'+i, bodyHeightM:'veh-h-'+i};
+  const map={plate:null, bodyTypeId:'veh-body-'+i, payloadTons:'veh-pay-'+i, bodyLengthM:'veh-l-'+i, bodyWidthM:'veh-w-'+i, bodyHeightM:'veh-h-'+i};
+  const bt=(($('veh-body-'+i)||{}).value)||'';
+  if(fleetVehicleHeightUiMode(bt)==='open') map.loadingFloorHeightM='veh-floor-'+i;
+  return map;
 }
 function fleetVehicleHeightUiMode(bodyTypeId){
   const bh=typeof armadaFleetBodyHeight!=='undefined'?armadaFleetBodyHeight:null;

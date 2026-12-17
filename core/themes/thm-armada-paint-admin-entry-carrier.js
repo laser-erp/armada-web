@@ -98,6 +98,18 @@ function armadaSyncEntryBranding() {
       if (!space && cabSid && typeof armadaEnsureAdminSpaceInState === 'function') {
         space = armadaEnsureAdminSpaceInState();
       }
+      // Вариант 1 (task-34): в режиме супера «Все кабинеты» бренд сайдбара — Армада (а не последний выбранный кабинет).
+      if (
+        typeof isSuperAdmin === 'function' &&
+        isSuperAdmin() &&
+        typeof state !== 'undefined' &&
+        state &&
+        (state.adminOwnerFilter || 'all') === 'all' &&
+        typeof findArmadaSpaceForPicker === 'function'
+      ) {
+        var armSp = findArmadaSpaceForPicker();
+        if (armSp) space = armSp;
+      }
     } else if (ctx === 'owner' && typeof ownerDriverTrustedSpaceId === 'function' && typeof findSpaceById === 'function') {
       space = findSpaceById(ownerDriverTrustedSpaceId());
     } else if (ctx === 'driver' && typeof DRIVER !== 'undefined' && typeof spaceIdForDriverCompany === 'function') {

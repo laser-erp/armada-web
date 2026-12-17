@@ -126,17 +126,30 @@ function renderCabinetSettingsStaff(form){
         </div>
       </div>
     </div>`:'';
+  const people=typeof cabinetStaffPeople==='function'?cabinetStaffPeople(sid, list, owner):[];
+  const noPinCount=people.filter(p=>p&&p.noPin).length;
+  // единый кабинет (Вариант 1): контент — в белых карточках; кнопки действий — в шапке каркаса на ПК.
   form.innerHTML=`
-    <p class="cat-panel-hint">Все, кто работает в кабинете: логисты, механик, медик, бухгалтер и водители. Сотрудники входят на /a/, водители — на /v/ (телефон и PIN).</p>
     <div class="cabinet-subnav">
       <button type="button" class="secondary" id="cab-my-profile">Мой профиль логиста</button>
       ${canAdd&&!showForm?'<button type="button" class="primary" id="cab-add-staff">+ Добавить сотрудника</button>':''}
       <button type="button" class="secondary" id="cab-add-driver">+ Водитель</button>
     </div>
-    ${formBlock}
-    <h4 class="form-section-title" style="margin-top:12px">В кабинете</h4>
-    ${!canAdd?'<p class="hint">Сотрудников заводит руководитель кабинета. Водителя можно добавить кнопкой «+ Водитель» выше.</p>':''}
-    ${cabinetStaffTableHtml(sid, list, owner)}
+    ${formBlock?`<section class="cab-card cab-card--form">${formBlock}</section>`:''}
+    <section class="cab-card">
+      <div class="cab-card-head">
+        <div>
+          <h2 class="cab-card-title">В кабинете</h2>
+          <p class="cab-card-sub">Сотрудники входят на /a/ по логину и PIN, водители — на /v/ по телефону и PIN. Водитель без PIN не войдёт, пока не примет приглашение.</p>
+        </div>
+        <button type="button" class="cab-card-link" id="cab-my-profile-card">Мой профиль →</button>
+      </div>
+      <div class="cab-card-body">
+        ${!canAdd?'<p class="hint" style="margin:0 0 10px">Сотрудников заводит руководитель кабинета. Водителя можно добавить кнопкой «+ Водитель».</p>':''}
+        ${cabinetStaffTableHtml(sid, list, owner)}
+      </div>
+      ${noPinCount?`<div class="cab-card-foot"><span class="cab-foot-note">PIN не задан — водитель не войдёт, пока не примет приглашение. Нажмите «Пригласить», чтобы создать ссылку на /v/.</span></div>`:''}
+    </section>
   `;
   wireCabinetStaffTable(form); // №макет 16.11: сотрудники и водители одной таблицей
   const addBtn=$('cab-add-staff');
@@ -174,11 +187,12 @@ function renderCabinetSettingsStaff(form){
   syncRoleUi();
   syncLoginUi();
   const addDrv=$('cab-add-driver'); if(addDrv) addDrv.onclick=()=>openCatalogsFromCabinet('drivers'); // водители — из «Сотрудников»
-  const prof=$('cab-my-profile');
-  if(prof) prof.onclick=()=>{
+  const openMyProfile=()=>{
     cabinetSettingsOpenProfile=true;
     if(typeof openAdminProfile==='function') openAdminProfile();
   };
+  const prof=$('cab-my-profile'); if(prof) prof.onclick=openMyProfile;
+  const profCard=$('cab-my-profile-card'); if(profCard) profCard.onclick=openMyProfile;
 }
 
 function cabinetOverloadSpace(){

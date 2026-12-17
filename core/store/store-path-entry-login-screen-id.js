@@ -73,7 +73,7 @@ function openDedicatedEntryScreen(){
 }
 function isAdminCabinetScreenVisible(){
   return !!document.querySelector(
-    '#admin.show,#admin-create.show,#admin-detail.show,#admin-claim.show,#admin-catalogs-screen.show,#admin-cabinet-settings-screen.show,#admin-activity-screen.show,#admin-connect-leads-screen.show,#admin-social-screen.show,#admin-billing-screen.show,#admin-plans-screen.show,#admin-runs-screen.show,#admin-debts-screen.show,#admin-docs-screen.show,#admin-links-screen.show,#admin-vehicle-card.show,#admin-driver-card.show'
+    '#admin.show,#admin-create.show,#admin-detail.show,#admin-claim.show,#admin-catalogs-screen.show,#admin-cabinet-settings-screen.show,#admin-activity-screen.show,#admin-connect-leads-screen.show,#admin-social-screen.show,#admin-billing-screen.show,#admin-plans-screen.show,#admin-runs-screen.show,#admin-debts-screen.show,#admin-docs-screen.show,#admin-pay-calendar-screen.show,#admin-links-screen.show,#admin-vehicle-card.show,#admin-driver-card.show,#admin-profile-screen.show,#admin-entitlements-screen.show'
   );
 }
 function isArmadaEntryScreenVisible(){

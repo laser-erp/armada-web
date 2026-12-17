@@ -41,7 +41,10 @@ function wireShiftTechReviewOverlay(shiftId) {
   }
   if (denyBtn) {
     denyBtn.onclick = () => {
-      const reason = prompt('Причина запрета выпуска:', (shift.preTripTech && shift.preTripTech.denyReason) || '');
+      /* Замечания/причина из поля модалки; если поле пустое — прежний prompt (рабочий fallback). */
+      const reasonField = overlay.querySelector('#shift-tech-deny-reason');
+      const typedReason = reasonField ? String(reasonField.value || '').trim() : '';
+      const reason = typedReason || prompt('Причина запрета выпуска:', (shift.preTripTech && shift.preTripTech.denyReason) || '');
       if (reason === null) return;
       if (!String(reason).trim()) { alert('Укажите причину'); return; }
       const resp = (overlay.querySelector('#shift-tech-resp') || {}).value || '';

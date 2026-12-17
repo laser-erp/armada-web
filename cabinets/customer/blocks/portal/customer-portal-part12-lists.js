@@ -11,17 +11,17 @@ function renderCustomerInvoicesList(){
     const sup=inv.invoiceKind==='supplement'||inv.kind==='supplement';
     const apiInv=typeof findCustomerApiInvoice==='function'?findCustomerApiInvoice(inv):null;
     const payMeta=typeof customerInvoicePaymentMetaHtml==='function'?customerInvoicePaymentMetaHtml(apiInv):'';
-    return `<div class="card cust-invoice-row" style="margin-bottom:8px">
-      <h3 style="margin:0 0 4px;font-size:.9rem">${sup?'Доплата · ':''}Счёт № ${esc(inv.number)} · заявка № ${esc(inv.orderSeq||'—')}</h3>
-      <p class="meta">${esc(inv.route||'')} · ${amt}</p>
+    return `<div class="cust-doc-order cust-invoice-row">
+      <div class="cust-doc-order-head"><span class="cust-doc-order-title">${sup?'Доплата · ':''}Счёт № ${esc(inv.number)}</span><span class="cust-chip grey">заявка № ${esc(inv.orderSeq||'—')}</span><span class="cust-doc-order-amt">${esc(amt)}</span></div>
+      ${inv.route?`<div class="cust-doc-order-route">${esc(inv.route)}</div>`:''}
       ${payMeta}
       ${ready
-        ?`<button type="button" class="cust-invoice-link" data-invoice-id="${esc(inv.id)}" data-order-id="${esc(inv.orderId||'')}">Открыть счёт с QR</button>`
+        ?`<div class="cust-doc-order-actions"><button type="button" class="cust-btn cust-btn-outline cust-btn-sm cust-invoice-link" data-invoice-id="${esc(inv.id)}" data-order-id="${esc(inv.orderId||'')}">Открыть счёт с QR</button></div>`
         :'<p class="hint">QR для оплаты появится после согласования цены.</p>'}
     </div>`;
   }).join(''):(orders.length
-    ?'<div class="empty">Счёт формируется — нажмите «Обновить» в шапке или откройте счёт в блоке заявки ниже.</div>'
-    :'<div class="empty">Счета появятся после отправки заявки</div>');
+    ?'<div class="cust-empty-line">Счёт формируется — нажмите «Обновить» в шапке или откройте счёт в блоке заявки ниже.</div>'
+    :'<div class="cust-empty-line">Счета появятся после отправки заявки</div>');
   customerWireInvoiceLinks(list);
 }
 
@@ -36,15 +36,18 @@ function renderCustomerDocsByOrder(){
       if(!invReady) return '';
       const sup=inv.invoiceKind==='supplement'||inv.kind==='supplement';
       const label=sup?`Доплата · счёт № ${inv.number}`:`Счёт № ${inv.number}`;
-      return `<p class="meta cust-invoice-row"><button type="button" class="cust-invoice-link" data-invoice-id="${esc(inv.id)}" data-order-id="${esc(o.id)}">${esc(label)} · открыть</button></p>`;
+      return `<div class="cust-doc-order-actions"><button type="button" class="cust-btn cust-btn-outline cust-btn-sm cust-invoice-link" data-invoice-id="${esc(inv.id)}" data-order-id="${esc(o.id)}">${esc(label)} · открыть</button></div>`;
     }).join('');
-    return `<div class="card" style="margin-bottom:8px">
-      <h3 style="margin:0 0 4px;font-size:.9rem">Заявка № ${esc(o.sequentialNumber||'—')} · ${esc(routeText(o))}</h3>
+    const stLabel=customerOrderStatusLabel(o);
+    const stCls=o.cancelledAt?'red':(typeof looksClosedOrder==='function'&&looksClosedOrder(o)?'green':'blue');
+    return `<div class="cust-doc-order">
+      <div class="cust-doc-order-head"><span class="cust-doc-order-title">Заявка № ${esc(o.sequentialNumber||'—')}</span><span class="cust-chip ${stCls}">${esc(stLabel)}</span></div>
+      <div class="cust-doc-order-route">${esc(routeText(o))}</div>
       ${invLine}
       ${typeof customerEtrnT1SignHtml==='function'?customerEtrnT1SignHtml(o):''}
       ${typeof customerOrderDocumentsHtml==='function'?customerOrderDocumentsHtml(o):''}
     </div>`;
-  }).join(''):'<div class="empty">Документы появятся после первой заявки</div>';
+  }).join(''):'<div class="cust-empty-line">Документы появятся после первой заявки</div>';
   customerWireInvoiceLinks(list);
   if(typeof wireCustomerEtrnT1==='function') wireCustomerEtrnT1(list);
   if(typeof wireCustomerOrderDocuments==='function') wireCustomerOrderDocuments(list);

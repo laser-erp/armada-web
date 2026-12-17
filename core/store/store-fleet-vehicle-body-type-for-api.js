@@ -91,7 +91,10 @@ async function armadaHydrateAdminTenantFromApi(spaceId){
 function armadaFleetItemSig(kind, item){
   if(!item||!item.id) return '';
   const copy=fleetEntityCloneForApi(item, kind);
-  return `${kind}:${item.id}:${JSON.stringify(copy)}`;
+  // 16.12: канонический JSON — entity API отдаёт data с другим порядком ключей, чем normalizeFleetVehicle.
+  // Раньше из-за этого sig не совпадал, и каждый persist пере-PATCH-ил все машины (rev рос без правок).
+  const json=typeof armadaStableJson==='function'?armadaStableJson(copy):JSON.stringify(copy);
+  return `${kind}:${item.id}:${json}`;
 }
 function fleetNeedsPush(kind, item){
   const sig=armadaFleetItemSig(kind, item);

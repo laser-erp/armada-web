@@ -89,7 +89,13 @@ async function fetchServerStateFromApi(timeoutMs){
   const id=(rec&&rec.id!=null)?rec.id:(data.recordId||null);
   if(!payload) return null;
   touchSyncServerOk();
-  return { id, payload, viaApi:true };
+  // 17.12 P0: супер-режим может прийти и обычным /state (fallback, если /admin/super/hub недоступен):
+  // сервер помечает X-State-Scope: super-hub и отдаёт hub-срез. Помечаем superScope, чтобы
+  // initCloudSync/pullRemoteUpdates/reconcileBeforePush не применяли его как полный state.
+  let stateScope='';
+  try{ stateScope=String(res.headers?.get?.('X-State-Scope')||''); }catch(_){}
+  const superScoped=/^super-/.test(stateScope)||!!(payload&&payload.superHub&&payload.superHub.mode);
+  return { id, payload, viaApi:true, ...(superScoped?{superScope:true}:{}) };
 }
 async function fetchServerStateFromPb(timeoutMs){
   const filter=encodeURIComponent("key='main'");

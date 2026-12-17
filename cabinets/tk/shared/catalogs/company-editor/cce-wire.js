@@ -30,6 +30,16 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
       setCatalogEditorOpen(false);
       box.classList.remove('show');
       box.innerHTML='';
+      // единый кабинет: карточка контрагента открывалась из «Контрагентов» — возвращаемся к журналу
+      if(typeof cabinetSettingsCounterpartyEdit!=='undefined' && cabinetSettingsCounterpartyEdit){
+        cabinetSettingsCounterpartyEdit=false;
+        cabinetSettingsPartnerRole=null;
+        cabinetSettingsFromHub=true;
+        if(typeof catalogDriverCompanyId!=='undefined') catalogDriverCompanyId=null;
+        if(typeof openCabinetSettings==='function'){ openCabinetSettings('counterparties'); return; }
+      }
+      // единый кабинет: после закрытия карточки компании возвращаем полный список компаний кабинета
+      if(typeof cabinetSettingsFromHub!=='undefined' && cabinetSettingsFromHub && typeof catalogDriverCompanyId!=='undefined') catalogDriverCompanyId=null;
       openCatalogs();
     };
     $('co-inn-lookup')&&($('co-inn-lookup').onclick=async()=>{
@@ -47,12 +57,15 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
         const curAddr=String(($('co-address')||{}).value||'').trim();
         // 16.12: ЕГРЮЛ-поиск может вернуть только регион («Г.Санкт-Петербург») — не затираем им уже введённый полный адрес
         const freshRegionOnly=!!freshAddr && !/\d/.test(freshAddr);
+        const keptFullAddress=freshRegionOnly&&/\d/.test(curAddr);
         if($('co-name')) $('co-name').value=party.name||($('co-name').value||'');
         if($('co-inn')) $('co-inn').value=party.inn||inn;
         if($('co-ogrn')) $('co-ogrn').value=party.ogrn||'';
         if($('co-kpp')) $('co-kpp').value=party.kpp||'';
-        if($('co-address')) $('co-address').value=(freshRegionOnly&&/\d/.test(curAddr))?curAddr:(freshAddr||curAddr);
-        if(st) st.textContent=freshRegionOnly?('Реквизиты загружены; адрес — только регион, впишите улицу и дом'):'Реквизиты загружены';
+        if($('co-address')) $('co-address').value=keptFullAddress?curAddr:(freshAddr||curAddr);
+        if(st) st.textContent=keptFullAddress
+          ? 'Реквизиты загружены; введённый полный адрес сохранён'
+          : (freshRegionOnly?('Реквизиты загружены; адрес — только регион, впишите улицу и дом'):'Реквизиты загружены');
       }catch(err){
         if(st) st.textContent=String(err.message||err);
       }

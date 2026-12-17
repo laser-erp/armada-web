@@ -106,6 +106,8 @@ function vehicleOwnershipBind(v, onSaved, opts){
     if(v.hasTrailer) v.trailerOwnership=vehOwnRead('vc-town');
     const miss=vehicleOwnershipMissing(v);
     if(typeof bumpDataEpoch==='function') bumpDataEpoch('veh-ownership');
+    // 16.12: pending-защита локальной правки, пока не подтвердит PATCH (см. saveVehicleCardNow / mergePendingLocalVehicles).
+    if(v.id&&typeof markLocalVehiclePending==='function') markLocalVehiclePending(v.id);
     if(!(opts&&opts.plainPersist)&&typeof persistAdminFleetEntityImmediate==='function') await persistAdminFleetEntityImmediate('vehicle', v.id);
     else if(typeof persist==='function') persist();
     if(typeof flashCatOk==='function') flashCatOk(miss.length?'Сохранено. Не хватает: '+miss.join(', '):'Владение сохранено');

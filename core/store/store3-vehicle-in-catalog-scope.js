@@ -92,13 +92,17 @@ function routeText(o){
 }
 function show(id){
   if(!armadaEntryLoginSwitchAllowed(id)) return;
-  if(id==='driver'||id==='admin'||id==='admin-detail'||id==='admin-create'||id==='admin-claim'||id==='admin-catalogs-screen'||id==='admin-cabinet-settings-screen'||id==='admin-activity-screen'||id==='admin-connect-leads-screen'||id==='admin-social-screen'||id==='admin-billing-screen'||id==='admin-plans-screen'||id==='admin-runs-screen'||id==='admin-debts-screen'||id==='admin-docs-screen'||id==='admin-links-screen'||id==='admin-vehicle-card'||id==='admin-driver-card'||id==='customer-portal'){
+  if(id==='driver'||id==='admin'||id==='admin-detail'||id==='admin-create'||id==='admin-claim'||id==='admin-catalogs-screen'||id==='admin-cabinet-settings-screen'||id==='admin-activity-screen'||id==='admin-connect-leads-screen'||id==='admin-social-screen'||id==='admin-billing-screen'||id==='admin-plans-screen'||id==='admin-runs-screen'||id==='admin-debts-screen'||id==='admin-docs-screen'||id==='admin-pay-calendar-screen'||id==='admin-links-screen'||id==='admin-vehicle-card'||id==='admin-driver-card'||id==='admin-profile-screen'||id==='admin-entitlements-screen'||id==='customer-portal'){
     if(typeof clearEntrySkin==='function') clearEntrySkin();
   }
   // 16.12 (Евгений: «Профиль компании не открывается», наложение экранов): скрываем ВСЕ экраны, кроме целевого.
-  // Экраны админки (#admin-*-screen) — прямые дети body; раньше скрывались только .phone > .screen, поэтому
-  // «Профиль компании» (каталоги) оставался поверх «Сотрудников»/«Своего автопарка» и они накладывались.
-  const isAdminOverlay = id !== 'admin' && String(id).indexOf('admin-') === 0;
+  // Причина бага: лишний </div> в index.html (1c34e8e7) закрывал #shell раньше времени, экраны админки уезжали
+  // в body, а старый show() скрывал только .phone > .screen. 16.12 DOM починен (все 29 .screen снова дети #shell,
+  // в т.ч. #admin/#admin-*/#driver), но правило «скрывать все .screen, кроме целевого» оставляем — оно надёжнее
+  // и не зависит от вложенности (см. отчёт 08_регрессия_show.md).
+  // #admin-pin — экран входа, а не оверлей: его показ ОБЯЗАН скрывать #admin (иначе форма входа остаётся под
+  // админкой: #admin-pin и #admin — соседи в #shell, #admin позже в DOM; см. 08_регрессия_show.md R3).
+  const isAdminOverlay = id !== 'admin' && id !== 'admin-pin' && String(id).indexOf('admin-') === 0;
   document.querySelectorAll('.screen').forEach(s=>{
     if(!s || s.id === id) return;
     if(isAdminOverlay && s.id === 'admin') return; // подложка админки (с боковым меню) остаётся
@@ -112,7 +116,7 @@ function show(id){
       if(fn) fn();
     }catch(_){}
   }
-  const wide = id==='admin'||id==='admin-detail'||id==='admin-create'||id==='admin-claim'||id==='admin-catalogs-screen'||id==='admin-cabinet-settings-screen'||id==='admin-activity-screen'||id==='admin-connect-leads-screen'||id==='admin-social-screen'||id==='admin-billing-screen'||id==='admin-plans-screen'||id==='admin-runs-screen'||id==='admin-debts-screen'||id==='admin-docs-screen'||id==='admin-links-screen'||id==='admin-vehicle-card'||id==='admin-driver-card'||id==='customer-portal';
+  const wide = id==='admin'||id==='admin-detail'||id==='admin-create'||id==='admin-claim'||id==='admin-catalogs-screen'||id==='admin-cabinet-settings-screen'||id==='admin-activity-screen'||id==='admin-connect-leads-screen'||id==='admin-social-screen'||id==='admin-billing-screen'||id==='admin-plans-screen'||id==='admin-runs-screen'||id==='admin-debts-screen'||id==='admin-docs-screen'||id==='admin-pay-calendar-screen'||id==='admin-links-screen'||id==='admin-vehicle-card'||id==='admin-driver-card'||id==='admin-profile-screen'||id==='admin-entitlements-screen'||id==='customer-portal';
   $('shell').classList.toggle('wide', wide);
   try{
     if(id==='driver') localStorage.setItem(LAST_ROLE_KEY,'driver');

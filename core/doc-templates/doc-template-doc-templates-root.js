@@ -7,6 +7,8 @@ function docTemplatesRoot() {
 }
 
 function defaultDocTemplateBody(templateId) {
+  // 17.12: договор перевозки — отдельный шаблон с блоками реквизитов/подписей (contracts.js)
+  if (templateId === 'contract' && typeof defaultContractTemplateBody === 'function') return defaultContractTemplateBody();
   const bodies = {
     letter: `Исх. № _____ от {{today}}
 

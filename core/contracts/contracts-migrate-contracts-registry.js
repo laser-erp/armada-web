@@ -84,13 +84,15 @@ function createMainContractDraft(opts){
     id:opts.id||uuid(),
     contractNumber:String(opts.contractNumber||'').trim()||nextMainContractNumber(),
     contractDate,
-    // 14.12: срок действия — из ЭЗЗ, иначе год с даты договора (пусто — бессрочный)
-    validUntil:contractDateOnly(opts.validUntil)||addYearsToContractDate(contractDate,1),
+    // 14.12: срок действия — из ЭЗЗ, иначе год с даты договора (явно пусто — бессрочный)
+    validUntil:opts.validUntil!==undefined?contractDateOnly(opts.validUntil):addYearsToContractDate(contractDate,1),
     ourCompanyId:ourId,
     counterpartyId:cpId,
     type:opts.type||'carriage',
-    subject:opts.subject||(co?`Договор с ${co.name}`:'Перевозка грузов'),
+    subject:opts.subject||((opts.type||'carriage')==='carriage'?'Договор перевозки грузов':(co?`Договор с ${co.name}`:'Перевозка грузов')),
     paymentTerms:opts.paymentTerms,
+    autorenew:opts.autorenew===true,
+    edo:opts.edo===true,
     status:opts.status||'draft',
     signatureType:opts.signatureType||'paper',
     spaceId:co&&co.spaceId||opts.spaceId||null

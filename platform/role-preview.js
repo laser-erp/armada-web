@@ -75,9 +75,17 @@
   function paintRolePreviewBanner() {
     const bar = document.getElementById('admin-super-cabinet-bar');
     if (!bar) return;
+    // Вариант 1 (task-34): вне просмотра кабинета полосу рисует тёмный бар «Режим суперадмина»
+    // (все кабинеты / выбранный кабинет). Сам просмотр роли остаётся прежним — с «Выйти из просмотра».
+    if (!armadaRolePreviewActive() && typeof paintSuperModeBar === 'function' && typeof isSuperAdmin === 'function' && isSuperAdmin()) {
+      paintSuperModeBar();
+      return;
+    }
     if (!armadaRolePreviewActive() && typeof superAdminCabinetViewActive === 'function' && !superAdminCabinetViewActive()) {
       bar.hidden = true;
       bar.innerHTML = '';
+      if (typeof document !== 'undefined' && document.body) document.body.classList.remove('super-bar-on');
+      if (typeof syncSuperBarMetrics === 'function') syncSuperBarMetrics();
       return;
     }
     if (armadaRolePreviewActive()) {
@@ -94,6 +102,8 @@
       const exitBtn = document.getElementById('armada-role-preview-exit');
       if (exitBtn) exitBtn.onclick = function () { void exitRolePreview(); };
       applyWriteGuards();
+      if (typeof document !== 'undefined' && document.body) document.body.classList.add('super-bar-on');
+      if (typeof syncSuperBarMetrics === 'function') syncSuperBarMetrics();
       return;
     }
     bar.hidden = true;

@@ -3,7 +3,14 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
     const {isOwn,isCust,isCarr,canonicalOwn,foreignOwn,foreignSpace,lockOwnRole}=f;
     return `
       <div class="row co-editor-span-full" style="align-items:center;margin-bottom:4px">
-        <h3 style="margin:0;flex:1;font-size:.95rem">${company?'Профиль компании':'Новая компания'}</h3>
+        <h3 style="margin:0;flex:1;font-size:.95rem">${(()=>{
+          // единый кабинет (Вариант 1): заголовок карточки по разделу
+          if(typeof cabinetSettingsFromHub!=='undefined'&&cabinetSettingsFromHub){
+            if(typeof cabinetSettingsCounterpartyEdit!=='undefined'&&cabinetSettingsCounterpartyEdit) return 'Карточка контрагента';
+            return company?'Реквизиты компании':'Новая компания';
+          }
+          return company?'Профиль компании':'Новая компания';
+        })()}</h3>
         <button type="button" class="icon-btn" id="co-cancel" title="Закрыть">×</button>
       </div>
       <div class="co-editor-cols-2 co-editor-span-full">
@@ -38,7 +45,7 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
       <button type="button" class="secondary" id="co-add-contact">+ Контакт</button>
       <div id="co-own-kind" style="display:${isOwn?'block':'none'}">
         <label class="role-tog"><input type="checkbox" id="co-dispatcher" ${(typeof isDispatcherCompany==='function'?isDispatcherCompany(c):c.logistKind==='broker')?'checked':''}/> Диспетчер — кнопка «Биржа»</label>
-        <p class="hint">Логист и диспетчер — одна должность. Парк как обычно. Если включить диспетчера, появится Биржа (остаток партнёрам). Биржа уже в тарифе «Бизнес».</p>
+        <p class="hint">Логист и диспетчер — одна должность. Рабочий стол логиста как обычно. Если включить диспетчера, появится Биржа (остаток партнёрам). Биржа уже в тарифе «Бизнес».</p>
         <label for="co-vat-payer">НДС перевозчика (для портала заказчика)</label>
         <select id="co-vat-payer">
           <option value="none" ${(typeof companyVatPayer==='function'?companyVatPayer(c):'none')==='none'?'selected':''}>Без НДС — заказчик платит перевозчику без НДС</option>

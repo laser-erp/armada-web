@@ -143,7 +143,12 @@ async function loginAdmin(){
     id:adm.id, name:adm.name, isSuper:!!adm.isSuper, spaceId:adm.spaceId||null, staffRole,
     superCapable:adm.id==='admin-super'||!!adm.superCapable,
   };
+  // P0 16.12 «Рабочий стол пуст после входа»: обычный логист тоже получает фильтр своего пространства
+  // сразу при входе (как restoreAdminSession). Иначе после логина фильтр остаётся 'all', pull запоминает
+  // ключ кэша с 'all', а первый reconcile после sync меняет его на spaceId → ключ «меняется» → заказы
+  // стираются из state/кэша до перезагрузки.
   if(adm.isSuper&&adm.spaceId) state.adminOwnerFilter=adm.spaceId;
+  else if(!adm.isSuper&&adm.spaceId) state.adminOwnerFilter=String(adm.spaceId).trim();
   saveAdminSession();
   markAdminPinOk();
   pushAdminLogin('login');

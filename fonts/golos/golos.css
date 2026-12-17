@@ -1,0 +1,44 @@
+/* АРМАДА · Golos Text (SIL OFL 1.1) — локальные woff2 из docs/бренд/шрифты/web.
+   Подключается для темы «Брендбук 2.0»; шрифт лежит рядом с сайтом, без Google Fonts. */
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-ExtraBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/golos/GolosText-Black.woff2') format('woff2');
+}

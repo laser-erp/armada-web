@@ -26,7 +26,7 @@ var CUST_CP_BANK_LABELS = { bankName: 'Банк', bankBik: 'БИК', bankAccount
 var custCpState = {
   selectedId: '', filter: 'all', query: '', status: '', statusKind: '',
   formOpen: false, editingId: '', draft: null, formStatus: '', formStatusKind: '', found: false,
-  verify: { at: '', status: '', source: '' }, menuId: '', _docBound: false,
+  verify: { at: '', status: '', source: '' }, menuId: '', _docBound: false, _justOpened: false,
 };
 
 function custCpByDom(id) { return (typeof $ === 'function' ? $(id) : null) || document.getElementById(id); }
@@ -36,7 +36,17 @@ function custCpEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function custCpDigits(v, max) { return String(v == null ? '' : v).replace(/\D/g, '').slice(0, max || 20); }
+/** Все цифры без усечения — для валидации длин (10-значный БИК/21-значный счёт должны отклоняться, а не обрезаться). */
+function custCpRawDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
 function custCpClean(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 400); }
+/** Адрес — только регион/город (без улицы/дома)? Нужно, чтобы «Сверить с ФНС» не затирала полный адрес регионом. */
+function custCpRegionOnlyAddress(addr) {
+  const s = custCpClean(addr, 400);
+  if (!s) return true;
+  if (/\d/.test(s)) return false;
+  if (/(ул\.|улиц|пр-?кт|проспект|переул|шоссе|проезд|набер|бульвар|площад|д\.\s|дом|корп|литер|офис|помещ|кварт|стр\.|владени)/i.test(s)) return false;
+  return s.length < 60;
+}
 function custCpDateLabel(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -62,6 +72,17 @@ function custCpBank(item) {
   };
 }
 function custCpBankAny(b) { return !!(b && (b.bankName || b.bankBik || b.bankAccount || b.bankCorrAccount)); }
+/** Банк «как введено» (без усечения) — только для валидации длин. */
+function custCpBankRaw(item) {
+  const it = item || {};
+  const b = (it.bank && typeof it.bank === 'object') ? it.bank : it;
+  return {
+    bankName: custCpClean(b.bankName, 200),
+    bankBik: custCpRawDigits(b.bankBik),
+    bankAccount: custCpRawDigits(b.bankAccount),
+    bankCorrAccount: custCpRawDigits(b.bankCorrAccount),
+  };
+}
 function custCpCompany() {
   try {
     if (typeof resolveCustomerPortalCompany === 'function') {
@@ -109,16 +130,16 @@ function custCpValidate(data) {
   const errors = [];
   if (!CUST_CP_ROLES[d.role]) errors.push('Выберите роль: грузоотправитель или грузополучатель');
   if (!custCpClean(d.name)) errors.push('Укажите название организации (или ФИО)');
-  const inn = custCpDigits(d.inn, 12);
+  const inn = custCpRawDigits(d.inn);
   if (!inn) errors.push('Укажите ИНН');
   else if (inn.length !== 10 && inn.length !== 12) errors.push('ИНН — 10 цифр (юрлицо) или 12 (ИП/физлицо)');
   else if (typeof isValidInn === 'function' && !isValidInn(inn)) errors.push('ИНН не проходит проверку контрольной суммы');
-  const kpp = custCpDigits(d.kpp, 9);
+  const kpp = custCpRawDigits(d.kpp);
   if (inn.length === 10) {
     if (!kpp) errors.push('Укажите КПП (9 цифр)');
     else if (kpp.length !== 9) errors.push('КПП — 9 цифр');
   } else if (kpp && kpp.length !== 9) errors.push('КПП — 9 цифр (или оставьте пустым для ИП)');
-  const ogrn = custCpDigits(d.ogrn, 15);
+  const ogrn = custCpRawDigits(d.ogrn);
   if (!ogrn) errors.push('Укажите ОГРН (13 цифр) или ОГРНИП (15 цифр)');
   else if (ogrn.length !== 13 && ogrn.length !== 15) errors.push('ОГРН — 13 цифр, ОГРНИП — 15 цифр');
   if (!custCpClean(d.address)) errors.push('Укажите адрес');
@@ -130,7 +151,8 @@ function custCpValidate(data) {
   const email = custCpClean(d.email, 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Проверьте email');
   // Банковские реквизиты — по желанию; если заполняются, то банк + БИК (9) + р/с (20); к/с — если указан, 20 цифр.
-  const bank = custCpBank(d);
+  // Длины проверяем по «сырым» цифрам: 10-значный БИК / 21-значный счёт — ошибка, а не молчаливое усечение.
+  const bank = custCpBankRaw(d);
   if (custCpBankAny(bank)) {
     if (!bank.bankName) errors.push('Банковские реквизиты: укажите название банка (или очистите блок)');
     if (!bank.bankBik || bank.bankBik.length !== 9) errors.push('Банковские реквизиты: БИК — 9 цифр');
@@ -144,16 +166,16 @@ function custCpFormData() {
   const val = (id) => { const el = custCpByDom(id); return el ? String(el.value || '').trim() : ''; };
   const bank = {
     bankName: custCpClean(val(CUST_CP_BANK_FIELDS.bankName), 200),
-    bankBik: custCpDigits(val(CUST_CP_BANK_FIELDS.bankBik), 9),
-    bankAccount: custCpDigits(val(CUST_CP_BANK_FIELDS.bankAccount), 20),
-    bankCorrAccount: custCpDigits(val(CUST_CP_BANK_FIELDS.bankCorrAccount), 20),
+    bankBik: custCpRawDigits(val(CUST_CP_BANK_FIELDS.bankBik)),
+    bankAccount: custCpRawDigits(val(CUST_CP_BANK_FIELDS.bankAccount)),
+    bankCorrAccount: custCpRawDigits(val(CUST_CP_BANK_FIELDS.bankCorrAccount)),
   };
   return {
     role: val(CUST_CP_FIELDS.role) || 'consignee',
     name: custCpClean(val(CUST_CP_FIELDS.name), 300),
-    inn: custCpDigits(val(CUST_CP_FIELDS.inn), 12),
-    kpp: custCpDigits(val(CUST_CP_FIELDS.kpp), 9),
-    ogrn: custCpDigits(val(CUST_CP_FIELDS.ogrn), 15),
+    inn: custCpRawDigits(val(CUST_CP_FIELDS.inn)),
+    kpp: custCpRawDigits(val(CUST_CP_FIELDS.kpp)),
+    ogrn: custCpRawDigits(val(CUST_CP_FIELDS.ogrn)),
     address: custCpClean(val(CUST_CP_FIELDS.address), 400),
     director: custCpClean(val(CUST_CP_FIELDS.director), 200),
     email: custCpClean(val(CUST_CP_FIELDS.email), 120),
@@ -168,7 +190,7 @@ function custCpFillForm(data) {
     const el = custCpByDom(CUST_CP_FIELDS[k]);
     if (el) el.value = d[k] == null ? '' : String(d[k]);
   });
-  const b = custCpBank(d);
+  const b = custCpBankRaw(d);
   Object.keys(CUST_CP_BANK_FIELDS).forEach((k) => {
     const el = custCpByDom(CUST_CP_BANK_FIELDS[k]);
     if (el) el.value = b[k] || '';
@@ -177,10 +199,10 @@ function custCpFillForm(data) {
 /** Если банковские реквизиты пусты, а ИНН совпадает с нашей компанией — подставить банк из карточки компании. */
 function custCpApplyCompanyBank(data) {
   const d = Object.assign({}, data || {});
-  const b = custCpBank(d);
+  const b = custCpBankRaw(d);
   if (custCpBankAny(b)) return d;
   const co = custCpCompany();
-  if (co && co.bank && d.inn && custCpDigits(co.inn, 12) === custCpDigits(d.inn, 12)) {
+  if (co && co.bank && d.inn && custCpRawDigits(co.inn) === custCpRawDigits(d.inn)) {
     d.bank = custCpBank(co);
   }
   return d;
@@ -194,6 +216,9 @@ function custCpLookupFill(data, fresh, opts) {
   map.forEach(([k, fk]) => {
     const fv = custCpClean(f[fk], k === 'inn' || k === 'kpp' || k === 'ogrn' ? 15 : 400);
     if (!fv) return;
+    // K2: при «Сверить с ФНС» не затираем уже заполненный полный адрес регионом —
+    // ЕГРЮЛ отдаёт только регион, а checko мог быть недоступен (капча/таймаут/403).
+    if (k === 'address' && ow && custCpClean(d.address) && custCpRegionOnlyAddress(fv) && !custCpRegionOnlyAddress(d.address)) return;
     if (ow || !custCpClean(d[k])) d[k] = fv;
   });
   return d;
@@ -203,15 +228,48 @@ function custCpPayload(data, id) {
     role: data.role, name: data.name, inn: data.inn, kpp: data.kpp, ogrn: data.ogrn,
     address: data.address, director: data.director, email: data.email || '',
     contactName: data.contactName, contactPhone: data.contactPhone,
-    bank: custCpBank(data),
+    bank: custCpBankRaw(data),
   };
   if (id) p.id = id;
-  if (custCpState.verify && custCpState.verify.at) {
-    p.verifiedAt = custCpState.verify.at;
-    p.verifyStatus = custCpState.verify.status || 'ok';
-    p.verifySource = custCpState.verify.source || 'egrul';
-  }
+  // K2/S3: передаём verify-поля всегда; пустые = «сверка сброшена» (сервер очистит старую отметку).
+  const v = custCpState.verify || {};
+  p.verifiedAt = v.at || '';
+  p.verifyStatus = v.at ? (v.status || 'ok') : '';
+  p.verifySource = v.at ? (v.source || 'egrul') : '';
   return p;
+}
+/** S3: пользователь изменил реквизиты после сверки — старая отметка «сверено с ФНС» больше не действительна. */
+function custCpResetVerifyOnEdit() {
+  if (!custCpState.verify.at && !custCpState.found) return;
+  custCpState.verify = { at: '', status: '', source: '' };
+  custCpState.found = false;
+  custCpRenderFoundChip();
+  custCpSetFormStatus('Реквизиты изменены — нажмите «Сверить с ФНС», чтобы подтвердить.', '');
+}
+/** S4: ищем в справочнике другую запись той же роли с тем же ИНН (или названием, если ИНН нет) — дубль не создаём. */
+function custCpFindDuplicate(data, excludeId) {
+  const d = data || {};
+  const role = d.role;
+  const inn = custCpRawDigits(d.inn);
+  const normName = (v) => custCpClean(v, 300).toLowerCase().replace(/[«»"'`]/g, '').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  const nameKey = normName(d.name);
+  return custCpList().find((x) => {
+    if (!x || String(x.id) === String(excludeId || '')) return false;
+    if (x.role !== role) return false;
+    if (inn) return custCpRawDigits(x.inn) === inn;
+    return !!(nameKey && normName(x.name) === nameKey);
+  }) || null;
+}
+/** K1: перед перерисовкой открытой формы сохраняем введённое в draft (иначе sync/SSE затирает поля). */
+function custCpSnapshotFormDraft() {
+  if (!custCpState.formOpen || !custCpByDom(CUST_CP_FIELDS.inn)) return;
+  const src = custCpFormData();
+  const cur = Object.assign({}, custCpState.draft || {});
+  Object.keys(CUST_CP_FIELDS).forEach((k) => {
+    if (custCpByDom(CUST_CP_FIELDS[k])) cur[k] = src[k];
+  });
+  if (Object.keys(CUST_CP_BANK_FIELDS).some((k) => custCpByDom(CUST_CP_BANK_FIELDS[k]))) cur.bank = src.bank;
+  custCpState.draft = cur;
 }
 /** Закрыть обучающий тур («окно сверху»), когда уходим с вкладки «Новая заявка» (16.12, скрин Евгения). */
 function custCpDismissOnboarding() {
@@ -265,8 +323,9 @@ function custCpOpenForm(id) {
   custCpState.draft = item ? {
     role: item.role || 'consignee', name: item.name || '', inn: item.inn || '', kpp: item.kpp || '', ogrn: item.ogrn || '',
     address: item.address || '', director: item.director || '', email: item.email || '', contactName: item.contactName || '', contactPhone: item.contactPhone || '',
-    bank: custCpBank(item),
+    bank: custCpBankRaw(item),
   } : { role, bank: { bankName: '', bankBik: '', bankAccount: '', bankCorrAccount: '' } };
+  custCpState._justOpened = true; // K1: только что открыли форму — не подхватывать старые поля из DOM
   renderCustomerCounterpartiesTab();
   const focusEl = custCpByDom(CUST_CP_FIELDS.inn);
   if (focusEl && focusEl.focus) focusEl.focus();
@@ -284,6 +343,14 @@ async function custCpSave() {
     custCpSetFormStatus(check.errors.join('; '), 'err');
     return;
   }
+  // S4: не создаём дубль в выбранной роли (при смене роли / ИНН на уже существующего контрагента)
+  const dup = custCpFindDuplicate(data, custCpState.editingId);
+  if (dup) {
+    const dupRole = CUST_CP_ROLES[dup.role] || 'контрагент';
+    custCpSetFormStatus(`В роли «${dupRole}» уже есть ${custCpRawDigits(data.inn) ? 'контрагент с таким ИНН' : 'контрагент с таким названием'}: ${dup.name || dup.inn}. Откройте его для редактирования.`, 'err');
+    return;
+  }
+  const wasEdit = !!custCpState.editingId;
   const payload = custCpPayload(data, custCpState.editingId || undefined);
   try {
     custCpSetFormStatus('Сохраняю…', '');
@@ -294,7 +361,7 @@ async function custCpSave() {
     custCpState.formOpen = false; custCpState.editingId = ''; custCpState.draft = null; custCpState.found = false;
     custCpState.verify = { at: '', status: '', source: '' };
     if (savedId) custCpState.selectedId = String(savedId);
-    custCpSetStatus(custCpState.editingId ? 'Контрагент сохранён.' : 'Контрагент добавлен в справочник.', 'ok');
+    custCpSetStatus(wasEdit ? 'Контрагент сохранён.' : 'Контрагент добавлен в справочник.', 'ok');
     renderCustomerCounterpartiesTab();
   } catch (e) {
     custCpSetFormStatus('Не сохранилось: ' + (e.message || e), 'err');
@@ -362,23 +429,35 @@ function custCpSelect(id) {
 }
 async function custCpLookup(overwrite) {
   const innEl = custCpByDom(CUST_CP_FIELDS.inn);
-  const inn = custCpDigits(innEl ? innEl.value : '', 12);
+  const inn = custCpRawDigits(innEl ? innEl.value : '');
   if (!inn || (inn.length !== 10 && inn.length !== 12)) { custCpSetFormStatus('Введите ИНН (10 или 12 цифр) и нажмите «Найти по ИНН».', 'err'); return; }
   if (typeof lookupPartyByInn !== 'function') { custCpSetFormStatus('Поиск по ИНН недоступен.', 'err'); return; }
   try {
     custCpSetFormStatus('Ищу в ЕГРЮЛ…', '');
     const party = await lookupPartyByInn(inn);
     const data = custCpFormData();
+    const freshRegionOnly = custCpRegionOnlyAddress(party && party.address);
+    const hadFullAddress = !!custCpClean(data.address) && !custCpRegionOnlyAddress(data.address);
+    // K2: «Сверить с ФНС» не затирает полный адрес регионом (checko недоступен → ЕГРЮЛ отдал только регион)
+    const keptFullAddress = !!(overwrite && hadFullAddress && freshRegionOnly);
     const merged = custCpLookupFill(data, party, { overwrite: !!overwrite });
     custCpFillForm(merged);
+    custCpState.draft = Object.assign({}, custCpState.draft || {}, merged);
     if (party) {
-      custCpState.verify = { at: new Date().toISOString(), status: 'ok', source: 'egrul' };
+      custCpState.verify = {
+        at: new Date().toISOString(),
+        // если полный адрес оставлен вручную, а из ФНС пришёл только регион — помечаем «kept» (данные расходятся с ФНС)
+        status: keptFullAddress ? 'kept' : 'ok',
+        source: party.source || 'egrul',
+      };
       custCpState.found = true;
       custCpRenderFoundChip();
       const left = custCpMissing(Object.assign({}, merged, { role: data.role || 'consignee' }));
       const addr = custCpClean(merged.address);
-      const regionOnly = !!(addr && addr.length <= 40 && !/[0-9]/.test(addr));
-      const extra = (regionOnly ? ' Адрес из ЕГРЮЛ неполный (только регион) — впишите улицу и дом.' : '')
+      const regionOnly = custCpRegionOnlyAddress(addr);
+      const extra = (keptFullAddress
+          ? ' Адрес оставлен ваш: из ЕГРЮЛ пришёл только регион.'
+          : (regionOnly ? ' Адрес из ЕГРЮЛ неполный (только регион) — впишите улицу и дом.' : ''))
         + ' Контакт, телефон, email и банковские реквизиты — вручную (в ЕГРЮЛ их нет).';
       custCpSetFormStatus((overwrite ? 'Реквизиты сверены с ФНС и обновлены.' : 'Реквизиты подставлены из ЕГРЮЛ.')
         + (left.length ? ' Осталось заполнить: ' + custCpMissingText(Object.assign({}, merged, { role: data.role || 'consignee' })) + '.' : '')
@@ -393,7 +472,7 @@ function custCpAutoLookup() {
   if (custCpState.found) return;
   const innEl = custCpByDom(CUST_CP_FIELDS.inn);
   const nameEl = custCpByDom(CUST_CP_FIELDS.name);
-  const inn = custCpDigits(innEl ? innEl.value : '', 12);
+  const inn = custCpRawDigits(innEl ? innEl.value : '');
   if ((inn.length !== 10 && inn.length !== 12) || (nameEl && custCpClean(nameEl.value))) return;
   if (typeof isValidInn === 'function' && !isValidInn(inn)) return;
   void custCpLookup(false);
@@ -402,7 +481,9 @@ function custCpRowHtml(it) {
   const miss = custCpMissing(it);
   const roleLabel = CUST_CP_ROLES[it.role] || it.role || '—';
   const verified = it.verifiedAt
-    ? `<span class="cpd-chip green">✓ сверено с ФНС</span>`
+    ? (it.verifyStatus === 'kept'
+        ? `<span class="cpd-chip green" title="Реквизиты сверены с ФНС; адрес оставлен ваш">✓ сверено (адрес оставлен)</span>`
+        : `<span class="cpd-chip green">✓ сверено с ФНС</span>`)
     : `<span class="cpd-chip grey">не сверено</span>`;
   const warn = miss.length ? `<span class="cpd-chip amber" title="Не заполнено: ${custCpEsc(custCpMissingText(it))}">⚠ не всё заполнено</span>` : '';
   const menuOpen = custCpState.menuId === String(it.id);
@@ -429,7 +510,11 @@ function custCpCardHtml(it) {
   const badges = (miss.length
     ? `<span class="cpd-chip amber">⚠ не всё заполнено: ${custCpEsc(custCpMissingText(it))}</span>`
     : `<span class="cpd-chip green">✓ все данные заполнены</span>`)
-    + (it.verifiedAt ? `<span class="cpd-chip green">✓ сверено с ФНС ${custCpEsc(custCpDateLabel(it.verifiedAt))}</span>` : `<span class="cpd-chip grey">не сверено с ФНС</span>`);
+    + (it.verifiedAt
+        ? (it.verifyStatus === 'kept'
+            ? `<span class="cpd-chip green" title="Реквизиты сверены с ФНС; адрес оставлен ваш">✓ сверено с ФНС ${custCpEsc(custCpDateLabel(it.verifiedAt))} (адрес оставлен)</span>`
+            : `<span class="cpd-chip green">✓ сверено с ФНС ${custCpEsc(custCpDateLabel(it.verifiedAt))}</span>`)
+        : `<span class="cpd-chip grey">не сверено с ФНС</span>`);
   const b = custCpBank(it);
   const bankHtml = custCpBankAny(b)
     ? `<div class="cpd-bank"><div class="cpd-k">${custCpEsc(CUST_CP_BANK_LABELS.bankName)}</div><div class="cpd-v">${custCpEsc(b.bankName || '—')}</div>
@@ -469,7 +554,7 @@ function custCpModalHtml() {
   const d = custCpState.draft || {};
   const roleOpts = Object.keys(CUST_CP_ROLES).map((r) => `<option value="${r}"${(d.role === r ? ' selected' : '')}>${custCpEsc(CUST_CP_ROLES[r])}</option>`).join('');
   const v = (k) => custCpEsc(d[k] == null ? '' : d[k]);
-  const b = custCpBank(d);
+  const b = custCpBankRaw(d);
   return `<div class="cpd-overlay" data-cpdir-overlay>
     <div class="cpd-modal" role="dialog" aria-modal="true" aria-label="Контрагент">
       <div class="cpd-modal-head"><h2>${custCpState.editingId ? 'Изменить контрагента' : 'Новый контрагент'}</h2><button type="button" class="cpd-x" id="cpdir-close" aria-label="Закрыть">×</button></div>
@@ -514,6 +599,10 @@ function custCpModalHtml() {
 function renderCustomerCounterpartiesTab() {
   const host = custCpByDom('cust-counterparties-host');
   if (!host) return;
+  // K1: при перерисовке открытой формы сохраняем введённое в draft (sync/SSE/другая вкладка не должны терять поля).
+  // _justOpened — форма только что открыта (custCpOpenForm), старый DOM к ней не относится.
+  if (custCpState.formOpen && !custCpState._justOpened) custCpSnapshotFormDraft();
+  custCpState._justOpened = false;
   const co = custCpCompany();
   if (!co) { host.innerHTML = '<p class="hint">Кабинет заказчика не найден — обновите страницу или войдите заново.</p>'; return; }
   const all = custCpList();
@@ -538,13 +627,29 @@ function renderCustomerCounterpartiesTab() {
        </div>
        <div class="cpd-rows">${shown.length ? shown.map(custCpRowHtml).join('') : '<p class="cpd-empty">По фильтру ничего не найдено.</p>'}</div>`
     : `<div class="cpd-empty-wrap"><div class="cpd-empty-ava">＋</div><p><b>Справочник пока пуст.</b><br>Добавьте грузоотправителя и грузополучателя — они будут подставляться в заявки, ЭТрН и ТН.</p><button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button></div>`;
-  host.innerHTML = `<div class="cpd-wrap">
-    <div class="cpd-head">
-      <div><h2 class="cpd-title">Контрагенты</h2><p class="cpd-sub">Справочник грузоотправителей и грузополучателей. Выбираются в заявке — данные подставляются в заявку, ЭТрН и ТН.</p></div>
-      <button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button>
+  const cpWord = all.length === 1 ? 'контрагент' : (all.length >= 2 && all.length <= 4 ? 'контрагента' : 'контрагентов');
+  const coName = (co && co.name) || 'Заказчик';
+  const howHtml = `<div class="cust-card cust-cp-how">
+    <div class="cust-card-head"><div><h2 class="cust-card-title">Как пополняется справочник</h2></div></div>
+    <div class="cust-card-body">
+      <div class="cust-steps">
+        <div class="cust-step"><span class="cust-step-n">1</span><span>Впишите ИНН и нажмите «Найти по ИНН» — название, КПП, ОГРН, адрес и руководитель подтянутся из ЕГРЮЛ.</span></div>
+        <div class="cust-step"><span class="cust-step-n">2</span><span>Банковские реквизиты заполняются вручную — в ЕГРЮЛ их нет.</span></div>
+        <div class="cust-step"><span class="cust-step-n">3</span><span>Роль «Грузоотправитель» или «Грузополучатель» выбирается в карточке.</span></div>
+      </div>
+    </div>
+  </div>`;
+  host.innerHTML = `<div class="cpd-wrap cust-cp-tab">
+    <div class="cust-page-head">
+      <div class="cust-page-head-l">
+        <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">${custCpEsc(coName)}</span></div>
+        <h1 class="cust-h1">Контрагенты</h1>
+        <p class="cust-sub">Справочник грузоотправителей и грузополучателей. Выбираются в заявке — данные подставляются в заявку, ЭТрН и ТН.</p>
+      </div>
+      <div class="cust-page-actions"><button type="button" class="cpd-btn primary" data-cpdir-add>+ Добавить контрагента</button></div>
     </div>
     ${statusHtml}
-    ${all.length ? `<div class="cpd-grid"><div class="cpd-card cpd-listcard">${listHtml}</div><div class="cpd-card cpd-detail">${custCpCardHtml(sel)}</div></div>` : `<div class="cpd-card">${listHtml}</div>`}
+    ${all.length ? `<div class="cpd-grid"><div class="cpd-col"><div class="cpd-card cpd-listcard"><div class="cust-card-head cpd-card-head"><div><h2 class="cust-card-title">Справочник</h2><p class="cust-card-sub">${all.length} ${cpWord} · сверены с ФНС. Выберите строку — реквизиты откроются справа.</p></div></div>${listHtml}</div>${howHtml}</div><div class="cpd-card cpd-detail">${custCpCardHtml(sel)}</div></div>` : `<div class="cpd-card cpd-listcard">${listHtml}</div>`}
     ${custCpModalHtml()}
   </div>`;
   const wire = (id, fn) => { const el = custCpByDom(id); if (el) el.onclick = fn; };
@@ -573,6 +678,11 @@ function renderCustomerCounterpartiesTab() {
   wire('cpdir-save', () => { void custCpSave(); });
   wire('cpdir-cancel', () => custCpCloseForm());
   wire('cpdir-close', () => custCpCloseForm());
+  // S3: ручная правка реквизитов сбрасывает «сверено с ФНС» (иначе после смены ИНН/названия/адреса отметка ложная)
+  [CUST_CP_FIELDS.inn, CUST_CP_FIELDS.name, CUST_CP_FIELDS.kpp, CUST_CP_FIELDS.ogrn, CUST_CP_FIELDS.address, CUST_CP_FIELDS.director].forEach((id) => {
+    const el = custCpByDom(id);
+    if (el) el.oninput = () => custCpResetVerifyOnEdit();
+  });
   const innEl = custCpByDom(CUST_CP_FIELDS.inn);
   if (innEl) innEl.onblur = () => { setTimeout(() => { try { custCpAutoLookup(); } catch (_) {} }, 120); };
   const ov = host.querySelector('[data-cpdir-overlay]');

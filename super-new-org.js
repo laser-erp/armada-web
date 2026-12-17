@@ -4,18 +4,22 @@
 function superNewOrgFormHtml() {
   if (typeof isSuperAdmin !== 'function' || !isSuperAdmin()) return '';
   const f = (id, label, attrs = '') => `<label class="fld"><span>${esc(label)}</span><input id="${id}" ${attrs} /></label>`;
-  return `<section class="card" style="margin-bottom:12px" id="super-new-org">
-    <h3>Новая организация</h3>
-    <p class="meta">Кабинет и его руководитель (как при саморегистрации). Руководитель войдёт на /a/ по телефону и PIN.</p>
-    ${f('sno-company', 'Название (ООО «…» или ИП …)')}
-    ${f('sno-inn', 'ИНН', 'inputmode="numeric" maxlength="12"')}
-    ${f('sno-contact', 'Руководитель — ФИО')}
+  return `<section class="card ent-create-card" id="super-new-org">
+    <div class="ent-create-head">
+      <h2 class="ent-create-title">Новая организация</h2>
+      <span class="chip sup-kind is-tk">ТК / логист</span>
+    </div>
+    <p class="ent-create-sub">Кабинет и его руководитель (как при саморегистрации). Руководитель войдёт на /a/ по телефону и PIN.</p>
+    ${f('sno-company', 'Название (ООО «…» или ИП …)', 'placeholder="ООО «СеверЛог»"')}
+    ${f('sno-inn', 'ИНН', 'inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр"')}
+    ${f('sno-contact', 'Руководитель — ФИО', 'placeholder="Иванов Иван Иванович"')}
     ${f('sno-director', 'Должность (Генеральный директор / ИП)', 'value="Генеральный директор"')}
-    ${f('sno-phone', 'Телефон руководителя', 'inputmode="tel"')}
-    ${f('sno-pin', 'PIN руководителя (4–8 цифр)', 'type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"')}
+    ${f('sno-phone', 'Телефон руководителя', 'inputmode="tel" placeholder="+7 900 000-00-00"')}
+    ${f('sno-pin', 'PIN руководителя (4–8 цифр)', 'type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="••••"')}
+    <div class="ent-form-note">После создания кабинет получит тариф «Старт» и пилот 30 дней; руководитель войдёт на /a/ по телефону и PIN. Реквизиты и логотип — в «Профиле компании».</div>
     <div class="error" id="sno-err" hidden></div>
     <p class="hint" id="sno-ok" hidden></p>
-    <button type="button" class="primary" id="sno-save">Завести организацию</button>
+    <button type="button" class="primary ent-create-submit" id="sno-save">Завести организацию</button>
   </section>`;
 }
 

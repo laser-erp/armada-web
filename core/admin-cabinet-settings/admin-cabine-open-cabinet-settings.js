@@ -19,13 +19,14 @@ function openCabinetSettings(view){
   const form=$('cabinet-settings-form');
   const title=$('cabinet-settings-title');
   if(!form) return;
+  if(v!=='theme'&&form.classList) form.classList.remove('cabinet-theme-form'); // не тащим стили «Оформления» на другие разделы
   if(title){
     const titles={
       hub:'Настройки кабинета',
       staff:'Сотрудники',
       fleet:'Свой автопарк',
       counterparties:'Контрагенты',
-      theme:'Оформление',
+      theme:'Оформление кабинета',
       'doc-expiry':'Сроки документов',
       billing:'Тарифы и оплата',
       payroll:'ЗП и выплаты'
@@ -48,6 +49,14 @@ function openCabinetSettings(view){
     };
   }
   show('admin-cabinet-settings-screen');
+  if(typeof cabinetFramePaintCabinet==='function') cabinetFramePaintCabinet(cabinetSettingsView);
+  /* 17.12: при открытии раздела «Оформление» (и любого другого) — наверх, а не с середины прошлого экрана. */
+  try{
+    const sc=$('admin-cabinet-settings-screen');
+    if(sc) sc.scrollTop=0;
+    const sf=$('cabinet-settings-form');
+    if(sf) sf.scrollTop=0;
+  }catch(_){}
 }
 
 function cabinetBlockHtml(title, meta, hint, btnLabel, dataGo){
@@ -70,10 +79,18 @@ function renderCabinetSettingsHub(form){
     const sp=eff&&typeof findSpaceById==='function'?findSpaceById(eff):null;
     if(sp&&sp.name) scopeHint=`<p class="hint super-cabinet-hub-scope">Показаны настройки кабинета «${esc(sp.name)}». В списке выше можно выбрать другой кабинет или «Все кабинеты» для справочника.</p>`;
   }
+  // единый кабинет (Вариант 1): хаб — в белой карточке со списком разделов
   form.innerHTML=`
-    ${checklist}
+    ${checklist?`<section class="cab-card cab-card--checklist">${checklist}</section>`:''}
     ${scopeHint}
-    <p class="cat-panel-hint">Всё для настройки кабинета до работы с заказами. Заявки, рейсы, ЕТО и биржа — в главном меню.</p>
+    <section class="cab-card cab-card--hub">
+      <div class="cab-card-head">
+        <div>
+          <h2 class="cab-card-title">Разделы кабинета</h2>
+          <p class="cab-card-sub">Всё для настройки кабинета до работы с заказами. Заявки, рейсы, ЕТО и биржа — в главном меню.</p>
+        </div>
+      </div>
+      <div class="cab-card-body cab-hub-list">
     ${cabinetBlockHtml(
       '1. Профиль компании',
       st.ownCo?(typeof escDisplay==='function'?escDisplay(st.ownCo.name):esc(st.ownCo.name))+(st.ownCo.inn?` · ИНН ${esc(st.ownCo.inn)}`:''):'Фирма не задана',
@@ -136,11 +153,14 @@ function renderCabinetSettingsHub(form){
       'billing'
     )}
     ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?cabinetBlockHtml('9. ЗП и выплаты','Водители: начислено, выплачено, к выплате','За полмесяца (1–15, 16–конец), отметка выплат, выгрузка в Excel','Открыть','payroll'):''}
+      </div>
+    </section>
   `;
   form.querySelectorAll('[data-cab-go]').forEach(b=>b.onclick=()=>{
     const go=b.dataset.cabGo;
     if(go==='links'){ cabinetSettingsFromHub=true; if(typeof openAdminLinks==='function') openAdminLinks(); return; }
     if(go==='profile-company'){ openCatalogsFromCabinet('companies'); return; } // макет 16.11
+    if(go==='fleet'){ openCatalogsFromCabinet('vehicles'); return; } // единый кабинет: «Свой автопарк» = машины (тариф — внутренняя вкладка)
     openCabinetSettings(go);
   });
 }

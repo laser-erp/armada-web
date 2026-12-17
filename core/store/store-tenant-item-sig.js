@@ -85,6 +85,7 @@ async function syncAdminTenantEntitiesFromState(){
   const isSuper=armadaAdminIsSuperSession();
   for(const sp of (state.spaces||[])){
     if(!sp||!sp.id) continue;
+    if(sp._hubSlim) continue; // 17.12 P0: slim-проекция из super-hub — не PATCH /spaces/:id (иначе стирает поля кабинета)
     const sig=tenantItemSig('space', sp);
     if(armadaTenantPushedSig.get(`space:${sp.id}`)===sig) continue;
     const expectedRev=sp._entityRev!=null?Number(sp._entityRev):null;

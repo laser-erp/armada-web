@@ -81,4 +81,6 @@ function catalogCompanyEditorOpen(company, allCabinets){
     const p=catalogCompanyEditorPaints(c,box,ed);
     catalogCompanyEditorWire(c,box,f,ed,p);
     $('co-save').onclick=catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets);
+    // единый кабинет: карточка открыта — в шапке «Сохранить изменения» / «Заполнить по ИНН»
+    if(typeof cabinetFrameOnCatalogs==='function') cabinetFrameOnCatalogs();
 }

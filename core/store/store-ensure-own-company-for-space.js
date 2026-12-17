@@ -1,6 +1,9 @@
 /* Хранилище (store.js): ensureOwnCompanyForSpace, catalogDuplicateOpts, assessDriverDuplicateInCompany … — перенесено из store.js без изменений, фаза 7.4. Грузится ДО store.js. */
 function ensureOwnCompanyForSpace(space){
   if(!space) return null;
+  // 17.12 P0: hub-проекция кабинета (slim, без ownCompanyId/полей) — не создаём/не восстанавливаем
+  // для неё own-компанию: иначе плодятся dup-компании и PATCH /spaces затирает реальный кабинет.
+  if(space._hubSlim) return null;
   if(space.ownCompanyId){
     const existing=findCompanyById(space.ownCompanyId);
     // №179: компания чужого кабинета (справочник ТК) — не переносить к себе; ниже найдём/заведём свою в этом кабинете

@@ -23,6 +23,11 @@ function adminDocsConstructorCatalog() {
 }
 
 function adminDocsConstructorCanEdit(tplId) {
+  // 17.12: шаблон договора — только руководитель кабинета / супер-админ
+  if (tplId === 'contract') {
+    const sid = adminDocsSpaceId();
+    return !!(sid && typeof canManageContractTemplates === 'function' && canManageContractTemplates(sid));
+  }
   if (typeof isOperatorLetterId === 'function' && isOperatorLetterId(tplId)) {
     return typeof canEditOperatorLetters === 'function' && canEditOperatorLetters();
   }
@@ -89,6 +94,7 @@ function adminDocsConstructorIsOpLetter(tplId) {
 }
 
 function adminDocsTplVarGroupsForTemplate(tplId) {
+  if (tplId === 'contract' && typeof contractTemplateVarGroups === 'function') return contractTemplateVarGroups();
   const isOp = adminDocsConstructorIsOpLetter(tplId);
   const isSignOp = typeof isSignOperatorLetterId === 'function' && isSignOperatorLetterId(tplId);
   if (isOp) {
@@ -100,8 +106,8 @@ function adminDocsTplVarGroupsForTemplate(tplId) {
   return typeof DOC_TEMPLATE_VAR_GROUPS !== 'undefined' ? DOC_TEMPLATE_VAR_GROUPS : [];
 }
 
-function adminDocsTplVarsPanelHtml(groups) {
-  const intro = `<p class="adm-tpl-vars-intro">Подстановочные поля: нажмите строку — код вставится в текст. При печати подставятся данные из выбранной заявки и справочников.</p>`;
+function adminDocsTplVarsPanelHtml(groups, introOverride) {
+  const intro = introOverride || `<p class="adm-tpl-vars-intro">Подстановочные поля: нажмите строку — код вставится в текст. При печати подставятся данные из выбранной заявки и справочников.</p>`;
   const body = (groups || []).map(g => `
     <details class="adm-tpl-var-group" open>
       <summary class="adm-tpl-var-group-title">${esc(g.title)}</summary>
@@ -122,6 +128,7 @@ function adminDocsTplVarsPanelHtml(groups) {
 function adminDocsConstructorPanelHtml() {
   const sid = adminDocsSpaceId();
   const tplId = adminDocsConstructorTpl || 'application';
+  const isContract = tplId === 'contract';
   const isOp = adminDocsConstructorIsOpLetter(tplId);
   const isSignOp = typeof isSignOperatorLetterId === 'function' && isSignOperatorLetterId(tplId);
   const isKonturOp = typeof isOperatorLetterId === 'function' && isOperatorLetterId(tplId);
@@ -139,13 +146,29 @@ function adminDocsConstructorPanelHtml() {
   if (!isOp && adminDocsConstructorOrderId) {
     order = (state.orders || []).find(o => o.id === adminDocsConstructorOrderId) || sample;
   }
-  const preview = typeof renderDocTemplatePreviewHtml === 'function'
-    ? renderDocTemplatePreviewHtml(tplId, body, order, sid)
-    : '';
-  const orderOpts = !isOp && sid ? (state.orders || [])
+  let previewContract = null;
+  if (isContract) {
+    previewContract = adminDocsContractId ? ((state.contracts || []).find(c => c && c.id === adminDocsContractId) || null) : null;
+    if (!previewContract && typeof contractTemplateSampleContract === 'function') previewContract = contractTemplateSampleContract(sid);
+  }
+  const preview = isContract
+    ? (typeof renderContractTemplateHtml === 'function' && previewContract
+      ? renderContractTemplateHtml(previewContract, { body, spaceId: sid })
+      : '')
+    : (typeof renderDocTemplatePreviewHtml === 'function'
+      ? renderDocTemplatePreviewHtml(tplId, body, order, sid)
+      : '');
+  const orderOpts = !isOp && !isContract && sid ? (state.orders || [])
     .filter(o => o && (o.spaceId === sid || o.partnerSpaceId === sid))
     .slice(0, 30)
     .map(o => `<option value="${esc(o.id)}"${order && order.id === o.id ? ' selected' : ''}>№${esc(o.sequentialNumber)} · ${esc(o.customer || '—')}</option>`)
+    .join('') : '';
+  const contractOpts = isContract && sid ? (state.contracts || [])
+    .filter(c => c && c.id && (!c.spaceId || c.spaceId === sid) && !c.orderId)
+    .map(c => {
+      const cp = typeof findCompanyById === 'function' ? findCompanyById(c.counterpartyId) : null;
+      return `<option value="${esc(c.id)}"${previewContract && previewContract.id === c.id ? ' selected' : ''}>№ ${esc(c.contractNumber || 'б/н')}${c.contractDate ? ' от ' + esc(typeof contractDateRu === 'function' ? contractDateRu(c.contractDate) : c.contractDate) : ''}${cp ? ' · ' + esc(cp.name || '') : ''}</option>`;
+    })
     .join('') : '';
   const tplList = adminDocsConstructorCatalog().map(t => `
     <button type="button" class="adm-tpl-item${t.id === tplId ? ' on' : ''}" data-adm-tpl-id="${esc(t.id)}">
@@ -153,8 +176,13 @@ function adminDocsConstructorPanelHtml() {
       <span class="adm-tpl-item-hint">${esc(t.hint)}</span>
     </button>`).join('');
   const varGroups = adminDocsTplVarGroupsForTemplate(tplId);
-  const varsPanel = adminDocsTplVarsPanelHtml(varGroups);
-  const readOnlyHint = canEdit
+  const contractIntro = `<p class="adm-tpl-vars-intro">Подстановочные поля: нажмите строку — код вставится в текст на месте курсора. Одна строка шаблона — один абзац; <code># Заголовок</code> — раздел, <code>#! Заголовок</code> — раздел с новой страницы, <code>**текст**</code> — жирный; блоки <code>{{block:req}}</code>, <code>{{block:sign}}</code>, <code>{{block:note}}</code> — отдельной строкой. При печати подставятся реквизиты нашей компании и контрагента, поля договора и оплата.</p>`;
+  const varsPanel = adminDocsTplVarsPanelHtml(varGroups, isContract ? contractIntro : '');
+  const readOnlyHint = isContract
+    ? (canEdit
+      ? `<p class="cat-panel-hint">Шаблон договора фирмы «${esc(sp && sp.name || sid)}». Правка доступна руководителю кабинета и супер-админу; фирменный стиль (Golos Text, #E5242A, официальный логотип) применяется при предпросмотре и печати. После сохранения шаблон уходит на сервер кабинета.</p>`
+      : '<p class="hint">Просмотр шаблона договора. Редактировать может руководитель кабинета или супер-админ.</p>')
+    : canEdit
     ? isKonturOp
       ? '<p class="cat-panel-hint">Письмо платформы ООО «АРМАДА» оператору ЭТрН. Исходящий номер и дата присваиваются при первой печати. Сохранение синхронизируется на сервер.</p>'
       : isSignOp
@@ -175,7 +203,13 @@ function adminDocsConstructorPanelHtml() {
       </aside>
       <div class="adm-tpl-main">
         <div class="adm-tpl-toolbar">
-          ${!isOp ? `<label class="adm-tpl-order-lbl">Пример заявки для превью
+          ${isContract ? `<label class="adm-tpl-order-lbl">Договор для превью
+            <span class="adm-tpl-order-hint">Подставятся реквизиты нашей компании, контрагента и поля договора</span>
+            <select id="adm-tpl-contract"${canEdit ? '' : ' disabled'}>
+              <option value="">— демо-договор —</option>
+              ${contractOpts}
+            </select>
+          </label>` : !isOp ? `<label class="adm-tpl-order-lbl">Пример заявки для превью
             <span class="adm-tpl-order-hint">От чьих данных заполнятся поля {{order…}} и {{customer…}}</span>
             <select id="adm-tpl-order"${canEdit ? '' : ' disabled'}>
               <option value="">— демо-данные —</option>
@@ -188,8 +222,8 @@ function adminDocsConstructorPanelHtml() {
             <button type="button" class="secondary" id="adm-tpl-print">Печать</button>
           </div>
         </div>
-        <textarea id="adm-tpl-editor" class="adm-tpl-editor" rows="14"${canEdit ? '' : ' readonly'}>${esc(body)}</textarea>
-        <h3 class="adm-tpl-preview-title">Превью на бланке</h3>
+        <textarea id="adm-tpl-editor" class="adm-tpl-editor" rows="${isContract ? 24 : 14}"${canEdit ? '' : ' readonly'}>${esc(body)}</textarea>
+        <h3 class="adm-tpl-preview-title">${isContract ? 'Превью договора на фирменном бланке' : 'Превью на бланке'}</h3>
         <div class="adm-tpl-preview-wrap adm-docs-preview-wrap" id="adm-tpl-preview">${preview}</div>
       </div>
     </div></div>`;

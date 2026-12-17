@@ -6,6 +6,14 @@ function refreshAdminDocsConstructorPreview() {
   const box = $('adm-tpl-preview');
   if (!editor || !box) return;
   const tplId = adminDocsConstructorTpl || 'application';
+  if (tplId === 'contract') {
+    let c = adminDocsContractId ? ((state.contracts || []).find(x => x && x.id === adminDocsContractId) || null) : null;
+    if (!c && typeof contractTemplateSampleContract === 'function') c = contractTemplateSampleContract(sid);
+    if (c && typeof renderContractTemplateHtml === 'function') {
+      box.innerHTML = renderContractTemplateHtml(c, { body: editor.value, spaceId: sid });
+    }
+    return;
+  }
   const isOp = adminDocsConstructorIsOpLetter(tplId);
   if (!sid && !isOp) return;
   let order = null;
@@ -60,6 +68,13 @@ function wireAdminDocsConstructor() {
       refreshAdminDocsConstructorPreview();
     };
   }
+  const contractSel = $('adm-tpl-contract');
+  if (contractSel) {
+    contractSel.onchange = () => {
+      adminDocsContractId = contractSel.value || '';
+      refreshAdminDocsConstructorPreview();
+    };
+  }
   const save = $('adm-tpl-save');
   if (save) {
     save.onclick = () => {
@@ -100,6 +115,17 @@ function wireAdminDocsConstructor() {
   if (printBtn) {
     printBtn.onclick = () => {
       const tplId = adminDocsConstructorTpl || 'application';
+      if (tplId === 'contract') {
+        const sid = adminDocsSpaceId();
+        const ta = $('adm-tpl-editor');
+        const body = ta ? ta.value : '';
+        let c = adminDocsContractId ? ((state.contracts || []).find(x => x && x.id === adminDocsContractId) || null) : null;
+        if (!c && typeof contractTemplateSampleContract === 'function') c = contractTemplateSampleContract(sid);
+        if (c && typeof renderContractTemplateHtml === 'function' && typeof openPrintHtml === 'function') {
+          openPrintHtml(typeof contractTemplatePrintTitle === 'function' ? contractTemplatePrintTitle(c) : 'Договор по шаблону', renderContractTemplateHtml(c, { body, spaceId: sid }));
+        }
+        return;
+      }
       if (typeof isSignOperatorLetterId === 'function' && isSignOperatorLetterId(tplId)) {
         const sid = adminDocsSpaceId();
         const ta = $('adm-tpl-editor');

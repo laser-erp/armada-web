@@ -1,28 +1,46 @@
 /* Разметка вкладок «Справочников» (#catalogs-form) — вынесена из openCatalogs (admin.js), фаза 7.4.
-   Все внешние переменные openCatalogs передаются объектом. */
+   Все внешние переменные openCatalogs передаются объектом.
+   Единый кабинет (Вариант 1): в режиме cabinetSettingsFromHub панели оборачиваются в .cab-card
+   с заголовками карточек; вне кабинета («Справочники») обёртки нейтральны (стили .cab-* — под .cab-ui). */
 function catalogFormHtml(x){
-  const {allCabinets, catalogHint, companyCards, customerCards, driverCards, vehicleCards, fleetCo, scopeCoId, tab, vehParamsMissingCount, vehParamsMissingFirstKey}=x;
+  const {allCabinets, catalogHint, companyCards, customerCards, driverCards, vehicleCards, fleetCo, scopeCoId, tab, vehParamsMissingCount, vehParamsMissingFirstKey, companiesCount, vehiclesCount, driversCount}=x;
+  const inCab=typeof cabinetSettingsFromHub!=='undefined'&&!!cabinetSettingsFromHub;
+  const cabHead=(title,sub)=>inCab?`<div class="cab-card-head"><div><h2 class="cab-card-title">${esc(title)}</h2>${sub?`<p class="cab-card-sub">${esc(sub)}</p>`:''}</div></div>`:'';
+  const cabCardOpen='<section class="cab-card cab-cat-card">';
+  const cabBodyOpen='<div class="cab-card-body">';
+  const cabBodyClose='</div></section>';
   return `
     <div id="co-editor" class="co-editor-box"></div>
     <div class="cat-panel ${tab==='companies'?'on':''}" data-cat-panel="companies">
+      ${cabCardOpen}
+      ${cabHead('Компании кабинета',(companiesCount||0)>1?'Выберите компанию — откроется карточка с реквизитами, банком и контактами.':'Карточка компании: реквизиты, банк и контакты.')}
+      ${cabBodyOpen}
       ${catalogHint}
       <div class="row" style="gap:6px">
         <input class="cat-search" id="co-search" placeholder="Поиск: название или ИНН…" style="flex:1;margin:0" />
         <button type="button" class="primary cat-add-btn" id="co-new" style="width:auto;flex:0 0 auto;padding:8px 12px!important">+</button>
       </div>
       <div class="cat-list" id="co-list">${companyCards}</div>
+      ${cabBodyClose}
     </div>
 
     <div class="cat-panel ${tab==='customers'?'on':''}" data-cat-panel="customers">
+      ${cabCardOpen}
+      ${cabHead('Заказчики','Заказчики и контрагенты с ролью «заказчик». Портал /z и адреса — в карточке.')}
+      ${cabBodyOpen}
       <p class="cat-panel-hint">Заказчики и контрагенты с ролью «заказчик». Портал /z и адреса — в карточке.</p>
       <div class="row" style="gap:6px">
         <input class="cat-search" id="cust-search" placeholder="Поиск: название или ИНН…" style="flex:1;margin:0" />
         <button type="button" class="primary cat-add-btn" id="cust-new" style="width:auto;flex:0 0 auto;padding:8px 12px!important">+</button>
       </div>
       <div class="cat-list" id="cust-list">${customerCards}</div>
+      ${cabBodyClose}
     </div>
 
     <div class="cat-panel ${tab==='drivers'?'on':''}" data-cat-panel="drivers">
+      ${cabCardOpen}
+      ${cabHead('Водители',(driversCount?'Водителей в кабинете: '+driversCount+'. ':'')+'ФИО, телефон, документы и доступ на /v/. Карточка открывается по клику.')}
+      ${cabBodyOpen}
       ${(()=>{
         const fleetList=typeof catalogCompaniesForSelect==='function'?catalogCompaniesForSelect():ownCompaniesList().filter(c=>companyInMySpace(c));
         const activeId=scopeCoId||'';
@@ -45,9 +63,13 @@ function catalogFormHtml(x){
         </div>
       </div>
       <div class="cat-list">${driverCards}</div>
+      ${cabBodyClose}
     </div>
 
     <div class="cat-panel ${tab==='vehicles'?'on':''}" data-cat-panel="vehicles">
+      ${cabCardOpen}
+      ${cabHead('Машины',(vehiclesCount?'Машин в парке: '+vehiclesCount+'. ':'')+'Тип кузова, тоннаж, габариты и сроки документов. Габариты и тоннаж — в подборе транспорта.')}
+      ${cabBodyOpen}
       ${(()=>{
         const fleetList=typeof catalogCompaniesForSelect==='function'?catalogCompaniesForSelect():ownCompaniesList().filter(c=>companyInMySpace(c));
         const activeId=scopeCoId||'';
@@ -152,13 +174,22 @@ function catalogFormHtml(x){
           </div>
         </div>
       </div>
+      ${cabBodyClose}
+      ${inCab&&typeof cabinetOverloadSettingsHtml==='function'?cabinetOverloadSettingsHtml():''}
     </div>
 
     <div class="cat-panel ${tab==='contracts'?'on':''}" data-cat-panel="contracts">
+      ${cabCardOpen}
+      ${cabHead('Журнал договоров','Договоры с заказчиками и перевозчиками. Нажмите строку — откроется карточка договора.')}
+      ${cabBodyOpen}
       ${typeof catalogContractsJournalHtml==='function'?catalogContractsJournalHtml():'<p class="hint">Модуль договоров не загружен</p>'}
+      ${cabBodyClose}
     </div>
 
     <div class="cat-panel ${tab==='finance'?'on':''}" data-cat-panel="finance">
+      ${cabCardOpen}
+      ${cabHead('Тариф','Тариф фирмы: ₽/км, ₽/ч и пакет. Ниже — общие настройки и устаревшие карточки кабинета.')}
+      ${cabBodyOpen}
       ${(()=>{
         const finCo=catalogFinanceCompany();
         const fin=finCo?financeForCompanyId(finCo.id):normalizeFinance(state.finance);
@@ -178,6 +209,7 @@ function catalogFormHtml(x){
       ${cabinetTypeTariffRowsHtml(fin, finCo&&finCo.id)}
       <button class="primary cat-add-btn fin-full" id="fin-save" style="margin-top:12px">Сохранить тариф фирмы</button>`;
       })()}
+      ${cabBodyClose}
     </div>
 
     <div class="toast-ok" id="cat-ok" style="display:none">Сохранено</div>

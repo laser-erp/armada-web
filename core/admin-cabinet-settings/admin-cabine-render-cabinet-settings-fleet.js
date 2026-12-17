@@ -1,38 +1,60 @@
 /* Функции из admin-cabinet-settings.js (renderCabinetSettingsFleet, renderCabinetSettingsCounterparties, defaultRoleForCounterpartyFilter, sid …) — перенесено без изменений, фаза 7.4. Грузится ДО admin-cabinet-settings.js. */
-function renderCabinetSettingsFleet(form){
-  const st=cabinetSettingsStats();
-  const co=st.ownCo;
+/* «Перегруз при назначении своих машин» — общий блок для «Своего автопарка»:
+   в едином кабинете показывается карточкой в каталоге «Авто» и в старом экране настроек парка. */
+function cabinetOverloadSettingsHtml(){
   const overloadModeNow=(cabinetOverloadSpace()||{}).overloadLogistMode==='confirm'?'confirm':'block';
-  form.innerHTML=`
-    <p class="cat-panel-hint">${co?`Парк «${esc(co.name)}».`:''} Машины и тариф. Водители — в «Сотрудниках», реквизиты фирмы — в «Профиле компании».</p>
-    <div class="cabinet-tiles">
-      <button type="button" class="cabinet-tile" data-cat-from-cab="vehicles"><span class="cabinet-tile-n">${st.veh}</span><b>Авто</b><span class="meta">ТС, ТО, СТС</span></button>
-      <button type="button" class="cabinet-tile" data-cat-from-cab="finance"><span class="cabinet-tile-n">₽</span><b>Тариф</b><span class="meta">₽/км, ₽/ч, пакет</span></button>
+  return `<section class="form-section cab-overload">
+    <h2 class="form-section-title">Перегруз при назначении своих машин</h2>
+    <div class="fin-grid">
+      <label class="fin-full">Перегруз по СТС (в пределах ПП № 2060)<select id="cab-overload-mode">
+        <option value="block"${overloadModeNow==='confirm'?'':' selected'}>запрещать</option>
+        <option value="confirm"${overloadModeNow==='confirm'?' selected':''}>разрешать с подтверждением логиста</option>
+      </select></label>
+      <button type="button" class="primary cat-add-btn fin-full" id="cab-overload-save">Сохранить</button>
     </div>
-    <p class="hint" style="margin-top:8px">Ссылки для водителей и заказчиков — в блоке <b>5. Ссылки и входы</b> на главной странице настроек.</p>
-    <section class="form-section">
-      <h2 class="form-section-title">Перегруз при назначении своих машин</h2>
-      <div class="fin-grid">
-        <label class="fin-full">Перегруз по СТС (в пределах ПП № 2060)<select id="cab-overload-mode">
-          <option value="block"${overloadModeNow==='confirm'?'':' selected'}>запрещать</option>
-          <option value="confirm"${overloadModeNow==='confirm'?' selected':''}>разрешать с подтверждением логиста</option>
-        </select></label>
-        <button type="button" class="primary cat-add-btn fin-full" id="cab-overload-save">Сохранить</button>
-      </div>
-      <p class="hint">Тяжеловесное ТС (масса больше допустимой по ПП № 2060) запрещено всегда.</p>
-    </section>
-  `;
-  form.querySelectorAll('[data-cat-from-cab]').forEach(b=>b.onclick=()=>openCatalogsFromCabinet(b.dataset.catFromCab));
-  const ovSave=$('cab-overload-save');
-  if(ovSave) ovSave.onclick=()=>{
+    <p class="hint">Тяжеловесное ТС (масса больше допустимой по ПП № 2060) запрещено всегда.</p>
+  </section>`;
+}
+
+function wireCabinetOverloadSettings(root){
+  const scope=root||(typeof document!=='undefined'?document:null);
+  if(!scope||!scope.querySelector) return;
+  const ovSave=scope.querySelector('#cab-overload-save');
+  if(!ovSave) return;
+  ovSave.onclick=()=>{
     const spX=cabinetOverloadSpace();
     if(!spX){ alert('Кабинет не выбран'); return; }
-    const v=(($('cab-overload-mode')||{}).value)==='confirm'?'confirm':'block';
+    const v=((scope.querySelector('#cab-overload-mode')||{}).value)==='confirm'?'confirm':'block';
     if(v==='confirm') spX.overloadLogistMode='confirm'; else delete spX.overloadLogistMode;
     if(typeof bumpDataEpoch==='function') bumpDataEpoch('overload-mode-settings');
     if(typeof persist==='function') persist();
     if(typeof flashCatOk==='function') flashCatOk('Сохранено');
   };
+}
+
+function renderCabinetSettingsFleet(form){
+  const st=cabinetSettingsStats();
+  const co=st.ownCo;
+  form.innerHTML=`
+    <section class="cab-card">
+      <div class="cab-card-head">
+        <div>
+          <h2 class="cab-card-title">Машины и тариф</h2>
+          <p class="cab-card-sub">${co?`Парк «${esc(co.name)}». `:''}Машины, ТО, СТС и тариф — в карточках ниже. Водители — в «Сотрудниках», реквизиты фирмы — в «Компании».</p>
+        </div>
+      </div>
+      <div class="cab-card-body">
+        <div class="cabinet-tiles">
+          <button type="button" class="cabinet-tile" data-cat-from-cab="vehicles"><span class="cabinet-tile-n">${st.veh}</span><b>Авто</b><span class="meta">ТС, ТО, СТС</span></button>
+          <button type="button" class="cabinet-tile" data-cat-from-cab="finance"><span class="cabinet-tile-n">₽</span><b>Тариф</b><span class="meta">₽/км, ₽/ч, пакет</span></button>
+        </div>
+        <p class="hint" style="margin-top:8px">Ссылки для водителей и заказчиков — в блоке <b>5. Ссылки и входы</b> на главной странице настроек.</p>
+      </div>
+    </section>
+    ${cabinetOverloadSettingsHtml()}
+  `;
+  form.querySelectorAll('[data-cat-from-cab]').forEach(b=>b.onclick=()=>openCatalogsFromCabinet(b.dataset.catFromCab));
+  wireCabinetOverloadSettings(form);
 }
 
 function renderCabinetSettingsCounterparties(form){
@@ -65,15 +87,26 @@ function renderCabinetSettingsCounterparties(form){
       <td class="cab-staff-act"><button type="button" class="icon-btn danger" data-del-cp="${esc(c.id)}" title="Удалить" aria-label="Удалить ${esc(c.name)}">×</button></td>
     </tr>`;
   }).join('')||`<tr><td colspan="7" class="hint">Пока нет контрагентов — добавьте кнопкой выше</td></tr>`;
+  // единый кабинет (Вариант 1): журнал — в белой карточке; «Добавить контрагента» — основная кнопка шапки.
   form.innerHTML=`
-    ${tabs}
-    <p class="cat-panel-hint">Журнал всех контрагентов кабинета (кроме вашей фирмы). Нажмите строку — карточка с реквизитами, ролями, порталом заказчика, адресами и договорами.</p>
-    <input class="cat-search" id="cab-cp-search" placeholder="Поиск: название или ИНН…" value="${esc(cabinetCounterpartySearch||'')}" style="margin:8px 0" />
-    <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">
-      <button type="button" class="primary cat-add-btn" id="cab-cp-new" style="width:auto;flex:0 0 auto;padding:8px 14px!important">+ Добавить контрагента</button>
-      <button type="button" class="secondary" id="cab-contracts-all" style="width:auto;flex:1">Все договоры</button>
-    </div>
-    <div class="cab-staff-table-wrap"><table class="cab-staff-table"><thead><tr><th>Название</th><th>ИНН</th><th>Роль</th><th>Портал /z</th><th>Парк, адреса</th><th>Долг</th><th></th></tr></thead><tbody id="cab-cp-list">${cards}</tbody></table></div>
+    <section class="cab-card cab-card--counterparties">
+      <div class="cab-card-head">
+        <div>
+          <h2 class="cab-card-title">Справочник</h2>
+          <p class="cab-card-sub">Журнал всех контрагентов кабинета (кроме вашей фирмы). Нажмите строку — карточка с реквизитами, ролями, порталом заказчика, адресами и договорами.</p>
+        </div>
+      </div>
+      <div class="cab-card-body">
+        <div class="cab-toolbar">
+          <input class="cat-search" id="cab-cp-search" placeholder="Поиск: название или ИНН…" value="${esc(cabinetCounterpartySearch||'')}" />
+          ${tabs}
+          <button type="button" class="cab-btn cab-btn-outline" id="cab-contracts-all">Все договоры</button>
+          <button type="button" class="primary cat-add-btn" id="cab-cp-new" style="width:auto;flex:0 0 auto;padding:8px 14px!important">+ Добавить контрагента</button>
+        </div>
+        <div class="cab-staff-table-wrap"><table class="cab-staff-table"><thead><tr><th>Название</th><th>ИНН</th><th>Роль</th><th>Портал /z</th><th>Парк, адреса</th><th>Долг</th><th></th></tr></thead><tbody id="cab-cp-list">${cards}</tbody></table></div>
+      </div>
+      <div class="cab-card-foot"><span class="cab-foot-note">Реквизиты контрагента подставляются в заявку и документы; банк, договоры и адреса хранятся в карточке.</span></div>
+    </section>
   `;
   void fillCounterpartyDebts(form); // «Долг» по ИНН — после ответа /payments/debts
   form.querySelectorAll('[data-cp-filter]').forEach(b=>b.onclick=()=>{
@@ -127,6 +160,7 @@ function openCounterpartyEditorFromCabinet(company, newRoleHint){
   cabinetSettingsFromHub=true;
   cabinetSettingsCounterpartyEdit=true;
   cabinetSettingsPartnerRole=newRoleHint||defaultRoleForCounterpartyFilter();
+  if(typeof catalogDriverCompanyId!=='undefined') catalogDriverCompanyId=null;
   if(typeof openCatalogs==='function'){
     catalogTab='companies';
     openCatalogs();
@@ -156,7 +190,11 @@ function openCatalogsFromCabinet(tab){
   cabinetSettingsFromHub=true;
   if(tab!=='contracts') cabinetSettingsCounterpartyEdit=false;
   catalogTab=tab||'companies';
+  // единый кабинет: вход из вкладки/меню — показываем весь кабинет, без «залипшего» фильтра компании
+  if(typeof catalogDriverCompanyId!=='undefined') catalogDriverCompanyId=null;
   if(typeof openCatalogs==='function') openCatalogs();
+  // единый кабинет: одна компания в «Компании» — сразу открываем её карточку (2+ — список/выбор)
+  if(catalogTab==='companies'&&typeof cabinetAutoOpenCompanyEditor==='function') cabinetAutoOpenCompanyEditor();
 }
 
 function cabinetSettingsBackFromCatalogs(){

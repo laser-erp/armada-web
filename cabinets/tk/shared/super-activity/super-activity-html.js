@@ -2,8 +2,16 @@
    Внешние переменные передаются объектом. */
 function superActivityFormHtml(x){
   const {online, log, spacesSplit, realAdminRows, testAdminRows, transportLeadFailures, selfSignupLeads}=x;
+  const adminsCount=(realAdminRows||[]).length+(testAdminRows||[]).length;
+  const kpi=typeof supKpiHtml==='function'?supKpiHtml([
+    {v:online.length, u:'онлайн', l:'Сейчас в приложении', tone:'green'},
+    {v:log.length, u:'входов', l:'Журнал входов (последние)', tone:'blue'},
+    {v:adminsCount, u:'админов', l:`Кабинетов: ${(spacesSplit&&spacesSplit.real||[]).length} реальных`, tone:''},
+    {v:selfSignupLeads.length, u:'саморегистраций', l:'Логисты и ТК · ожидают', tone:'red'},
+  ]):'';
   return `
-    <p class="cat-panel-hint">Супер-админ: онлайн, ключи API, администраторы. <strong>Соцсети</strong> (MAX, TG, VK) и заявки на подключение — отдельные вкладки. Онлайн = активность за 1–2 мин.</p>
+    ${kpi}
+    <p class="cat-panel-hint sup-act-intro">Онлайн = активность за 1–2 минуты. <strong>Соцсети</strong> (MAX, TG, VK) и заявки на подключение — отдельные вкладки меню.</p>
     ${selfSignupLeads.length?`<section class="form-section">
       <h2 class="form-section-title">Саморегистрация логиста / ТК</h2>
       <p class="cat-panel-hint">Кабинеты с <a href="/logist-register.html" target="_blank" rel="noopener">logist-register.html</a>. Подробнее — вкладка «Заявки на подключение».</p>

@@ -21,9 +21,11 @@ function openCatalogs(){
   }
   const viewSid=typeof catalogViewSpaceId==='function'?catalogViewSpaceId():null;
   const scopeCoId=typeof catalogScopeCompanyId==='function'?catalogScopeCompanyId():null;
+  // единый кабинет: в «Компании» список — все компании кабинета ( scope от выбранной фирмы не сужаем )
+  const companiesScopeId=(cabinetSettingsFromHub&&catalogTab==='companies'&&!cabinetSettingsCounterpartyEdit)?null:scopeCoId;
   const companiesInScope=(state.companies||[]).filter(c=>companyInMySpace(c)
     &&!(typeof isSpaceShadowCompany==='function'&&isSpaceShadowCompany(c))
-    &&(!scopeCoId||c.id===scopeCoId));
+    &&(!companiesScopeId||c.id===companiesScopeId));
   const customers=companiesInScope.filter(catalogCompanyIsPartnerCustomer);
   const companies=companiesInScope.filter(c=>!catalogCompanyIsPartnerCustomer(c));
   const fleetCo=typeof catalogFleetCompany==='function'?catalogFleetCompany():currentOwnCompany();
@@ -79,7 +81,7 @@ function openCatalogs(){
     `;
   }
   /* карточки → catalog-cards.js, разметка → catalog-form-html.js (cabinets/tk/shared/catalogs, фаза 7.4) */
-  $('catalogs-form').innerHTML=catalogFormHtml({allCabinets, catalogHint, companyCards, customerCards, driverCards, vehicleCards, fleetCo, scopeCoId, tab, vehParamsMissingCount, vehParamsMissingFirstKey});
+  $('catalogs-form').innerHTML=catalogFormHtml({allCabinets, catalogHint, companyCards, customerCards, driverCards, vehicleCards, fleetCo, scopeCoId, tab, vehParamsMissingCount, vehParamsMissingFirstKey, companiesCount:companies.length, vehiclesCount:vehicles.length, driversCount:drivers.length});
   show('admin-catalogs-screen');
   showCatalogTab(tab);
   if(tab==='finance'&&typeof window!=='undefined'&&window.armadaFleetRatesUi&&window.armadaFleetRatesUi.wireCatalogTariffRules){
@@ -166,5 +168,7 @@ function openCatalogs(){
   });
   catalogWireFleetAdd(fleetCo); /* → cabinets/tk/shared/catalogs/catalog-fleet-add.js (фаза 7.4) */
   catalogWireFinanceAndPickers(); /* → cabinets/tk/shared/catalogs/catalog-finance-wire.js (фаза 7.4) */
+  if(typeof wireCabinetOverloadSettings==='function') wireCabinetOverloadSettings($('catalogs-form'));
+  if(typeof cabinetFrameOnCatalogs==='function') cabinetFrameOnCatalogs(); /* единый каркас кабинета (Вариант 1) */
   finishAdminNavPerf();
 }

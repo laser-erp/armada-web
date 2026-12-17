@@ -11,7 +11,10 @@ function openContractEditor(contract, opts){
     ourCompanyId:resolveOurCompanyIdForSpace(typeof catalogViewSpaceId==='function'?catalogViewSpaceId():currentSpaceId()),
     counterpartyId:opts.companyId||opts.counterpartyId||null,
     status:'draft',
-    type:'carriage'
+    type:'carriage',
+    subject:'Договор перевозки грузов',
+    autorenew:true,
+    edo:true
   });
   if(!c.ourCompanyId){
     const my=typeof currentOwnCompany==='function'?currentOwnCompany():null;
@@ -21,6 +24,8 @@ function openContractEditor(contract, opts){
   if(typeof setCatalogEditorOpen==='function') setCatalogEditorOpen(true);
   const cp=findCompanyById(c.counterpartyId);
   const our=findCompanyById(c.ourCompanyId);
+  const isMgr=typeof canManageContractTemplates==='function'&&canManageContractTemplates(c.spaceId);
+  const fileMeta=typeof contractFileMeta==='function'?contractFileMeta(c):{has:false,isPdf:false,label:'',sizeLabel:''};
   const trips=(state.contracts||[]).filter(x=>x.parentContractId===c.id||x.orderId&&c.orderId===x.orderId);
   const linkedOrders=(state.orders||[]).filter(o=>o.contractId===c.id||o.tripContractId===c.id);
   box.innerHTML=`
@@ -70,17 +75,23 @@ function openContractEditor(contract, opts){
       <option value="ukep" ${c.signatureType==='ukep'?'selected':''}>УКЭП (ЭДО)</option>
       <option value="both" ${c.signatureType==='both'?'selected':''}>Скан + ЭДО</option>
     </select>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+    <div class="row co-editor-span-full" style="gap:14px;flex-wrap:wrap;align-items:center;margin-top:2px">
+      <label class="check" style="width:auto;cursor:pointer"><input type="checkbox" id="ctr-autorenew" ${c.autorenew?'checked':''}/> Автопродление</label>
+      <label class="check" style="width:auto;cursor:pointer"><input type="checkbox" id="ctr-edo" ${c.edo?'checked':''}/> ЭДО (УКЭП)</label>
+    </div>
+    <div class="row co-editor-span-full" style="gap:8px;flex-wrap:wrap;margin-top:8px">
       <label class="secondary" style="width:auto;cursor:pointer;padding:8px 12px">
         <input type="file" id="ctr-scan-file" accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf" hidden />
-        Прикрепить скан (PDF/JPG)
+        Прикрепить файл (PDF/JPG)
       </label>
       <button type="button" class="secondary" id="ctr-edo-sign" style="width:auto">Подписать УКЭП (ЭДО)</button>
-      ${c.fileUrl?'<button type="button" class="secondary" id="ctr-open-scan" style="width:auto">Открыть скан</button>':''}
+      ${c.fileUrl?`<button type="button" class="secondary" id="ctr-open-scan" style="width:auto">${fileMeta.isPdf?'Открыть PDF':'Открыть скан'}</button>`:''}
+      ${isMgr?'<button type="button" class="secondary" id="ctr-template" style="width:auto">Шаблон договора</button>':''}
     </div>
-    <p class="hint">${c.fileUrl?'Скан прикреплён.':''}${c.edoId?` ЭДО: ${esc(c.edoId)}`:''}${c.signedAt?` · подписан ${esc(typeof dateTime==='function'?dateTime(c.signedAt):c.signedAt)}`:''}</p>
+    <p class="hint">${fileMeta.has?`Файл договора: ${esc(fileMeta.isPdf?'PDF':'скан')}${fileMeta.sizeLabel?` (${esc(fileMeta.sizeLabel)})`:''}.`:''}${c.edoId?` ЭДО: ${esc(c.edoId)}`:''}${c.signedAt?` · подписан ${esc(typeof dateTime==='function'?dateTime(c.signedAt):c.signedAt)}`:''}</p>
     ${linkedOrders.length?`<h4>Связанные заявки</h4><ul class="hint">${linkedOrders.slice(0,8).map(o=>`<li>№${esc(o.sequentialNumber)} ${esc(o.customer||'')}</li>`).join('')}</ul>`:''}
     ${trips.length?`<h4>Договоры-заявки</h4><ul class="hint">${trips.map(t=>`<li>${esc(t.contractNumber)}</li>`).join('')}</ul>`:''}
+    <button type="button" class="primary cat-add-btn" id="ctr-generate" style="margin-top:10px">Сформировать договор</button>
     <button type="button" class="primary cat-add-btn" id="ctr-save" style="margin-top:10px">Сохранить договор</button>
   `;
   const dirSel=$('ctr-direction');
@@ -102,6 +113,7 @@ function openContractEditor(contract, opts){
       if(!f) return;
       const reader=new FileReader();
       reader.onload=()=>{
+        try{ upsertContract(collectContractForm()); }catch(_){}
         attachContractScanFile(c.id, reader.result);
         openContractEditor(findContractById(c.id), opts);
       };
@@ -109,41 +121,58 @@ function openContractEditor(contract, opts){
     };
   }
   $('ctr-edo-sign')&&($('ctr-edo-sign').onclick=()=>{
+    try{ upsertContract(collectContractForm()); }catch(_){}
     signContractViaEdo(c.id);
     openContractEditor(findContractById(c.id), opts);
   });
   $('ctr-open-scan')&&($('ctr-open-scan').onclick=()=>{
-    if(c.fileUrl&&typeof openPrintHtml==='function') openPrintHtml('Скан договора', `<img src="${c.fileUrl}" style="max-width:100%" alt="scan"/>`);
-    else if(c.fileUrl) window.open(c.fileUrl,'_blank');
+    if(typeof openContractFile==='function') openContractFile(findContractById(c.id)||c);
+  });
+  function collectContractForm(){ return {
+    id:c.id,
+    contractNumber:($('ctr-number').value||'').trim()||c.contractNumber,
+    contractDate:($('ctr-date').value||'').trim()||c.contractDate,
+    validUntil:contractDateOnly(($('ctr-valid-until')||{}).value||''),
+    direction:(($('ctr-direction')||{}).value||'outgoing'),
+    incomingNumber:((($('ctr-incoming-number')||{}).value||'').trim()),
+    incomingDate:contractDateOnly((($('ctr-incoming-date')||{}).value||'')),
+    ourCompanyId:c.ourCompanyId,
+    counterpartyId:c.counterpartyId,
+    type:($('ctr-type').value||'carriage'),
+    subject:($('ctr-subject').value||'').trim(),
+    paymentTerms:{
+      mode:(($('ctr-pay-mode')||{}).value||'per_order'),
+      days:(($('ctr-pay-days')||{}).value!==''?+($('ctr-pay-days').value):null),
+      description:($('ctr-pay-desc').value||'').trim()
+    },
+    autorenew:!!(($('ctr-autorenew')||{}).checked),
+    edo:!!(($('ctr-edo')||{}).checked),
+    status:($('ctr-status').value||'draft'),
+    signatureType:($('ctr-sig-type').value||'paper'),
+    signedAt:c.signedAt,
+    fileUrl:c.fileUrl,
+    edoId:c.edoId,
+    parentContractId:c.parentContractId,
+    orderId:c.orderId,
+    spaceId:c.spaceId
+  }; }
+  function saveContractForm(){
+    const saved=upsertContract(collectContractForm());
+    if(typeof bumpDataEpoch==='function') bumpDataEpoch('contract-save');
+    if(typeof persist==='function') persist();
+    return saved;
+  }
+  $('ctr-template')&&($('ctr-template').onclick=()=>{
+    if(typeof openContractTemplateEditor==='function') openContractTemplateEditor(c.spaceId);
+  });
+  $('ctr-generate')&&($('ctr-generate').onclick=()=>{
+    const saved=saveContractForm();
+    if(typeof flashCatOk==='function') flashCatOk('Договор сохранён');
+    if(saved&&typeof openContractPreviewModal==='function') openContractPreviewModal(saved,{fromJournal:!!opts.fromJournal});
+    else openContractEditor(saved, opts);
   });
   $('ctr-save').onclick=()=>{
-    const saved=upsertContract({
-      id:c.id,
-      contractNumber:($('ctr-number').value||'').trim()||c.contractNumber,
-      contractDate:($('ctr-date').value||'').trim()||c.contractDate,
-      validUntil:contractDateOnly(($('ctr-valid-until')||{}).value||''),
-      direction:(($('ctr-direction')||{}).value||'outgoing'),
-      incomingNumber:((($('ctr-incoming-number')||{}).value||'').trim()),
-      incomingDate:contractDateOnly((($('ctr-incoming-date')||{}).value||'')),
-      ourCompanyId:c.ourCompanyId,
-      counterpartyId:c.counterpartyId,
-      type:($('ctr-type').value||'carriage'),
-      subject:($('ctr-subject').value||'').trim(),
-      paymentTerms:{
-        mode:(($('ctr-pay-mode')||{}).value||'per_order'),
-        days:(($('ctr-pay-days')||{}).value!==''?+($('ctr-pay-days').value):null),
-        description:($('ctr-pay-desc').value||'').trim()
-      },
-      status:($('ctr-status').value||'draft'),
-      signatureType:($('ctr-sig-type').value||'paper'),
-      signedAt:c.signedAt,
-      fileUrl:c.fileUrl,
-      edoId:c.edoId,
-      parentContractId:c.parentContractId,
-      orderId:c.orderId,
-      spaceId:c.spaceId
-    });
-    if(typeof persist==='function') persist();
+    const saved=saveContractForm();
     if(typeof flashCatOk==='function') flashCatOk('Договор сохранён');
     if(opts.fromJournal&&typeof openCatalogs==='function') openCatalogs();
     else openContractEditor(saved, opts);

@@ -136,9 +136,18 @@ describe('armada themes (шаг 2)', () => {
     assert.ok(night.radius >= 10);
   });
 
-  it('16 пресетов студии: id, note, brutal и minimal', () => {
+  it('17 пресетов студии: id, note, brutal, minimal и «Брендбук 2.0»', () => {
     const g = loadThemes();
-    assert.equal(g.ARMADA_THEME_IDS.length, 16);
+    assert.equal(g.ARMADA_THEME_IDS.length, 17);
+    assert.ok(g.ARMADA_THEMES.brandbook, 'пресет brandbook в списке тем «Оформления»');
+    assert.equal(g.ARMADA_THEMES.brandbook.name, 'Брендбук 2.0');
+    assert.equal(g.ARMADA_THEMES.brandbook.accent, '#E5242A');
+    assert.equal(g.ARMADA_THEMES.brandbook.font, 'Golos Text');
+    assert.equal(g.ARMADA_THEMES.brandbook.menuBg, '#17191A');
+    assert.equal(g.ARMADA_THEMES.brandbook.bg, '#F4F4F2');
+    assert.equal(g.ARMADA_THEMES.brandbook.line, '#E3E5E5');
+    assert.equal(g.ARMADA_THEMES.brandbook.radius, 14);
+    assert.equal(g.ARMADA_THEMES.brandbook.officialLogo, true);
     const brutal = g.armadaThemePresetFromId('brutal');
     assert.ok(brutal);
     assert.equal(brutal.font, 'IBM Plex Mono');

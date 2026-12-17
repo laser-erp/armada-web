@@ -118,6 +118,22 @@ function fleetApiFailureMessage(res, fallback){
   if(res.err==='vehicle_params_required') return 'Заполните обязательные поля машины (тип кузова, тоннаж, размеры).';
   return fallback||String(res.err||'Не удалось сохранить на сервере');
 }
+/** 16.12 (Евгений: «Погрузочная высота не сохраняется»): сохранить машину из карточки ТС сразу в entity API
+ *  и пометить локальную правку pending, чтобы пришедший в это время полный remote-payload (ответ по другой
+ *  машине/смене, pull, reconcile) не затёр её до подтверждения PATCH. Возвращает {ok, ...} как API-хелперы. */
+async function saveVehicleCardNow(v){
+  if(!v||!v.id) return { ok:false, err:'no_vehicle' };
+  if(typeof markLocalVehiclePending==='function') markLocalVehiclePending(v.id);
+  if(typeof persistAdminFleetEntityImmediate==='function'){
+    try{
+      return await persistAdminFleetEntityImmediate('vehicle', v.id);
+    }catch(err){
+      return { ok:false, err:'fleet_save_failed', message:String(err&&err.message||err) };
+    }
+  }
+  if(typeof persist==='function') persist();
+  return { ok:true, local:true };
+}
 function readFleetVehicleRowFromDom(i, prev){
   const v=prev||((state.vehicles||[])[i]);
   if(!v) return null;
@@ -128,6 +144,9 @@ function readFleetVehicleRowFromDom(i, prev){
     document.getElementById('veh-trailer-plate-'+i)
   );
   if(!validateFleetTrailer(trailer)) return null;
+  // 16.12: «Погрузочная высота» в инлайн-строке (если поле отрисовано) — читаем; если поля нет, значение из prev не теряем.
+  const floorEl=document.getElementById('veh-floor-'+i);
+  const floorPart=floorEl?{loadingFloorHeightM:numOrNull(floorEl.value)}:{};
   return normalizeFleetVehicle(Object.assign({}, v, {
     consumptionPer100Km:cons,
     bodyTypeId:(($('veh-body-'+i)||{}).value||'').trim()||null,
@@ -137,15 +156,21 @@ function readFleetVehicleRowFromDom(i, prev){
     bodyLengthM:numOrNull(($('veh-l-'+i)||{}).value),
     bodyWidthM:numOrNull(($('veh-w-'+i)||{}).value),
     bodyHeightM:numOrNull(($('veh-h-'+i)||{}).value)
-  }));
+  }, floorPart));
 }
-function saveFleetVehicleRow(i){
+async function saveFleetVehicleRow(i){
   const updated=readFleetVehicleRowFromDom(i);
   if(!updated) return false;
   if(!assertFleetVehicleRequired(updated, fleetVehicleFieldIdsCatalog(i), $('catalogs-form'))) return false;
   state.vehicles[i]=updated;
   bumpDataEpoch('save-vehicle');
-  persist();
+  if(typeof saveVehicleCardNow==='function'){
+    const r=await saveVehicleCardNow(updated);
+    if(!(r&&(r.ok||r.offline||r.local))){
+      alert(fleetApiFailureMessage(r, 'Не удалось сохранить машину на сервере'));
+      return false;
+    }
+  } else persist();
   flashCatOk();
   openCatalogs();
   return true;

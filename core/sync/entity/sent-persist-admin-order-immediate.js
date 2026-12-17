@@ -19,6 +19,26 @@ async function persistAdminOrderImmediate(orderOrId, opts={}){
   await awaitSyncPushInFlightCapped(12000);
   let order=(state.orders||[]).find(o=>o&&o.id===oid)||orderRef;
   if(!order||!order.id) return { ok:false, err:'no_order' };
+  // 16.12: slim-проекция из super-hub не должна уходить в запись. Сначала догружаем полный заказ
+  // (карточка могла быть открыта из списка без гидратации); если полного нет — отказываем без HTTP.
+  if(typeof adminOrderIsHubProjection==='function'&&adminOrderIsHubProjection(order)){
+    let fetched=null;
+    if(typeof armadaSuperFetchOrderFullFromApi==='function'){
+      try{ fetched=await armadaSuperFetchOrderFullFromApi(oid); }catch(_){ fetched=null; }
+    }
+    const live=(state.orders||[]).find(o=>o&&o.id===oid);
+    const full=(live&&!adminOrderIsHubProjection(live))
+      ?live
+      :(fetched&&!adminOrderIsHubProjection(fetched)?fetched:null);
+    if(!full){
+      return {
+        ok:false,
+        err:'order_not_hydrated',
+        message:'Заявка ещё не загружена полностью — откройте карточку и повторите',
+      };
+    }
+    order=full;
+  }
   carryOrderCancellationFields(orderRef, order);
   carryOrderEtrnSignatures(orderRef, order);
   syncStatus='syncing';

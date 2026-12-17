@@ -1,6 +1,11 @@
 /* Карточка ТС логиста (openVehicleCard из logist-fleet-vehicle-card.js): кнопки, часть 2. Разделение 7.4, пачка 27 — код перенесён без изменений, локальные переменные переданы параметрами. */
 function logistVehicleCardWire2(v){
-  $('iv-add').onclick=()=>{
+  // 16.12: любые правки машины в карточке сохраняем сразу в entity API (+ pending-защита от remote-payload).
+  const persistCard=async()=>{
+    if(typeof saveVehicleCardNow==='function') await saveVehicleCardNow(v);
+    else if(typeof persist==='function') persist();
+  };
+  $('iv-add').onclick=async ()=>{
     const name=(($('iv-name')||{}).value||'').trim();
     if(!name){ alert('Укажите название интервала'); return; }
     const iv=normalizeServiceInterval({
@@ -12,29 +17,29 @@ function logistVehicleCardWire2(v){
     v.serviceIntervals=v.serviceIntervals||[];
     v.serviceIntervals.push(iv);
     bumpDataEpoch('veh-iv-add');
-    persist();
+    await persistCard();
     openVehicleCard(v.id);
   };
   document.querySelectorAll('[data-del-iv]').forEach(b=>b.onclick=async ()=>{
     if(!await armadaConfirmFleet({ title:'Удалить интервал?', message:'Интервал ТО будет удалён из карточки.', okLabel:'Удалить', cancelLabel:'Отмена' })) return;
     v.serviceIntervals=(v.serviceIntervals||[]).filter(x=>x.id!==b.dataset.delIv);
     bumpDataEpoch('veh-iv-del');
-    persist();
+    await persistCard();
     openVehicleCard(v.id);
   });
   document.querySelectorAll('[data-del-log]').forEach(b=>b.onclick=async ()=>{
     if(!await armadaConfirmFleet({ title:'Удалить запись?', message:'Запись журнала обслуживания будет удалена.', okLabel:'Удалить', cancelLabel:'Отмена' })) return;
     v.maintenanceLogs=(v.maintenanceLogs||[]).filter(x=>x.id!==b.dataset.delLog);
     bumpDataEpoch('veh-log-del');
-    persist();
+    await persistCard();
     openVehicleCard(v.id);
   });
-  const saveChecklistState=()=>{
+  const saveChecklistState=async()=>{
     bumpDataEpoch('veh-check');
-    persist();
+    await persistCard();
   };
   document.querySelectorAll('[data-check-item]').forEach(inp=>{
-    inp.onchange=()=>{
+    inp.onchange=async()=>{
       const wrap=inp.closest('[data-check-log]');
       const logId=wrap&&wrap.dataset.checkLog;
       const log=(v.maintenanceLogs||[]).find(x=>x.id===logId);
@@ -44,28 +49,29 @@ function logistVehicleCardWire2(v){
       item.done=!!inp.checked;
       log.checklistDone=checklistProgress(log.checklist).all;
       applyIntervalProgressFromLog(v, log);
-      saveChecklistState();
+      await saveChecklistState();
       openVehicleCard(v.id);
     };
   });
-  document.querySelectorAll('[data-check-all]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-check-all]').forEach(b=>b.onclick=async()=>{
     const log=(v.maintenanceLogs||[]).find(x=>x.id===b.dataset.checkAll);
     if(!log||!log.checklist) return;
     log.checklist.forEach(it=>it.done=true);
     log.checklistDone=true;
     applyIntervalProgressFromLog(v, log);
-    saveChecklistState();
+    await saveChecklistState();
     openVehicleCard(v.id);
   });
-  document.querySelectorAll('[data-check-none]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-check-none]').forEach(b=>b.onclick=async()=>{
     const log=(v.maintenanceLogs||[]).find(x=>x.id===b.dataset.checkNone);
     if(!log||!log.checklist) return;
     log.checklist.forEach(it=>it.done=false);
     log.checklistDone=false;
-    saveChecklistState();
+    applyIntervalProgressFromLog(v, log);
+    await saveChecklistState();
     openVehicleCard(v.id);
   });
-  $('log-add').onclick=()=>{
+  $('log-add').onclick=async ()=>{
     const title=(($('log-title')||{}).value||'').trim();
     if(!title){ alert('Укажите, что сделали'); return; }
     const matsRaw=(($('log-mats')||{}).value||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
@@ -99,7 +105,7 @@ function logistVehicleCardWire2(v){
     if(odometer!=null) v.currentOdometer=odometer;
     applyIntervalProgressFromLog(v, log);
     bumpDataEpoch('veh-log-add');
-    persist();
+    await persistCard();
     openVehicleCard(v.id);
   };
 }

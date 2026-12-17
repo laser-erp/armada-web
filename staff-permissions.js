@@ -34,6 +34,12 @@ function applyStaffRoleChrome() {
   hideNoPerm('#admin-goto-exchange', 'exchange');
   hideNoPerm('#admin-goto-park', 'fleet.edit');
   hideNoPerm('#admin-as-driver', 'orders.edit');
+  // Платёжный календарь (task-42): видят руководитель/логист/бухгалтер/супер; механику/медику пункт не показываем.
+  const paycalNav = document.querySelector('.admin-nav-item[data-nav="payment-calendar"]');
+  if (paycalNav) {
+    const canPaycal = currentStaffCan('orders.view') || currentStaffCan('docs.view') || currentStaffCan('billing.edit');
+    paycalNav.style.display = canPaycal ? '' : 'none';
+  }
 }
 
 /** Бухгалтер: назначение и создание заявок скрыты (сервер всё равно ответит 403 — №146). */

@@ -14,9 +14,22 @@ function cabinetThemeWire1(form, sp, canEdit, showSaveActions) {
   function refreshPreview() {
     cabinetThemePaintPreviewNodes(cabinetThemeDraft, sp);
     renderCabinetThemeContrastHint(cabinetThemeDraft, canEdit);
-    if (typeof armadaApplySpaceThemeForSpace === 'function' && sp) {
-      const tmp = { ...sp, theme: cabinetThemeDraft };
-      armadaApplySpaceThemeForSpace(tmp, 'cabinet');
+    const cur = $('cabinet-theme-current');
+    if (cur) {
+      const t = (typeof ARMADA_THEMES !== 'undefined' && ARMADA_THEMES[cabinetThemeDraft.preset]) || null;
+      cur.textContent = t && t.name ? t.name : 'Своя';
+    }
+    if (sp) {
+      if (typeof cabinetThemeDraftIsDefault === 'function' && !cabinetThemeSaved && cabinetThemeDraftIsDefault()) {
+        /* Нет сохранённой темы и черновик = «как по умолчанию» → возвращаем прежний вид
+           (тёмно-зелёный/красный/Onest), а не «Светлую» тему. Иначе на /a при открытии
+           «Оформления» у компании без темы сайдбар становился бы светлым. */
+        if (typeof armadaApplyDefaultAppTheme === 'function') armadaApplyDefaultAppTheme();
+        if (typeof armadaPaintAdminSidebarBrand === 'function') armadaPaintAdminSidebarBrand(sp);
+      } else if (typeof armadaApplySpaceThemeForSpace === 'function') {
+        const tmp = { ...sp, theme: cabinetThemeDraft };
+        armadaApplySpaceThemeForSpace(tmp, 'cabinet');
+      }
     }
   }
 
@@ -105,7 +118,10 @@ function cabinetThemeWire1(form, sp, canEdit, showSaveActions) {
   });
   ['cabinet-theme-apply-cabinet', 'cabinet-theme-apply-driver', 'cabinet-theme-apply-portal'].forEach((id) => {
     const el = $(id);
-    if (el) el.onchange = readDraftFromForm;
+    if (el) el.onchange = () => {
+      readDraftFromForm();
+      refreshPreview(); // зоны применения в превью обновляются сразу
+    };
   });
 
   const uploadBtn = $('cabinet-theme-logo-upload');

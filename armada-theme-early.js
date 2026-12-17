@@ -38,8 +38,18 @@
   function varsFromPreset(t) {
     var dark = lum(t.surface) < 0.2;
     var darkMenu = lum(t.menuBg) < 0.3;
-    var text = dark ? '#ECECEE' : '#17181B';
+    var text = t.ink || (dark ? '#ECECEE' : '#17181B');
+    var muted = t.muted || (dark ? '#B8BAC4' : '#5F6168');
+    var border = t.border || (dark ? '#7A7D87' : '#7A808A');
+    var fieldBorder = t.fieldBorder || (dark ? '#7A7D87' : '#C9C9C4');
+    var fieldBg = t.fieldBg || (dark ? '#32343A' : '#F2F2EF');
+    var line = t.line || (dark ? '#7A7D87' : '#E2E2DE');
+    var lineSoft = t.lineSoft || (dark ? '#2A2C30' : '#EFEFEC');
+    var menuText = t.menuText || (darkMenu ? '#D8D9DE' : '#45474D');
+    var menuMuted = t.menuMuted || (darkMenu ? '#8B8E94' : '#8A8D92');
     var heroFg = lum(t.menuBg) < 0.35 ? '#ECECEE' : '#17181B';
+    var ff = "'" + t.font + "', system-ui, sans-serif";
+    var fh = "'" + (t.head || t.font) + "', system-ui, sans-serif";
     return {
       '--accent': t.accent,
       '--on-accent': onColor(t.accent),
@@ -49,29 +59,56 @@
       '--surface': t.surface,
       '--text': text,
       '--ink': text,
-      '--muted': dark ? '#B8BAC4' : '#5F6168',
-      '--border': dark ? '#7A7D87' : '#7A808A',
-      '--field': dark ? '#32343A' : '#F2F2EF',
-      '--surface-hover': dark ? '#2E3036' : '#F2F2EF',
-      '--surface2': dark ? '#2A2C30' : '#F0F0ED',
+      '--muted': muted,
+      '--border': border,
+      '--field': fieldBg,
+      '--surface-hover': t.surfaceHover || (dark ? '#2E3036' : '#F2F2EF'),
+      '--surface2': t.surface2 || (dark ? '#2A2C30' : '#F0F0ED'),
       '--order-hero-bg':
         'linear-gradient(135deg, color-mix(in srgb, var(--menu-bg) 90%, var(--accent)) 0%, color-mix(in srgb, var(--accent) 38%, var(--menu-bg)) 100%)',
       '--order-hero-fg': heroFg,
       '--menu-bg': t.menuBg,
-      '--menu-text': darkMenu ? '#D8D9DE' : '#45474D',
+      '--menu-text': menuText,
       '--radius': t.radius + 'px',
       '--pill': Math.min(t.radius, 20) + 'px',
-      '--font': "'" + t.font + "', system-ui, sans-serif",
-      '--font-head': "'" + (t.head || t.font) + "', system-ui, sans-serif",
+      '--font': ff,
+      '--font-head': fh,
       '--rl-ink': text,
-      '--rl-muted': dark ? '#B8BAC4' : '#5F6168',
-      '--rl-line': dark ? '#7A7D87' : '#E2E2DE',
-      '--rl-field-border': dark ? '#7A7D87' : '#C9C9C4',
+      '--rl-muted': muted,
+      '--rl-line': line,
+      '--rl-field-border': fieldBorder,
       '--rl-sheet': t.bg,
       '--rl-bg': t.bg,
       '--rl-surface': t.surface,
       '--rl-header': t.menuBg,
-      '--rl-header-text': darkMenu ? '#ECECEE' : '#F3F3F1',
+      '--rl-header-text': darkMenu ? t.menuText || '#ECECEE' : '#F3F3F1',
+      '--th-accent': t.accent,
+      '--th-accent-dark': t.accentDark || 'color-mix(in srgb, ' + t.accent + ' 84%, #000)',
+      '--th-on-accent': onColor(t.accent),
+      '--th-link': contrast(t.accent, t.surface) >= 3 ? t.accent : text,
+      '--th-bg': t.bg,
+      '--th-bg-top': t.bgTop || t.bg,
+      '--th-surface': t.surface,
+      '--th-surface-hover': t.surfaceHover || (dark ? '#2E3036' : '#F2F2EF'),
+      '--th-surface2': t.surface2 || (dark ? '#2A2C30' : '#F0F0ED'),
+      '--th-text': text,
+      '--th-ink2': t.ink2 || (dark ? '#ECECEE' : '#1E1F22'),
+      '--th-muted': muted,
+      '--th-muted2': t.muted2 || (dark ? '#B8BAC4' : '#7A7D77'),
+      '--th-muted3': t.muted3 || (dark ? '#9A9CA4' : '#9A9C96'),
+      '--th-border': border,
+      '--th-line': line,
+      '--th-line-soft': lineSoft,
+      '--th-field-bg': fieldBg,
+      '--th-field-border': fieldBorder,
+      '--th-menu-bg': t.menuBg,
+      '--th-menu-top': t.menuBgTop || t.menuBg,
+      '--th-menu-text': menuText,
+      '--th-menu-muted': menuMuted,
+      '--th-radius': t.radius + 'px',
+      '--th-pill': Math.min(t.radius, 20) + 'px',
+      '--th-font': ff,
+      '--th-font-head': fh,
     };
   }
   var DENSITY = {

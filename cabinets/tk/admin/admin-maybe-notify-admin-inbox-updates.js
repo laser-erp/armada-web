@@ -33,16 +33,30 @@ function openAdminSidebar(){
 function syncAdminNav(){
   const f=state.adminFilter||'all';
   const dispatcher=typeof isDispatcherCompany==='function' && isDispatcherCompany(typeof currentOwnCompany==='function'?currentOwnCompany():null);
+  // единый кабинет (Вариант 1): активную вкладку и пункт меню синхронизирует cabinet-frame.js (window.__cabFrameNav)
+  const cabOverlay=!!document.querySelector('#admin-cabinet-settings-screen.show, #admin-catalogs-screen.show, #admin-profile-screen.show');
+  const onPaycal=!!document.querySelector('#admin-pay-calendar-screen.show');
   const onCabinet=!!document.querySelector('#admin-cabinet-settings-screen.show');
   const onProfile=!!document.querySelector('#admin-profile-screen.show');
   const onAdminMain=!!document.querySelector('#admin.show');
-  const nav=onProfile?'profile':((f==='eto'||f==='exchange')?f:'orders');
+  const cabNav=cabOverlay&&typeof window!=='undefined'?window.__cabFrameNav:null;
+  if(onAdminMain&&!cabOverlay){
+    try{ if(typeof window!=='undefined') window.__cabFrameNav=null; }catch(_){}
+    try{ if(typeof cabinetSettingsFromHub!=='undefined') cabinetSettingsFromHub=false; }catch(_){}
+    try{
+      const cs=document.getElementById('admin-catalogs-screen');
+      if(cs&&cs.classList){ cs.classList.remove('cab-mode','cab-single-company','cab-counterparty-edit'); const sh=cs.querySelector('.admin-form-shell'); if(sh&&sh.classList) sh.classList.remove('cab-ui'); }
+    }catch(_){}
+  }
+  const nav=onPaycal?'payment-calendar':(cabOverlay?'orders':(onProfile?'profile':((f==='eto'||f==='exchange')?f:'orders')));
   document.querySelectorAll('.admin-nav-item[data-nav]').forEach(b=>{
-    const active=!onCabinet && b.dataset.nav===nav && (onProfile || onAdminMain || b.dataset.nav!=='profile');
+    const active=cabOverlay
+      ?(!!cabNav&&b.dataset.nav===cabNav)
+      :(!onCabinet&&b.dataset.nav===nav&&(onProfile||onAdminMain||b.dataset.nav!=='profile'));
     b.classList.toggle('on', active);
   });
   const gear=$('admin-cabinet-settings-btn');
-  if(gear) gear.classList.toggle('on', onCabinet);
+  if(gear) gear.classList.toggle('on', !!(cabOverlay||onCabinet));
   const filters=$('admin-filters');
   const view=typeof adminOrdersView==='function'?adminOrdersView():'list';
   const boardView=view==='kanban'||view==='timeline';
@@ -78,9 +92,12 @@ function setAdminNav(nav){
     nav='orders';
   }
   closeAdminSidebar();
-  if(nav==='catalogs'){ openCatalogs(); return; }
+  if(nav==='catalogs'){ if(typeof cabinetSettingsFromHub!=='undefined') cabinetSettingsFromHub=false; openCatalogs(); return; }
   if(nav==='settings'){ if(typeof openCabinetSettings==='function') openCabinetSettings('hub'); return; }
-  if(String(nav).startsWith('cab:')){ const v=nav.slice(4); if(v==='profile-company') openCatalogsFromCabinet('companies'); else openCabinetSettings(v); return; } // разделы кабинета в меню (Евгений 16.11, макет)
+  if(String(nav).startsWith('cab:')){ // разделы кабинета в меню: те же функции, что и вкладки (единый каркас)
+    if(typeof cabinetFrameGoNav==='function'&&cabinetFrameGoNav(nav)) return;
+    const v=nav.slice(4); if(v==='profile-company') openCatalogsFromCabinet('companies'); else openCabinetSettings(v); return;
+  }
   if(nav==='connect-leads'){ openAdminConnectLeads(); return; }
   if(nav==='social'){ openAdminSocial(); return; }
   if(nav==='activity'){ openAdminActivity(); return; }
@@ -91,6 +108,7 @@ function setAdminNav(nav){
   if(nav==='links'){ openAdminLinks(); return; }
   if(nav==='documents'){ openAdminDocuments(); return; }
   if(nav==='customer-debts'){ if(typeof openAdminCustomerDebts==='function') openAdminCustomerDebts(); return; }
+  if(nav==='payment-calendar'){ if(typeof openAdminPaymentCalendar==='function') openAdminPaymentCalendar(); return; }
   if(nav==='profile'){ openAdminProfile(); return; }
   if(nav==='eto') state.adminFilter='eto';
   else if(nav==='exchange') state.adminFilter='exchange';
@@ -133,20 +151,20 @@ function updateAdminChrome(){
   const title=$('admin-title');
   const userEl=$('admin-sidebar-user');
   if(!currentAdmin){
-    if(title) title.textContent='Парк';
+    if(title) title.textContent='Рабочий стол логиста';
     if(userEl) userEl.textContent='';
   } else {
     const sp=findSpaceById(currentAdmin.spaceId);
     const firm=sp?sp.name:currentAdmin.name;
     const section=state.adminFilter==='eto'?'ЕТО'
       : state.adminFilter==='exchange'?'Биржа'
-      : 'Парк';
+      : 'Рабочий стол логиста';
     if(title){
       let t=section;
       const superCabPick=typeof isSuperAdmin==='function'&&isSuperAdmin();
       if(!superCabPick){
-        if(adminSuperUiActive()&&(section==='Парк'||section==='Биржа')) t=`${section} · ${adminOwnerFilterLabel()}`;
-        else if(superAdminCabinetViewActive()&&(section==='Парк'||section==='Биржа')) t=`${section} · ${adminOwnerFilterLabel()}`;
+        if(adminSuperUiActive()&&(section==='Рабочий стол логиста'||section==='Биржа')) t=`${section} · ${adminOwnerFilterLabel()}`;
+        else if(superAdminCabinetViewActive()&&(section==='Рабочий стол логиста'||section==='Биржа')) t=`${section} · ${adminOwnerFilterLabel()}`;
       }
       title.textContent=t;
     }

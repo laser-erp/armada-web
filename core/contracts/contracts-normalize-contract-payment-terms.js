@@ -45,8 +45,11 @@ function normalizeContract(raw){
     ourCompanyId:c.ourCompanyId||null,
     counterpartyId:c.counterpartyId||null,
     type,
-    subject:String(c.subject||'').trim()||'Перевозка грузов',
+    subject:String(c.subject||'').trim()||'Договор перевозки грузов',
     paymentTerms:normalizeContractPaymentTerms(c.paymentTerms),
+    // 17.12 (бот АртДекор): автопродление и ЭДО — поля карточки и шаблона договора
+    autorenew:c.autorenew===true,
+    edo:c.edo===true,
     status,
     signedAt:c.signedAt||null,
     fileUrl:c.fileUrl||null,

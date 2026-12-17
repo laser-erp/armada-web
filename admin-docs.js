@@ -5,6 +5,7 @@ let adminDocsFirmFilter = '';
 let adminDocsSearch = '';
 let adminDocsConstructorTpl = 'application';
 let adminDocsConstructorOrderId = '';
+let adminDocsContractId = '';
 
 const ADMIN_LEGAL_PDF_SOON = true;
 

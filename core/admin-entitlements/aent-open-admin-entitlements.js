@@ -46,24 +46,34 @@ function renderAdminEntitlements() {
 function entTariffEditorHtml(tariffs) {
   const tariffEditor = tariffs
     .map((t) => {
+      const onCount = (t.modules || []).length;
       const mods = SPACE_MODULE_IDS.map((mid) => {
         const on = (t.modules || []).includes(mid);
         const lab = SPACE_MODULE_LABELS[mid] || mid;
-        return `<label style="display:block;font-size:.85rem;margin:4px 0">
-          <input type="checkbox" data-ent-tariff-mod="${esc(t.id)}" data-mod="${esc(mid)}"${on ? ' checked' : ''} />
-          ${esc(lab)}
-        </label>`;
+        return `<label class="ent-check"><input type="checkbox" data-ent-tariff-mod="${esc(t.id)}" data-mod="${esc(mid)}"${on ? ' checked' : ''} /><span>${esc(lab)}</span></label>`;
       }).join('');
       const price = String(t.priceLabel || 'по решению').trim() || 'по решению';
-      return `<section class="card" style="margin-bottom:12px">
-        <h3>${esc(t.labelRu || t.id)} <span class="meta">(${esc(t.id)})</span></h3>
-        <p class="meta">Цена: ${esc(price)} · лимит ТС: <b>${esc(String(t.maxVehicles != null ? t.maxVehicles : '—'))}</b></p>
-        <div style="margin-top:8px">${mods}</div>
-        <button type="button" class="secondary" data-ent-save-tariff="${esc(t.id)}" style="margin-top:8px">Сохранить состав тарифа</button>
+      return `<section class="card ent-tariff-card">
+        <div class="ent-tariff-head">
+          <div>
+            <h3 class="ent-card-title">${esc(t.labelRu || t.id)} <span class="meta">(${esc(t.id)})</span></h3>
+            <p class="meta">Цена: <b>${esc(price)}</b> · лимит ТС: <b>${esc(String(t.maxVehicles != null ? t.maxVehicles : '—'))}</b> · модулей: ${onCount} из ${SPACE_MODULE_IDS.length}</p>
+          </div>
+        </div>
+        <div class="ent-checks">${mods}</div>
+        <button type="button" class="secondary" data-ent-save-tariff="${esc(t.id)}">Сохранить состав тарифа</button>
       </section>`;
     })
     .join('');
   return tariffEditor;
+}
+
+function entOwnerPhaseChip(st) {
+  const phase = st && st.phase;
+  if (phase === 'active') return '<span class="chip green">активен</span>';
+  if (phase === 'grace') return '<span class="chip amber">льготный период</span>';
+  if (phase === 'expired') return '<span class="chip red">просрочен</span>';
+  return '<span class="chip">пилот</span>';
 }
 
 function entOwnerTableHtml(ownerSpaces) {
@@ -81,22 +91,30 @@ function entOwnerTableHtml(ownerSpaces) {
           : '—';
       const paidCell =
         st.phase === 'expired'
-          ? `<span style="color:#dc2626;font-weight:600">${esc(label)}</span>`
+          ? `<span class="sup-danger">${esc(label)}</span>`
           : esc(label);
       return `<tr>
-        <td>${esc(sp.name)}</td>
+        <td><b>${esc(sp.name)}</b><div class="meta">частный перевозчик · Space ${esc(sp.id)}</div></td>
         <td>${paidCell}</td>
-        <td class="meta">${esc(sp.id)}</td>
+        <td>${entOwnerPhaseChip(st)}</td>
+        <td>
+          <div class="ent-paid-actions">
+            <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="30">+30 дней</button>
+            <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="90">+90 дней</button>
+            <button type="button" class="secondary" data-ent-paid-set="${esc(sp.id)}">Указать дату</button>
+            <button type="button" class="secondary danger-text" data-ent-paid-block="${esc(sp.id)}">Заблокировать</button>
+          </div>
+        </td>
       </tr>`;
     })
     .join('');
   const ownerTable =
     ownerSpaces.length
-      ? `<table class="data-table" style="width:100%;margin-bottom:14px;font-size:.9rem">
-        <thead><tr><th>Кабинет</th><th>Оплачено до</th><th>Space</th></tr></thead>
+      ? `<div class="sup-table-wrap"><table class="data-table sup-table sup-owner-table">
+        <thead><tr><th>Кабинет</th><th>Оплачено до</th><th>Статус</th><th>Действия</th></tr></thead>
         <tbody>${ownerTableRows}</tbody>
-      </table>`
-      : '<p class="empty">Нет кабинетов частных перевозчиков</p>';
+      </table></div>`
+      : '<div class="empty-box"><b>Нет кабинетов частных перевозчиков</b><span>Создайте частного перевозчика во вкладке «Создать» — он появится здесь.</span></div>';
   return ownerTable;
 }
 
@@ -111,64 +129,78 @@ function entSpaceRowsHtml(spaces, tariffs) {
         })
         .join('');
       const resolved = resolveEntitlements(OWNER_DRIVER_ROLE, sp);
+      let onCount = 0;
       const overrideChecks = SPACE_MODULE_IDS.map((mid) => {
         const lab = SPACE_MODULE_LABELS[mid] || mid;
         const eff = resolved.modules[mid] !== false;
         const raw = sp.moduleOverrides && sp.moduleOverrides[mid];
         const hasOv = raw != null;
         const checked = hasOv ? !!raw : eff;
-        return `<label style="display:block;font-size:.82rem;margin:3px 0">
+        if (checked) onCount += 1;
+        return `<label class="ent-check${hasOv ? ' is-ov' : ''}">
           <input type="checkbox" data-ent-space-ov="${esc(sp.id)}" data-mod="${esc(mid)}"${checked ? ' checked' : ''} />
-          ${esc(lab)}${hasOv ? ' (изменено)' : ''}
+          <span>${esc(lab)}${hasOv ? ' <em>(изменено)</em>' : ''}</span>
         </label>`;
       }).join('');
       const maxV = resolved.maxVehicles != null ? resolved.maxVehicles : '—';
-      const kindBadge = sp.cabinetKind === 'owner_driver' ? ' · <span class="meta">частный перевозчик</span>' : '';
+      const isOwner = sp.cabinetKind === 'owner_driver';
+      const kindChip = `<span class="chip sup-kind ${isOwner ? 'is-owner' : 'is-tk'}">${isOwner ? 'частный перевозчик' : 'ТК'}</span>`;
       let paidBlock = '';
-      if (sp.cabinetKind === 'owner_driver' && typeof ownerPaidUntilLabelForSpace === 'function') {
+      if (isOwner && typeof ownerPaidUntilLabelForSpace === 'function') {
         const st = ownerSubscriptionStatusForSpace(sp);
         const paidLabel = ownerPaidUntilLabelForSpace(sp);
-        const paidStyle = st.phase === 'expired' ? 'color:#dc2626;font-weight:600' : '';
-        paidBlock = `<p style="margin:8px 0"><span class="lbl">Оплачено до:</span> <b style="${paidStyle}">${esc(paidLabel)}</b></p>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="30">+30 дней</button>
-          <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="90">+90 дней</button>
-          <button type="button" class="secondary" data-ent-paid-set="${esc(sp.id)}">Указать дату</button>
-          <button type="button" class="secondary" data-ent-paid-block="${esc(sp.id)}">Заблокировать</button>
+        paidBlock = `<div class="ent-paid-box">
+          <div class="ent-paid-info"><span class="ent-k">Оплачено до</span><b class="${st.phase === 'expired' ? 'sup-danger' : ''}">${esc(paidLabel)}</b> ${entOwnerPhaseChip(st)}</div>
+          <div class="ent-paid-actions">
+            <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="30">+30 дней</button>
+            <button type="button" class="secondary" data-ent-paid-add="${esc(sp.id)}" data-days="90">+90 дней</button>
+            <button type="button" class="secondary" data-ent-paid-set="${esc(sp.id)}">Указать дату</button>
+            <button type="button" class="secondary danger-text" data-ent-paid-block="${esc(sp.id)}">Заблокировать</button>
+          </div>
         </div>`;
       }
-      return `<section class="card" style="margin-bottom:10px">
-        <h3>${esc(sp.name)}${kindBadge} <button type="button" class="secondary" data-super-setup="${esc(sp.id)}" style="font-size:.8rem">Настроить кабинет</button></h3>
-        <p class="meta">Номер кабинета ${esc(sp.id)} · лимит машин: <b>${esc(String(maxV))}</b></p>
-        ${paidBlock}
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0">
-          <label class="meta">Тариф</label>
-          <select id="ent-tariff-${esc(sp.id)}" style="min-width:160px">
-            <option value="">— не задан (все модули) —</option>
-            ${opts}
-          </select>
-          <button type="button" class="secondary" data-ent-save-space-tariff="${esc(sp.id)}">Тариф на фирму</button>
+      return `<section class="card ent-card">
+        <div class="ent-card-head">
+          <div class="ent-card-head-l">
+            <h3 class="ent-card-title">${esc(sp.name)} ${kindChip}</h3>
+            <p class="meta">Номер кабинета <b>${esc(sp.id)}</b> · лимит машин: <b>${esc(String(maxV))}</b>${cur ? ` · тариф: <b>${esc((tariffs.find((t) => t.id === cur) || {}).labelRu || cur)}</b>` : ''}</p>
+          </div>
+          <div class="ent-card-actions">
+            <button type="button" class="primary" data-sup-enter="${esc(sp.id)}">${isOwner ? 'Войти в /o/' : 'Войти в кабинет'}</button>
+            <button type="button" class="secondary" data-super-setup="${esc(sp.id)}">Настроить</button>
+          </div>
         </div>
-        <details open><summary style="cursor:pointer;font-size:.8rem">Модули кабинета</summary>
-          <p class="meta" style="margin:6px 0">Галочка — модуль включён. «(изменено)» — отличается от тарифа.</p>
-          ${overrideChecks}
-          <button type="button" class="secondary" data-ent-save-space-ov="${esc(sp.id)}" style="margin-top:6px">Сохранить модули</button>
-        </details>
-        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.8rem">Функции модуля «Документы»</summary>
-          <p class="meta" style="margin:6px 0">Точечно: печать ТН отдельно от цепочки ЭТрН. Без галочки — как по умолчанию (всё включено).</p>
-          ${(MODULE_FUNCTION_IDS.docs || []).map((fn) => {
-            const lab = MODULE_FUNCTION_LABELS[fn] || fn;
-            const cur = sp.moduleFunctions && sp.moduleFunctions.docs;
-            const eff = typeof spaceFunctionEnabled === 'function' ? spaceFunctionEnabled(sp, 'docs', fn) : true;
-            const hasOv = cur && cur[fn] != null;
-            const checked = hasOv ? !!cur[fn] : eff;
-            return `<label style="display:block;font-size:.82rem;margin:3px 0">
-          <input type="checkbox" data-ent-space-docs-fn="${esc(sp.id)}" data-fn="${esc(fn)}"${checked ? ' checked' : ''} />
-          ${esc(lab)}${hasOv ? ' (изменено)' : ''}
-        </label>`;
-          }).join('')}
-          <button type="button" class="secondary" data-ent-save-space-docs-fn="${esc(sp.id)}" style="margin-top:6px">Сохранить функции «Документов»</button>
-        </details>
+        ${paidBlock}
+        <div class="ent-tariff-row">
+          <label class="ent-tariff-field" for="ent-tariff-${esc(sp.id)}"><span>Тариф на фирму</span>
+            <select id="ent-tariff-${esc(sp.id)}">
+              <option value="">— не задан (все модули) —</option>
+              ${opts}
+            </select>
+          </label>
+          <button type="button" class="secondary" data-ent-save-space-tariff="${esc(sp.id)}">Применить тариф</button>
+        </div>
+        <div class="ent-sec-line"><span class="ent-mini-cap">Модули кабинета</span><span class="ent-line"></span><span class="chip">${onCount} из ${SPACE_MODULE_IDS.length}</span></div>
+        <p class="ent-mods-hint">Галочка — модуль включён. «(изменено)» — отличается от тарифа.</p>
+        <div class="ent-checks ent-checks--mods">${overrideChecks}</div>
+        <div class="ent-card-foot">
+          <button type="button" class="secondary" data-ent-save-space-ov="${esc(sp.id)}">Сохранить модули</button>
+          <details class="ent-docs-fold"><summary>Функции модуля «Документы»</summary>
+            <p class="ent-mods-hint">Точечно: печать ТН отдельно от цепочки ЭТрН. Без галочки — как по умолчанию (всё включено).</p>
+            <div class="ent-checks">${(MODULE_FUNCTION_IDS.docs || []).map((fn) => {
+              const lab = MODULE_FUNCTION_LABELS[fn] || fn;
+              const curFns = sp.moduleFunctions && sp.moduleFunctions.docs;
+              const eff = typeof spaceFunctionEnabled === 'function' ? spaceFunctionEnabled(sp, 'docs', fn) : true;
+              const hasOv = curFns && curFns[fn] != null;
+              const checked = hasOv ? !!curFns[fn] : eff;
+              return `<label class="ent-check${hasOv ? ' is-ov' : ''}">
+                <input type="checkbox" data-ent-space-docs-fn="${esc(sp.id)}" data-fn="${esc(fn)}"${checked ? ' checked' : ''} />
+                <span>${esc(lab)}${hasOv ? ' <em>(изменено)</em>' : ''}</span>
+              </label>`;
+            }).join('')}</div>
+            <button type="button" class="secondary" data-ent-save-space-docs-fn="${esc(sp.id)}">Сохранить функции «Документов»</button>
+          </details>
+        </div>
       </section>`;
     })
     .join('');

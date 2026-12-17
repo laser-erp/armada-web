@@ -28,14 +28,34 @@ function ownerDriverSyncSidebarHead(){
   const veh=fleet.find(v=>v.id===vid)||null;
   const name=typeof DRIVER!=='undefined'&&DRIVER?esc(DRIVER):'—';
   const firm=co?esc(co.name||'—'):'—';
+  const brandFirm=firm&&firm!=='—'?firm:'АРМАДА';
+  /* Тема «Брендбук 2.0»: официальный белый горизонтальный логотип на тёмном сайдбаре,
+     цветной знак — в мобильной шапке. Остальные темы — прежний знак АРМАДЫ. */
+  const bbTheme=document.documentElement.getAttribute('data-armada-preset')==='brandbook';
+  const sideLogoSrc=bbTheme?'/brand/armada-logo-horizontal-white.svg':'/brand/armada-mark.svg';
+  const mobLogoSrc=bbTheme?'/brand/armada-symbol-color.svg':'/brand/armada-mark.svg';
   const vehLine=veh
     ?`${esc(veh.plate||'—')}${veh.makeModel?' · '+esc(veh.makeModel):''}`
     :'—';
   head.innerHTML=`
-    <p class="owner-driver-sidebar-role hint">Частный перевозчик</p>
-    <div class="owner-driver-sidebar-name">${name}</div>
-    <div class="owner-driver-sidebar-firm">${firm}</div>
-    <div class="owner-driver-sidebar-veh">${vehLine}</div>`;
+    <div class="owner-driver-sidebar-brand">
+      <span class="owner-driver-sidebar-logo" aria-hidden="true"><img src="${sideLogoSrc}" alt="" width="26" height="26" /></span>
+      <div class="owner-driver-sidebar-brandtext">
+        <div class="owner-driver-sidebar-firm">${brandFirm}</div>
+        <p class="owner-driver-sidebar-role hint">Частный перевозчик</p>
+      </div>
+    </div>
+    <div class="owner-driver-sidebar-user">
+      <div class="owner-driver-sidebar-name">${name}</div>
+      <div class="owner-driver-sidebar-veh">${vehLine}</div>
+    </div>`;
+  /* Мобильная тёмно-зелёная шапка /o: фирма + «Частный перевозчик · авто» */
+  const mFirm=$('od-m-firm');
+  if(mFirm) mFirm.textContent=brandFirm;
+  const mSub=$('od-m-sub');
+  if(mSub) mSub.textContent='Частный перевозчик'+(veh&&veh.plate?' · '+veh.plate:'');
+  const mLogo=document.querySelector('.od-mhead-logo img');
+  if(mLogo) mLogo.src=mobLogoSrc;
 }
 
 function ownerDriverSetHandoffClass(on){

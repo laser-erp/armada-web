@@ -122,6 +122,7 @@ async function mergeRemoteAheadOnPush(remote){
   const localInvoices=(state.invoices||[]).map(i=>structuredClone(i));
   const liveShift=state.shift && !state.shift.endedAt ? structuredClone(state.shift) : null;
   applyPayload(remote, {remoteSeq:true, remoteWinsAuth:true});
+  if(typeof seedAdminEntityPushBaselineAfterRemoteMerge==='function') seedAdminEntityPushBaselineAfterRemoteMerge(remote);
   let merged=false;
   if(mergeLocalShifts(localShifts)) merged=true;
   if(liveShift && mergeLocalShifts([liveShift])) merged=true;
@@ -155,6 +156,11 @@ async function reconcileBeforePush(){
     if(!rec) return false;
     if(rec.unchanged) return false;
     if(!rec.payload) return false;
+    // 17.12 P0 (инцидент staging 00:18): в супер-режиме fetchServerState отдаёт ЧАСТИЧНЫЙ срез
+    // (/admin/super/hub | /admin/super/spaces/:id/state): slim spaces/orders, пустые компании/парк.
+    // Его нельзя мержить как полный /state (applyPayload сузит spaces и запустит dup-migrateSpaces)
+    // и нельзя прунить по нему локальные заказы. Полный state уже в памяти — push идёт своим путём.
+    if(rec.superScope) return false;
     const remote=rec.payload;
     pbRecordId=rec.id||pbRecordId;
     const remoteEpoch=Number(remote.dataEpoch)||0;

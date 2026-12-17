@@ -74,6 +74,7 @@ async function pullRemoteUpdates(reason){
     const ordersOpen=!!document.querySelector('#orders-panel.show');
     const cabinetOpen=!!document.querySelector('#cabinet-panel.show');
     applyPayload(remote, {remoteSeq:true, remoteWinsAuth:true});
+    if(typeof seedAdminEntityPushBaselineAfterRemoteMerge==='function') seedAdminEntityPushBaselineAfterRemoteMerge(remote);
     mergeLocalShifts(localShifts);
     if(liveShift) mergeLocalShifts([liveShift]);
     mergeLocalOrders(localOrders);

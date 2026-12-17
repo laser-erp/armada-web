@@ -39,6 +39,12 @@ function paintCustomerFormChecklist(){
   const ready=customerFormReadyToSubmit();
   const sideSubmit=$('cust-checklist-submit');
   if(sideSubmit) sideSubmit.disabled=!ready;
+  // 17.12: счётчик «N из 5» в шапке чек-листа
+  const countEl=$('cust-checklist-count');
+  if(countEl){
+    const done=document.querySelectorAll('.cust-checklist-item.is-done').length;
+    countEl.textContent=`${done} из 5`;
+  }
 }
 function wireCustomerFormChecklist(){
   document.querySelectorAll('.cust-checklist-item[data-cust-step]').forEach(btn=>{

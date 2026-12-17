@@ -421,21 +421,34 @@ body.entry-customer .entry-aside-carrier-wrap{
 .cpd-wrap button.cpd-chipbtn{width:auto;min-height:0;padding:6px 11px}
 .cpd-wrap button.cpd-menu-item{width:100%;min-height:0}
 
-/* 16.12: экраны настроек админки (#admin-*-screen) — прямые дети body и накрывают боковое меню (220px);
-   на десктопе сдвигаем их вправо от меню, иначе заголовки/поля уезжают под сайдбар (скрин «Профиль компании»).
+/* 16.12: экраны настроек админки (#admin-*-screen) — прямые дети #shell (.phone). После фикса лишнего </div>
+   в index.html (1c34e8e7) они снова внутри #shell, как и #admin/#admin-pin/#driver. На десктопе (>=800)
+   #shell.wide занимает всю ширину, сайдбар #admin — 0–220px; сдвигаем оверлеи вправо от меню, иначе
+   заголовки/поля уезжают под сайдбар (скрин «Профиль компании»).
+   #admin — подложка, #admin-pin — экран входа: их НЕ сдвигаем. На мобильном (<800) сайдбар скрыт — сдвига нет.
    Плюс «Профиль компании» (каталоги) не должен обрезаться по ширине. */
 @media (min-width:800px){
-  body > .screen[id^="admin-"]:not(#admin){left:220px}
+  #shell > .screen[id^="admin-"]:not(#admin):not(#admin-pin){left:220px}
   #admin-catalogs-screen.adm-catalog-ui-v2>.admin-form-shell{max-width:min(1480px,calc(100vw - 244px));width:100%}
 }
 
-/* 16.12: экраны админки (#admin-*-screen) — прямые дети body; в entry-режиме у .screen фон прозрачный,
-   поэтому сквозь «Сотрудников»/«Долги»/«Документы» и др. был виден «Парк». Даём им непрозрачный фон. */
-html[data-armada-entry] body > .screen[id^="admin-"]:not(#admin),
-body > .screen[id^="admin-"]:not(#admin){
+/* 16.12 (P0 show-regression, 7bd1fd29): оверлеи админки — выше шапки #admin (.admin-topbar: z-index 120),
+   иначе «Рабочий стол / + Заказ» перекрывает их .form-topbar; 130 > 120, но ниже модалок (kanban-assign 1200, confirm 9500+).
+   Сайдбар (0–220px) не перекрываем: оверлеи сдвинуты left:220. */
+#shell > .screen[id^="admin-"]:not(#admin):not(#admin-pin){z-index:130}
+
+/* 16.12 fix(3д): в entry-режиме .screen прозрачный, поэтому экранам админки без своего фона нужен непрозрачный.
+   Перечисляем только те, у кого своего root-фона нет: Сотрудники/настройки кабинета, Долги, Ссылки, Ход работы,
+   Планы, Тарифы, Модули кабинетов, карточка водителя. Градиенты #admin-create/#admin-detail/#admin-claim/
+   #admin-catalogs/#admin-activity/#admin-connect-leads/#admin-social/#admin-vehicle-card (styles.css) и тематические
+   фоны #admin-profile-screen/#admin-docs-screen (redesign-profile.css / redesign-docs.css) не перебиваем.
+   Экраны — прямые дети #shell (после фикса лишнего </div> в index.html). */
+html[data-armada-entry] #shell > .screen:is(#admin-cabinet-settings-screen,#admin-billing-screen,#admin-entitlements-screen,#admin-links-screen,#admin-debts-screen,#admin-runs-screen,#admin-plans-screen,#admin-driver-card,#admin-pay-calendar-screen),
+body.entry-page #shell > .screen:is(#admin-cabinet-settings-screen,#admin-billing-screen,#admin-entitlements-screen,#admin-links-screen,#admin-debts-screen,#admin-runs-screen,#admin-plans-screen,#admin-driver-card,#admin-pay-calendar-screen){
   background:var(--bg0,#f3f4f6);
 }
-html[data-armada-entry] body > .screen[id^="admin-"]:not(#admin).adm-catalog-ui-v2,
-body > .screen[id^="admin-"]:not(#admin).adm-catalog-ui-v2{
-  background:linear-gradient(180deg,#F3F4F6 0%,var(--bg0,#f3f4f6) 42%);
+/* #admin-profile-screen и #admin-docs-screen в теме имеют свой фон (--prof-sheet/--docs-sheet); без темы — fallback. */
+html[data-armada-entry]:not([data-armada-theme]) #shell > .screen:is(#admin-profile-screen,#admin-docs-screen),
+html:not([data-armada-theme]) body.entry-page #shell > .screen:is(#admin-profile-screen,#admin-docs-screen){
+  background:var(--bg0,#f3f4f6);
 }

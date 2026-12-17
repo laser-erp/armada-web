@@ -104,6 +104,7 @@ if(typeof document!=='undefined'){
         const localInvoices=(state.invoices||[]).map(i=>structuredClone(i));
         const liveShift=state.shift && !state.shift.endedAt ? structuredClone(state.shift) : null;
         applyPayload(parsed, {remoteSeq:true});
+        if(typeof seedAdminEntityPushBaselineAfterRemoteMerge==='function') seedAdminEntityPushBaselineAfterRemoteMerge(parsed);
         if(typeof mergeLocalShifts==='function'){
           mergeLocalShifts(localShifts);
           if(liveShift) mergeLocalShifts([liveShift]);

@@ -122,6 +122,7 @@ function openAdminProfile() {
       renderAdmin();
     };
     show('admin-profile-screen');
+    if(typeof cabinetFramePaintProfile==='function') cabinetFramePaintProfile();
   };
   const sid=typeof currentSpaceId==='function'?currentSpaceId():null;
   if(sid && typeof fetchEpdSpaceFromApi==='function' && typeof setEpdSpaceRecord==='function'){

@@ -17,6 +17,7 @@
     'doc-expiry.js',
     'sign-operator-letters.js',
     'operator-letters.js',
+    'core/cabinet-frame/cabinet-frame.js',
     'admin-profile.js',
     'admin-cabinet-settings.js',
     'staff-permissions.js',

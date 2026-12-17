@@ -31,6 +31,13 @@
     <link rel="stylesheet" href="/redesign-docs.css?v=2026-12-16-rollback-528559af" />
     <link rel="stylesheet" href="/redesign-profile.css?v=2026-12-16-rollback-528559af" />
     <link rel="stylesheet" href="/redesign-catalog.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/redesign-cabinet-unified.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/redesign-customer-unified.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/redesign-driver-unified.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/fonts/golos/golos.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/redesign-paycal.css?v=2026-12-17-paycal-1" />
+    <link rel="stylesheet" href="/redesign-theme-cabinets.css?v=2026-12-16-rollback-528559af" />
+    <link rel="stylesheet" href="/redesign-cabinet-theme.css?v=2026-12-16-rollback-528559af" />
 
 </head>
 <body>
@@ -206,32 +213,88 @@
     </div>
   </div></div>
 
-  <div id="staff-mechanic" class="screen">
-    <header class="staff-cabinet-head">
-      <div class="staff-cabinet-brand">АРМАДА · механик</div>
-      <div class="staff-cabinet-user" id="staff-mechanic-user"></div>
-      <button type="button" class="secondary" id="staff-mechanic-profile">Профиль</button>
-      <button type="button" class="secondary" id="staff-mechanic-logout">Выход</button>
-    </header>
-    <div class="staff-cabinet-tabs">
-      <button type="button" class="on" data-staff-mech-tab="eto">ЕТО и выпуск</button>
-      <button type="button" data-staff-mech-tab="tech-journal">Журнал техконтроля</button>
+  <div id="staff-mechanic" class="screen staff-u">
+    <aside class="staff-side" aria-label="Меню кабинета механика">
+      <div class="staff-side-brand">
+        <span class="staff-side-logo"><img src="/brand/armada-mark.svg?v=2026-12-16-rollback-528559af" alt="АРМАДА" width="24" height="24" /></span>
+        <div class="staff-side-brandtext"><b id="staff-mechanic-firm">АРМАДА</b><span>Кабинет механика</span></div>
+      </div>
+      <div class="staff-side-user" id="staff-mechanic-user"></div>
+      <div class="staff-side-cap">Работа</div>
+      <nav class="staff-nav" aria-label="Разделы кабинета механика">
+        <button type="button" class="on" data-staff-mech-tab="eto"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg><span class="staff-lbl-full">ЕТО и выпуск</span><span class="staff-lbl-short" aria-hidden="true">Выпуск</span></button>
+        <button type="button" data-staff-mech-tab="tech-journal"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M8 7h8M8 11h6" /></svg><span class="staff-lbl-full">Журнал техконтроля</span><span class="staff-lbl-short" aria-hidden="true">Журнал</span></button>
+      </nav>
+      <div class="staff-side-cap">Кабинет</div>
+      <nav class="staff-nav staff-nav-sub" aria-label="Кабинет">
+        <button type="button" id="staff-mechanic-profile"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span class="staff-lbl-full">Профиль</span><span class="staff-lbl-short" aria-hidden="true">Профиль</span></button>
+      </nav>
+      <div class="staff-side-foot">
+        <button type="button" class="staff-logout" id="staff-mechanic-logout"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>Выход</button>
+      </div>
+    </aside>
+    <div class="staff-main">
+      <header class="staff-top">
+        <div class="staff-crumb">Кабинет <span>/</span> <b id="staff-mechanic-crumb">ЕТО и выпуск</b></div>
+        <div class="staff-top-right">
+          <span class="staff-top-role" id="staff-mechanic-role">Механик</span>
+          <span class="staff-top-ava" id="staff-mechanic-ava" aria-hidden="true">М</span>
+        </div>
+      </header>
+      <div class="staff-content">
+        <div class="staff-page-head">
+          <div class="staff-page-head-l">
+            <div class="staff-eyebrow"><span class="staff-eyebrow-dot" aria-hidden="true"></span>Кабинет механика · <span id="staff-mechanic-firm2">АРМАДА</span></div>
+            <h1 class="staff-h1" id="staff-mechanic-h1">ЕТО и выпуск</h1>
+            <p class="staff-sub" id="staff-mechanic-sub">Открытые смены водителей: проверьте ЕТО, проведите техконтроль и разрешите выпуск.</p>
+          </div>
+        </div>
+        <div id="staff-mechanic-kpi" class="staff-kpi" hidden></div>
+        <div id="staff-mechanic-body" class="staff-cabinet-body"></div>
+      </div>
     </div>
-    <div id="staff-mechanic-body" class="staff-cabinet-body"></div>
   </div>
 
-  <div id="staff-medical" class="screen">
-    <header class="staff-cabinet-head">
-      <div class="staff-cabinet-brand">АРМАДА · медработник</div>
-      <div class="staff-cabinet-user" id="staff-medical-user"></div>
-      <button type="button" class="secondary" id="staff-medical-profile">Профиль</button>
-      <button type="button" class="secondary" id="staff-medical-logout">Выход</button>
-    </header>
-    <div class="staff-cabinet-tabs">
-      <button type="button" class="on" data-staff-med-tab="shifts">Водители на смене</button>
-      <button type="button" data-staff-med-tab="med-journal">Журнал медосмотров</button>
+  <div id="staff-medical" class="screen staff-u">
+    <aside class="staff-side" aria-label="Меню кабинета медработника">
+      <div class="staff-side-brand">
+        <span class="staff-side-logo"><img src="/brand/armada-mark.svg?v=2026-12-16-rollback-528559af" alt="АРМАДА" width="24" height="24" /></span>
+        <div class="staff-side-brandtext"><b id="staff-medical-firm">АРМАДА</b><span>Кабинет медработника</span></div>
+      </div>
+      <div class="staff-side-user" id="staff-medical-user"></div>
+      <div class="staff-side-cap">Работа</div>
+      <nav class="staff-nav" aria-label="Разделы кабинета медработника">
+        <button type="button" class="on" data-staff-med-tab="shifts"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></svg><span class="staff-lbl-full">Водители на смене</span><span class="staff-lbl-short" aria-hidden="true">Водители</span></button>
+        <button type="button" data-staff-med-tab="med-journal"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M8 7h8M8 11h6" /></svg><span class="staff-lbl-full">Журнал медосмотров</span><span class="staff-lbl-short" aria-hidden="true">Журнал</span></button>
+      </nav>
+      <div class="staff-side-cap">Кабинет</div>
+      <nav class="staff-nav staff-nav-sub" aria-label="Кабинет">
+        <button type="button" id="staff-medical-profile"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span class="staff-lbl-full">Профиль</span><span class="staff-lbl-short" aria-hidden="true">Профиль</span></button>
+      </nav>
+      <div class="staff-side-foot">
+        <button type="button" class="staff-logout" id="staff-medical-logout"><svg class="staff-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>Выход</button>
+      </div>
+    </aside>
+    <div class="staff-main">
+      <header class="staff-top">
+        <div class="staff-crumb">Кабинет <span>/</span> <b id="staff-medical-crumb">Водители на смене</b></div>
+        <div class="staff-top-right">
+          <span class="staff-top-role" id="staff-medical-role">Медработник</span>
+          <span class="staff-top-ava" id="staff-medical-ava" aria-hidden="true">М</span>
+        </div>
+      </header>
+      <div class="staff-content">
+        <div class="staff-page-head">
+          <div class="staff-page-head-l">
+            <div class="staff-eyebrow"><span class="staff-eyebrow-dot" aria-hidden="true"></span>Кабинет медработника · <span id="staff-medical-firm2">АРМАДА</span></div>
+            <h1 class="staff-h1" id="staff-medical-h1">Водители на смене</h1>
+            <p class="staff-sub" id="staff-medical-sub">Открытые смены водителей: проведите предрейсовый медосмотр и отметьте допуск к рейсу.</p>
+          </div>
+        </div>
+        <div id="staff-medical-kpi" class="staff-kpi" hidden></div>
+        <div id="staff-medical-body" class="staff-cabinet-body"></div>
+      </div>
     </div>
-    <div id="staff-medical-body" class="staff-cabinet-body"></div>
   </div>
 
   <div id="customer-login" class="screen"><div class="center">
@@ -275,27 +338,67 @@
   </div></div>
 
   <div id="customer-portal" class="screen">
-    <div class="admin-form-shell">
-      <header class="form-topbar">
-        <button type="button" class="form-back" id="cust-portal-back">← Выход</button>
-        <h1 id="cust-portal-head">Заказчик</h1>
-        <button type="button" class="hint" id="cust-portal-refresh" style="margin-left:auto;font-size:.78rem;font-weight:600;border:0;background:transparent;cursor:pointer" title="Подтянуть статус и ЭТрН с сервера">Обновить</button>
-        <button type="button" class="hint" id="cust-notify-toggle" style="font-size:.78rem;font-weight:600;border:0;background:transparent;cursor:pointer">Уведомления</button>
-        <a href="help.html?role=customer" class="hint" style="font-size:.78rem;font-weight:600" target="_blank" rel="noopener">Помощь</a>
-      </header>
-      <nav class="cust-portal-tabs filters" id="cust-portal-tabs" role="tablist" aria-label="Разделы портала">
-        <button type="button" class="on" data-cust-tab="new" role="tab" aria-selected="true">Новая заявка</button>
-        <button type="button" data-cust-tab="calendar" role="tab" aria-selected="false">Календарь броней</button>
-        <button type="button" data-cust-tab="docs" role="tab" aria-selected="false">Бух доки<span class="cust-tab-badge" id="cust-docs-badge" hidden></span></button>
-        <button type="button" data-cust-tab="orders" role="tab" aria-selected="false">Мои заявки<span class="cust-tab-badge" id="cust-orders-badge" hidden></span></button>
-        <button type="button" data-cust-tab="counterparties" role="tab" aria-selected="false">Контрагенты<span class="cust-tab-badge" id="cust-counterparties-badge" hidden></span></button>
-        <button type="button" data-cust-tab="profile" role="tab" aria-selected="false">Профиль</button>
-      </nav>
-      <div class="admin-form-scroll" id="cust-portal-scroll">
-        <p class="cat-panel-hint" id="cust-portal-sub"></p>
-        <div class="cust-global-alerts" id="cust-global-alerts" hidden aria-live="polite"></div>
-        <p class="cat-panel-hint" id="cust-armada-source-banner" hidden style="color:var(--brand,#0f766e);font-weight:600"></p>
+    <div class="cust-app">
+      <aside class="cust-side" id="cust-side" aria-label="Меню кабинета заказчика">
+        <div class="cust-side-brand">
+          <span class="cust-side-logo"><img src="/brand/armada-mark.svg?v=2026-12-16-rollback-528559af" alt="АРМАДА" width="26" height="26" /></span>
+          <div class="cust-side-brand-txt">
+            <div class="cust-side-firm" id="cust-side-firm">ООО «АртДекор»</div>
+            <div class="cust-side-role">Кабинет заказчика</div>
+          </div>
+        </div>
+        <div class="cust-side-user">
+          <b id="cust-side-phone">Заказчик</b>
+          <span id="cust-portal-sub">Перевозчик: ООО «Армада»</span>
+        </div>
+        <nav class="cust-side-nav" id="cust-portal-tabs" role="tablist" aria-label="Разделы портала">
+          <div class="cust-side-cap">Кабинет заказчика</div>
+          <button type="button" class="on" data-cust-tab="new" role="tab" aria-selected="true"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>Новая заявка</button>
+          <button type="button" data-cust-tab="calendar" role="tab" aria-selected="false"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Календарь броней</button>
+          <button type="button" data-cust-tab="docs" role="tab" aria-selected="false"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Бух доки<span class="cust-tab-badge cust-nav-badge" id="cust-docs-badge" hidden></span></button>
+          <button type="button" data-cust-tab="orders" role="tab" aria-selected="false"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Мои заявки<span class="cust-tab-badge cust-nav-badge" id="cust-orders-badge" hidden></span></button>
+          <button type="button" data-cust-tab="counterparties" role="tab" aria-selected="false"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/><path d="M8.5 14a3.5 3.5 0 0 1 7 0"/></svg>Контрагенты<span class="cust-tab-badge cust-nav-badge" id="cust-counterparties-badge" hidden></span></button>
+          <button type="button" data-cust-tab="profile" role="tab" aria-selected="false"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button>
+        </nav>
+        <div class="cust-side-foot">
+          <a class="cust-side-link" href="help.html?role=customer" target="_blank" rel="noopener"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Помощь</a>
+          <button type="button" class="cust-side-link" id="cust-portal-back"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Выход</button>
+        </div>
+      </aside>
+      <button type="button" class="cust-side-backdrop" id="cust-side-backdrop" aria-label="Закрыть меню" hidden></button>
+      <div class="cust-main">
+        <header class="form-topbar cust-topbar">
+          <button type="button" class="cust-menu-toggle" id="cust-menu-toggle" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <div class="cust-top-crumb">
+            <span class="cust-top-brand" id="cust-portal-head">Заказчик</span>
+            <span class="cust-top-slash" aria-hidden="true">/</span>
+            <span class="cust-top-cur" id="cust-topbar-crumb">Новая заявка</span>
+          </div>
+          <div class="cust-top-actions">
+            <button type="button" class="cust-top-ic" id="cust-portal-refresh" title="Подтянуть статус и ЭТрН с сервера" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+            <button type="button" class="cust-top-ic" id="cust-notify-toggle" title="Уведомления: выкл" aria-label="Уведомления: выкл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="cust-notify-txt" id="cust-notify-txt">Уведомления: выкл</span></button>
+            <a href="help.html?role=customer" class="cust-top-ic cust-top-help" target="_blank" rel="noopener" title="Помощь" aria-label="Помощь"><svg class="cust-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></a>
+            <button type="button" class="cust-btn cust-btn-primary cust-top-cta" id="cust-topbar-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span class="cust-cta-full">Отправить заявку</span><span class="cust-cta-short">Отправить</span></button>
+            <button type="button" class="cust-btn cust-btn-primary cust-top-cta" id="cust-topbar-new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span class="cust-cta-full">Новая заявка</span><span class="cust-cta-short">Заявка</span></button>
+          </div>
+        </header>
+        <div class="admin-form-scroll" id="cust-portal-scroll">
+          <div class="cust-global-alerts" id="cust-global-alerts" hidden aria-live="polite"></div>
+          <p class="cat-panel-hint" id="cust-armada-source-banner" hidden style="color:var(--brand,#0f766e);font-weight:600"></p>
         <div id="cust-tab-new" class="cust-portal-tab-panel" role="tabpanel">
+        <div class="cust-page-head">
+          <div class="cust-page-head-l">
+            <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+            <h1 class="cust-h1">Новая заявка</h1>
+            <p class="cust-sub">Заполните груз, дату, маршрут и транспорт; чек-лист справа покажет, что уже готово к отправке.</p>
+          </div>
+          <div class="cust-page-actions">
+            <div class="cust-order-mode-tabs cust-seg" role="tablist" aria-label="Способ оформления">
+              <button type="button" class="cust-order-mode-tab on" data-cust-mode="form" role="tab" aria-selected="true"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Форма</button>
+              <button type="button" class="cust-order-mode-tab" data-cust-mode="chat" role="tab" aria-selected="false"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чат</button>
+            </div>
+          </div>
+        </div>
         <div id="cust-draft-banner" class="cust-draft-banner" hidden>
           <strong>Черновик заявки</strong>
           <p id="cust-draft-banner-text"></p>
@@ -305,19 +408,12 @@
           </div>
         </div>
         <section class="form-section" id="cust-order-form">
-          <div class="cust-order-head">
-            <div class="cust-order-mode-tabs" role="tablist" aria-label="Способ оформления">
-              <button type="button" class="cust-order-mode-tab on" data-cust-mode="form" role="tab" aria-selected="true">Форма</button>
-              <button type="button" class="cust-order-mode-tab" data-cust-mode="chat" role="tab" aria-selected="false">Чат</button>
-            </div>
-            <a href="/customer-form-chat-preview.html" class="cust-chat-preview-link" target="_blank" rel="noopener" title="Статичный макет для обсуждения">Превью макета</a>
-          </div>
           <div id="cust-form-panel">
           <div class="cust-form-layout">
             <div class="cust-form-main">
           <div class="cust-form-blocks">
             <div class="cust-form-block" data-cust-step="cargo">
-              <div class="cust-form-block-head">1. Груз</div>
+              <div class="cust-form-block-head"><span class="cust-sec-num">1</span>Груз</div>
               <div class="cust-form-block-body">
                 <label for="cust-cargo-text">Что везём</label>
                 <input id="cust-cargo-text" placeholder="Паллеты, оборудование, продукты…" />
@@ -379,7 +475,7 @@
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="vehicle">
-              <div class="cust-form-block-head">2. Когда</div>
+              <div class="cust-form-block-head"><span class="cust-sec-num">2</span>Когда</div>
               <div class="cust-form-block-body">
                 <div class="form-pair cust-datetime-pair">
                   <div class="cust-date-field-wrap" id="cust-date-field-wrap">
@@ -414,7 +510,7 @@
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="route">
-              <div class="cust-form-block-head">3. Маршрут</div>
+              <div class="cust-form-block-head"><span class="cust-sec-num">3</span>Маршрут</div>
               <div class="cust-form-block-body">
                 <p class="hint" id="cust-autofill-hint" hidden>↻ Адреса и контакты подставлены из вашей прошлой заявки — проверьте и при необходимости поправьте.
                   <button type="button" id="cust-autofill-clear" class="cust-autofill-clear">Очистить</button></p>
@@ -469,7 +565,6 @@
                   <div id="cust-shipper-party-status" class="hint cust-party-status" hidden></div>
                   <div id="cust-shipper-party-diff" class="cust-party-diff" hidden></div>
                 </div>
-                </div>
                 <label for="cust-unload">Адрес выгрузки</label>
                 <input id="cust-unload" placeholder="Город, улица, дом" autocomplete="off" />
                 <label for="cust-unload-note">Комментарий к выгрузке</label>
@@ -498,7 +593,7 @@
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="consignee">
-              <div class="cust-form-block-head">Грузополучатель <small>для ЭТрН и ТН</small></div>
+              <div class="cust-form-block-head"><span class="cust-sec-num cust-sec-num-soft">ГП</span>Грузополучатель <small>для ЭТрН и ТН</small></div>
               <div class="cust-form-block-body">
                 <label class="cust-check-item">
                   <input type="checkbox" id="cust-consignee-same" />
@@ -551,7 +646,7 @@
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="transport">
-              <div class="cust-form-block-head">4. Транспорт</div>
+              <div class="cust-form-block-head"><span class="cust-sec-num">4</span>Транспорт</div>
               <div class="cust-form-block-body cust-form-block-body-flush">
                 <div id="cust-vehicle-types" class="cust-vtype-panel">
                   <div class="cust-vtype-cols">
@@ -660,7 +755,7 @@
               </div>
             </div>
             <div class="cust-form-block" data-cust-step="terms">
-              <div class="cust-form-block-head">5. Условия и цена</div>
+              <div class="cust-form-block-head"><span class="cust-sec-num">5</span>Условия и цена</div>
               <div class="cust-form-block-body">
                 <label for="cust-fulfillment">Как закрыть рейс</label>
                 <select id="cust-fulfillment">
@@ -720,6 +815,11 @@
           </div>
             </div>
             <aside class="cust-form-checklist" id="cust-form-checklist" aria-label="Прогресс заявки">
+              <div class="cust-card cust-checklist-card">
+              <div class="cust-checklist-head">
+                <div><h2 class="cust-card-title">Чек-лист заявки</h2><p class="cust-card-sub">Отмечаются по мере заполнения.</p></div>
+                <span class="cust-checklist-count" id="cust-checklist-count">0 из 5</span>
+              </div>
               <div class="cust-checklist-items">
                 <button type="button" class="cust-checklist-item" data-cust-step="cargo">
                   <span class="cust-checklist-icon" aria-hidden="true"></span>
@@ -758,6 +858,29 @@
                 </button>
               </div>
               <button type="button" class="primary cust-checklist-submit" id="cust-checklist-submit" disabled>Отправить заявку</button>
+              <div class="cust-checklist-foot"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Проверьте маршрут и контакты: заявка уйдёт перевозчику ООО «Армада».</span></div>
+              </div>
+              <div class="cust-card cust-aside-related">
+                <div class="cust-aside-related-head">Связанные разделы</div>
+                <button type="button" class="cust-link-row" data-cust-goto="orders">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Мои заявки</span><span class="d" id="cust-link-orders-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-orders-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="counterparties">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/><path d="M8.5 14a3.5 3.5 0 0 1 7 0"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Контрагенты</span><span class="d" id="cust-link-cp-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-cp-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="docs">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Бух доки</span><span class="d" id="cust-link-docs-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-docs-cnt">1</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
             </aside>
           </div>
           </div>
@@ -780,39 +903,204 @@
         </section>
         </div>
         <div id="cust-tab-calendar" class="cust-portal-tab-panel" role="tabpanel" hidden>
-          <p class="hint">Точка на дате подачи — когда логист подтвердил бронь своей машины или нашёл перевозчика на бирже. Нажмите дату — заявки откроются во вкладке «Мои заявки».</p>
-          <div id="cust-book-cal"></div>
+          <div class="cust-page-head">
+            <div class="cust-page-head-l">
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <h1 class="cust-h1">Календарь броней</h1>
+              <p class="cust-sub">Подтверждённые брони на дату подачи. Нажмите дату — заявки откроются в «Моих заявках».</p>
+            </div>
+          </div>
+          <div class="cust-grid">
+            <div class="cust-col">
+              <div class="cust-card cust-cal-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Календарь</h2><p class="cust-card-sub">Точка на дате подачи — когда логист подтвердил бронь своей машины или нашёл перевозчика на бирже.</p></div>
+                  <span class="cust-chip grey" id="cust-cal-count">0 броней</span>
+                </div>
+                <div class="cust-card-body cust-cal-body">
+                  <div id="cust-book-cal"></div>
+                </div>
+                <div class="cust-card-foot"><span class="cust-foot-legend"><span class="cust-legend-dot"></span>Точка — подтверждённая бронь на дату подачи</span><span class="cust-foot-legend"><span class="cust-legend-ring"></span>Сегодня — <span id="cust-cal-today">—</span></span></div>
+              </div>
+            </div>
+            <div class="cust-col cust-col-aside">
+              <div class="cust-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title" id="cust-cal-aside-title">Брони</h2><p class="cust-card-sub">Подтверждённые подачи по вашим заявкам.</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div id="cust-cal-bookings"></div>
+                </div>
+                <div class="cust-card-foot"><span class="cust-foot-note"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Дата подачи в прошлом — уточните у диспетчера при необходимости.</span></span></div>
+              </div>
+              <div class="cust-card cust-aside-related">
+                <div class="cust-aside-related-head">Связанные разделы</div>
+                <button type="button" class="cust-link-row" data-cust-goto="orders">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Мои заявки</span><span class="d" id="cust-link-cal-orders-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-cal-orders-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="new">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Новая заявка</span><span class="d" id="cust-link-cal-new-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-cal-new-cnt" hidden></span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="docs">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Бух доки</span><span class="d" id="cust-link-cal-docs-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-cal-docs-cnt">1</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="cust-tab-docs" class="cust-portal-tab-panel" role="tabpanel" hidden>
-          <section class="cust-docs-alert-panel" id="cust-docs-alert-panel" hidden aria-label="Требует внимания">
-            <header class="cust-docs-alert-panel-head">
-              <span class="cust-docs-alert-panel-title">Требует внимания</span>
-              <span class="cust-docs-alert-panel-count" id="cust-docs-alert-count" hidden></span>
-            </header>
-            <div class="cust-docs-alerts" id="cust-docs-alerts"></div>
-          </section>
-          <section class="form-section">
-            <h2 class="form-section-title">Счета</h2>
-            <p class="hint">Счета формируются автоматически после отправки заявки. QR-код — для оплаты через приложение банка.</p>
-            <div id="cust-invoices-list"></div>
-          </section>
-          <section class="form-section">
-            <h2 class="form-section-title">Мои реквизиты</h2>
-            <div id="cust-requisites"></div>
-          </section>
-          <section class="form-section">
-            <h2 class="form-section-title">Акты, договоры и ЭТрН по заявкам</h2>
-            <p class="hint">Рамочный договор, заявка на перевозку, договор‑заявка, акт и ЭТрН. T1 подписывает грузоотправитель на погрузке.</p>
-            <div id="cust-docs-by-order"></div>
-          </section>
+          <div class="cust-page-head">
+            <div class="cust-page-head-l">
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <h1 class="cust-h1">Бух доки</h1>
+              <p class="cust-sub">Договоры, счета, акты и ЭТрН по заявкам. Документы формируются автоматически после отправки заявки.</p>
+            </div>
+            <div class="cust-page-actions"><span class="cust-chip red cust-chip-lg" id="cust-docs-attn-chip" hidden><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Требует внимания · <span id="cust-docs-attn-chip-n">0</span></span></div>
+          </div>
+          <div class="cust-grid">
+            <div class="cust-col">
+              <div class="cust-card cust-docs-alert-card">
+                <section class="cust-docs-alert-panel" id="cust-docs-alert-panel" hidden aria-label="Требует внимания">
+                  <header class="cust-docs-alert-panel-head">
+                    <span class="cust-docs-alert-panel-title">Требует внимания</span>
+                    <span class="cust-docs-alert-panel-count" id="cust-docs-alert-count" hidden></span>
+                  </header>
+                  <div class="cust-docs-alerts" id="cust-docs-alerts"></div>
+                </section>
+              </div>
+              <div class="cust-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Счета</h2><p class="cust-card-sub">Счета формируются автоматически после отправки заявки. QR-код — для оплаты через приложение банка.</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div id="cust-invoices-list"></div>
+                </div>
+              </div>
+              <div class="cust-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Мои реквизиты</h2><p class="cust-card-sub">Реквизиты попадут в счета и акты. ИНН и название меняет перевозчик — остальное заполните сами.</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div id="cust-requisites"></div>
+                </div>
+              </div>
+              <div class="cust-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Акты, договоры и ЭТрН по заявкам</h2><p class="cust-card-sub">Рамочный договор, заявка на перевозку, договор‑заявка, акт и ЭТрН. T1 подписывает грузоотправитель на погрузке.</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div id="cust-docs-by-order"></div>
+                </div>
+              </div>
+            </div>
+            <div class="cust-col cust-col-aside">
+              <div class="cust-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Сводка по документам</h2><p class="cust-card-sub">Что ждёт вашего действия.</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div class="cust-stat-big"><b id="cust-docs-sum-attn">0</b><span>требуют внимания</span></div>
+                  <div class="cust-stat-rows">
+                    <div class="cust-stat-row"><span class="k">Рамочный договор</span><span class="v" id="cust-docs-sum-contract">—</span></div>
+                    <div class="cust-stat-row"><span class="k">КЭП</span><span class="v" id="cust-docs-sum-kep">—</span></div>
+                    <div class="cust-stat-row"><span class="k">Счета</span><span class="v" id="cust-docs-sum-invoices">—</span></div>
+                    <div class="cust-stat-row"><span class="k">Заявки</span><span class="v" id="cust-docs-sum-orders">—</span></div>
+                  </div>
+                  <div class="cust-note"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Рамочный договор и КЭП нужны, чтобы подписать документы по заявкам. Счёт появится в блоке заявки после назначения и договор‑заявки.</span></div>
+                </div>
+              </div>
+              <div class="cust-card cust-aside-related">
+                <div class="cust-aside-related-head">Связанные разделы</div>
+                <button type="button" class="cust-link-row" data-cust-goto="orders">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Мои заявки</span><span class="d" id="cust-link-docs-orders-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-docs-orders-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="counterparties">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/><path d="M8.5 14a3.5 3.5 0 0 1 7 0"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Контрагенты</span><span class="d" id="cust-link-docs-cp-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-docs-cp-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="profile">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Профиль</span><span class="d" id="cust-link-docs-profile-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-docs-profile-cnt" hidden></span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="cust-tab-profile" class="cust-portal-tab-panel" role="tabpanel" hidden></div>
         <div id="cust-tab-counterparties" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <div id="cust-counterparties-host"></div>
         </div>
         <div id="cust-tab-orders" class="cust-portal-tab-panel" role="tabpanel" hidden>
-          <p class="hint" id="cust-orders-day-hint" hidden></p>
-          <div id="cust-orders-list"></div>
+          <div class="cust-page-head">
+            <div class="cust-page-head-l">
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <h1 class="cust-h1">Мои заявки</h1>
+              <p class="cust-sub">Заявки перевозчику ООО «Армада»: маршрут, водитель и машина, документы. Закрытую заявку можно повторить.</p>
+            </div>
+          </div>
+          <div class="cust-grid">
+            <div class="cust-col">
+              <p class="hint cust-orders-day-hint" id="cust-orders-day-hint" hidden></p>
+              <div id="cust-orders-list" class="cust-orders-list"></div>
+            </div>
+            <div class="cust-col cust-col-aside">
+              <div class="cust-card cust-summary-card">
+                <div class="cust-card-head">
+                  <div><h2 class="cust-card-title">Сводка</h2><p class="cust-card-sub">По заявкам перевозчику ООО «Армада».</p></div>
+                </div>
+                <div class="cust-card-body">
+                  <div class="cust-stat-big"><b id="cust-orders-sum-total">0</b><span id="cust-orders-sum-total-lbl">заявок</span></div>
+                  <div class="cust-stat-rows">
+                    <div class="cust-stat-row"><span class="k">Закрыто</span><span class="v" id="cust-orders-sum-closed">0</span></div>
+                    <div class="cust-stat-row"><span class="k">В работе</span><span class="v" id="cust-orders-sum-work">0</span></div>
+                    <div class="cust-stat-row"><span class="k">Перевозчик</span><span class="v" id="cust-orders-sum-carrier">—</span></div>
+                    <div class="cust-stat-row"><span class="k">Водитель</span><span class="v" id="cust-orders-sum-driver">—</span></div>
+                    <div class="cust-stat-row"><span class="k">Машина</span><span class="v" id="cust-orders-sum-plate">—</span></div>
+                  </div>
+                  <div class="cust-banner" id="cust-orders-sum-banner"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Заявок пока нет.</span></div>
+                </div>
+                <div class="cust-card-foot"><span class="cust-foot-note"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Документы и ЭТрН по заявкам — в разделе «Бух доки».</span></span></div>
+              </div>
+              <div class="cust-card cust-aside-related">
+                <div class="cust-aside-related-head">Связанные разделы</div>
+                <button type="button" class="cust-link-row" data-cust-goto="docs">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Бух доки</span><span class="d" id="cust-link-orders-docs-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-orders-docs-cnt">1</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="counterparties">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/><path d="M8.5 14a3.5 3.5 0 0 1 7 0"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Контрагенты</span><span class="d" id="cust-link-orders-cp-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-orders-cp-cnt">2</span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="cust-link-row" data-cust-goto="new">
+                  <span class="cust-link-ic"><svg class="cust-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+                  <span class="cust-link-txt"><span class="t">Новая заявка</span><span class="d" id="cust-link-orders-new-sub"></span></span>
+                  <span class="cust-link-cnt" id="cust-link-orders-new-cnt" hidden></span>
+                  <svg class="cust-link-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
     </div>
@@ -834,24 +1122,28 @@
         <div class="admin-sidebar-user" id="admin-sidebar-user"></div>
         <div class="admin-sidebar-cabinet" id="admin-sidebar-cabinet" hidden></div>
         <nav class="admin-sidebar-nav">
-          <button type="button" class="admin-nav-item on" data-nav="orders"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="11" height="8" rx="1"/><path d="M14 10h3l3 3v3h-6v-6z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Парк</button>
+          <button type="button" class="admin-nav-item on" data-nav="orders"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="11" height="8" rx="1"/><path d="M14 10h3l3 3v3h-6v-6z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Рабочий стол</button>
           <button type="button" class="admin-nav-item" data-nav="eto"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>ЕТО</button>
           <button type="button" class="admin-nav-item" data-nav="exchange"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg>Биржа</button>
           <button type="button" class="admin-nav-item" data-nav="catalogs" id="admin-catalogs"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Справочники</button>
           <button type="button" class="admin-nav-item" data-nav="links" id="admin-links"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 007 0l1-1a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-1 1a5 5 0 007 7l1-1"/></svg>Ссылки</button>
           <button type="button" class="admin-nav-item" data-nav="documents" id="admin-documents"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Документы</button>
           <button type="button" class="admin-nav-item" data-nav="customer-debts" id="admin-customer-debts"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Долги</button>
+          <button type="button" class="admin-nav-item" data-nav="payment-calendar" id="admin-payment-calendar"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M8 15h8"/></svg>Платёжный календарь</button>
+          <div class="admin-nav-group" id="admin-nav-group-cabinet" hidden>Кабинет</div>
           <button type="button" class="admin-nav-item" data-nav="profile" id="admin-profile"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 6.5-4 8-4s6.5 0 8 4"/></svg><span class="admin-nav-label">Профиль логиста</span></button>
           <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:profile-company" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="admin-nav-label">Профиль компании</span></button>
+          <button type="button" class="admin-nav-item cab-nav-item admin-nav-settings" data-nav="settings" id="admin-nav-settings" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="admin-nav-label">Настройки кабинета</span></button>
           <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:staff" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c1-3.5 4-4.5 6-4.5s5 1 6 4.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c2 0 4 1 5 4"/></svg><span class="admin-nav-label">Сотрудники</span></button>
           <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:fleet" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="11" height="8" rx="1"/><path d="M14 10h3l3 3v3h-6v-6z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="admin-nav-label">Свой автопарк</span></button>
           <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:counterparties" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg><span class="admin-nav-label">Контрагенты</span></button>
           <button type="button" class="admin-nav-item cab-nav-item" data-nav="cab:billing" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="admin-nav-label">Тарифы и оплата</span></button>
-          <button type="button" class="admin-nav-item" data-nav="connect-leads" id="admin-connect-leads" style="display:none">Заявки на подключение<span class="admin-filter-badge" id="admin-connect-leads-badge" hidden></span></button>
-          <button type="button" class="admin-nav-item" data-nav="social" id="admin-social" style="display:none">Соцсети</button>
-          <button type="button" class="admin-nav-item" data-nav="activity" id="admin-activity" style="display:none">Активность</button>
-          <button type="button" class="admin-nav-item" data-nav="billing" id="admin-billing" style="display:none">Тарифы</button>
-          <button type="button" class="admin-nav-item" data-nav="entitlements" id="admin-entitlements" style="display:none">Модули кабинетов</button>
+          <div class="admin-nav-group" id="admin-nav-group-super" hidden>Супер-админ</div>
+          <button type="button" class="admin-nav-item" data-nav="connect-leads" id="admin-connect-leads" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>Заявки на подключение<span class="admin-filter-badge" id="admin-connect-leads-badge" hidden></span></button>
+          <button type="button" class="admin-nav-item" data-nav="entitlements" id="admin-entitlements" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Модули кабинетов</button>
+          <button type="button" class="admin-nav-item" data-nav="billing" id="admin-billing" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1"/></svg>Тарифы</button>
+          <button type="button" class="admin-nav-item" data-nav="social" id="admin-social" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Соцсети</button>
+          <button type="button" class="admin-nav-item" data-nav="activity" id="admin-activity" style="display:none"><svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Активность</button>
           <button type="button" class="admin-nav-item" data-nav="plans" id="admin-plans" style="display:none">Планы</button>
           <button type="button" class="admin-nav-item" data-nav="runs" id="admin-runs" style="display:none">Ход работы</button>
         </nav>
@@ -870,13 +1162,21 @@
             <span class="admin-topbar-brand-armada">АРМАДА</span>
             <span class="admin-topbar-brand-sub" id="admin-topbar-brand-sub">Кабинет</span>
           </div>
-          <h1 id="admin-title">Парк</h1>
-          <button type="button" class="admin-park-hint" id="admin-park-hint" hidden aria-label="Парк и биржа" title="Парк и биржа">
+          <h1 id="admin-title">Рабочий стол логиста</h1>
+          <div class="admin-topbar-sup-crumb" id="admin-topbar-sup-crumb" aria-hidden="true">
+            <span class="sup-crumb-brand">АРМАДА</span><span class="sup-crumb-sep">/</span><span class="sup-crumb-t"></span>
+          </div>
+          <div class="admin-topbar-cab-crumb" id="admin-topbar-cab-crumb">
+            <button type="button" class="admin-topbar-cab-home" id="admin-topbar-cab-home">Рабочий стол</button>
+            <span class="admin-topbar-cab-slash" aria-hidden="true">/</span>
+            <span class="admin-topbar-cab-cur">Кабинет</span>
+          </div>
+          <button type="button" class="admin-park-hint" id="admin-park-hint" hidden aria-label="Рабочий стол логиста и биржа" title="Рабочий стол логиста и биржа">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           </button>
           <div class="admin-topbar-cabinet" id="admin-topbar-cabinet" hidden></div>
-          <div class="park-ex-switch" id="admin-park-ex" role="tablist" aria-label="Парк или биржа">
-            <button type="button" class="on" data-park-ex="park" id="admin-goto-park">Парк</button>
+          <div class="park-ex-switch" id="admin-park-ex" role="tablist" aria-label="Рабочий стол логиста или биржа">
+            <button type="button" class="on" data-park-ex="park" id="admin-goto-park">Рабочий стол</button>
             <button type="button" data-park-ex="exchange" id="admin-goto-exchange">Биржа</button>
           </div>
           <button type="button" class="admin-super-elevate-btn" id="admin-super-elevate-btn" hidden aria-label="Суперадмин" title="Суперадмин">
@@ -1211,6 +1511,7 @@
 
   <div id="admin-cabinet-settings-screen" class="screen">
     <div class="admin-form-shell">
+      <div class="cab-frame" data-cab-frame="settings"></div>
       <header class="form-topbar">
         <button type="button" class="form-back" id="cabinet-settings-back">← Назад</button>
         <h1 id="cabinet-settings-title">Настройки кабинета</h1>
@@ -1222,6 +1523,7 @@
 
   <div id="admin-catalogs-screen" class="screen adm-catalog-ui-v2">
     <div class="admin-form-shell">
+      <div class="cab-frame" data-cab-frame="catalogs"></div>
       <header class="form-topbar">
         <button type="button" class="form-back" id="cat-back">← Назад</button>
         <h1 id="cat-title">Справочники</h1>
@@ -1232,52 +1534,113 @@
     </div>
   </div>
 
-  <div id="admin-social-screen" class="screen">
-    <div class="admin-form-shell">
+  <div id="admin-social-screen" class="screen sup-screen">
+    <div class="admin-form-shell cab-ui sup-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="social-back">← Назад</button>
         <h1>Соцсети</h1>
       </header>
+      <div class="sup-head">
+        <div class="cab-eyebrow"><span class="cab-eyebrow-dot"></span>Супер-админ · промо-каналы</div>
+        <div class="sup-head-row">
+          <div class="sup-head-l">
+            <h1 class="cab-h1">Соцсети</h1>
+            <p class="cab-sub">Промо-каналы MAX, Telegram и VK, редактор постов, очередь отложенных публикаций и настройки.</p>
+          </div>
+          <div class="sup-head-actions">
+            <button type="button" class="cab-btn cab-btn-outline" data-sup-refresh="social">Обновить</button>
+          </div>
+        </div>
+      </div>
       <div class="admin-form-scroll" id="social-form"></div>
     </div>
   </div>
 
-  <div id="admin-connect-leads-screen" class="screen">
-    <div class="admin-form-shell">
+  <div id="admin-connect-leads-screen" class="screen sup-screen">
+    <div class="admin-form-shell cab-ui sup-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="connect-leads-back">← Назад</button>
         <h1>Заявки на подключение</h1>
       </header>
+      <div class="sup-head">
+        <div class="cab-eyebrow"><span class="cab-eyebrow-dot"></span>Супер-админ · очередь подключений</div>
+        <div class="sup-head-row">
+          <div class="sup-head-l">
+            <h1 class="cab-h1">Заявки на подключение</h1>
+            <p class="cab-sub">Очередь с лендингов: подключить заказчика (портал /z), перевозчика или логиста (пилот). Обработайте заявку или заблокируйте саморегистрацию.</p>
+          </div>
+          <div class="sup-head-actions">
+            <button type="button" class="cab-btn cab-btn-outline" data-sup-refresh="connect-leads">Обновить</button>
+          </div>
+        </div>
+      </div>
       <div class="admin-form-scroll" id="connect-leads-form"></div>
     </div>
   </div>
 
-  <div id="admin-activity-screen" class="screen">
-    <div class="admin-form-shell">
+  <div id="admin-activity-screen" class="screen sup-screen">
+    <div class="admin-form-shell cab-ui sup-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="act-back">← Назад</button>
         <h1>Активность</h1>
       </header>
+      <div class="sup-head">
+        <div class="cab-eyebrow"><span class="cab-eyebrow-dot"></span>Супер-админ · онлайн и журнал</div>
+        <div class="sup-head-row">
+          <div class="sup-head-l">
+            <h1 class="cab-h1">Активность</h1>
+            <p class="cab-sub">Кто сейчас в приложении, журнал входов, администраторы и ключи API. Онлайн = активность за 1–2 минуты.</p>
+          </div>
+          <div class="sup-head-actions">
+            <button type="button" class="cab-btn cab-btn-outline" data-sup-refresh="activity">Обновить</button>
+          </div>
+        </div>
+      </div>
       <div class="admin-form-scroll" id="activity-form"></div>
     </div>
   </div>
 
-  <div id="admin-billing-screen" class="screen">
-    <div class="admin-form-shell">
+  <div id="admin-billing-screen" class="screen sup-screen">
+    <div class="admin-form-shell cab-ui sup-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="billing-back">← Назад</button>
         <h1>Тарифы и оплата</h1>
       </header>
+      <div class="sup-head">
+        <div class="cab-eyebrow"><span class="cab-eyebrow-dot"></span>Супер-админ · биллинг платформы</div>
+        <div class="sup-head-row">
+          <div class="sup-head-l">
+            <h1 class="cab-h1">Тарифы и оплата</h1>
+            <p class="cab-sub">SaaS-планы кабинетов ТК (цены и лимиты — из billing.js) и ручная оплата частных перевозчиков. Тарифы частников — шаблоны модулей «Базовый» во вкладке «Тарифы» раздела «Модули кабинетов».</p>
+          </div>
+          <div class="sup-head-actions">
+            <button type="button" class="cab-btn cab-btn-outline" data-sup-refresh="billing">Обновить</button>
+          </div>
+        </div>
+      </div>
       <div class="admin-form-scroll" id="billing-form"></div>
     </div>
   </div>
 
-  <div id="admin-entitlements-screen" class="screen">
-    <div class="admin-form-shell">
+  <div id="admin-entitlements-screen" class="screen sup-screen">
+    <div class="admin-form-shell cab-ui sup-shell">
       <header class="form-topbar">
         <button type="button" class="form-back" id="entitlements-back">← Назад</button>
         <h1>Модули кабинетов</h1>
       </header>
+      <div class="sup-head">
+        <div class="cab-eyebrow"><span class="cab-eyebrow-dot"></span>Супер-админ · платформа АРМАДА</div>
+        <div class="sup-head-row">
+          <div class="sup-head-l">
+            <h1 class="cab-h1">Модули кабинетов</h1>
+            <p class="cab-sub">Кабинеты перевозчиков, их тарифы, модули и лимиты. Нажмите на кабинет — раскроется карточка с тарифом, модулями и кнопками «Войти в кабинет» / «Настроить».</p>
+          </div>
+          <div class="sup-head-actions">
+            <button type="button" class="cab-btn cab-btn-outline" data-sup-refresh="entitlements">Обновить</button>
+            <button type="button" class="cab-btn cab-btn-primary" data-sup-ent-tab="create">+ Создать кабинет</button>
+          </div>
+        </div>
+      </div>
       <div class="admin-form-scroll" id="entitlements-form"></div>
     </div>
   </div>
@@ -1294,6 +1657,7 @@
 
   <div id="admin-profile-screen" class="screen adm-profile-ui-v2">
     <div class="admin-form-shell adm-profile-shell">
+      <div class="cab-frame" data-cab-frame="profile"></div>
       <header class="form-topbar">
         <button type="button" class="form-back" id="profile-back">← Назад</button>
         <h1 id="admin-profile-title">Профиль логиста</h1>
@@ -1310,6 +1674,44 @@
       </header>
       <div class="admin-form-scroll" id="admin-debts-body"></div>
     </div>
+  </div>
+
+  <div id="admin-pay-calendar-screen" class="screen pc-ui">
+    <div class="pc-shell">
+      <header class="pc-topbar">
+        <button type="button" class="form-back" id="paycal-back">← Назад</button>
+        <div class="pc-topbar-title">
+          <span class="pc-eyebrow">Кабинет · оплаты</span>
+          <h1>Платёжный календарь</h1>
+        </div>
+        <div class="pc-topbar-actions">
+          <button type="button" class="pc-btn pc-btn-outline pc-btn-sm" id="paycal-holidays-btn" title="Праздники и нерабочие будни">Праздники (29)</button>
+          <button type="button" class="pc-btn pc-btn-outline pc-btn-sm" id="paycal-export-csv" title="Экспорт в CSV (текущий фильтр)">Экспорт CSV</button>
+          <button type="button" class="pc-btn pc-btn-outline pc-btn-sm" id="paycal-export-xls" title="Экспорт в Excel (.xls, текущий фильтр)">Экспорт XLS</button>
+          <button type="button" class="pc-btn pc-btn-outline pc-btn-sm" id="paycal-sync" title="Синхронизировать из заказов, счетов и договоров">↻ Синхронизировать</button>
+          <button type="button" class="pc-btn pc-btn-primary pc-btn-sm" id="paycal-add">+ Строка</button>
+        </div>
+      </header>
+      <div class="pc-scroll" id="paycal-scroll">
+        <div class="pc-inner">
+          <div class="pc-head">
+            <div>
+              <h1>Платёжный календарь</h1>
+              <p class="pc-sub" id="paycal-sub">Срок оплаты — от получения документов; по договорам «с даты окончания перевозки» — от выгрузки. Праздники РФ учтены.</p>
+            </div>
+          </div>
+          <div id="paycal-error"></div>
+          <div id="paycal-holidays"></div>
+          <div id="paycal-kpi"></div>
+          <div id="paycal-mini"></div>
+          <div id="paycal-filters"></div>
+          <div id="paycal-table"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pc-drawer-overlay" id="paycal-drawer-overlay" hidden></div>
+    <aside class="pc-drawer" id="paycal-drawer" hidden aria-label="Строка платёжного календаря"></aside>
+    <div class="pc-toast" id="paycal-toast" hidden></div>
   </div>
 
   <div id="admin-docs-screen" class="screen adm-docs-ui-v2">

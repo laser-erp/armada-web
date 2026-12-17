@@ -57,7 +57,20 @@ async function applyFleetApiResponse(kind, data){
   }catch(err){
     console.warn('fleet api payload merge', err);
   }
-  if(saved) markFleetPushed(kind, saved);
+  if(saved){
+    // 16.12: помечаем ТЕКУЩИЙ объект в state (после merge payload он может быть новым/нормализованным).
+    // Иначе sig «уже отправлено» не совпадал, и каждый persist заново PATCH-ил все машины.
+    const key=kind==='vehicle'?'vehicles':kind==='driver'?'drivers':'companies';
+    const cur=(state[key]||[]).find(x=>x&&x.id===saved.id);
+    markFleetPushed(kind, cur||saved);
+  }
+  // 16.12: ответ по нашей машине подтвердил сохранённую версию — снимаем pending (если новее правки нет).
+  if(kind==='vehicle'&&saved&&typeof pendingLocalVehicleIds!=='undefined'&&pendingLocalVehicleIds.has(String(saved.id))){
+    const local=(state.vehicles||[]).find(x=>x&&String(x.id)===String(saved.id));
+    if(local&&typeof armadaFleetItemSig==='function'&&armadaFleetItemSig('vehicle', local)===armadaFleetItemSig('vehicle', saved)){
+      pendingLocalVehicleIds.delete(String(saved.id));
+    }
+  }
   persistLocalOnly();
   touchSyncServerOk();
 }

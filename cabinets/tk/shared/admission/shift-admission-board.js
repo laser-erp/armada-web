@@ -137,6 +137,11 @@ function findShiftById(id){
 function openShiftMedicalMarkDialog(shiftId){
   const s=findShiftById(shiftId);
   if(!s) return;
+  /* Единый стиль (Вариант 1): модалка медосмотра из кабинета медика; при её отсутствии — прежние prompt/confirm. */
+  if(typeof openPreTripMedicalDialog==='function'){
+    openPreTripMedicalDialog(shiftId,{ onDone: ()=>{ if(typeof afterStaffComplianceRender==='function') afterStaffComplianceRender(); else if(typeof renderAdmin==='function') renderAdmin(); } });
+    return;
+  }
   const m=s.preTripMedical||{};
   const examiner=prompt('ФИО медработника (кто провёл осмотр):', m.examinerName||'');
   if(examiner===null) return;

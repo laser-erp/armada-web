@@ -9,15 +9,28 @@ function pendingLocalVehiclesFromState(){
 function mergePendingLocalVehicles(local){
   if(!Array.isArray(local)||!local.length) return;
   const key=v=>`${String(v.spaceId||'')}|${String(v.plate||'').replace(/\s/g,'').toLowerCase()}`;
+  const localSig=v=>{
+    if(typeof armadaFleetItemSig==='function') return armadaFleetItemSig('vehicle', v);
+    try{ return JSON.stringify(v); }catch(_){ return ''; }
+  };
   local.forEach(v=>{
-    const byId=state.vehicles.some(x=>x&&String(x.id)===String(v.id));
-    const byPlate=state.vehicles.some(x=>x&&x.plate&&key(x)===key(v));
-    if(byId||byPlate) pendingLocalVehicleIds.delete(String(v.id)); // сервер уже знает эту машину
-    else state.vehicles.push(v);
+    const byId=state.vehicles.findIndex(x=>x&&String(x.id)===String(v.id));
+    const idx=byId>=0?byId:state.vehicles.findIndex(x=>x&&x.plate&&key(x)===key(v));
+    if(idx<0){ state.vehicles.push(v); return; }
+    // 16.12 (Евгений: «Погрузочная высота не сохраняется»): pending-правка существующей машины
+    // (карточка ТС сохраняет локально и отправляет PATCH) не должна затираться ответом другого
+    // запроса/полного payload, пока сервер не подтвердил именно эту версию.
+    const remote=state.vehicles[idx];
+    if(localSig(remote)===localSig(v)) pendingLocalVehicleIds.delete(String(v.id)); // сервер уже знает эту версию
+    else state.vehicles[idx]=v; // локальная правка новее — держим до подтверждения PATCH
   });
 }
 function applyPayload(p, opts){
   if(!p||typeof p!=='object') return;
+  // 17.12 P0: superScopeApply — частичный срез супер-режима (/admin/super/spaces/:id/state).
+  // Не подменяем полные state.spaces/state.admins срезом и не запускаем migrateSpaces/migrateAdmins
+  // (иначе migrateSpaces создаёт dup-пространства админам, чьих space нет в срезе — инцидент 00:18).
+  const superScopeApply=!!(opts&&opts.superScopeApply);
   const keepVehicles=pendingLocalVehiclesFromState();
   const keepShifts=opts&&opts.keepShifts;
   const keepOrders=opts&&opts.keepOrders;
@@ -39,9 +52,22 @@ function applyPayload(p, opts){
   mergePendingLocalVehicles(keepVehicles);
   state.drivers=Array.isArray(p.drivers)?p.drivers:(p.drivers&&p.drivers.length?p.drivers:(cloudApi?[]:DEFAULT_DRIVERS.map(d=>({...d}))));
   state.customers=Array.isArray(p.customers)?p.customers:[];
-  state.companies=Array.isArray(p.companies)?p.companies:[];
+  // 17.12 P0: урезанный payload (entity-ответ / super-push без коллекций) не должен стирать локальные
+  // компании; отсутствие ключа companies = «не загружено», явный массив — источник правды.
+  if(Array.isArray(p.companies)) state.companies=p.companies;
+  else if(!(Array.isArray(state.companies)&&state.companies.length)) state.companies=[];
   state.finance=Object.assign({}, DEFAULT_FINANCE, p.finance||{});
-  state.spaces=Array.isArray(p.spaces)?p.spaces:[];
+  // 17.12 P0: не затираем полный state.spaces пустым/отсутствующим полем (частичный срез, entity-ответ,
+  // super-push без spaces) — иначе armadaEnsureAdminSpaceInState пересоздавал кабинет stub-ом (инцидент 01:06).
+  const localSpaces=Array.isArray(state.spaces)?state.spaces:[];
+  const incomingSpaces=Array.isArray(p.spaces)?p.spaces:null;
+  if(superScopeApply && localSpaces.length){
+    // частичный срез: полный список кабинетов уже в state — не сужаем их до среза
+  } else if(incomingSpaces && (incomingSpaces.length || !localSpaces.length)){
+    state.spaces=incomingSpaces;
+  } else if(!localSpaces.length){
+    state.spaces=[];
+  }
   if(typeof applyBillingPayload==='function') applyBillingPayload(p.billing);
   else if(p.billing&&typeof p.billing==='object') state.billing=p.billing;
   if(typeof applyEpdBySpacePayload==='function') applyEpdBySpacePayload(p.epdBySpace);
@@ -61,7 +87,10 @@ function applyPayload(p, opts){
   if(p.marketingSocial&&typeof p.marketingSocial==='object') state.marketingSocial=p.marketingSocial;
   if(typeof migrateMarketingSocial==='function') migrateMarketingSocial();
   state.dataEpoch=Number(p.dataEpoch)||0;
-  if(typeof mergeAdminAuthFromRemote==='function') mergeAdminAuthFromRemote(p, opts);
+  if(typeof mergeAdminAuthFromRemote==='function'){
+    // 17.12 P0: в частичном супер-срезе admins урезаны; полный список уже в state — не смешиваем
+    if(!(superScopeApply && Array.isArray(state.admins) && state.admins.length)) mergeAdminAuthFromRemote(p, opts);
+  }
   if(!(state.finance.markupPercent>=0)) state.finance.markupPercent=15;
   if(state.finance.markupPercent>80) state.finance.markupPercent=80;
   if(!(state.finance.cityKmThreshold>0)) state.finance.cityKmThreshold=100;
@@ -85,10 +114,10 @@ function applyPayload(p, opts){
   });
   if(typeof migrateCompanies==='function') migrateCompanies();
   if(typeof migrateContractsRegistry==='function') migrateContractsRegistry();
-  if(typeof migrateAdmins==='function') migrateAdmins();
+  if(!superScopeApply && typeof migrateAdmins==='function') migrateAdmins();
   if(typeof migrateRolesTariffsFinal==='function'&&migrateRolesTariffsFinal()) bumpDataEpoch('roles-tariffs-final');
   migrateDriverOwners();
-  migrateSpaces();
+  if(!superScopeApply) migrateSpaces();
   if(typeof migrateBilling==='function') migrateBilling();
   if(typeof migrateDriverOrderOwners==='function') migrateDriverOrderOwners();
   if(typeof migrateRepairOrderOwnersBySpace==='function') migrateRepairOrderOwnersBySpace();
@@ -180,10 +209,24 @@ function pushServerStateQueued(){
     syncPushQueued=true;
     return syncPushInFlight;
   }
-  const sentPendingVehicles=[...pendingLocalVehicleIds];
+  // 16.12: запоминаем версию pending-машины на старте пуша; снимаем защиту только если она не изменилась
+  // (пользователь мог сохранить карточку ещё раз, пока пуш летел — такую правку сервер ещё не видел).
+  const sentPendingVehicles=new Map();
+  pendingLocalVehicleIds.forEach(id=>{
+    const cur=(state.vehicles||[]).find(v=>v&&String(v.id)===String(id));
+    sentPendingVehicles.set(String(id), cur&&typeof armadaFleetItemSig==='function'?armadaFleetItemSig('vehicle',cur):'');
+  });
   const push=pushServerState()
     .then(res=>assertPushServerStateSuccess(res))
-    .then(res=>{ sentPendingVehicles.forEach(id=>pendingLocalVehicleIds.delete(id)); return res; }); // ушли на сервер — снимаем защиту
+    .then(res=>{
+      sentPendingVehicles.forEach((sig,id)=>{
+        if(!sig){ pendingLocalVehicleIds.delete(id); return; }
+        const cur=(state.vehicles||[]).find(v=>v&&String(v.id)===String(id));
+        const curSig=cur&&typeof armadaFleetItemSig==='function'?armadaFleetItemSig('vehicle',cur):'';
+        if(curSig===sig) pendingLocalVehicleIds.delete(id); // ушла именно эта версия — снимаем защиту
+      });
+      return res;
+    }); // ушли на сервер — снимаем защиту
   // 14.12 БАГИ №219: если запрос завис без ответа, «Синхронизация…» не должна висеть вечно — через 30 с показываем ошибку и повторяем.
   let timer=null;
   const timeout=new Promise((_,rej)=>{ timer=setTimeout(()=>rej(new Error('Сервер не ответил за 30 с — повторим автоматически')), 30000); });

@@ -23,6 +23,7 @@ function setCustomerPortalTab(tab, opts){
   // 16.12: открыли «Новую заявку» — подставить адреса/контакты из прошлой заявки этого заказчика
   if(tab==='new'&&typeof customerPrefillRouteFromLastOrder==='function') customerPrefillRouteFromLastOrder({reset:true});
 }
+const CUST_PORTAL_TAB_TITLES={new:'Новая заявка',calendar:'Календарь броней',docs:'Бух доки',orders:'Мои заявки',counterparties:'Контрагенты',profile:'Профиль'};
 function syncCustomerPortalTabUi(){
   document.querySelectorAll('#cust-portal-tabs [data-cust-tab]').forEach(btn=>{
     const on=btn.getAttribute('data-cust-tab')===custPortalTab;
@@ -33,11 +34,19 @@ function syncCustomerPortalTabUi(){
     const panel=$('cust-tab-'+id);
     if(panel) panel.hidden=(id!==custPortalTab);
   });
+  // 17.12: единый каркас /z — крошка в топбаре и контекстная CTA
+  const crumb=$('cust-topbar-crumb');
+  if(crumb) crumb.textContent=CUST_PORTAL_TAB_TITLES[custPortalTab]||'';
+  const topSubmit=$('cust-topbar-submit');
+  const topNew=$('cust-topbar-new');
+  if(topSubmit) topSubmit.hidden=custPortalTab!=='new';
+  if(topNew) topNew.hidden=custPortalTab==='new';
   if(typeof syncCustomerOrderModeUi==='function') syncCustomerOrderModeUi();
   if(custPortalTab==='profile'&&typeof mountCustomerProfileTab==='function') mountCustomerProfileTab();
   // 16.12: отдельная вкладка «Контрагенты» — полноценный справочник ГО/ГП
   if(custPortalTab==='counterparties'&&typeof renderCustomerCounterpartiesTab==='function') renderCustomerCounterpartiesTab();
   if(custPortalTab!=='new'&&typeof custCpDismissOnboarding==='function') custCpDismissOnboarding();
+  if(typeof syncCustomerCabinetExtras==='function') syncCustomerCabinetExtras();
 }
 function customerDocsTabBadgeCount(){
   let n=0;

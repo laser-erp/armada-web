@@ -5,6 +5,10 @@ function openStaffProfile(kind) {
   if (!body) return;
   const tabsSel = kind === 'medical' ? '[data-staff-med-tab]' : '[data-staff-mech-tab]';
   document.querySelectorAll(tabsSel).forEach((x) => x.classList.remove('on'));
+  const prof = document.getElementById(kind === 'medical' ? 'staff-medical-profile' : 'staff-mechanic-profile');
+  if (prof) prof.classList.add('on');
+  if (typeof staffCabinetSetChrome === 'function') staffCabinetSetChrome(kind, 'profile');
+  if (typeof staffCabinetRenderKpi === 'function') staffCabinetRenderKpi(kind, 'profile');
   body.innerHTML = '<h2 class="form-section-title" style="margin:8px 0">Профиль</h2>';
   if (typeof mountRecoveryEmailBlock === 'function') mountRecoveryEmailBlock(body);
   else body.insertAdjacentHTML('beforeend', '<p class="hint">Блок почты не загружен — обновите страницу.</p>');

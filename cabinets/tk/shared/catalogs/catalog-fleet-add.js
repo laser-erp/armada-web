@@ -60,6 +60,8 @@ function catalogWireFleetAdd(fleetCo){
     const vehDupOk=await guardVehicleDuplicateBeforeSave(vehNorm, { companyId });
     if(!vehDupOk) return;
     state.vehicles.push(vehNorm);
+    // 16.12: новая машина не должна потеряться, пока идёт PATCH (полный remote-payload в это время её не знает).
+    if(typeof markLocalVehiclePending==='function') markLocalVehiclePending(vehNorm.id);
     bumpDataEpoch('add-vehicle');
     persistLocalOnly();
     const addBtn=$('own-veh-add');

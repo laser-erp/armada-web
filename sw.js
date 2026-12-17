@@ -80,6 +80,12 @@ const SHELL = [
   './logist-register.js',
   './logist-register.css',
   './redesign-light.css',
+  './redesign-cabinet-unified.css',
+  './redesign-customer-unified.css',
+  './redesign-driver-unified.css',
+  './fonts/golos/golos.css',
+  './redesign-theme-cabinets.css',
+  './redesign-cabinet-theme.css',
   './themes.js',
   './admin-entitlements.js',
 ];

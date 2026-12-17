@@ -110,6 +110,14 @@ function syncAdminSuperElevateChrome() {
   btn.hidden = !show;
   const elevated = typeof isSuperAdmin === 'function' && isSuperAdmin();
   btn.classList.toggle('is-elevated', elevated);
+  // Вариант 1 (task-34): раздел «Супер-админ» и группа «Кабинет» в сайдбаре — только в режиме супера.
+  try {
+    if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('super-elevated', elevated);
+    const gc = typeof document !== 'undefined' ? document.getElementById('admin-nav-group-cabinet') : null;
+    const gs = typeof document !== 'undefined' ? document.getElementById('admin-nav-group-super') : null;
+    if (gc) gc.hidden = !elevated;
+    if (gs) gs.hidden = !elevated;
+  } catch (_) {}
   const label = elevated ? 'Выйти из суперадмина' : 'Войти в суперадмина';
   btn.title = label;
   btn.setAttribute('aria-label', elevated ? 'Суперадмин: выйти' : 'Суперадмин: войти');
@@ -131,6 +139,14 @@ function openSuperAdminCabinetAfterElevate() {
   if (typeof paintAdminOwnerFilters === 'function') paintAdminOwnerFilters();
   if (typeof updateAdminChrome === 'function') updateAdminChrome();
   if (typeof renderAdmin === 'function') renderAdmin();
+  // 17.12 P0: после входа в супер-режим «Все кабинеты» грузим штатным super-merge (/admin/super/hub),
+  // а не через сырой payload entity-ответов (он затирал state.spaces/компании — инцидент staging 01:06).
+  if (typeof armadaSuperReloadForFilter === 'function') {
+    void armadaSuperReloadForFilter('super-elevate').then(() => {
+      if (typeof updateAdminChrome === 'function') updateAdminChrome();
+      if (typeof renderAdmin === 'function') renderAdmin();
+    }).catch(() => {});
+  }
   const top = $('admin-topbar-cabinet');
   if (top && !top.hidden) {
     const trig = top.querySelector('.super-cabinet-picker-trigger');

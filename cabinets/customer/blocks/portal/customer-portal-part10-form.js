@@ -95,7 +95,17 @@ function paintCustomerBookingCal(){
   if(!box || typeof monthCalHtml!=='function') return;
   const marked=new Set();
   customerOrders().forEach(o=>{
-    const k=typeof confirmedBookingDayKey==='function'?confirmedBookingDayKey(o):'';
+    if(!o||o.cancelledAt) return;
+    let k=typeof confirmedBookingDayKey==='function'?confirmedBookingDayKey(o):'';
+    // 17.12: для заказчика подтверждённая подача — и назначенные водитель/ТС, и закрытая заявка
+    // (в staging заявки закрыты без bookStatus, поэтому точек не было — см. отчёт 33).
+    if(!k&&o.vehicleAt&&typeof dayKeyFromIso==='function'){
+      const assigned=(typeof orderHasDriverVehicleAssigned==='function'&&orderHasDriverVehicleAssigned(o))
+        ||(typeof orderHasEffectiveAssignment==='function'&&orderHasEffectiveAssignment(o))
+        ||(typeof looksClosedOrder==='function'&&looksClosedOrder(o))
+        ||(o.driverName&&o.vehiclePlate&&!(typeof waitingLogistDriver==='function'&&waitingLogistDriver(o.driverName)));
+      if(assigned) k=dayKeyFromIso(o.vehicleAt);
+    }
     if(k) marked.add(k);
   });
   const title=customerCal.from

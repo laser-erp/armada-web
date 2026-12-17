@@ -18,7 +18,16 @@ async function enableCustomerNotifications(){
   const ok=await armadaRequestNotifyPermission('customer');
   if(!ok) alert('Разрешите уведомления в настройках браузера');
   const btn=$('cust-notify-toggle');
-  if(btn) btn.textContent=customerNotifyActive()?'Уведомления: вкл':'Уведомления: выкл';
+  if(btn){
+    // 17.12: в едином каркасе кнопка — иконка; не затираем её textContent, обновляем подпись/aria
+    const nOn=customerNotifyActive();
+    const nTxt=nOn?'Уведомления: вкл':'Уведомления: выкл';
+    const nLbl=btn.querySelector('.cust-notify-txt');
+    if(nLbl) nLbl.textContent=nTxt; else btn.textContent=nTxt;
+    btn.setAttribute('aria-label', nTxt);
+    btn.title=nTxt;
+    btn.classList.toggle('on', nOn);
+  }
   return ok;
 }
 function maybeNotifyCustomerOrderUpdates(){

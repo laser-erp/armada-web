@@ -121,7 +121,13 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
         contacts: ed.contacts,
       }, { spaceId:catalogSidForDup, excludeId:savedId });
       if(!custDupOk) return;
-      if(isCarr&&c.id) syncFleetVehiclesFromEditor(c.id, ed.vehicles, {companyName:name, spaceId:c.spaceId||catalogSid||currentSpaceId()});
+      let syncedVehicleIds=[];
+      if(isCarr&&c.id){
+        syncedVehicleIds=syncFleetVehiclesFromEditor(c.id, ed.vehicles, {companyName:name, spaceId:c.spaceId||catalogSid||currentSpaceId()})||[];
+        // 16.12: правки машин в «Профиле компании» не должны затираться ответом сохранения компании (applyPayload):
+        // pending-защита до PATCH + отдельный push после сохранения компании (см. persist() ниже).
+        if(typeof markLocalVehiclePending==='function') syncedVehicleIds.forEach(id=>markLocalVehiclePending(id));
+      }
       upsertCompany({
         id:c.id, name, roles, note:($('co-note').value||'').trim(),
         inn:innRaw, ogrn:(($('co-ogrn')||{}).value||'').trim(),
@@ -171,6 +177,8 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
       } else {
         persist();
       }
+      // 16.12: машины из редактора компании, помеченные pending, отправляем отдельным push (entity PATCH).
+      if(syncedVehicleIds.length&&typeof persist==='function') persist();
       if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent=prevLabel||'Сохранить'; }
       if(cabinetSettingsCounterpartyEdit){
         cabinetSettingsCounterpartyEdit=false;
@@ -191,5 +199,11 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
       }
       const saved=findCompanyById(savedId);
       if(saved&&!cabinetSettingsFromHub) catalogCompanyEditorOpen(saved, allCabinets);
+      else if(saved&&cabinetSettingsFromHub&&!cabinetSettingsCounterpartyEdit&&catalogTab==='companies'
+        &&document.querySelector&&document.querySelector('#admin-catalogs-screen.show')
+        &&typeof catalogCompanyEditorOpen==='function'){
+        // единый кабинет: после сохранения в «Компании» карточка остаётся открытой (1 компания — сразу карточка)
+        catalogCompanyEditorOpen(saved, allCabinets);
+      }
     };
 }

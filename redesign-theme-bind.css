@@ -196,3 +196,9 @@ html[data-armada-theme] #admin-list .admin-cal-day-bookings .admin-cal-day-open{
   font:inherit;color:inherit;cursor:pointer;border-radius:inherit;
 }
 html[data-armada-theme] #admin-list.adm-park-list-v2 .board-head-inbox-cal{margin:0 12px 4px}
+
+/* 16.12: «← Назад» в белой шапке «Профиля логиста»/«Документов» (redesign-profile.css / redesign-docs.css) — всегда
+   тёмный: в тёмной теме общее html[data-armada-theme] .form-back{color:var(--text)} (styles.css:3423) даёт светлый
+   текст на белом фоне (нечитаемо). Шапка у этих экранов белая в любой теме, поэтому цвет фиксируем. */
+html[data-armada-theme] #admin-profile-screen .form-back,
+html[data-armada-theme] #admin-docs-screen .form-back{color:#17181B}

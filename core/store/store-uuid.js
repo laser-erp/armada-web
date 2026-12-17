@@ -12,6 +12,14 @@ function uuid(){
     return v.toString(16);
   });
 }
+/** Канонический JSON (ключи объектов по алфавиту) — сигнатуры «уже отправлено» не зависят от порядка ключей.
+ *  Нужен для сравнения локальной правки с ответом entity API: сервер отдаёт data с другим порядком ключей. */
+function armadaStableJson(value){
+  if(value===null||typeof value!=='object') return JSON.stringify(value);
+  if(Array.isArray(value)) return '['+value.map(v=>armadaStableJson(v===undefined?null:v)).join(',')+']';
+  const keys=Object.keys(value).filter(k=>value[k]!==undefined).sort();
+  return '{'+keys.map(k=>JSON.stringify(k)+':'+armadaStableJson(value[k])).join(',')+'}';
+}
 /** Единый формат: +7XXXXXXXXXX — order.html грузит только store.js (без app.js). */
 function formatPhone(raw){
   let d=String(raw??'').replace(/\D/g,'');

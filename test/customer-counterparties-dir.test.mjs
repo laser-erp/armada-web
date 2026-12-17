@@ -22,6 +22,7 @@ const coObj = {
   ],
 };
 const els = {};
+let partyStub = null;
 const host = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
 const mk = (id, value) => ({ id, value: value == null ? '' : String(value), checked: false, style: {}, focus() {}, setSelectionRange() {}, blur() {} });
 const docBody = { classList: { removed: [], remove(c) { this.removed.push(c); }, add() {} } };
@@ -44,6 +45,7 @@ const sandbox = {
   },
   $: (id) => (id === 'cust-counterparties-host' ? host : (els[id] || null)),
   custPartyRefreshList: () => {},
+  lookupPartyByInn: async () => partyStub,
   endTour: (skipped) => { sandbox.__endTour = skipped; },
 };
 vm.createContext(sandbox);
@@ -161,4 +163,109 @@ assert.ok(html.includes('data-cpdir-row="cp2"')); assert.ok(!html.includes('data
 S.custCpDismissOnboarding();
 assert.equal(sandbox.__endTour, true, 'endTour(true) вызван');
 assert.ok(docBody.classList.removed.includes('onboard-active'), 'класс onboard-active снят');
+
+// 11) K1: перерисовка открытой формы (sync/SSE/другая вкладка) не теряет введённые поля
+S.custCpState.formOpen = true; S.custCpState.editingId = ''; S.custCpState.filter = 'all'; S.custCpState.query = '';
+S.custCpState.draft = { role: 'consignee', bank: { bankName: '', bankBik: '', bankAccount: '', bankCorrAccount: '' } };
+S.custCpState.verify = { at: '', status: '', source: '' }; S.custCpState.found = false; S.custCpState._justOpened = false;
+const typed = {
+  'cpdir-role': 'consignee', 'cpdir-inn': '7806478885', 'cpdir-name': 'ООО «Введено вручную»', 'cpdir-kpp': '780601001',
+  'cpdir-ogrn': '1127847294651', 'cpdir-email': 'typed@example.ru', 'cpdir-address': 'СПб, ул. Новая, 1', 'cpdir-director': 'Иванов И.И.',
+  'cpdir-contact-name': 'Пётр', 'cpdir-contact-phone': '+79001112233', 'cpdir-bank-name': 'Банк Тест', 'cpdir-bank-bik': '044525411',
+  'cpdir-bank-acc': '40702810335260000113', 'cpdir-bank-corr': '',
+};
+for (const [id, v] of Object.entries(typed)) els[id] = mk(id, v);
+S.renderCustomerCounterpartiesTab();
+html = host.innerHTML;
+assert.ok(html.includes('ООО «Введено вручную»'), 'K1: имя сохраняется при перерисовке');
+assert.ok(html.includes('typed@example.ru'), 'K1: email сохраняется при перерисовке');
+assert.ok(html.includes('СПб, ул. Новая, 1'), 'K1: адрес сохраняется при перерисовке');
+assert.ok(html.includes('Банк Тест'), 'K1: банк сохраняется при перерисовке');
+assert.ok(html.includes('40702810335260000113'), 'K1: р/с сохраняется при перерисовке');
+S.renderCustomerCounterpartiesTab();
+html = host.innerHTML;
+assert.ok(html.includes('ООО «Введено вручную»') && html.includes('typed@example.ru'), 'K1: повторная перерисовка тоже сохраняет');
+// открытие другой записи не подхватывает старый DOM (_justOpened)
+S.custCpOpenForm('cp2');
+html = host.innerHTML;
+assert.ok(html.includes('ООО «АртДекор»'), 'K1: openForm показывает данные записи');
+assert.ok(!html.includes('ООО «Введено вручную»'), 'K1: старые поля не перетекают в другую запись');
+
+// 12) K2: «Сверить с ФНС» не затирает полный адрес регионом (checko недоступен → ЕГРЮЛ отдал регион)
+assert.equal(S.custCpRegionOnlyAddress('Г.Санкт-Петербург'), true);
+assert.equal(S.custCpRegionOnlyAddress('195160, г. Санкт-Петербург, пр-кт Среднеохтинский, д. 44'), false);
+assert.equal(S.custCpRegionOnlyAddress('Москва, Тверская улица'), false);
+assert.equal(S.custCpRegionOnlyAddress(''), true);
+const fullAddr = '195160, г. Санкт-Петербург, пр-кт Среднеохтинский, д. 44, корп. 1 литера А';
+partyStub = { name: 'ООО «Панорама. Оконный завод»', inn: '7806478885', kpp: '780601001', ogrn: '1127847294651', address: 'Г.Санкт-Петербург', director: 'Куликов М.В.', source: 'egrul' };
+const keep = S.custCpLookupFill({ ...full, email: 'keep@x.ru', address: fullAddr }, partyStub, { overwrite: true });
+assert.equal(keep.address, fullAddr, 'K2: полный адрес сохранён при регионном fresh');
+assert.equal(keep.name, partyStub.name, 'K2: остальные реквизиты обновлены');
+assert.equal(keep.email, 'keep@x.ru', 'K2: контакты не трогаем');
+const fromEmpty = S.custCpLookupFill({ ...full, address: '' }, partyStub, { overwrite: true });
+assert.equal(fromEmpty.address, 'Г.Санкт-Петербург', 'K2: пустой адрес заполняется регионом');
+const fullFresh = S.custCpLookupFill({ ...full, address: 'Старый адрес' }, { ...partyStub, address: fullAddr }, { overwrite: true });
+assert.equal(fullFresh.address, fullAddr, 'K2: полный fresh по-прежнему перезаписывает');
+// через кнопку «Сверить с ФНС»
+S.custCpState.formOpen = true; S.custCpState.editingId = 'cp1'; S.custCpState._justOpened = false;
+S.custCpState.draft = { ...full, address: fullAddr, email: 'info@panorama.ru' };
+S.custCpState.verify = { at: '', status: '', source: '' }; S.custCpState.found = false;
+for (const [id, v] of Object.entries({ ...typed, 'cpdir-address': fullAddr, 'cpdir-name': 'ООО «Панорама»', 'cpdir-email': 'info@panorama.ru' })) els[id] = mk(id, v);
+S.renderCustomerCounterpartiesTab();
+await S.custCpLookup(true);
+assert.equal(els['cpdir-address'].value, fullAddr, 'K2: «Сверить с ФНС» не затёрла полный адрес');
+assert.equal(els['cpdir-name'].value, partyStub.name, 'K2: название обновлено из ФНС');
+assert.equal(S.custCpState.verify.status, 'kept', 'K2: verifyStatus=kept (данные расходятся с ФНС)');
+assert.equal(S.custCpState.verify.source, 'egrul', 'S3: verifySource берётся из ответа');
+const keptPayload = S.custCpPayload(S.custCpFormData(), 'cp1');
+assert.equal(keptPayload.verifyStatus, 'kept');
+assert.equal(keptPayload.verifiedAt, S.custCpState.verify.at);
+
+// 13) S3: ручная правка реквизитов сбрасывает «сверено»; payload явно очищает отметку
+S.custCpOpenForm('cp1'); // cp1 — сверенный
+assert.equal(S.custCpState.found, true, 'S3: у сверенной записи found=true');
+assert.equal(S.custCpState.verify.at, '2026-12-16T10:00:00.000Z', 'S3: verify взят из записи');
+const keepPayload = S.custCpPayload({ ...full, name: 'ООО «ПАНОРАМА. ОКОННЫЙ ЗАВОД»' }, 'cp1');
+assert.equal(keepPayload.verifiedAt, '2026-12-16T10:00:00.000Z', 'S3: без правок отметка сохраняется в payload');
+assert.equal(typeof els['cpdir-name'].oninput, 'function', 'S3: oninput-обработчик сброса wired');
+els['cpdir-name'].value = 'ООО «Панорама» (изм.)';
+els['cpdir-name'].oninput();
+assert.equal(S.custCpState.verify.at, '', 'S3: verify сброшен при правке');
+assert.equal(S.custCpState.found, false, 'S3: found сброшен при правке');
+const editedPayload = S.custCpPayload({ ...full, name: 'ООО «Панорама» (изм.)' }, 'cp1');
+assert.equal(editedPayload.verifiedAt, '', 'S3: payload явно очищает verifiedAt');
+assert.equal(editedPayload.verifyStatus, '', 'S3: payload явно очищает verifyStatus');
+assert.equal(editedPayload.verifySource, '', 'S3: payload явно очищает verifySource');
+
+// 14) S1: форма не усекает БИК/счёт до проверки; 10-значный БИК / 21-значный счёт — ошибка валидации
+for (const [id, v] of Object.entries({ ...typed, 'cpdir-bank-bik': '1234567890', 'cpdir-bank-acc': '407028103352600001134', 'cpdir-bank-name': 'Банк', 'cpdir-email': 'info@panorama.ru', 'cpdir-address': 'СПб, ул. Новая, 1', 'cpdir-name': 'ООО «Панорама»' })) els[id] = mk(id, v);
+const rawForm = S.custCpFormData();
+assert.equal(rawForm.bank.bankBik, '1234567890', 'S1: сырой БИК не усечён в formData');
+assert.equal(rawForm.bank.bankAccount, '407028103352600001134', 'S1: сырой счёт не усечён в formData');
+// S1: перерисовка (snapshot → draft → модалка) не урезает введённый 10-значный БИК и 21-значный счёт
+S.custCpState.formOpen = true; S.custCpState.editingId = ''; S.custCpState._justOpened = false;
+S.custCpState.draft = { role: 'consignee', bank: { bankName: '', bankBik: '', bankAccount: '', bankCorrAccount: '' } };
+S.renderCustomerCounterpartiesTab();
+html = host.innerHTML;
+assert.ok(html.includes('value="1234567890"'), 'S1: 10-значный БИК не урезан при перерисовке');
+assert.ok(html.includes('value="407028103352600001134"'), 'S1: 21-значный счёт не урезан при перерисовке');
+const rawCheck = S.custCpValidate(rawForm);
+assert.equal(rawCheck.ok, false, 'S1: невалидные длины — форма не проходит');
+assert.ok(rawCheck.errors.some((e) => /БИК/.test(e)), 'S1: ошибка про БИК');
+assert.ok(rawCheck.errors.some((e) => /расчётный счёт/.test(e)), 'S1: ошибка про р/с');
+assert.equal(S.custCpValidate({ ...full, bank: { ...bankArt, bankBik: '1234567890' } }).ok, false, 'S1: 10-значный БИК отклоняется');
+assert.equal(S.custCpValidate({ ...full, bank: { ...bankArt, bankAccount: '407028103352600001134' } }).ok, false, 'S1: 21-значный счёт отклоняется');
+assert.equal(S.custCpValidate({ ...full, inn: '7806478885000', kpp: '780601001' }).ok, false, 'S1: 13-значный ИНН отклоняется');
+assert.equal(S.custCpValidate({ ...full, kpp: '7806010010' }).ok, false, 'S1: 10-значный КПП отклоняется');
+assert.equal(S.custCpValidate({ ...full, ogrn: '11278472946510' }).ok, false, 'S1: 14-значный ОГРН отклоняется');
+
+// 15) S4: поиск дубля в целевой роли; смена роли в payload идёт с тем же id
+assert.equal(S.custCpFindDuplicate({ role: 'consignee', name: 'X', inn: '7806478885' }, 'cp2').id, 'cp1', 'S4: дубль по ИНН в роли найден');
+assert.equal(S.custCpFindDuplicate({ role: 'consignee', name: 'X', inn: '7806478885' }, 'cp1'), null, 'S4: сам себя не считаем дублем');
+assert.equal(S.custCpFindDuplicate({ role: 'shipper', name: 'X', inn: '7806478885' }, 'cp2'), null, 'S4: другая роль — не дубль');
+assert.equal(S.custCpFindDuplicate({ role: 'shipper', name: 'ООО «АртДекор»', inn: '7814717600' }, 'cp2'), null, 'S4: та же запись — не дубль');
+const rolePayload = S.custCpPayload({ ...full, role: 'shipper' }, 'cp1');
+assert.equal(rolePayload.id, 'cp1', 'S4: id сохраняется при смене роли');
+assert.equal(rolePayload.role, 'shipper', 'S4: роль уходит в payload');
+
 console.log('customer-counterparties-dir.test.mjs ok');

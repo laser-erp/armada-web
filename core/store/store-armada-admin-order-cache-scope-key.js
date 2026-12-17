@@ -4,7 +4,13 @@ function armadaAdminOrderCacheScopeKey(){
     const adm=typeof currentAdmin!=='undefined'?currentAdmin:null;
     if(!adm||!adm.id) return '';
     const role=typeof armadaApiTokenRole==='function'?armadaApiTokenRole():'';
-    const filter=state&&state.adminOwnerFilter||'all';
+    const rawFilter=state&&state.adminOwnerFilter||'all';
+    // P0 16.12 «Рабочий стол пуст после входа»: у обычного логиста adminOwnerFilter — производная от его
+    // пространства (после логина может нормализоваться 'all' → spaceId в первом reconcile). Это не смена
+    // области кэша: иначе ключ «меняется» и armadaClearLocalOrdersCache стирает только что полученные заказы.
+    // У супер-админа фильтр — выбранный кабинет, он входит в ключ (смена кабинета = смена кэша).
+    const isSuper=(typeof isSuperAdmin==='function'?!!isSuperAdmin():false)||!!adm.isSuper;
+    const filter=(!isSuper&&adm.spaceId)?String(adm.spaceId).trim():rawFilter;
     return `${adm.id}|${role}|${adm.spaceId||''}|${filter}`;
   }catch(_){ return ''; }
 }
@@ -33,14 +39,28 @@ function adminOrderEntitySig(order){
   if(!order||!order.id) return '';
   const copy=structuredClone(order);
   delete copy._entityRev;
-  return `${order.id}:${JSON.stringify(copy)}`;
+  // 16.12: канонический JSON — не зависим от порядка ключей (state после applyPayload vs ответ entity API).
+  const json=typeof armadaStableJson==='function'?armadaStableJson(copy):JSON.stringify(copy);
+  return `${order.id}:${json}`;
 }
 function adminShiftEntitySig(shift){
   if(!shift||!shift.id) return '';
   const copy=shiftCloneForApi(shift);
-  return `${shift.id}:${JSON.stringify(copy)}`;
+  const json=typeof armadaStableJson==='function'?armadaStableJson(copy):JSON.stringify(copy);
+  return `${shift.id}:${json}`;
+}
+/** Текущий объект в state (после ответа API он новый — помечать надо его, а не старую ссылку из цикла). */
+function adminOrderCurrentForMark(order){
+  const id=order&&order.id;
+  return (state.orders||[]).find(o=>o&&o.id===id)||order;
+}
+function adminShiftCurrentForMark(shift){
+  const id=shift&&shift.id;
+  return (state.shifts||[]).find(s=>s&&s.id===id)||shift;
 }
 function adminOrderNeedsPush(order){
+  // 16.12: slim-проекция из super-hub не пишется в /admin/orders (см. store-admin-order-pushable.js)
+  if(typeof adminOrderPushable==='function'&&!adminOrderPushable(order)) return false;
   const sig=adminOrderEntitySig(order);
   if(!sig) return false;
   return armadaOrdersPushedSig.get(order.id)!==sig;
@@ -60,6 +80,10 @@ function markAdminShiftPushed(shift){
 }
 async function upsertAdminOrderOnServer(order){
   if(!order||!order.id) return { ok:false, err:'no_order' };
+  // 16.12: прямой вызов не должен записать slim-проекцию; ok:true — чтобы не срывать остальной push
+  if(typeof adminOrderPushable==='function'&&!adminOrderPushable(order)){
+    return { ok:true, skipped:true, err:'order_hub_projection' };
+  }
   if(!String(order.spaceId||'').trim()) return { ok:false, err:'no_space_id' };
   let expectedRev=order._entityRev!=null?Number(order._entityRev):null;
   const hasRev=expectedRev!=null&&!Number.isNaN(expectedRev);
@@ -89,11 +113,11 @@ async function upsertAdminOrderOnServer(order){
       if(patch.res.ok){
         await applyAdminOrderApiResponse(patch.data);
         if(patch.data.rev!=null) order._entityRev=Number(patch.data.rev);
-        markAdminOrderPushed(order);
+        markAdminOrderPushed(adminOrderCurrentForMark(order));
         return { ok:true, alreadyExists:true, dataEpoch:patch.data.dataEpoch };
       }
       await applyAdminOrderApiResponse(data);
-      markAdminOrderPushed(order);
+      markAdminOrderPushed(adminOrderCurrentForMark(order));
       return { ok:true, alreadyExists:true, dataEpoch:data.dataEpoch };
     }
     if(!res.ok){
@@ -102,7 +126,7 @@ async function upsertAdminOrderOnServer(order){
     }
     await applyAdminOrderApiResponse(data);
     if(data.rev!=null) order._entityRev=Number(data.rev);
-    markAdminOrderPushed(order);
+    markAdminOrderPushed(adminOrderCurrentForMark(order));
     return { ok:true, dataEpoch:data.dataEpoch, rev:data.rev };
   }
   return { ok:false, err:'admin_order_conflict', message:'Не удалось сохранить заказ' };
@@ -131,7 +155,7 @@ async function upsertAdminShiftOnServer(shift){
     return { ok:false, err:data.error||'shift_failed', message:String(msg) };
   }
   await applyShiftApiResponse(data);
-  markAdminShiftPushed(shift);
+  markAdminShiftPushed(adminShiftCurrentForMark(shift));
   return { ok:true, dataEpoch:data.dataEpoch };
 }
 async function syncAdminOrdersAndShiftsFromState(opts={}){
@@ -156,6 +180,8 @@ async function syncAdminOrdersAndShiftsFromState(opts={}){
     if(syncRole==='owner_driver'&&(!ownerSid||(order.spaceId!==ownerSid&&order.partnerSpaceId!==ownerSid))) continue;
     if(!String(order.spaceId||'').trim()&&!order.partnerSpaceId) continue;
     if(onlyOrderId&&order.id!==onlyOrderId) continue;
+    // 16.12: защита даже если adminOrderNeedsPush переопределён — slim-проекции не пушим
+    if(typeof adminOrderPushable==='function'&&!adminOrderPushable(order)) continue;
     if(!adminOrderNeedsPush(order)) continue;
     const r=await upsertAdminOrderOnServer(order);
     if(r&&r.fallbackLegacy) return { ok:false, fallbackLegacy:true };
@@ -171,6 +197,7 @@ async function syncAdminOrdersAndShiftsFromState(opts={}){
   }
   for(const shift of state.shifts||[]){
     if(!shift||!shift.id) continue;
+    if(shift._hubSlim) continue; // 17.12 P0: компактная смена из super-hub — не пушим как полную
     if(adminSid&&!armadaRecordInAdminTenant(shift, adminSid)) continue;
     if(!String(shift.spaceId||'').trim()) continue;
     if(onlyShiftId&&shift.id!==onlyShiftId) continue;

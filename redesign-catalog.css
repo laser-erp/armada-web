@@ -264,3 +264,41 @@
   #admin-list .kanban-card { padding: 9px 12px; }
   #admin-list .kanban-card p { margin: 2px 0; }
 }
+
+/* —— Договор по шаблону: модалки предпросмотра/создания (17.12) —— */
+.armada-ctr-modal-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(23,25,26,.58);backdrop-filter:blur(2px)}
+.armada-ctr-modal-overlay.show{display:flex}
+.armada-ctr-modal{width:min(1120px,96vw);max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:#fff;border:1px solid #E3E5E5;border-radius:16px;box-shadow:0 24px 70px rgba(23,25,26,.34);overflow:hidden;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;color:#17191A}
+.armada-ctr-modal--form{width:min(680px,96vw)}
+.armada-ctr-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 12px;border-bottom:1px solid #ECEEEE;background:#fff}
+.armada-ctr-modal-head-txt{min-width:0}
+.armada-ctr-modal-title{font-size:15px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#17191A;overflow-wrap:anywhere}
+.armada-ctr-modal-sub{margin-top:3px;font-size:11.5px;line-height:1.4;color:#6B6F73}
+.armada-ctr-modal-x{flex:0 0 auto;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid #E3E5E5;border-radius:9px;background:#fff;color:#5C6064;font-size:20px;line-height:1;cursor:pointer}
+.armada-ctr-modal-x:hover{border-color:#CFD2D2;color:#17191A}
+.armada-ctr-modal-body{flex:1 1 auto;min-height:0;overflow:auto;background:#E8E8E4;padding:12px 14px}
+.armada-ctr-frame{display:block;width:100%;height:min(72vh,860px);min-height:420px;border:0;border-radius:10px;background:#E8E8E4}
+.armada-ctr-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #ECEEEE;background:#fff}
+.armada-ctr-modal-foot button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid transparent;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1}
+.armada-ctr-modal-foot button.primary{background:#E5242A;color:#fff;box-shadow:0 6px 16px rgba(229,36,42,.22)}
+.armada-ctr-modal-foot button.primary:hover{background:#C71E23}
+.armada-ctr-modal-foot button.secondary{background:#fff;border-color:#E3E5E5;color:#17191A}
+.armada-ctr-modal-foot button.secondary:hover{border-color:#CFD2D2;background:#FAFAF8}
+.armada-ctr-form{display:flex;flex-direction:column;gap:12px;padding:16px 18px 6px;overflow:auto}
+.armada-ctr-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.armada-ctr-fld{display:flex;flex-direction:column;gap:5px;margin:0;font-size:11px;font-weight:600;line-height:1.25;color:#6B6F73}
+.armada-ctr-fld--full{grid-column:1 / -1}
+.armada-ctr-fld input,.armada-ctr-fld select{width:100%;min-height:42px;padding:9px 12px;border:1px solid #CFD2D2;border-radius:10px;background:#fff;color:#17191A;font:500 13px/1.35 'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;outline:none}
+.armada-ctr-fld input:focus,.armada-ctr-fld select:focus{border-color:#E5242A;box-shadow:0 0 0 3px rgba(229,36,42,.12)}
+.armada-ctr-checks{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:2px 0}
+.armada-ctr-check{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:12.5px;font-weight:600;color:#292B2D;cursor:pointer}
+.armada-ctr-check input{width:17px;height:17px;margin:0;accent-color:#E5242A}
+.armada-ctr-form-hint{margin:0;padding:9px 11px;border-radius:10px;background:#F4F4F2;border-left:3px solid #E5242A;font-size:11.5px;line-height:1.45;color:#5C6064}
+@media (max-width:640px){
+  .armada-ctr-modal-overlay{padding:8px}
+  .armada-ctr-modal{width:100%;max-height:calc(100vh - 16px);border-radius:14px}
+  .armada-ctr-form-row{grid-template-columns:1fr}
+  .armada-ctr-frame{height:58vh;min-height:320px}
+  .armada-ctr-modal-foot{justify-content:stretch}
+  .armada-ctr-modal-foot button{flex:1 1 auto}
+}

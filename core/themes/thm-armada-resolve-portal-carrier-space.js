@@ -67,10 +67,14 @@ function armadaApplySpaceThemeForSpace(space, context) {
   applyArmadaTheme(resolved.preset);
   armadaApplyDensity(resolved.density);
   armadaWriteEntryThemeCache(resolved.preset, resolved.density);
+  /* Тема пространства выбрана в «Оформлении» → кабинеты следуют ей (не форс-зелёный).
+     Без темы / при выключенном «Кабинет логиста» armadaApplyDefaultAppTheme() снимает атрибут. */
   document.documentElement.setAttribute('data-armada-space-id', space.id || '');
+  document.documentElement.setAttribute('data-armada-theme-source', 'space');
   if (context === 'cabinet' || context === 'owner') armadaPaintAdminSidebarBrand(space);
   if (context === 'driver') armadaPaintDriverBrand(space);
   if (context === 'portal') armadaPaintPortalBrand(space);
+  if (typeof armadaApplyThemeLogos === 'function') armadaApplyThemeLogos();
   return resolved;
 }
 

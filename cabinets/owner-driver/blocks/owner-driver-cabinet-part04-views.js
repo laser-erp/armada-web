@@ -15,11 +15,16 @@ function ownerDriverShowView(view){
     v==='create'?'od-nav-create':
     v==='exchange'?'od-nav-exchange':
     v==='vehicle'?'od-nav-vehicle':
-    v==='tariff'?(ownerDriverIsDesktop()?'od-nav-tariff':'od-nav-profile'):
+    v==='tariff'?(ownerDriverIsDesktop()?'od-nav-tariff':'od-nav-more'):
     v==='profile'?'od-nav-profile':
     v==='settings'||v==='requisites'?'od-nav-profile':
     'od-nav-counterparties';
   ownerDriverSetNav(navId);
+  const moreMenu=$('od-nav-more-menu');
+  if(moreMenu) moreMenu.hidden=true;
+  const moreBtn=$('od-nav-more');
+  if(moreBtn) moreBtn.setAttribute('aria-expanded','false');
+  if(typeof ownerDriverSyncMobileNav==='function') ownerDriverSyncMobileNav(v);
   if(v==='home') renderOwnerDriverHome();
   else if(v==='trips') renderOwnerDriverTrips();
   else if(v==='create') renderOwnerDriverCreateForm();
@@ -33,6 +38,7 @@ function ownerDriverShowView(view){
   else if(v==='doc-expiry') renderOwnerDriverDocExpiry();
   else if(v==='counterparty-edit') renderOwnerDriverCounterpartyForm(ownerDriverEditCounterpartyId);
   else renderOwnerDriverCounterparties();
+  if(typeof ownerDriverUpdateChrome==='function') ownerDriverUpdateChrome(v);
 }
 
 function renderOwnerDriverHome(){

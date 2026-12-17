@@ -47,13 +47,33 @@ function armadaSuperMergeHub(remote) {
   if (!remote || typeof remote !== 'object') return false;
   state.dataEpoch = Number(remote.dataEpoch) || Number(state.dataEpoch) || 0;
   if (remote.seq != null) state.seq = Number(remote.seq) || 0;
-  state.spaces = Array.isArray(remote.spaces) ? remote.spaces.slice() : [];
-  state.orders = Array.isArray(remote.orders) ? remote.orders.slice() : [];
-  state.shifts = Array.isArray(remote.shifts) ? remote.shifts.slice() : [];
-  state.drivers = [];
-  state.vehicles = [];
-  state.companies = [];
-  state.customers = [];
+  // 17.12 P0 (инцидент staging 00:18): hub — ЧАСТИЧНЫЙ срез (slim spaces/orders, пустые
+  // drivers/vehicles/companies/customers, без admins). Нельзя подменять им полный локальный state:
+  // теряются adminId/ownCompanyId/portalSlug кабинетов, компании, парк и полные заказы, а
+  // migrateSpaces по неполным spaces создавал dup-пространства для всех админов.
+  // Мержим hub-срез в локальный state по id: локальные полные записи приоритетнее, недостающие — из hub.
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const mergeById = (existing, incoming, markSlim) => {
+    const out = arr(existing).slice();
+    const seen = new Map(out.filter((x) => x && x.id).map((x) => [x.id, x]));
+    for (const item of arr(incoming)) {
+      if (!item) continue;
+      if (item.id && seen.has(item.id)) continue; // локальная (полная) запись важнее slim-проекции
+      // 17.12 P0: добавленные из hub записи — slim-проекции. Помечаем `_hubSlim`: их нельзя
+      // PATCH-ить в tenant API, создавать для них own-компании и пушить как полные (инцидент 01:06:
+      // slim-space без ownCompanyId → ensureOwnCompanyForSpace создавал dup-компанию и PATCH /spaces).
+      out.push(markSlim ? { ...item, _hubSlim: true } : item);
+      if (item.id) seen.set(item.id, item);
+    }
+    return out;
+  };
+  state.spaces = mergeById(state.spaces, remote.spaces, true);
+  state.orders = mergeById(state.orders, remote.orders, false);
+  state.shifts = mergeById(state.shifts, remote.shifts, true);
+  state.drivers = mergeById(state.drivers, remote.drivers);
+  state.vehicles = mergeById(state.vehicles, remote.vehicles);
+  state.companies = mergeById(state.companies, remote.companies);
+  state.customers = mergeById(state.customers, remote.customers);
   state.superHub = remote.superHub || null;
   state._superDataMode = 'hub';
   state._superGlobalsLoaded = false;
@@ -71,27 +91,54 @@ function armadaSuperMergeSpace(remote, spaceId) {
     const keep = asArray(existing).filter((x) => x && String(x.spaceId || '') !== sid);
     return [...keep, ...asArray(incoming)];
   }
-  const cabinetOnly =
-    typeof superAdminCabinetViewActive === 'function' && superAdminCabinetViewActive();
-  applyPayload(remote, { remoteSeq: true, remoteWinsAuth: true });
-  if (cabinetOnly) {
-    state.orders = asArray(remote.orders);
-    state.shifts = asArray(remote.shifts);
-    state.drivers = asArray(remote.drivers);
-    state.vehicles = asArray(remote.vehicles);
-    state.companies = asArray(remote.companies);
-    state.customers = asArray(remote.customers);
-  } else {
-    state.orders = replaceSpaceSlice(state.orders, remote.orders);
-    state.shifts = replaceSpaceSlice(state.shifts, remote.shifts);
-    state.drivers = replaceSpaceSlice(state.drivers, remote.drivers);
-    state.vehicles = replaceSpaceSlice(state.vehicles, remote.vehicles);
-    state.companies = replaceSpaceSlice(state.companies, remote.companies);
-    state.customers = replaceSpaceSlice(state.customers, remote.customers);
-  }
+  // 17.12 P0 (инцидент staging 00:18): /admin/super/spaces/:id/state — ЧАСТИЧНЫЙ срез кабинета
+  // (spaces/admins урезаны или пусты). Нельзя:
+  //  - подменять state.spaces срезом (applyPayload) → migrateSpaces видит админов без их space и создаёт dup;
+  //  - подменять state.admins срезом → теряются админы других кабинетов;
+  //  - терять чужие кабинеты из orders/shifts/drivers/vehicles/companies/customers.
+  // Сохраняем полные spaces/admins и меняем только срез выбранного кабинета.
+  const keep = {
+    spaces: asArray(state.spaces),
+    admins: asArray(state.admins),
+    orders: asArray(state.orders),
+    shifts: asArray(state.shifts),
+    drivers: asArray(state.drivers),
+    vehicles: asArray(state.vehicles),
+    companies: asArray(state.companies),
+    customers: asArray(state.customers),
+  };
+  applyPayload(remote, { remoteSeq: true, remoteWinsAuth: true, superScopeApply: true });
+  state.spaces = keep.spaces.length ? keep.spaces : asArray(state.spaces);
+  state.admins = keep.admins.length ? keep.admins : asArray(state.admins);
+  state.orders = replaceSpaceSlice(keep.orders, asArray(remote.orders));
+  state.shifts = replaceSpaceSlice(keep.shifts, asArray(remote.shifts));
+  // 17.12: пустой массив парка/компаний в срезе может означать «не загружено» (entity-режим без
+  // соотв. коллекции) — не стираем локальные данные кабинета; непустой срез — источник правды.
+  const mergeFleetSlice = (existing, incoming) => {
+    const incomingArr = asArray(incoming);
+    return incomingArr.length ? replaceSpaceSlice(existing, incomingArr) : asArray(existing);
+  };
+  state.drivers = mergeFleetSlice(keep.drivers, remote.drivers);
+  state.vehicles = mergeFleetSlice(keep.vehicles, remote.vehicles);
+  state.companies = mergeFleetSlice(keep.companies, remote.companies);
+  state.customers = mergeFleetSlice(keep.customers, remote.customers);
   state.superHub = remote.superHub || { mode: 'space', spaceId: sid };
   state._superDataMode = 'space';
-  if (typeof pruneLocalOrdersAbsentFromRemote === 'function') pruneLocalOrdersAbsentFromRemote(remote);
+  // Удалённые заказы выбранного кабинета убираем (remote — истина в его скоупе), чужие не трогаем.
+  if (Array.isArray(remote.orders)) {
+    const remoteIds = new Set(remote.orders.filter((o) => o && o.id).map((o) => o.id));
+    const keepOrder = (o) => {
+      if (!o || !o.id) return false;
+      if (String(o.spaceId || '') !== sid) return true;
+      if (remoteIds.has(o.id)) return true;
+      return typeof orderPreserveOnServerPrune === 'function' ? orderPreserveOnServerPrune(o) : false;
+    };
+    state.orders = state.orders.filter(keepOrder);
+    asArray(state.shifts).forEach((s) => {
+      if (s && Array.isArray(s.orders)) s.orders = s.orders.filter(keepOrder);
+    });
+    if (state.shift && Array.isArray(state.shift.orders)) state.shift.orders = state.shift.orders.filter(keepOrder);
+  }
   if (typeof persistLocalOnly === 'function') persistLocalOnly();
   return true;
 }
@@ -138,7 +185,9 @@ async function armadaTryFetchSuperScopedState(timeoutMs) {
 
 function armadaSuperMergeGlobalsFromPayload(p, reason) {
   if (!p || typeof p !== 'object') return false;
-  if (Array.isArray(p.admins)) state.admins = p.admins.slice();
+  // 17.12 P0: globals не должен стирать локальных админов пустым списком (monolith без admins в
+  // entity-режиме) и не трогает spaces/companies/orders. Полный список админов — источник правды.
+  if (Array.isArray(p.admins) && p.admins.length) state.admins = p.admins.slice();
   if (p.settings && typeof p.settings === 'object') {
     state.settings = Object.assign({}, state.settings || {}, p.settings);
   }

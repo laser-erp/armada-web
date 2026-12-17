@@ -19,11 +19,25 @@ async function armadaSuperFetchOrderFullFromApi(orderId) {
     const data = await res.json();
     const full = data.order;
     if (!full || !full.id) return null;
+    // 16.12: у полного заказа снимаем маркеры slim; если запись в БД уже испорчена
+    // (hubSlim:true), маркер оставляем — guard не пустит её в запись до восстановления.
+    const storedProjection = full.hubSlim === true;
     const merged = { ...full };
-    delete merged.hubSlim;
+    if (!storedProjection) {
+      delete merged.hubSlim;
+      delete merged.routeBrief;
+    }
     const idx = (state.orders || []).findIndex((x) => x && x.id === id);
-    if (idx >= 0) state.orders[idx] = { ...state.orders[idx], ...merged };
-    else state.orders.push(merged);
+    if (idx >= 0) {
+      const next = { ...state.orders[idx], ...merged };
+      if (!storedProjection) {
+        delete next.hubSlim;
+        delete next.routeBrief;
+      }
+      state.orders[idx] = next;
+    } else {
+      state.orders.push(merged);
+    }
     if (typeof persistLocalOnly === 'function') persistLocalOnly();
     return merged;
   } catch (err) {
@@ -75,7 +89,13 @@ async function armadaSuperHydrateOrderIfNeeded(orderId) {
       await armadaSuperFetchOrderFullFromApi(id);
       return true;
     }
-    delete full.hubSlim;
+    // 16.12: маркеры снимаем только у полной записи; уже испорченную (hubSlim:true) не маскируем
+    // под полную, иначе она снова уйдёт в запись. routeBrief у полного заказа не используется.
+    const storedProjection = full.hubSlim === true;
+    if (!storedProjection) {
+      delete full.hubSlim;
+      delete full.routeBrief;
+    }
     const idx = state.orders.findIndex((x) => x && x.id === id);
     if (idx >= 0) state.orders[idx] = full;
     if (typeof persistLocalOnly === 'function') persistLocalOnly();

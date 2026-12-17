@@ -1,6 +1,7 @@
 /* АРМАДА — шаблоны документов на бланке (по spaceId) */
 const DOC_TEMPLATE_CATALOG = [
   { id: 'letter', title: 'Письмо (бланк)', group: 'letters', hint: 'Исходящее на фирменном бланке' },
+  { id: 'contract', title: 'Договор перевозки грузов', group: 'contracts', hint: 'Фирменный стиль АРМАДА: реквизиты сторон, оплата, срок, ЭДО' },
   { id: 'framework', title: 'Рамочный договор', group: 'buh', hint: 'Между заказчиком и перевозчиком' },
   { id: 'partner_framework', title: 'Договор с партнёром', group: 'buh', hint: 'Сотрудничество между кабинетами АРМАДА' },
   { id: 'application', title: 'Заявка на перевозку', group: 'buh', hint: 'По конкретной заявке' },
