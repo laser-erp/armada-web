@@ -106,6 +106,9 @@ async function initCloudSync(){
 }
 
 function scheduleAdminRerender(){
+  /* staff-кабинеты (медик/механик) висят на том же «данные обновились»: super-scope pull после входа
+     и minor-merge не шлют sync:pulled:admin, но зовут scheduleAdminRerender — перерисовываем и их. */
+  if(typeof refreshStaffCabinetAfterSync==='function') refreshStaffCabinetAfterSync();
   if(typeof renderAdminDebounced==='function') renderAdminDebounced();
   else if(typeof renderAdmin==='function') renderAdmin();
 }

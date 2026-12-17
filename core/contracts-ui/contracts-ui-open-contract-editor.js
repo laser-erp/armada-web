@@ -94,6 +94,9 @@ function openContractEditor(contract, opts){
     <button type="button" class="primary cat-add-btn" id="ctr-generate" style="margin-top:10px">Сформировать договор</button>
     <button type="button" class="primary cat-add-btn" id="ctr-save" style="margin-top:10px">Сохранить договор</button>
   `;
+  // карточка договора — в правой колонке (ПК); на мобиле/если вне экрана — подкручиваем к ней
+  const reveal=()=>{ try{ box.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(_){} };
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(()=>setTimeout(reveal,30)); else setTimeout(reveal,30);
   const dirSel=$('ctr-direction');
   if(dirSel) dirSel.onchange=()=>{
     const inc=dirSel.value==='incoming';

@@ -1,6 +1,8 @@
 /* АРМАДА logist / fleet-assign — карточка ТС (фаза 3 B.2) */
 function openVehicleCard(vehicleId){
   if(!currentAdmin){ fillAdminLoginSelect(); show('admin-pin'); return; }
+  // Из кабинета («Свой автопарк») активным остаётся пункт «Свой автопарк», а не «Рабочий стол».
+  state._vehicleCardFromCabinet=typeof cabinetFrameNoteEntityCard==='function'?cabinetFrameNoteEntityCard('cab:fleet'):false;
   let v=fleetVehicleById(vehicleId);
   if(!v){
     const idx=(state.vehicles||[]).findIndex(x=>x.plate===vehicleId);

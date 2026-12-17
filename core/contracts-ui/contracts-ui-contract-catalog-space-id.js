@@ -77,8 +77,7 @@ function catalogContractsJournalHtml(){
       ${canTpl?'<button type="button" class="secondary" id="contracts-journal-template" style="width:auto;flex:0 0 auto;padding:8px 12px!important" title="Редактировать шаблон договора">Шаблон договора</button>':''}
       <button type="button" class="primary cat-add-btn" id="contracts-journal-new" style="width:auto;flex:0 0 auto;padding:8px 12px!important">+ Создать</button>
     </div>
-    <div class="cat-list" id="contracts-journal-list">${rows}</div>
-    <div id="contract-editor" class="co-editor-box"></div>`;
+    <div class="cat-list" id="contracts-journal-list">${rows}</div>`;
 }
 
 function wireCatalogContractsJournal(){

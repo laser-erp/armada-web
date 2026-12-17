@@ -302,3 +302,6 @@
   .armada-ctr-modal-foot{justify-content:stretch}
   .armada-ctr-modal-foot button{flex:1 1 auto}
 }
+
+/* карточка договора: при открытии на мобиле/вне экрана — не под шапкой */
+#contract-editor{scroll-margin-top:84px}

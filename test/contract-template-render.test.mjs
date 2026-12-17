@@ -5,6 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import { movedFullSource } from './app-core-parts.mjs';
 
@@ -292,6 +294,13 @@ describe('договор: редактируемый шаблон и права'
     assert.equal(sb.canManageContractTemplates('sp1'), true);
   });
 
+  it('превью шаблона выбирает основной договор (АртДекор), а не договор-заявку', () => {
+    const sb = sandbox();
+    sb.state.contracts.unshift(artContract({ id: 'ctr-trip', contractNumber: '002/2026-01', orderId: 'ord-17', parentContractId: 'ctr-parent', status: 'active' }));
+    const pick = sb.contractTemplateSampleContract('sp1');
+    assert.equal(pick.id, 'ctr-55520bcb0d8a');
+  });
+
   it('каталог шаблонов содержит договор, легенда — ключевые подстановки и блоки', () => {
     const sb = sandbox();
     const catalog = vm.runInNewContext('DOC_TEMPLATE_CATALOG', sb);
@@ -314,5 +323,36 @@ describe('договор: редактируемый шаблон и права'
     assert.equal(c.validUntil, '2027-12-14');
     const c2 = sb.createMainContractDraft({ id: 'ctr-new2', counterpartyId: 'co-art', ourCompanyId: 'co-our', spaceId: 'sp1', contractDate: '2026-12-14', validUntil: '' });
     assert.equal(c2.validUntil, '');
+  });
+});
+
+
+describe('UI: карточка договора в журнале (регресс task-47)', () => {
+  const WP = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+  const read = (f) => fs.readFileSync(path.join(WP, f), 'utf8');
+
+  it('редактор договора — прямой потомок #catalogs-form (правая колонка), а не внутри журнала', () => {
+    const form = read('cabinets/tk/shared/catalogs/catalog-form-html.js');
+    const iCo = form.indexOf('<div id="co-editor" class="co-editor-box"></div>');
+    const iCtr = form.indexOf('<div id="contract-editor" class="co-editor-box"></div>');
+    assert.ok(iCo >= 0, '#co-editor в форме каталога');
+    assert.ok(iCtr > iCo, '#contract-editor — прямой потомок #catalogs-form');
+    const journal = read('core/contracts-ui/contracts-ui-contract-catalog-space-id.js');
+    assert.ok(!/id="contract-editor"/.test(journal), 'в журнале нет вложенного #contract-editor');
+  });
+
+  it('CSS: #contract-editor.show — карточка во 2-й колонке сетки, как #co-editor', () => {
+    const css = read('redesign-cabinet-unified.css');
+    assert.ok(/#admin-catalogs-screen\.cab-mode\.adm-catalog-editor-open #contract-editor\.show\{[^}]*grid-column:2/s.test(css), 'grid-column:2');
+    assert.ok(/#admin-catalogs-screen\.cab-mode #contract-editor\.show\{[^}]*display:flex!important/s.test(css), 'карточка как у #co-editor');
+    assert.ok(/#contract-editor\.show\{scroll-margin-top:84px\}/.test(css) || /#contract-editor\{scroll-margin-top:84px\}/.test(css), 'scroll-margin');
+  });
+
+  it('openContractEditor: раскрывает 2-колоночную сетку и подкручивает к карточке', () => {
+    const src = read('core/contracts-ui/contracts-ui-open-contract-editor.js');
+    assert.ok(/setCatalogEditorOpen\(true\)/.test(src), 'setCatalogEditorOpen(true)');
+    assert.ok(/scrollIntoView\(/.test(src), 'scrollIntoView');
+    const frame = read('core/cabinet-frame/cabinet-frame.js');
+    assert.ok(/contract-editor/.test(frame), 'каркас учитывает открытый #contract-editor');
   });
 });

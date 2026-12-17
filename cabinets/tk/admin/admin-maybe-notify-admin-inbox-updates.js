@@ -34,12 +34,18 @@ function syncAdminNav(){
   const f=state.adminFilter||'all';
   const dispatcher=typeof isDispatcherCompany==='function' && isDispatcherCompany(typeof currentOwnCompany==='function'?currentOwnCompany():null);
   // единый кабинет (Вариант 1): активную вкладку и пункт меню синхронизирует cabinet-frame.js (window.__cabFrameNav)
-  const cabOverlay=!!document.querySelector('#admin-cabinet-settings-screen.show, #admin-catalogs-screen.show, #admin-profile-screen.show');
+  const cabBaseOverlay=!!document.querySelector('#admin-cabinet-settings-screen.show, #admin-catalogs-screen.show, #admin-profile-screen.show');
+  // Карточки водителя/ТС, открытые из кабинета: активный раздел меню («Сотрудники»/«Свой автопарк»)
+  // должен сохраняться, а не сбрасываться на «Рабочий стол». С «Рабочего стола» (__cabFrameNav пуст)
+  // карточка ведёт себя как раньше — активен «Рабочий стол».
+  const onEntityCard=!!document.querySelector('#admin-driver-card.show, #admin-vehicle-card.show');
+  const cabNavRaw=typeof window!=='undefined'?window.__cabFrameNav:null;
+  const cabOverlay=cabBaseOverlay||(onEntityCard&&!!cabNavRaw);
   const onPaycal=!!document.querySelector('#admin-pay-calendar-screen.show');
   const onCabinet=!!document.querySelector('#admin-cabinet-settings-screen.show');
   const onProfile=!!document.querySelector('#admin-profile-screen.show');
   const onAdminMain=!!document.querySelector('#admin.show');
-  const cabNav=cabOverlay&&typeof window!=='undefined'?window.__cabFrameNav:null;
+  const cabNav=cabOverlay?cabNavRaw:null;
   if(onAdminMain&&!cabOverlay){
     try{ if(typeof window!=='undefined') window.__cabFrameNav=null; }catch(_){}
     try{ if(typeof cabinetSettingsFromHub!=='undefined') cabinetSettingsFromHub=false; }catch(_){}

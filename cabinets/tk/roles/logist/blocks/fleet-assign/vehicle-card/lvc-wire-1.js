@@ -2,6 +2,7 @@
 function logistVehicleCardWire1(v,vi,box,titleEl){
   show('admin-vehicle-card');
   state._vehicleCardId=v.id;
+  if(state._vehicleCardFromCabinet&&typeof cabinetFrameMarkNav==='function') cabinetFrameMarkNav('fleet', {});
   wireFleetBodyTypeSearch('vc-body-type','vc-body-search');
   const vcat=typeof window!=='undefined'?window.armadaVehicleCatalog:null;
   if(vcat&&vcat.wireVehicleCatalogPicker) vcat.wireVehicleCatalogPicker(v, box);

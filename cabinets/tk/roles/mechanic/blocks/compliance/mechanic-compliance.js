@@ -36,4 +36,7 @@ function renderStaffMechanic() {
   }
 }
 // фаза 7.1: вход (core/session/admin-auth.js) сообщает — кабинет рисует себя
-if(typeof armadaCoreOn==='function') armadaCoreOn('admin:opened:mechanic', () => renderStaffMechanic());
+if(typeof armadaCoreOn==='function') armadaCoreOn('admin:opened:mechanic', () => {
+  renderStaffMechanic();
+  if (typeof scheduleStaffCabinetFirstRenderRetry === 'function') scheduleStaffCabinetFirstRenderRetry();
+});

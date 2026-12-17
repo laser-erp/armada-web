@@ -1771,18 +1771,20 @@
     </div>
   </div>
 
-  <div id="admin-driver-card" class="screen adm-entity-card-v2">
-    <div class="admin-form-shell">
-      <header class="form-topbar">
-        <button type="button" class="form-back" id="drv-card-back">← Водители</button>
+  <div id="admin-driver-card" class="screen adm-entity-card-v2 cab-entity-screen cab-ui">
+    <div class="admin-form-shell cab-entity-shell">
+      <header class="drv-page-head">
+        <button type="button" class="drv-back" id="drv-card-back">← Сотрудники</button>
+        <div class="drv-eyebrow"><span class="drv-eyebrow-dot" aria-hidden="true"></span>Кабинет · <span id="drv-card-company">ООО «Армада»</span></div>
         <h1 id="drv-card-title">Водитель</h1>
+        <p class="drv-sub" id="drv-card-sub"></p>
       </header>
       <div class="admin-form-scroll" id="driver-card-form"></div>
       <div class="admin-form-actions" id="driver-card-actions">
         <div class="ok" id="drv-card-ok" style="display:none">Сохранено</div>
-        <button type="button" class="primary" id="dc-save">Сохранить</button>
-        <button type="button" class="secondary" id="dc-invite">Ссылка водителю (7 дн.)</button>
-        <button type="button" class="secondary danger-text" id="dc-delete">Удалить из фирмы</button>
+        <button type="button" class="primary cab-btn cab-btn-primary" id="dc-save">Сохранить</button>
+        <button type="button" class="secondary cab-btn cab-btn-outline" id="dc-invite">Ссылка водителю (7 дн.)</button>
+        <button type="button" class="secondary danger-text cab-btn cab-btn-outline drv-danger" id="dc-delete">Удалить из фирмы</button>
       </div>
     </div>
   </div>

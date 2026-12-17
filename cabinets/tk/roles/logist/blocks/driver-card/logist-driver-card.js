@@ -11,7 +11,15 @@ function openDriverCard(driverKey){
   state._driverCardId=d.id;
   const firm=typeof driverCompanyLabel==='function'?driverCompanyLabel(d):(d.companyName||(findCompanyById(d.companyId)||{}).name||'');
   const veh=typeof vehicleForDriver==='function'?vehicleForDriver(d):null;
-  const miss=typeof driverDocsMissingItems==='function'?driverDocsMissingItems(d):[];
+  // Откуда открыта карточка: из кабинета («Сотрудники»/«Водители») или с «Рабочего стола».
+  // При повторной отрисовке (refresh после загрузки скана/сохранения) происхождение сохраняем.
+  const alreadyOnCard=!!(typeof document!=='undefined'&&document.querySelector&&document.querySelector('#admin-driver-card.show'));
+  if(!alreadyOnCard){
+    const prevWasCab=!!(typeof document!=='undefined'&&document.querySelector&&document.querySelector('#admin-cabinet-settings-screen.show, #admin-catalogs-screen.show, #admin-profile-screen.show'));
+    state._driverCardFrom=prevWasCab?'cabinet':'main';
+  }
+  const inCabinet=state._driverCardFrom==='cabinet';
+  if(inCabinet&&typeof cabinetFrameNoteEntityCard==='function') cabinetFrameNoteEntityCard('cab:staff');
   const titleEl=$('drv-card-title');
   if(titleEl) titleEl.textContent=d.name||'Водитель';
   const box=$('driver-card-form');
@@ -22,46 +30,71 @@ function openDriverCard(driverKey){
     veh&&veh.plate?`Госномер: ${veh.plate}`:null,
     formatPhone(d.phone||'')||null
   ].filter(Boolean);
+  const subEl=$('drv-card-sub');
+  if(subEl) subEl.textContent=metaBits.join(' · ')||'Карточка водителя';
+  const companyEl=$('drv-card-company');
+  if(companyEl) companyEl.textContent=(typeof currentOwnCompany==='function'&&(currentOwnCompany()||{}).name)||firm||'Кабинет';
+  const backEl=$('drv-card-back');
+  if(backEl) backEl.textContent=inCabinet?'← Сотрудники':'← Водители';
+  const payHtml=typeof driverCardPayrollHtml==='function'?driverCardPayrollHtml(d):'';
   box.innerHTML=`
-    <p class="cat-panel-hint">${esc(metaBits.join(' · ')||'Карточка водителя')}</p>
-    ${miss.length?`<div class="drv-card-warn"><strong>Заполните для заявок:</strong><ul>${miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-    <section class="form-section">
-      <h2 class="form-section-title">Основное</h2>
-      <div class="fin-grid">
-        <label>Телефон<input id="dc-phone" type="tel" inputmode="tel" value="${esc(formatPhone(d.phone||''))}" placeholder="+79990000000" /></label>
-        <label>PIN<input id="dc-pin" inputmode="numeric" maxlength="8" value="${esc(d.pin||resolveDriverPin(d)||'')}" placeholder="PIN входа" /></label>
-        ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?'':`<label>ЗП, %<input id="dc-pct" inputmode="decimal" value="${esc(d.salaryPercent??30)}" /></label>`}
-        <label class="check svc-full" style="align-self:end;padding:8px 0"><input type="checkbox" id="dc-ex" ${d.exchangeEnabled?'checked':''}/> Биржа</label>
+    <div class="drv-grid">
+      <div class="drv-col drv-col-main">
+        <section class="cab-card drv-section">
+          <div class="cab-card-head"><div><h2 class="cab-card-title">Основное</h2><p class="cab-card-sub">Телефон, PIN и участие в бирже.</p></div></div>
+          <div class="cab-card-body">
+            <div class="drv-fields">
+              <label class="drv-field">Телефон<input id="dc-phone" type="tel" inputmode="tel" value="${esc(formatPhone(d.phone||''))}" placeholder="+79990000000" /></label>
+              <label class="drv-field">PIN<input id="dc-pin" inputmode="numeric" maxlength="8" value="${esc(d.pin||resolveDriverPin(d)||'')}" placeholder="PIN входа" /></label>
+              ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?'':`<label class="drv-field">ЗП, %<input id="dc-pct" inputmode="decimal" value="${esc(d.salaryPercent??30)}" /></label>`}
+              <label class="check drv-check"><input type="checkbox" id="dc-ex" ${d.exchangeEnabled?'checked':''}/> Биржа</label>
+            </div>
+          </div>
+        </section>
+        <section class="cab-card drv-section">
+          <div class="cab-card-head"><div><h2 class="cab-card-title">Водительское удостоверение</h2><p class="cab-card-sub">Номер, дата выдачи и обе стороны документа — в одном блоке.</p></div></div>
+          <div class="cab-card-body">
+            <div class="drv-fields">
+              <label class="drv-field drv-field--full">Номер ВУ<input id="dc-lic-num" inputmode="numeric" value="${esc(d.licenseNo||'')}" placeholder="Серия и номер" /></label>
+              <label class="drv-field">Дата выдачи<input id="dc-lic-at" placeholder="ДД.ММ.ГГГГ" value="${esc(d.licenseIssuedAt||'')}" /></label>
+              ${typeof docExpiryDriverFieldsHtml==='function'?docExpiryDriverFieldsHtml(d):''}
+              <div class="drv-photo-pair">
+                ${driverCardPhotoField('Скан · лицевая сторона', d.licensePhotoFront, 'dc-lic-front', 'dc-lic-front-clear')}
+                ${driverCardPhotoField('Скан · оборотная сторона', d.licensePhotoBack, 'dc-lic-back', 'dc-lic-back-clear')}
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cab-card drv-section">
+          <div class="cab-card-head"><div><h2 class="cab-card-title">Паспорт</h2><p class="cab-card-sub">Реквизиты и снимки разворота с фото и страницы с пропиской.</p></div></div>
+          <div class="cab-card-body">
+            <div class="drv-fields">
+              <label class="drv-field">Серия<input id="dc-pass-ser" inputmode="numeric" maxlength="4" value="${esc(d.passportSeries||'')}" placeholder="1234" /></label>
+              <label class="drv-field">Номер<input id="dc-pass-num" inputmode="numeric" maxlength="6" value="${esc(d.passportNumber||'')}" placeholder="567890" /></label>
+              <label class="drv-field drv-field--full">Кем выдан<input id="dc-pass-by" value="${esc(d.passportIssuedBy||'')}" placeholder="УФМС / МВД…" /></label>
+              <label class="drv-field">Дата выдачи<input id="dc-pass-at" value="${esc(d.passportIssuedAt||'')}" placeholder="ДД.ММ.ГГГГ" /></label>
+              <label class="drv-field">Дата рождения<input id="dc-birth" value="${esc(d.birthDate||'')}" placeholder="ДД.ММ.ГГГГ" title="Для проверки дублей по ФИО" /></label>
+              <div class="drv-photo-pair">
+                ${driverCardPhotoField('Скан · разворот с фото', d.passportPhoto, 'dc-pass-photo', 'dc-pass-photo-clear')}
+                ${driverCardPhotoField('Скан · страница с пропиской', d.passportRegPhoto, 'dc-pass-reg', 'dc-pass-reg-clear')}
+              </div>
+            </div>
+          </div>
+        </section>
+        <p class="drv-hint">Снимки с телефона сжимаются до ${DOC_PHOTO_MAX_KB} КБ. Поля — кнопкой «Сохранить» внизу экрана.</p>
       </div>
-    </section>
-    ${typeof driverCardPayrollHtml==='function'?driverCardPayrollHtml(d):''}
-    <section class="form-section">
-      <h2 class="form-section-title">Водительское удостоверение</h2>
-      <p class="form-section-hint">Номер, дата выдачи и обе стороны документа — в одном блоке.</p>
-      <div class="fin-grid">
-        <label class="svc-full">Номер ВУ<input id="dc-lic-num" inputmode="numeric" value="${esc(d.licenseNo||'')}" placeholder="Серия и номер" /></label>
-        <label>Дата выдачи<input id="dc-lic-at" placeholder="ДД.ММ.ГГГГ" value="${esc(d.licenseIssuedAt||'')}" /></label>
-        ${typeof docExpiryDriverFieldsHtml==='function'?docExpiryDriverFieldsHtml(d):''}
-        ${driverCardPhotoField('Скан · лицевая сторона', d.licensePhotoFront, 'dc-lic-front', 'dc-lic-front-clear')}
-        ${driverCardPhotoField('Скан · оборотная сторона', d.licensePhotoBack, 'dc-lic-back', 'dc-lic-back-clear')}
-      </div>
-    </section>
-    <section class="form-section">
-      <h2 class="form-section-title">Паспорт</h2>
-      <p class="form-section-hint">Реквизиты и снимки разворота с фото и страницы с пропиской.</p>
-      <div class="fin-grid">
-        <label>Серия<input id="dc-pass-ser" inputmode="numeric" maxlength="4" value="${esc(d.passportSeries||'')}" placeholder="1234" /></label>
-        <label>Номер<input id="dc-pass-num" inputmode="numeric" maxlength="6" value="${esc(d.passportNumber||'')}" placeholder="567890" /></label>
-        <label class="svc-full">Кем выдан<input id="dc-pass-by" value="${esc(d.passportIssuedBy||'')}" placeholder="УФМС / МВД…" /></label>
-        <label>Дата выдачи<input id="dc-pass-at" value="${esc(d.passportIssuedAt||'')}" placeholder="ДД.ММ.ГГГГ" /></label>
-        <label>Дата рождения<input id="dc-birth" value="${esc(d.birthDate||'')}" placeholder="ДД.ММ.ГГГГ" title="Для проверки дублей по ФИО" /></label>
-        ${driverCardPhotoField('Скан · разворот с фото', d.passportPhoto, 'dc-pass-photo', 'dc-pass-photo-clear')}
-        ${driverCardPhotoField('Скан · страница с пропиской', d.passportRegPhoto, 'dc-pass-reg', 'dc-pass-reg-clear')}
-      </div>
-    </section>
-    <p class="hint">Снимки с телефона сжимаются до ${DOC_PHOTO_MAX_KB} КБ. Поля — кнопкой «Сохранить» внизу экрана.</p>
+      <aside class="drv-col drv-col-side">
+        <section class="cab-card drv-section drv-missing-card">
+          <div class="cab-card-head"><div><h2 class="cab-card-title">Для заявок</h2><p class="cab-card-sub">Что заполнить, чтобы ставить водителя в заявки.</p></div></div>
+          <div class="cab-card-body" id="drv-card-warn-slot"></div>
+        </section>
+        ${payHtml?`<div class="drv-pay-wrap">${payHtml}</div>`:''}
+      </aside>
+    </div>
   `;
   show('admin-driver-card');
+  if(inCabinet&&typeof cabinetFrameMarkNav==='function') cabinetFrameMarkNav('staff', {});
+  if(typeof updateDriverCardWarn==='function') updateDriverCardWarn(d);
   const okEl=$('drv-card-ok');
   if(okEl) okEl.style.display='none';
   const refresh=()=>openDriverCard(i);
@@ -85,7 +118,11 @@ function openDriverCard(driverKey){
   bindPhoto('dc-lic-back','dc-lic-back-clear','licensePhotoBack');
   bindPhoto('dc-pass-photo','dc-pass-photo-clear','passportPhoto');
   bindPhoto('dc-pass-reg','dc-pass-reg-clear','passportRegPhoto');
-  $('drv-card-back').onclick=()=>{ catalogTab='drivers'; openCatalogs(); };
+  $('drv-card-back').onclick=()=>{
+    // Из кабинета возвращаем в «Сотрудники» (активный пункт меню остаётся «Сотрудники»).
+    if(inCabinet&&typeof openCabinetSettings==='function'){ openCabinetSettings('staff'); return; }
+    catalogTab='drivers'; openCatalogs();
+  };
   const saveBtn=$('dc-save');
   if(saveBtn){
     saveBtn.disabled=false;

@@ -12,6 +12,13 @@ function updateDriverCardWarn(d){
   const box=$('driver-card-form');
   if(!box||!d) return;
   const miss=typeof driverDocsMissingItems==='function'?driverDocsMissingItems(d):[];
+  const slot=$('drv-card-warn-slot');
+  if(slot){
+    slot.innerHTML=miss.length
+      ?`<div class="drv-card-warn"><strong>Заполните для заявок:</strong><ul>${miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
+      :`<div class="drv-ready"><span aria-hidden="true">✓</span> Всё заполнено — водителя можно ставить в заявки.</div>`;
+    return;
+  }
   let warn=box.querySelector('.drv-card-warn');
   if(!miss.length){
     if(warn) warn.remove();
@@ -70,7 +77,7 @@ function resolveDriverCardIndex(key){
   return Number.isFinite(n)&&drivers[n]?n:-1;
 }
 function driverCardPhotoField(label, existing, inputId, clearId){
-  return `<label class="svc-full">${esc(label)}
+  return `<label class="drv-field drv-photo-field">${esc(label)}
     <div class="doc-photo-row__box drv-card-photo-box">
       ${docPhotoThumbHtml(existing, label)}
       ${typeof filePickInputHtml==='function'?filePickInputHtml(`id="${inputId}"`):`<input type="file" accept="image/png,image/jpeg,image/webp" id="${inputId}" />`}

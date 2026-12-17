@@ -277,6 +277,22 @@ function cabinetFrameMarkNav(activeTab, opts) {
   } catch (_) {}
 }
 
+/**
+ * Карточка-сущность (водитель/ТС) открыта из кабинета: запомнить раздел меню, чтобы syncAdminNav
+ * не сбрасывал активный пункт на «Рабочий стол». Возвращает true, если открыта из кабинета
+ * (или уже внутри карточки из кабинета); с «Рабочего стола» возвращает false — там активным остаётся он.
+ */
+function cabinetFrameNoteEntityCard(nav) {
+  try {
+    if (typeof document === 'undefined' || !document || !document.querySelector) return false;
+    var hasCabScreen = !!document.querySelector('#admin-cabinet-settings-screen.show, #admin-catalogs-screen.show, #admin-profile-screen.show');
+    var curNav = (typeof window !== 'undefined' && window.__cabFrameNav) ? window.__cabFrameNav : null;
+    if (!hasCabScreen && !curNav) return false;
+    if (typeof window !== 'undefined') window.__cabFrameNav = nav || curNav || null;
+    return true;
+  } catch (_) { return false; }
+}
+
 function cabinetFrameMeasureTopbar() {
   try {
     if (typeof document === 'undefined' || !document || !document.querySelector) return;
@@ -437,7 +453,9 @@ function cabinetFrameOnCatalogs() {
   // (авто-открытая карточка) и перехода на «Автопарк»/«Контрагенты» каталог оставался в 2-колоночной
   // сетке и карточка «Машины» сжималась в левую колонку.
   var box = cabinetFrameEl('co-editor');
-  var editorOpen = !!(box && box.classList && box.classList.contains('show') && String(box.innerHTML || '').trim());
+  var ctrBox = cabinetFrameEl('contract-editor');
+  var editorOpen = !!((box && box.classList && box.classList.contains('show') && String(box.innerHTML || '').trim())
+    || (ctrBox && ctrBox.classList && ctrBox.classList.contains('show') && String(ctrBox.innerHTML || '').trim()));
   if (!editorOpen && typeof setCatalogEditorOpen === 'function') {
     try { setCatalogEditorOpen(false); } catch (_) {}
   }

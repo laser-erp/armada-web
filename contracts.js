@@ -218,8 +218,11 @@ function canManageContractTemplates(spaceId) {
 function contractTemplateSampleContract(spaceId) {
   const sid = contractTemplateSpaceId(spaceId);
   const list = ((typeof state !== 'undefined' && state && state.contracts) || []).filter(c => c && c.id);
-  const inSpace = list.filter(c => !sid || !c.spaceId || c.spaceId === sid);
-  const pick = inSpace.find(c => c.status === 'sent' || c.status === 'active') || inSpace[0] || null;
+  // для превью шаблона — основные договоры (не договоры-заявки): иначе первым «active» окажется заявка
+  const inSpaceAll = list.filter(c => !sid || !c.spaceId || c.spaceId === sid);
+  const inSpace = inSpaceAll.filter(c => !c.orderId && !c.parentContractId);
+  const pool = inSpace.length ? inSpace : inSpaceAll;
+  const pick = pool.find(c => c.status === 'sent') || pool.find(c => c.status === 'active') || pool[0] || null;
   if (pick) return pick;
   const our = typeof ownCompanyForSpaceId === 'function' && sid
     ? ownCompanyForSpaceId(sid)

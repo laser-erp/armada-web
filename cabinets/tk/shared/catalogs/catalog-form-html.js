@@ -11,6 +11,7 @@ function catalogFormHtml(x){
   const cabBodyClose='</div></section>';
   return `
     <div id="co-editor" class="co-editor-box"></div>
+    <div id="contract-editor" class="co-editor-box"></div>
     <div class="cat-panel ${tab==='companies'?'on':''}" data-cat-panel="companies">
       ${cabCardOpen}
       ${cabHead('Компании кабинета',(companiesCount||0)>1?'Выберите компанию — откроется карточка с реквизитами, банком и контактами.':'Карточка компании: реквизиты, банк и контакты.')}

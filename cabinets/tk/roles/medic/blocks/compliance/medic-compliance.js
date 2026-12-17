@@ -227,4 +227,7 @@ function renderStaffMedical() {
   });
 }
 // фаза 7.1: вход (core/session/admin-auth.js) сообщает — кабинет рисует себя
-if(typeof armadaCoreOn==='function') armadaCoreOn('admin:opened:medical', () => renderStaffMedical());
+if(typeof armadaCoreOn==='function') armadaCoreOn('admin:opened:medical', () => {
+  renderStaffMedical();
+  if (typeof scheduleStaffCabinetFirstRenderRetry === 'function') scheduleStaffCabinetFirstRenderRetry();
+});
