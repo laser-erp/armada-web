@@ -42,6 +42,24 @@ function normalizeCompanyBank(b){
     bankCorrAccount:String(raw.bankCorrAccount||'').replace(/\D/g,'').trim()
   };
 }
+/* 17.12: письма заказчику на e-mail — по каждому типу сообщения отдельно (галочки в карточке контрагента).
+   emailNotify — {ask/notice/remind/arrive/fail/manual: false} только для выключенных; пусто/нет = всё включено. */
+const EMAIL_NOTIFY_KEYS=['ask','notice','remind','arrive','fail','manual'];
+const EMAIL_NOTIFY_LABELS={
+  ask:'вопрос об оплате', notice:'срок оплаты', remind:'напоминания об оплате',
+  arrive:'прибыло в отделение', fail:'не вручено', manual:'письма по кнопкам'
+};
+function normalizeEmailNotify(v){
+  if(v===false){ const o={}; EMAIL_NOTIFY_KEYS.forEach(k=>{ o[k]=false; }); return o; }
+  if(!v||typeof v!=='object') return {};
+  const o={}; EMAIL_NOTIFY_KEYS.forEach(k=>{ if(v[k]===false) o[k]=false; }); return o;
+}
+function companyEmailNotifyEnabled(c,key){ return !(c&&c.emailNotify&&c.emailNotify[key]===false); }
+function companyEmailNotifyDisabled(c){
+  const en=(c&&c.emailNotify)||{};
+  if(en===false) return EMAIL_NOTIFY_KEYS.slice();
+  return EMAIL_NOTIFY_KEYS.filter(k=>en[k]===false);
+}
 function normalizeCompany(c){
   if(!c||typeof c!=='object') return null;
   const name=String(c.name||'').trim(); if(!name) return null;
@@ -110,6 +128,9 @@ function normalizeCompany(c){
   if(c.phone) out.phone=String(c.phone).trim();
   if(c.postalAddress) out.postalAddress=String(c.postalAddress).trim();
   if(c.docEmail) out.docEmail=String(c.docEmail).trim();
+  // 17.12: письма заказчику на e-mail — по типам (галочки в карточке контрагента; бот читает по API)
+  const emailNotify=normalizeEmailNotify(c.emailNotify);
+  if(Object.keys(emailNotify).length) out.emailNotify=emailNotify;
   if(c.requisitesChangedByCustomerAt) out.requisitesChangedByCustomerAt=c.requisitesChangedByCustomerAt;
   if(c.requisitesSeenAt) out.requisitesSeenAt=c.requisitesSeenAt;
   if(Array.isArray(c.requisitesAudit)) out.requisitesAudit=c.requisitesAudit.slice(-30);

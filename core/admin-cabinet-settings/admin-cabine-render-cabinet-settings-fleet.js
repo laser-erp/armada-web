@@ -72,13 +72,17 @@ function renderCabinetSettingsCounterparties(form){
   const cards=list.map(c=>{
     const fcSt=typeof companyHasRole==='function'&&companyHasRole(c,'customer')&&typeof customerFrameworkContractStatus==='function'?customerFrameworkContractStatus(c):null;
     const fcBadge=fcSt==='signed'?'<span class="chip ok">договор</span>':fcSt==='pending'?'<span class="chip">договор…</span>':'';
+    const emailOff=companyHasRole(c,'customer')&&typeof companyEmailNotifyDisabled==='function'?companyEmailNotifyDisabled(c):[];
+    const emailChips=companyHasRole(c,'customer')?(emailOff.length
+      ?emailOff.map(k=>`<span class="chip red">${esc((typeof EMAIL_NOTIFY_LABELS!=='undefined'&&EMAIL_NOTIFY_LABELS[k])||k)} выкл</span>`).join(' ')
+      :'<span class="chip ok">письма вкл</span>'):'';
     const nDrv=typeof companyHasRole==='function'&&companyHasRole(c,'carrier')&&typeof fleetDriversForCompany==='function'?fleetDriversForCompany(c.id).length:0;
     const nVeh=typeof companyHasRole==='function'&&companyHasRole(c,'carrier')&&typeof fleetVehiclesForCompany==='function'?fleetVehiclesForCompany(c.id).length:(c.vehicles||[]).length;
     const nAddr=((c.loadingAddresses||[]).length+(c.unloadingAddresses||[]).length);
     const hay=[c.name,c.inn,c.ogrn].filter(Boolean).join(' ').toLowerCase();
     const hidden=q&&!hay.includes(q);
     return `<tr data-co-row="${esc(c.id)}" data-cp-search="${esc(hay)}" style="${hidden?'display:none':''}">
-      <td><button type="button" class="cab-cp-name" data-edit-cp="${esc(c.id)}">${esc(c.name)}</button> ${fcBadge}</td>
+      <td><button type="button" class="cab-cp-name" data-edit-cp="${esc(c.id)}">${esc(c.name)}</button> ${fcBadge}${emailChips?' '+emailChips:''}</td>
       <td data-l="ИНН">${c.inn?esc(c.inn):'—'}</td>
       <td data-l="Роль">${cabinetCounterpartyRoleChips(c)}</td>
       <td data-l="Портал">${companyHasRole(c,'customer')&&c.portalEnabled?'<span class="cab-cp-on">включён</span>':'—'}</td>

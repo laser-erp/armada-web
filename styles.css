@@ -3502,3 +3502,62 @@ button.depart-assigned[disabled]{opacity:.5;cursor:not-allowed}
 .cust-party-diff-was{color:#b42318;text-decoration:line-through}
 .cust-party-diff-now{color:#1b7f3a;font-weight:600}
 .cust-party-warning{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff4e5;color:#8a4b00;font-size:13px}
+
+/* OTA: карточный вид заявки и компактные модалки (18.12.2026) */
+#detail-form .ota-rich-facts{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(260px,.9fr);margin-top:10px}
+#detail-form .ota-rich-facts.ota-rich-facts--no-etrn{grid-template-columns:repeat(4,minmax(0,1fr))}
+#detail-form .admin-order-head-bar .ota-rich-facts .etrn-checklist{
+  margin:0;padding:6px 8px;background:var(--surface,#fff);border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;flex-direction:column;justify-content:center;min-width:0;cursor:pointer;box-sizing:border-box
+}
+#detail-form .admin-order-head-bar .ota-rich-facts .etrn-checklist:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+#detail-form .ota-rich-facts .m.warn{background:color-mix(in srgb,#D97706 9%,var(--surface,#fff));border-color:color-mix(in srgb,#D97706 38%,var(--border,#D6D7DA))}
+#detail-form .ota-rich-facts .m.warn span{color:#9A5B08}
+#detail-form .ota-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;margin:14px 0 0}
+#detail-form .ota-cards-grid .ota-card .metric-strip{grid-template-columns:1fr 1fr}
+#detail-form .ota-card{cursor:pointer;outline:none}
+#detail-form .ota-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+#detail-form .ota-card:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#detail-form .ota-card .form-section-hint{padding:8px 14px 14px;margin:0}
+#detail-form .ota-cards-grid .ota-card .metric-strip{margin-top:12px}
+#detail-form .ota-lock-note{margin:10px 0 0}
+#detail-form .ota-legacy-hidden{display:none!important}
+
+/* Модалка */
+.ota-modal-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,18,16,.48);font-family:Onest,system-ui,sans-serif;color:#17181B;box-sizing:border-box}
+.ota-modal-overlay[hidden]{display:none!important}
+.ota-modal{width:min(1780px,calc(100vw - 28px));height:auto;max-height:calc(100vh - 24px);background:#fff;border-radius:18px;box-shadow:0 24px 64px rgba(15,20,17,.28);display:flex;flex-direction:column;overflow:hidden}
+.ota-modal-head{display:flex;align-items:flex-start;gap:12px;padding:16px 22px 13px;border-bottom:1px solid #EFEFEC;flex:none}
+.ota-modal-head h2{margin:0 0 3px;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:#17181B}
+.ota-modal-head p{margin:0;font-size:11.5px;color:#5F6168}
+.ota-modal-close{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid #E3E4E7;background:#fff;color:#5F6168;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.ota-modal-body{flex:0 0 auto;min-height:0;overflow:auto;padding:12px 16px 4px;background:#F7F7F8;display:flex;flex-direction:column}
+.ota-modal-foot{display:flex;gap:8px;padding:11px 22px 16px;border-top:1px solid #EFEFEC;background:#fff;flex:none}
+.ota-modal-foot .primary,.ota-modal-foot .secondary{width:auto;min-height:38px;padding:7px 16px;font-size:.86rem}
+.ota-modal-panes{min-width:0}
+.ota-pane[hidden],.ota-tab-pane[hidden]{display:none!important}
+.ota-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.ota-tabs .ota-tab{appearance:none;border:1px solid var(--border,#E3E4E7);background:#fff;color:#5F6168;border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ota-tabs .ota-tab.on{background:#F3F4F6;color:#17181B;border-color:#D6D7DA}
+.ota-grid{display:grid;gap:12px;align-items:start;min-width:0}
+.ota-grid.cols-1{grid-template-columns:1fr}
+.ota-grid.cols-2{grid-template-columns:1fr 1fr}
+.ota-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.ota-grid.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.ota-grid.ota-grid-money{grid-template-columns:1fr 1.7fr}
+.ota-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ota-col > .form-section{margin:0}
+.ota-modal-body .form-section-title{font-size:.86rem}
+.ota-modal-body .ota-col > .form-section .form-section-hint{padding-top:10px}
+.ota-modal-body .ota-col .drv-docs-warn{margin:0}
+@media (max-width:900px){
+  #detail-form .ota-rich-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail-form .ota-rich-facts.ota-rich-facts--no-etrn{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail-form .ota-cards-grid{grid-template-columns:1fr}
+  .ota-grid.cols-2,.ota-grid.cols-3,.ota-grid.cols-4,.ota-grid.ota-grid-money{grid-template-columns:1fr}
+}
+#detail-form .ota-lock-note{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:8px 0 0;border-radius:10px
+}
+#detail-form .ota-lock-note p{margin:0;font-size:.75rem}
+#detail-form .ota-lock-note .secondary{width:auto;min-height:30px;padding:4px 10px;font-size:.72rem}

@@ -74,7 +74,8 @@
   html[data-armada-theme] #co-customer-fields > button,
   html[data-armada-theme] #co-customer-fields > #co-framework-contract,
   html[data-armada-theme] #co-customer-fields > textarea,
-  html[data-armada-theme] #co-customer-fields > label.check {
+  html[data-armada-theme] #co-customer-fields > label.check,
+  html[data-armada-theme] #co-customer-fields > .co-email-list {
     grid-column: 1 / -1;
   }
   html[data-armada-theme] #co-carrier-fields {

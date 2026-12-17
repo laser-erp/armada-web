@@ -31,6 +31,7 @@ function upsertCompany(raw){
     c.address=c.address||prev.address||'';
     // реквизиты заказчика и журнал (Евгений 28.10) — сохранение логистом их не теряет
     ['director','phone','postalAddress','docEmail','requisitesChangedByCustomerAt','requisitesSeenAt'].forEach(k=>{ if(!(k in (raw||{})) && prev[k]) c[k]=prev[k]; });
+    if(!('emailNotify' in (raw||{})) && prev.emailNotify) c.emailNotify=prev.emailNotify;
     if(!Array.isArray(raw&&raw.requisitesAudit) && Array.isArray(prev.requisitesAudit)) c.requisitesAudit=prev.requisitesAudit;
     const prevEmail=new Map((prev.contacts||[]).filter(x=>x&&x.id&&x.email).map(x=>[x.id,x.email]));
     (c.contacts||[]).forEach(ct=>{ if(ct&&!ct.email&&prevEmail.has(ct.id)) ct.email=prevEmail.get(ct.id); });

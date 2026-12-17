@@ -22,6 +22,7 @@ function openDetail(id){
   $('detail-save').style.display='';
   $('detail-save').onclick=logistOrderDetailSaveHandler(id,readPointsFromDom);
   if(typeof logistOrderDetailApplyClosedLock==='function') logistOrderDetailApplyClosedLock(o,id); // №193
+  if(typeof logistOrderDetailCardsInit==='function') logistOrderDetailCardsInit(o,id); // карточный вид 18.12.2026
   };
   return run();
 }

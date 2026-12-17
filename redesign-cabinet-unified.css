@@ -518,6 +518,17 @@
   #admin-catalogs-screen.cab-mode.cab-single-company #catalogs-form > #co-editor.show,
   #admin-catalogs-screen.cab-mode.cab-counterparty-edit #catalogs-form > #co-editor.show{width:100%;max-width:none}
 
+  /* 17.12: блок «Письма заказчику» — галочки по типам + пример текста письма */
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-list{display:flex;flex-direction:column;gap:8px;width:100%}
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-item{
+    padding:10px 12px;border:1px solid var(--cab-line-soft);border-radius:10px;
+    background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet));
+  }
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-item label.check{margin:0}
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-text{
+    margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--cab-muted);white-space:pre-line;
+  }
+
   /* карточки-списки внутри каталогов */
   .cab-ui .cab-cat-card .cab-card-body{gap:10px}
   .cab-ui .cat-list{display:flex;flex-direction:column;gap:8px}

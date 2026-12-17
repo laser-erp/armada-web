@@ -113,6 +113,8 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
         const ph=formatPhone((($('co-portal-phone')||{}).value||'').trim());
         if(!ph){ alert('Укажите телефон для входа в портал'); return; }
       }
+      const emailNotify={};
+      if(roles.includes('customer')) EMAIL_NOTIFY_KEYS.forEach(k=>{ const el=$('co-email-'+k); if(!el||!el.checked) emailNotify[k]=false; });
       const savedId=c.id;
       const catalogSidForDup=c.spaceId||catalogSid||currentSpaceId();
       const custDupOk=await guardCustomerDuplicateBeforeSave({
@@ -135,6 +137,7 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
         address:(($('co-address')||{}).value||'').trim(),
         postalAddress:(($('co-postal-address')||{}).value||'').trim(),
         docEmail:(($('co-doc-email')||{}).value||'').trim(),
+        emailNotify:roles.includes('customer')?emailNotify:undefined,
         // логист сохранил карточку — изменения заказчика просмотрены
         requisitesSeenAt:c.requisitesChangedByCustomerAt?new Date().toISOString():(c.requisitesSeenAt||undefined),
         contacts: ed.contacts, vehicles: ed.vehicles, drivers: ed.drivers,
