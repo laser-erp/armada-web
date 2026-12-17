@@ -150,7 +150,7 @@ function paycalRowMatchesFilter(row, filter, todayIso) {
     case 'waiting_receipt': return row.status === 'waiting_receipt';
     case 'waiting_docs': return row.status === 'waiting_docs';
     case 'paid': return row.status === 'paid';
-    case 'cash': return row.status === 'cash';
+    case 'cash': return !!row.isCash || row.status === 'cash';
     case 'no_term': return row.status === 'no_term' || row.status === 'prepay';
     case 'partial': return row.status === 'partial';
     default: return true;
@@ -671,7 +671,12 @@ async function paycalApiJson(path, opts) {
     ? (typeof armadaApiJsonHeadersForWrite === 'function' ? armadaApiJsonHeadersForWrite() : {})
     : (typeof armadaApiJsonHeaders === 'function' ? armadaApiJsonHeaders() : {});
   const h = { ...headers };
-  if (write && opts && opts.body && !h['Content-Type']) h['Content-Type'] = 'application/json';
+  // Content-Type только когда реально есть тело: иначе Fastify отвечает 400 FST_ERR_CTP_EMPTY_JSON_BODY (DELETE оплаты/архив)
+  if (opts && opts.body !== undefined) {
+    if (!h['Content-Type']) h['Content-Type'] = 'application/json';
+  } else {
+    delete h['Content-Type'];
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers: h,

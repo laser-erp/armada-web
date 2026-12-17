@@ -222,6 +222,17 @@ describe('Платёжный календарь: KPI, чипы и фильтры
     assert.deepEqual(sb.paycalFilteredRows(rows, { dateBy: 'trip', from: '15.12.2026', to: '15.12.2026', todayIso: TODAY }).map((r) => r.calendarId), ['art16', 'over']);
   });
 
+  it('фильтр «Наличные» включает оплаченные наличные строки (status=paid, isCash=true)', () => {
+    const sb = sandbox();
+    const paidCash = [
+      mkRow({ calendarId: 'pc1', status: 'paid', statusLabel: 'Оплачено', statusTone: 'ok', isCash: true, termKind: 'cash', paymentState: 'paid', paidKop: 1000000, remainingKop: 0, paidAt: '2026-11-17' }),
+      mkRow({ calendarId: 'pc2', status: 'paid', statusLabel: 'Оплачено', statusTone: 'ok', paymentState: 'paid', paidKop: 1000000, remainingKop: 0 }),
+    ];
+    assert.equal(sb.paycalFilterCounts(paidCash, TODAY).cash, 1, 'счётчик «Наличные»: 1');
+    assert.deepEqual(sb.paycalFilteredRows(paidCash, { filter: 'cash', todayIso: TODAY }).map((r) => r.calendarId), ['pc1']);
+    assert.equal(sb.paycalFilterCounts(rows, TODAY).cash, 1, 'старая строка cash тоже считается');
+  });
+
   it('чипы: активный чип и счётчики', () => {
     const sb = sandbox();
     const html = sb.paycalChipsHtml(rows, 'overdue', TODAY);
