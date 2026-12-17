@@ -134,19 +134,32 @@ function applyDocumentsApiPayload(data){
 async function syncAdminDocumentsFromState(){
   if(!armadaAdminDocumentsApiActive()) return { ok:true, skipped:true };
   await ensureArmadaApiToken({});
+  // P0 task-50: bulk-синк не должен трогать чужие кабинеты.
+  // У не-супера в state могли оказаться contracts/invoices/docTemplates/epdBySpace всех space —
+  // раньше для каждого слался PATCH, сервер clamp'ил в свой space и затирал ЭТрН (b713 → pending).
+  const isSuper = typeof isSuperAdmin==='function' ? !!isSuperAdmin() : false;
+  let ownSpace='';
+  try{ if(typeof currentSpaceId==='function') ownSpace=String(currentSpaceId()||'').trim(); }catch(_){}
+  if(!ownSpace&&typeof currentAdmin!=='undefined'&&currentAdmin&&currentAdmin.spaceId) ownSpace=String(currentAdmin.spaceId||'').trim();
+  const ownOnly = (sid)=> isSuper || (!!ownSpace && String(sid||'').trim()===ownSpace);
   const spaceIds=new Set();
-  (state.contracts||[]).forEach(c=>{ if(c&&c.spaceId) spaceIds.add(c.spaceId); });
-  (state.invoices||[]).forEach(i=>{ if(i&&i.spaceId) spaceIds.add(i.spaceId); });
-  if(state.docTemplates&&state.docTemplates.spaces){
-    Object.keys(state.docTemplates.spaces).forEach(sid=>spaceIds.add(sid));
-  }
-  Object.keys(state.epdBySpace||{}).forEach(sid=>spaceIds.add(sid));
-  if(typeof currentSpaceId==='function'){
-    const cs=currentSpaceId();
-    if(cs) spaceIds.add(cs);
+  if(isSuper){
+    (state.contracts||[]).forEach(c=>{ if(c&&c.spaceId) spaceIds.add(c.spaceId); });
+    (state.invoices||[]).forEach(i=>{ if(i&&i.spaceId) spaceIds.add(i.spaceId); });
+    if(state.docTemplates&&state.docTemplates.spaces){
+      Object.keys(state.docTemplates.spaces).forEach(sid=>spaceIds.add(sid));
+    }
+    Object.keys(state.epdBySpace||{}).forEach(sid=>spaceIds.add(sid));
+    if(typeof currentSpaceId==='function'){
+      const cs=currentSpaceId();
+      if(cs) spaceIds.add(cs);
+    }
+  } else if(ownSpace){
+    spaceIds.add(ownSpace);
   }
   for(const c of (state.contracts||[])){
     if(!c||!c.id) continue;
+    if(!ownOnly(c.spaceId)) continue;
     const sig=documentsItemSig('contract', c);
     if(armadaDocumentsPushedSig.get(`contract:${c.id}`)===sig) continue;
     const expectedRev=c._entityRev!=null?Number(c._entityRev):null;
@@ -168,6 +181,7 @@ async function syncAdminDocumentsFromState(){
   }
   for(const inv of (state.invoices||[])){
     if(!inv||!inv.id) continue;
+    if(!ownOnly(inv.spaceId)) continue;
     const sig=documentsItemSig('invoice', inv);
     if(armadaDocumentsPushedSig.get(`invoice:${inv.id}`)===sig) continue;
     const expectedRev=inv._entityRev!=null?Number(inv._entityRev):null;
@@ -197,7 +211,10 @@ async function syncAdminDocumentsFromState(){
       await applyDocumentsApiPayload(data);
       armadaDocumentsPushedSig.set(`space-docs:${sid}`, sig);
     }
-    const epdRec=state.epdBySpace&&state.epdBySpace[sid];
+    // P0 task-50: epd из bulk-синка шлёт только супер (для всех space — как задумано).
+    // Не-супер epd из bulk НЕ шлёт вовсе: ЭТрН меняется только явным действием («Переподключить»/настройкой),
+    // иначе каждое открытие /a переписывало запись и двигало rev.
+    const epdRec=isSuper&&state.epdBySpace&&state.epdBySpace[sid];
     if(epdRec){
       const epSig=documentsItemSig('epd', { spaceId:sid, epd:epdRec });
       if(armadaDocumentsPushedSig.get(`epd:${sid}`)!==epSig){

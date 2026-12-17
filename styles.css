@@ -2351,12 +2351,15 @@
     .admin-sidebar-brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;font-size:.95rem;padding:2px 6px 12px;color:var(--text)}
     html[data-armada-theme] .admin-sidebar-brand{color:var(--menu-text)}
     html[data-armada-theme] .admin-sidebar .admin-nav-item:not(.on){color:var(--menu-text)}
-    html[data-armada-theme] .row input,html[data-armada-theme] .row textarea,html[data-armada-theme] .row select,
-    html[data-armada-theme] .pin input,html[data-armada-theme] .form-grid input,html[data-armada-theme] .form-grid select,
-    html[data-armada-theme] .form-grid textarea,html[data-armada-theme] .admin-form-scroll input,
+    /* task-51: чекбоксы/радио не перекрашиваем шорткатом background — иначе он перекрывает
+       .check input:checked / .role-tog input:checked (0,2,2 > 0,2,1) и галочка пропадает.
+       Текстовые поля/селекты/textarea — как раньше; для checkbox/radio работают свои правила ниже. */
+    html[data-armada-theme] .row input:not([type="checkbox"]):not([type="radio"]),html[data-armada-theme] .row textarea,html[data-armada-theme] .row select,
+    html[data-armada-theme] .pin input:not([type="checkbox"]):not([type="radio"]),html[data-armada-theme] .form-grid input:not([type="checkbox"]):not([type="radio"]),html[data-armada-theme] .form-grid select,
+    html[data-armada-theme] .form-grid textarea,html[data-armada-theme] .admin-form-scroll input:not([type="checkbox"]):not([type="radio"]),
     html[data-armada-theme] .admin-form-scroll select,html[data-armada-theme] .admin-form-scroll textarea,
     html[data-armada-theme] .ex-assign-box select,html[data-armada-theme] .doc-actions select,
-    html[data-armada-theme] .auth-panel select,html[data-armada-theme] .auth-panel input{
+    html[data-armada-theme] .auth-panel select,html[data-armada-theme] .auth-panel input:not([type="checkbox"]):not([type="radio"]){
       background:var(--field);color:var(--text);border-color:var(--border);color-scheme:inherit
     }
     html[data-armada-theme] select option{background:var(--field);color:var(--text)}
@@ -2705,9 +2708,12 @@
     }
     .onboard-highlight{
       position:relative;z-index:10001!important;
-      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent),0 0 0 9999px rgba(17,24,39,.72);
-      border-radius:var(--radius)
+      outline:3px solid var(--accent,#E01F26)!important;outline-offset:3px!important;
+      box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,#E01F26) 28%,transparent),0 0 0 9999px rgba(17,24,39,.72)!important;
+      border-radius:var(--radius,14px)!important
     }
+    /* 17.12 (task-49): цель внутри сайдбара/топбара/таббара не должна уходить под оверлей тура */
+    body.onboard-active .onboard-elevate{z-index:10001!important}
     .onboard-tooltip{
       position:fixed;z-index:10002;background:var(--surface);border:1px solid var(--border);
       border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px rgba(17,24,39,.18);

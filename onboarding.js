@@ -41,18 +41,33 @@ const TOURS={
       body:'<p>Откройте меню ☰ — там разделы, помощь и выход.</p>',
       target:'admin-menu-toggle',
       placement:'bottom',
-      skipIf:()=>!isMobile()
+      skipIf:()=>!isMobile(),
+      onEnter(){
+        if(isMobile() && typeof closeAdminSidebar==='function') closeAdminSidebar();
+      }
     },
     {
       title:'Разделы',
       body:'<p><strong>Рабочий стол логиста</strong> — заказы и машины вашего перевозчика. <strong>ЕТО</strong> — техосмотры.</p><p><strong>Биржа</strong> в меню видна, если в тарифе кабинета включён модуль «Биржа» и ваша фирма работает как биржевой логист (без своего парка в справочнике). <strong>Настройки кабинета</strong> — профиль компании, сотрудники, свой автопарк, контрагенты.</p>',
-      target:()=>document.querySelector('.admin-sidebar-nav'),
+      // 17.12: на телефоне весь список разделов выше экрана и тултип его перекрывал — ведём к активному пункту меню
+      target:()=>{
+        const nav=document.querySelector('.admin-sidebar-nav');
+        if(isMobile() && nav){
+          const item=nav.querySelector('.admin-nav-item.on') || nav.querySelector('.admin-nav-item');
+          if(item && onbIsVisible(item)) return item;
+        }
+        return nav;
+      },
+      fallback:['.admin-sidebar-nav','#admin-sidebar'],
       placement:()=>isMobile()?'bottom':'right',
       onEnter(){
         if(isMobile() && typeof openAdminSidebar==='function'){
           const sb=document.getElementById('admin-sidebar');
           if(sb && !sb.classList.contains('open')) openAdminSidebar();
         }
+      },
+      onLeave(){
+        if(isMobile() && typeof closeAdminSidebar==='function') closeAdminSidebar();
       }
     },
     {
@@ -68,26 +83,64 @@ const TOURS={
       title:'Виды заказов',
       body:'<p>Сначала открывается <strong>канбан</strong> (колонки: входящие, назначен, на бирже, в работе, закрыт). Просроченная подача помечается «просрочена».</p><p>Переключатель: <strong>Список</strong> (фильтры по статусу), <strong>Лента дня</strong> — расписание машин по часам.</p>',
       target:'admin-orders-view-toggle',
-      placement:()=>isMobile()?'top':'bottom'
+      placement:()=>isMobile()?'top':'bottom',
+      onEnter(){
+        if(isMobile() && typeof closeAdminSidebar==='function') closeAdminSidebar();
+      }
     },
     {
       title:'ЭТрН на карточке',
       body:'<p>T1 — грузоотправитель, T2 — перевозчик на погрузке, T3 — грузополучатель на выгрузке, T4 — подтверждение доставки перевозчиком. После T1 на карточке — <strong>«Подписать T2»</strong>.</p><p>Подробнее — <a href="help.html?role=admin#etrn" target="_blank" rel="noopener">раздел помощи про ЭТрН</a>.</p>',
-      target:'admin-filters',
-      placement:()=>isMobile()?'top':'bottom',
-      skipIf:()=>!document.getElementById('admin-filters')
+      // 17.12: на телефоне фильтры скрыты — ведём к первой заявке в списке (там карточка и ЭТрН)
+      target:()=>{
+        const f=document.getElementById('admin-filters');
+        if(onbIsVisible(f)) return f;
+        if(isMobile()){
+          const list=document.getElementById('admin-list');
+          // сначала конкретная заявка (.park-list-row / карточка), затем группа заказов, затем весь список
+          const row=list && (list.querySelector('.park-list-row[data-order-card], .park-list-row') || list.querySelector('.admin-cards .order-card, .admin-cards .card'));
+          if(row && onbIsVisible(row)) return row;
+          const group=list && list.querySelector('.admin-cards .day-card');
+          if(group && onbIsVisible(group)) return group;
+          const cards=list && list.querySelector('.admin-cards');
+          if(cards && onbIsVisible(cards)) return cards;
+          return list || document.getElementById('admin-orders-view-toggle');
+        }
+        return f;
+      },
+      fallback:['#admin-list .park-list-row','#admin-list .admin-cards .day-card','#admin-list .admin-cards','#admin-orders-view-toggle','#admin-list'],
+      placement:()=>isMobile()?'bottom':'bottom',
+      skipIf:()=>!document.getElementById('admin-list'),
+      onEnter(){
+        if(isMobile() && typeof closeAdminSidebar==='function') closeAdminSidebar();
+      }
     },
     {
       title:'Настройки кабинета',
       body:'<p>Здесь настраивается всё для работы: профиль компании, сотрудники (водители и PIN), свой автопарк и тариф ₽/км и ₽/ч, контрагенты и портал заказчика.</p><p>Тур можно перезапустить: «Помощь» в меню.</p>',
-      target:'admin-cabinet-settings-btn',
-      skipIf:()=>{ const g=document.getElementById('admin-cabinet-settings-btn'); return !g||g.hidden; }, // настройки — только руководителю
+      // 17.12: на ПК — шестерёнка в топбаре; на телефоне её нет, ведём к пункту «Настройки кабинета» в меню
+      target:()=>{
+        if(isMobile()){
+          const item=document.getElementById('admin-nav-settings');
+          if(item && onbIsVisible(item)) return item;
+        }
+        return document.getElementById('admin-cabinet-settings-btn') || document.getElementById('admin-nav-settings');
+      },
+      fallback:['#admin-nav-settings','#admin-cabinet-settings-btn','#admin-sidebar .admin-nav-item'],
+      skipIf:()=>{
+        const g=document.getElementById('admin-cabinet-settings-btn');
+        const item=document.getElementById('admin-nav-settings');
+        return !onbIsVisible(g) && !onbIsVisible(item);
+      }, // настройки — только руководителю
       placement:()=>isMobile()?'bottom':'right',
       onEnter(){
         if(isMobile() && typeof openAdminSidebar==='function'){
           const sb=document.getElementById('admin-sidebar');
           if(sb && !sb.classList.contains('open')) openAdminSidebar();
         }
+      },
+      onLeave(){
+        if(isMobile() && typeof closeAdminSidebar==='function') closeAdminSidebar();
       }
     }
   ],
@@ -127,26 +180,60 @@ const TOURS={
     {
       title:'Новая заявка',
       body:'<p>Укажите адреса загрузки и выгрузки, дату подачи ТС, тоннаж и ориентиры км/часов — для расчёта минимальной цены.</p>',
-      target:()=>document.querySelector('#customer-portal .form-section'),
-      placement:'bottom'
+      // 17.12: ведём к первой секции формы (а не ко всему 3000-пиксельному form-section) и прокручиваем в кадр
+      target:()=>document.querySelector('#customer-portal .cust-form-block[data-cust-step="cargo"]') || document.querySelector('#customer-portal .form-section'),
+      fallback:['#customer-portal .cust-form-block[data-cust-step="cargo"]','#customer-portal .form-section','#cust-order-form'],
+      placement:()=>isMobile()?'bottom':'right',
+      onEnter(){
+        try{ if(typeof setCustomerPortalTab==='function' && typeof custPortalTab!=='undefined' && custPortalTab!=='new') setCustomerPortalTab('new'); }catch(_){}
+      }
     },
     {
       title:'Расчёт цены',
       body:'<p>Здесь появится <strong>минимальная цена</strong> по тарифу перевозчика. Вашу цену можно поднять, но не ниже минимума.</p>',
-      target:'cust-price-preview',
-      placement:'bottom'
+      // 17.12: #cust-price-preview может быть скрыт/пуст до выбора транспорта — ведём к видимому разделу «Условия и цена»
+      target:()=>{
+        const price=document.getElementById('cust-price-preview');
+        if(onbIsVisible(price)) return price;
+        const terms=document.querySelector('#customer-portal .cust-form-block[data-cust-step="terms"]');
+        if(terms && onbIsVisible(terms)){
+          // на телефоне высокая карточка + тултип не помещаются — подсвечиваем шапку раздела «Условия и цена»
+          if(isMobile() && terms.getBoundingClientRect().height > (window.innerHeight||844)-300){
+            return terms.querySelector('.cust-form-block-head') || terms;
+          }
+          return terms;
+        }
+        return null;
+      },
+      fallback:['#customer-portal .cust-form-block[data-cust-step="terms"]','#customer-portal .form-section','#cust-order-form'],
+      placement:()=>isMobile()?'bottom':'right',
+      onEnter(){
+        try{ if(typeof setCustomerPortalTab==='function' && typeof custPortalTab!=='undefined' && custPortalTab!=='new') setCustomerPortalTab('new'); }catch(_){}
+      }
     },
     {
       title:'Отправка заявки',
       body:'<p>После отправки заявка появится у перевозчика во «Входящих». Если у него включена биржа — заказ могут взять и партнёры.</p>',
       target:'cust-submit',
-      placement:'top'
+      fallback:['#customer-portal .cust-form-block[data-cust-step="terms"]','#customer-portal .form-section'],
+      placement:()=>isMobile()?'top':'right',
+      onEnter(){
+        try{ if(typeof setCustomerPortalTab==='function' && typeof custPortalTab!=='undefined' && custPortalTab!=='new') setCustomerPortalTab('new'); }catch(_){}
+      }
     },
     {
       title:'Мои заявки',
       body:'<p>Статусы: на бирже, назначен, в работе, закрыт. История ваших отправок.</p><p>Инструкция: <a href="help.html?role=customer" target="_blank" rel="noopener">Помощь заказчику</a>.</p>',
+      // 17.12: список «Мои заявки» на вкладке «Новая заявка» скрыт, поэтому ведём к видимой ссылке
+      // «Мои заявки» в «Связанных разделах» (или к пункту меню), не уводя с формы и не закрывая тур.
       target:'cust-orders-list',
-      placement:'top'
+      fallback:[
+        '#cust-form-checklist .cust-link-row[data-cust-goto="orders"]',
+        '#cust-portal-tabs [data-cust-tab="orders"]',
+        '#customer-portal #cust-tab-orders .cust-page-head',
+        '#customer-portal .cust-page-head'
+      ],
+      placement:()=>isMobile()?'bottom':'left'
     }
   ]
 };
