@@ -40,7 +40,8 @@ function syncAdminFilterMobile(){
     const badge=b.querySelector('.admin-filter-badge');
     const n=badge&&!badge.hidden?String(badge.textContent||'').trim():'';
     const label=String(b.firstChild&&b.firstChild.textContent||b.textContent).trim();
-    return `<option value="${esc(b.dataset.filter)}"${b.dataset.filter===cur?' selected':''}>${esc(label)}${n?` · ${esc(n)}`:''}</option>`;
+    const shown=b.dataset.filter==='all'?'Все статусы':label;
+    return `<option value="${esc(b.dataset.filter)}"${b.dataset.filter===cur?' selected':''}>${esc(shown)}${n?` · ${esc(n)}`:''}</option>`;
   }).join('');
 }
 function adminCalMobileLabel(cal){

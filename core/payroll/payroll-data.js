@@ -10,6 +10,17 @@ function payrollIsDriversItem(x, d){
   if(x.driverId&&d.id) return String(x.driverId)===String(d.id);
   return !!(x.driverName&&d.name&&payrollSamePerson(x.driverName,d.name));
 }
+function payrollAllOrders(){
+  const out=[], seen=new Set();
+  const add=o=>{
+    if(!o) return;
+    if(o.id){ if(seen.has(o.id)) return; seen.add(o.id); }
+    out.push(o);
+  };
+  (state.orders||[]).forEach(add);
+  (state.shifts||[]).forEach(sh=>{ (sh&&sh.orders||[]).forEach(add); });
+  return out;
+}
 function payrollOrderBase(o, base){
   if(base==='withVat') return Number(o.rateWithVat)||0;
   if(base==='withoutVat') return Number(o.rateWithoutVat)||0;
@@ -30,7 +41,7 @@ function payrollForDriver(driver, periodKey){
   return payrollCompute({
     driver:d,
     shifts:(state.shifts||[]).filter(s=>payrollIsDriversItem(s,d)&&sameCo(s)),
-    orders:(state.orders||[]).filter(o=>payrollIsDriversItem(o,d)&&sameCo(o)),
+    orders:payrollAllOrders().filter(o=>payrollIsDriversItem(o,d)&&sameCo(o)),
     payments:(Array.isArray(d.payPayments)?d.payPayments:[]).concat((state.driverPayments||[]).filter(x=>x&&String(x.driverId)===String(d.id))),
     period:p,
     orderBase:payrollOrderBase,

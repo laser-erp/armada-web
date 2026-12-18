@@ -18,14 +18,32 @@ const ADMIN_KANBAN_COL_ACCENT={
   progress:'#B87400',
   closed:'#1B6B3F'
 };
+const ADMIN_REGION_CITY = { '77': 'Москва', '78': 'СПб', '47': 'Лен. обл.', '50': 'МО', '23': 'Краснодар', '66': 'Екатеринбург', '52': 'Нижний Новгород' };
+const ADMIN_ADDRESS_AREA_RE = /^(муниципальный округ|муниципальное образование|посёлок|поселок|город|деревня|село|станица|хутор|район|округ|вн\.тер\.г\.)/i;
+const ADMIN_ADDRESS_HOUSE_RE = /^(д\.?|дом|литера|лит\.?|к\.?|корп\.?|корпус|офис|этаж|помещ\.?|квартира|кв\.?)\s/i;
+/** Город и улица из адреса: «78, ... Автобусная, д 5» → «Санкт-Петербург, Автобусная». Регион-код не показываем. */
+function adminKanbanPlaceCompact(raw){
+  const parts=String(raw||'').split(',').map(s=>s.trim()).filter(Boolean);
+  if(!parts.length) return '';
+  let city='';
+  if(/^\d{2,3}$/.test(parts[0])){
+    city=ADMIN_REGION_CITY[parts[0]]||'';
+    parts.shift();
+  }else if(/^(Санкт-Петербург|СПб|Москва|Ленинградская|Московская)/i.test(parts[0])){
+    city=parts.shift();
+  }
+  let street=parts.find(p=>!ADMIN_ADDRESS_AREA_RE.test(p)&&!ADMIN_ADDRESS_HOUSE_RE.test(p)&&!/^\d+$/.test(p))||'';
+  street=street.replace(/^на\s+/i,'');
+  return [city, street].filter(Boolean).join(', ');
+}
 function adminKanbanRouteCompact(o){
-  if(o&&o.routeBrief) return String(o.routeBrief);
+  if(o&&o.routeBrief && !/^\d{2,3}\s*→\s*\d{2,3}$/.test(String(o.routeBrief).trim())) return String(o.routeBrief);
   if(typeof ensureRoutePoints!=='function') return typeof routeText==='function'?routeText(o):'';
   const pts=ensureRoutePoints(o);
   const from=(pts[0]&&pts[0].address)||o.loadingAddress||'';
   const to=(pts[pts.length-1]&&pts[pts.length-1].address)||o.unloadingAddress||'';
-  const fromCity=String(from).split(',')[0].trim()||'—';
-  const toCity=String(to).split(',')[0].trim()||'—';
+  const fromCity=adminKanbanPlaceCompact(from)||String(from).split(',')[0].trim()||'—';
+  const toCity=adminKanbanPlaceCompact(to)||String(to).split(',')[0].trim()||'—';
   return `${fromCity} → ${toCity}`;
 }
 const ADMIN_KANBAN_CLOSED_DAYS=7;

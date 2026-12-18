@@ -179,7 +179,7 @@ function logistOrderDetailCardsInit(o,id){
 
   // --- Модалка: группы/табы ---
   const orderNo=typeof adminOrderNumberTitle==='function'?adminOrderNumberTitle(o):'';
-  const subBase=orderNo?('Заказ '+orderNo):'Заявка';
+  const subBase=orderNo&&orderNo.startsWith('№')?('Заказ '+orderNo):'Заявка';
   const groups={
     route:{title:'Рейс',sub:subBase+' · маршрут, время, водитель и авто',tabs:[]},
     customer:{title:'Заказчик',sub:subBase+' · заказчик и договор',tabs:[]},

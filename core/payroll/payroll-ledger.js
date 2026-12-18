@@ -30,7 +30,7 @@ function payrollLedgerOf(driver){
   }
   const from=opening?opening.date:'';
   const sameCo=(x)=>!d.companyId||!x.ownCompanyId||x.ownCompanyId===d.companyId;
-  (state.orders||[]).forEach(o=>{
+  payrollAllOrders().forEach(o=>{
     if(!o||!o.closedAt||o.cancelledAt||!payrollIsDriversItem(o,d)||!sameCo(o)) return;
     const day=payrollDay(o.closedAt);
     if(from&&(!day||day<from)) return;

@@ -306,3 +306,12 @@
 
 /* карточка договора: при открытии на мобиле/вне экрана — не под шапкой */
 #contract-editor{scroll-margin-top:84px}
+
+/* 18.12: на телефоне «Список» был белым на белом и обрезался — показываем все три вида и активную вкладку. */
+@media (max-width: 640px) {
+  #admin .admin-orders-view-bar { flex-wrap: wrap; }
+  #admin .admin-orders-view-bar .admin-view-toggle { flex: 1 1 100% !important; width: 100% !important; order: -1; }
+  #admin .admin-orders-view-bar .admin-view-toggle button { flex: 1 1 0; padding-left: 6px; padding-right: 6px; font-size: 13px; white-space: nowrap; color: var(--rl-ink, var(--text, #17181B)) !important; background: transparent !important; }
+  #admin .admin-orders-view-bar .admin-view-toggle button.on { background: var(--accent) !important; color: #fff !important; box-shadow: none !important; border-radius: 8px; }
+  #admin .admin-orders-view-bar .admin-filter-mobile { flex: 0 0 132px; width: 132px; }
+}
