@@ -1,4 +1,4 @@
 /* Единый идентификатор сборки для ?v= и APP_BUILD (менять только здесь). */
 (function (g) {
-  g.ARMADA_APP_BUILD = '2026-12-18-listfix2';
+  g.ARMADA_APP_BUILD = '2026-12-18-numbers';
 })(typeof globalThis !== 'undefined' ? globalThis : window);

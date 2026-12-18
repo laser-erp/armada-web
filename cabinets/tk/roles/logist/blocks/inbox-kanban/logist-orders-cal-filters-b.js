@@ -3,14 +3,16 @@ function adminOrdersForCalDay(orders, dayKey){
   if(!dayKey || dayKey==='без-даты') return [];
   return (orders||[]).filter(o=>{
     if(!o || o.cancelledAt) return false;
+    // В верхнем блоке «по дате подачи» показываем только актуальные; закрытые остаются в группах дня.
+    if(typeof looksClosedOrder==='function' && looksClosedOrder(o)) return false;
     if(typeof canAdminSeeOrder==='function' && !canAdminSeeOrder(o)) return false;
     if(typeof matchesOwnerFilter==='function' && !matchesOwnerFilter(o)) return false;
     const bookKey=typeof confirmedBookingDayKey==='function'?confirmedBookingDayKey(o):'';
     if(bookKey===dayKey) return true;
+    // Дата подачи, а не дата создания: иначе заказ на 21.12 висит под 18.12.
     const vehKey=dayKeyFromIso(o.vehicleAt);
-    if(vehKey===dayKey && String(o.bookedPlate||'').trim()) return true;
-    const dk=dayKeyFromIso(o.closedAt||o.createdAt);
-    return dk===dayKey;
+    if(vehKey===dayKey) return true;
+    return dayKeyFromIso(o.createdAt)===dayKey;
   });
 }
 function adminCalDayBookingsPanelHtml(dayKey, orders){

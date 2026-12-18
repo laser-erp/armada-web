@@ -11,8 +11,7 @@ function adminOrderNumberTitle(o){
   if(!o) return 'Новая заявка';
   const n=o.sequentialNumber;
   if(n!=null&&n!=='') return `№${n}`;
-  // Номер и статус — разные вещи. Без номера показываем «б/н», статус — отдельным чипом.
-  return o.id?'б/н':'Новая заявка';
+  return o.id?'Черновик':'Новая заявка';
 }
 function adminOrderSeqNo(o){
   const t=adminOrderNumberTitle(o);
@@ -26,7 +25,7 @@ function adminOrderHasSeq(o){
 function adminParkListNumLabel(o){
   if(!o) return '—';
   if(adminOrderHasSeq(o)) return `№ ${o.sequentialNumber}`;
-  return o.id?'б/н':'—';
+  return o.id?'Новая':'—';
 }
 function adminDayKeyLabel(dayKey, iso){
   if(dayKey==='без-даты') return 'Без даты';

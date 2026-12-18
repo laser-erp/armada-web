@@ -129,11 +129,10 @@ function adminOrderCardHtml(o){
   const etrnBadge=typeof orderEtrnBadgeHtml==='function'?orderEtrnBadgeHtml(o):'';
   const etrnCheck=typeof orderEtrnChecklistHtml==='function'?orderEtrnChecklistHtml(o):'';
   const etrnAct=typeof adminOrderEtrnActionHtml==='function'?adminOrderEtrnActionHtml(o):'';
-  const orderHeading=adminOrderHasSeq(o)?`Заказ №${adminOrderSeqNo(o)}`:'Заказ · б/н';
   return `<div class="order-card${onEx?' exchange-mark':''}" data-order-card="${esc(o.id)}">
     <div class="order-card-head">
       ${adminOrderPickHtml(o)}
-      <h3>${esc(orderHeading)}${esc(orderDayLabelSuffix(o.dayNumber))}</h3>
+      <h3>Заказ №${adminOrderSeqNo(o)}${esc(orderDayLabelSuffix(o.dayNumber))}</h3>
       ${etrnBadge}
     </div>
     <div class="order-status ${stCls}">${esc(st)}</div>

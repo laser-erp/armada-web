@@ -61,7 +61,7 @@ function buildAdminShiftDayGroups(orders){
   const leftover=new Map();
   (orders||[]).forEach(o=>{
     if(used.has(o.id)) return;
-    const dayKey=dayKeyFromIso(o.closedAt||o.createdAt)||'без-даты';
+    const dayKey=dayKeyFromIso(o.vehicleAt||o.createdAt)||'без-даты';
     const driver=o.driverName||'—';
     const key=dayKey+'|'+String(driver).toLowerCase();
     if(!leftover.has(key)) leftover.set(key, {dayKey, driverName:driver, orders:[]});
