@@ -77,7 +77,7 @@ function buildAdminShiftDayGroups(orders){
     const linkedActive=linkedShift&&typeof adminShiftIsActiveOpen==='function'&&adminShiftIsActiveOpen(linkedShift);
     const group={
       id, shift:linkedShift||null, dayKey:bundle.dayKey,
-      dayLabel:adminDayKeyLabel(bundle.dayKey, list[0].closedAt||list[0].createdAt),
+      dayLabel:adminDayKeyLabel(bundle.dayKey, list[0].vehicleAt||bundle.dayKey),
       driverName:bundle.driverName,
       vehiclePlate:(linkedShift&&linkedShift.vehiclePlate)||list[0].vehiclePlate||'—',
       openShift:!!linkedActive,

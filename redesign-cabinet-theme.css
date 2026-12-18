@@ -958,3 +958,54 @@
 @media (min-width: 769px) {
   #admin .admin-nav-item.admin-nav-settings { display: none !important; }
 }
+
+/* ===== /a mobile header: same dark-green brand bar as /v ===== */
+@media (max-width: 768px) {
+  html[data-armada-theme] #admin .admin-topbar,
+  html[data-armada-theme-source] #admin .admin-topbar {
+    position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #172E23 0%, #13271D 52%, #0D1F18 100%) !important;
+    border-bottom: 0 !important;
+    color: #fff !important;
+  }
+  html[data-armada-theme] #admin .admin-topbar::before,
+  html[data-armada-theme-source] #admin .admin-topbar::before {
+    content: ''; position: absolute; right: -70px; top: -100px; width: 250px; height: 250px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(224,31,38,.24), rgba(224,31,38,0) 68%);
+  }
+  html[data-armada-theme] #admin .admin-topbar > *,
+  html[data-armada-theme-source] #admin .admin-topbar > * {
+    position: relative; z-index: 1;
+  }
+  html[data-armada-theme] #admin .admin-topbar-brand-armada,
+  html[data-armada-theme-source] #admin .admin-topbar-brand-armada {
+    color: #fff !important;
+  }
+  html[data-armada-theme] #admin .admin-topbar-brand-sub,
+  html[data-armada-theme-source] #admin .admin-topbar-brand-sub {
+    color: #9FB3A7 !important;
+  }
+  html[data-armada-theme] #admin .admin-menu-toggle,
+  html[data-armada-theme-source] #admin .admin-menu-toggle {
+    color: #fff !important; border-color: transparent !important; background: transparent !important;
+  }
+  html[data-armada-theme] #admin .admin-top-notify,
+  html[data-armada-theme] #admin .admin-top-settings,
+  html[data-armada-theme] #admin .admin-super-elevate-btn,
+  html[data-armada-theme-source] #admin .admin-top-notify,
+  html[data-armada-theme-source] #admin .admin-top-settings,
+  html[data-armada-theme-source] #admin .admin-super-elevate-btn {
+    color: #fff !important;
+    border-color: rgba(255,255,255,.18) !important;
+    background: rgba(255,255,255,.06) !important;
+  }
+  html[data-armada-theme] #admin .admin-top-notify-count,
+  html[data-armada-theme-source] #admin .admin-top-notify-count {
+    border: 2px solid #172E23;
+  }
+  html[data-armada-theme] #admin .admin-top-cta,
+  html[data-armada-theme-source] #admin .admin-top-cta {
+    background: #E01F26 !important; color: #fff !important;
+  }
+}
