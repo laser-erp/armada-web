@@ -93,6 +93,6 @@ const shift = { id: 's1', spaceId: 'sp1', ownCompanyId: 'co1', driverName: 'Пе
 const wb = sb.ensureWaybillForShift(shift);
 assert.equal(wb.issuer.inn, good.inn); assert.equal(wb.issuer.ogrn, good.ogrn); assert.equal(wb.issuer.address, good.address); assert.equal(wb.issuer.phone, '+7 900 000-00-01');
 const html = sb.buildWaybillHtml(shift);
-assert.match(html, /ОГРНИП</); assert.match(html, /Адрес регистрации по месту жительства<\/th><td>г\. СПб/); assert.match(html, /СНИЛС<\/th><td>112-233-445 /); assert.match(html, /77 00 123456, выдано 17\.05\.2020/);
+assert.match(html, /ОГРНИП 30450011600015/); assert.match(html, /г\. СПб, ул\. Т\., 1/); assert.match(html, /СНИЛС 112-233-445/); assert.match(html, /77 00 123456, выдано 17\.05\.2020/);
 console.log('owner-requisites.test.mjs passed');
 process.exit(0);

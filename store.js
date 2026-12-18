@@ -1,5 +1,5 @@
 /* АРМАДА store: state / persist / PocketBase (phase2 chunk B) */
-const APP_BUILD=(typeof globalThis!=='undefined'&&globalThis.ARMADA_APP_BUILD)||'2026-12-18-4c4p2';
+const APP_BUILD=(typeof globalThis!=='undefined'&&globalThis.ARMADA_APP_BUILD)||'2026-12-18-4c4p3';
 try{ initEntryFromPage(); }catch(_){}
 /** Backend API (S0). Локально → armada-api; на проде → Caddy prefix. */
 const API_BASE=(()=>{
