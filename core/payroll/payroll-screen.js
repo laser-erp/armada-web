@@ -4,6 +4,7 @@ let payrollScreenKey=null;
 let payrollOpenId=null; // раскрытая карточка («Подробно» или форма выплаты)
 let payrollOpenMode='';
 let payrollLedgerOpenId=null;
+let payrollFinCache=null; let payrollFinSid=''; let payrollFinOpen=false; let payrollFinLoading=false; let payrollFinError='';
 function payrollScreenStyles(){
   if(document.getElementById('payroll-style')) return;
   const st=document.createElement('style'); st.id='payroll-style';
@@ -14,7 +15,7 @@ function payrollScreenStyles(){
     '.pr-det{margin-top:8px;font-size:13px}.pr-det div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.pr-form{display:grid;gap:6px;margin-top:8px}.pr-form .row{display:flex;gap:6px}.pr-form .row>*{flex:1;min-width:0}'+
     '.pr-balance{margin:0 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-balance>h2{margin:0 0 6px;font-size:17px}.pr-balance>p{margin:0 0 8px;font-size:12px;color:var(--muted,#555F70)}'+
     '.pr-bal-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#E4E2DD)}.pr-bal-row b{font-size:15px}.pr-bal-row .who{flex:1;min-width:0}.pr-bal-row .who small{display:block;color:var(--muted,#555F70);font-size:11px;margin-top:2px}.pr-bal-sum{white-space:nowrap}.pr-bal-row button{width:auto;min-height:34px;padding:0 10px}'+
-    '.pr-ledger{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12px}.pr-ledger th{text-align:left;color:var(--muted,#555F70);font-weight:600;padding:4px 3px;border-bottom:1px solid var(--line,#E4E2DD)}.pr-ledger td{padding:5px 3px;border-bottom:1px solid var(--line,#E4E2DD);vertical-align:top}.pr-ledger td:last-child,.pr-ledger th:last-child{text-align:right;white-space:nowrap}.pr-ledger .plus{color:var(--ok,#0E7A43);font-weight:700}.pr-ledger .minus{color:var(--danger,#E01F26);font-weight:700}.pr-ledger .sum{text-align:right;white-space:nowrap;font-weight:700}';
+    '.pr-finance{margin:10px 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-finance h2{margin:0 0 6px;font-size:16px}.pr-fin-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px;font-size:11px;color:var(--muted,#555F70)}.pr-fin-tot b{display:block;font-size:14px;color:var(--text,#1D2433)}.pr-fin-tot .red{color:#9E1218!important}.pr-fin-list{max-height:320px;overflow:auto}.pr-fin-list table{margin:0}.pr-fin-tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;background:var(--field,#F2F2F0);color:var(--muted,#555F70)}'+'.pr-ledger{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12px}.pr-ledger th{text-align:left;color:var(--muted,#555F70);font-weight:600;padding:4px 3px;border-bottom:1px solid var(--line,#E4E2DD)}.pr-ledger td{padding:5px 3px;border-bottom:1px solid var(--line,#E4E2DD);vertical-align:top}.pr-ledger td:last-child,.pr-ledger th:last-child{text-align:right;white-space:nowrap}.pr-ledger .plus{color:var(--ok,#0E7A43);font-weight:700}.pr-ledger .minus{color:var(--danger,#E01F26);font-weight:700}.pr-ledger .sum{text-align:right;white-space:nowrap;font-weight:700}';
   document.head.appendChild(st);
 }
 function payrollSchemeLabel(sc){
@@ -49,6 +50,47 @@ function payrollPayFormHtml(r){
     <label>Комментарий<input id="pr-note" placeholder="необязательно"/></label></div>
     <div class="error" id="pr-err"></div><div class="pr-acts"><button type="button" class="primary" data-pr-save="1">Сохранить выплату</button><button type="button" class="secondary" data-pr-cancel="1">Отмена</button></div></div>`;
 }
+function payrollFinMoney(v){ return (typeof payrollMoney==='function'?payrollMoney(Number(v)||0):String(Math.round((Number(v)||0)*100)/100)); }
+function payrollFinanceSummaryHtml(L){
+  const ex=Array.isArray(L&&L.expenses)?L.expenses:[];
+  const actual=ex.filter(x=>x&&x.type!=='transfer');
+  const transfers=ex.filter(x=>x&&x.type==='transfer');
+  const sum=ex.reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const sumActual=actual.reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const sumTransfer=transfers.reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const adv=L&&L.advance||{}; const issued=(adv.issued||[]).reduce((a,x)=>a+(Number(x.sum)||0),0); const spent=(adv.spent||[]).reduce((a,x)=>a+(Number(x.sum)||0),0);
+  const list=ex.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const shown=payrollFinOpen?list:list.slice(0,20);
+  const rows=shown.map(x=>`<tr><td>${esc(String(x.date||'').split('-').reverse().join('.'))}</td><td><span class="pr-fin-tag">${esc(x.category||x.source||'—')}</span>${x.car?' · '+esc(x.car):''}<br><span class="hint">${esc(x.supplier||x.purpose||'')}</span></td><td class="sum">${esc(payrollFinMoney(x.amount))}</td></tr>`).join('');
+  return `<section class="pr-finance" data-pr-fin><h2>Расходы и авансы</h2>
+    <div class="pr-fin-tot"><div>Всего операций<b>${esc(payrollFinMoney(sum))}</b></div><div>Расходы<b>${esc(payrollFinMoney(sumActual))}</b></div><div>Внутренние переводы<b class="red">${esc(payrollFinMoney(sumTransfer))}</b></div></div>
+    <p class="hint">Банк: ${ex.length} операций. Аванс выдан ${esc(payrollFinMoney(issued))} ₽, потрачено ${esc(payrollFinMoney(spent))} ₽. Переводы в фонды/себе в расходы не входят.</p>
+    <div class="pr-fin-list"><table class="pr-ledger"><thead><tr><th>Дата</th><th>Категория / контрагент</th><th>Сумма</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${list.length>20?`<button type="button" class="secondary" data-pr-fin-toggle="1">${payrollFinOpen?'Свернуть':'Показать все ('+list.length+')'}</button>`:''}
+    </section>`;
+}
+function payrollFinanceRenderInto(form){
+  const box=form&&form.querySelector('#pr-finance'); if(!box) return;
+  if(payrollFinError){ box.innerHTML=`<section class="pr-finance"><h2>Расходы и авансы</h2><p class="hint">Не загрузились: ${esc(payrollFinError)}</p></section>`; return; }
+  if(!payrollFinCache){ box.innerHTML='<section class="pr-finance"><h2>Расходы и авансы</h2><p class="hint">Загрузка…</p></section>'; return; }
+  box.innerHTML=payrollFinanceSummaryHtml(payrollFinCache);
+  const t=box.querySelector('[data-pr-fin-toggle]'); if(t) t.onclick=()=>{ payrollFinOpen=!payrollFinOpen; payrollFinanceRenderInto(form); };
+}
+async function payrollFinanceLoad(form,sid){
+  if(!sid) return;
+  if(payrollFinSid===sid && payrollFinCache){ payrollFinanceRenderInto(form); return; }
+  if(payrollFinLoading) return;
+  payrollFinLoading=true; payrollFinError=''; payrollFinSid=sid; payrollFinCache=null;
+  payrollFinanceRenderInto(form);
+  try{
+    const res=await fetchArmadaApi(`/finance/ledger?spaceId=${encodeURIComponent(sid)}`, {headers:armadaApiJsonHeaders()}, 30000);
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.message||data.error||('HTTP '+res.status));
+    payrollFinCache=data.ledger||{expenses:[],advance:{}};
+  }catch(e){ payrollFinError=e&&e.message?e.message:'ошибка'; payrollFinCache=null; }
+  payrollFinLoading=false;
+  payrollFinanceRenderInto(form);
+}
 function renderCabinetSettingsPayroll(form){
   if(typeof driverPayModuleOn==='function'&&!driverPayModuleOn()){ form.innerHTML='<p class="hint">Модуль «ЗП и выплаты» не подключён. Обратитесь к администратору платформы.</p>'; return; }
   payrollScreenStyles();
@@ -65,7 +107,7 @@ function renderCabinetSettingsPayroll(form){
       ${payrollOpenId===d.id&&payrollOpenMode==='pay'?payrollPayFormHtml(r):''}${payrollOpenId===d.id&&payrollOpenMode==='det'?payrollDetailHtml(r):''}
       ${payrollOpenId===d.id&&payrollOpenMode==='pay'?'':`<div class="pr-acts"><button type="button" class="primary" data-pr-pay="1">Отметить выплату</button><button type="button" class="secondary" data-pr-det="1">${payrollOpenId===d.id&&payrollOpenMode==='det'?'Скрыть':'Подробно'}</button></div>`}
     </section>`).join('')}
-    <p class="hint">Период — 1–15 и 16–конец месяца. Способ оплаты водителя — в его карточке («Сотрудники»).</p>`;
+    <p class="hint">Период — 1–15 и 16–конец месяца. Способ оплаты водителя — в его карточке («Сотрудники»).</p><div id="pr-finance"></div>`;
   const again=()=>renderCabinetSettingsPayroll(form);
   form.querySelectorAll('[data-pr-ledger]').forEach(b=>b.onclick=()=>{ const id=String(b.dataset.prLedger||''); payrollLedgerOpenId=payrollLedgerOpenId===id?null:id; again(); });
   form.querySelectorAll('[data-pr-step]').forEach(b=>b.onclick=()=>{ payrollScreenKey=payrollPeriodStep(key,Number(b.dataset.prStep)).key; payrollOpenId=null; again(); });
@@ -88,4 +130,5 @@ function renderCabinetSettingsPayroll(form){
       if(!ok) return; await payrollRemovePayment(d,b.dataset.prDel); again();
     });
   });
+  payrollFinanceLoad(form,sid);
 }
