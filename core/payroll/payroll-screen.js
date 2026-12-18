@@ -5,6 +5,7 @@ let payrollOpenId=null; // раскрытая карточка («Подробн
 let payrollOpenMode='';
 let payrollLedgerOpenId=null;
 let payrollFinCache=null; let payrollFinSid=''; let payrollFinOpen=false; let payrollFinLoading=false; let payrollFinError='';
+let payrollTochka=null; let payrollTochkaSid=''; let payrollTochkaLoading=false; let payrollTochkaError=''; let payrollTochkaBusy=false;
 function payrollScreenStyles(){
   if(document.getElementById('payroll-style')) return;
   const st=document.createElement('style'); st.id='payroll-style';
@@ -15,7 +16,7 @@ function payrollScreenStyles(){
     '.pr-det{margin-top:8px;font-size:13px}.pr-det div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.pr-form{display:grid;gap:6px;margin-top:8px}.pr-form .row{display:flex;gap:6px}.pr-form .row>*{flex:1;min-width:0}'+
     '.pr-balance{margin:0 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-balance>h2{margin:0 0 6px;font-size:17px}.pr-balance>p{margin:0 0 8px;font-size:12px;color:var(--muted,#555F70)}'+
     '.pr-bal-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#E4E2DD)}.pr-bal-row b{font-size:15px}.pr-bal-row .who{flex:1;min-width:0}.pr-bal-row .who small{display:block;color:var(--muted,#555F70);font-size:11px;margin-top:2px}.pr-bal-sum{white-space:nowrap}.pr-bal-row button{width:auto;min-height:34px;padding:0 10px}'+
-    '.pr-finance{margin:10px 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-finance h2{margin:0 0 6px;font-size:16px}.pr-fin-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px;font-size:11px;color:var(--muted,#555F70)}.pr-fin-tot b{display:block;font-size:14px;color:var(--text,#1D2433)}.pr-fin-tot .red{color:#9E1218!important}.pr-fin-list{max-height:320px;overflow:auto}.pr-fin-list table{margin:0}.pr-fin-tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;background:var(--field,#F2F2F0);color:var(--muted,#555F70)}'+'.pr-ledger{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12px}.pr-ledger th{text-align:left;color:var(--muted,#555F70);font-weight:600;padding:4px 3px;border-bottom:1px solid var(--line,#E4E2DD)}.pr-ledger td{padding:5px 3px;border-bottom:1px solid var(--line,#E4E2DD);vertical-align:top}.pr-ledger td:last-child,.pr-ledger th:last-child{text-align:right;white-space:nowrap}.pr-ledger .plus{color:var(--ok,#0E7A43);font-weight:700}.pr-ledger .minus{color:var(--danger,#E01F26);font-weight:700}.pr-ledger .sum{text-align:right;white-space:nowrap;font-weight:700}';
+    '.pr-tochka{margin:10px 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-tochka h2{margin:0 0 6px;font-size:16px}.pr-tochka .row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.pr-tochka .row>*{flex:1;min-width:110px}.pr-tochka input{width:100%}.pr-tochka .bal{font-size:20px;font-weight:700;margin:6px 0}.pr-tochka .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pr-tochka .acts button{width:auto;min-height:38px;padding:0 12px}'+'.pr-finance{margin:10px 0 14px;padding:12px;border:1px solid var(--line,#E4E2DD);border-radius:12px;background:var(--card,#fff)}.pr-finance h2{margin:0 0 6px;font-size:16px}.pr-fin-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px;font-size:11px;color:var(--muted,#555F70)}.pr-fin-tot b{display:block;font-size:14px;color:var(--text,#1D2433)}.pr-fin-tot .red{color:#9E1218!important}.pr-fin-list{max-height:320px;overflow:auto}.pr-fin-list table{margin:0}.pr-fin-tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;background:var(--field,#F2F2F0);color:var(--muted,#555F70)}'+'.pr-ledger{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12px}.pr-ledger th{text-align:left;color:var(--muted,#555F70);font-weight:600;padding:4px 3px;border-bottom:1px solid var(--line,#E4E2DD)}.pr-ledger td{padding:5px 3px;border-bottom:1px solid var(--line,#E4E2DD);vertical-align:top}.pr-ledger td:last-child,.pr-ledger th:last-child{text-align:right;white-space:nowrap}.pr-ledger .plus{color:var(--ok,#0E7A43);font-weight:700}.pr-ledger .minus{color:var(--danger,#E01F26);font-weight:700}.pr-ledger .sum{text-align:right;white-space:nowrap;font-weight:700}';
   document.head.appendChild(st);
 }
 function payrollSchemeLabel(sc){
@@ -86,6 +87,38 @@ function payrollFinanceRenderInto(form){
   box.innerHTML=payrollFinanceSummaryHtml(payrollFinCache);
   const t=box.querySelector('[data-pr-fin-toggle]'); if(t) t.onclick=()=>{ payrollFinOpen=!payrollFinOpen; payrollFinanceRenderInto(form); };
 }
+function payrollTochkaHtml(st){
+  if(!st) return '<section class="pr-tochka"><h2>Точка</h2><p class="hint">Проверяю подключение…</p></section>';
+  if(!st.connected) return `<section class="pr-tochka"><h2>Точка</h2><p class="hint">Банк не подключён. Вставьте JWT из интернет-банка Точки (Сервисы → Интеграции и API). Токен хранится только в Армаде.</p>
+    <div class="row"><label>JWT Точки<input id="pr-tochka-jwt" type="password" autocomplete="off" placeholder="eyJ..."/></label></div>
+    <div class="error" id="pr-tochka-err">${esc(payrollTochkaError||'')}</div><div class="acts"><button type="button" class="primary" data-pr-tochka-connect="1">Подключить</button></div></section>`;
+  const bal=(st.balances||[]).find(b=>b.type==='ClosingAvailable')||((st.balances||[])[0]);
+  const acc=st.account||{};
+  const today=new Date().toISOString().slice(0,10);
+  const week=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+  return `<section class="pr-tochka"><h2>Точка</h2><p class="hint">Счёт ${esc(acc.accountId||'')}${acc.currency?' · '+esc(acc.currency):''}</p><div class="bal">${esc(payrollFinMoney(bal&&bal.amount))}</div>
+    <div class="row"><label>Выписка с<input id="pr-tochka-start" type="date" value="${week}"/></label><label>по<input id="pr-tochka-end" type="date" value="${today}"/></label></div>
+    <div class="error" id="pr-tochka-err">${esc(payrollTochkaError||'')}</div>
+    <div class="acts"><button type="button" class="secondary" data-pr-tochka-sync="1">Синхронизировать выписку</button></div>
+    <p class="hint">Выписка загружается в Армаду; оплаты/расходы по ней будут сверяться автоматически.</p></section>`;
+}
+function payrollTochkaRenderInto(form){
+  const box=form&&form.querySelector('#pr-tochka'); if(!box) return;
+  box.innerHTML=payrollTochkaHtml(payrollTochka);
+  const cb=box.querySelector('[data-pr-tochka-connect]');
+  if(cb) cb.onclick=async()=>{ const jwt=(box.querySelector('#pr-tochka-jwt')||{}).value||''; if(!jwt.trim()){payrollTochkaError='Вставьте JWT'; payrollTochkaRenderInto(form); return;} payrollTochkaBusy=true; payrollTochkaError=''; try{const r=await fetchArmadaApi('/finance/tochka/connect',{method:'POST',headers:armadaApiJsonHeaders(),body:JSON.stringify({spaceId:payrollTochkaSid,jwt:jwt.trim()})},60000); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.detail||d.error||'ошибка'); payrollTochka=d; }catch(e){payrollTochkaError=e.message||'ошибка';} payrollTochkaBusy=false; payrollTochkaRenderInto(form); };
+  const sb=box.querySelector('[data-pr-tochka-sync]');
+  if(sb) sb.onclick=async()=>{ const start=(box.querySelector('#pr-tochka-start')||{}).value; const end=(box.querySelector('#pr-tochka-end')||{}).value; payrollTochkaBusy=true; payrollTochkaError=''; try{const r=await fetchArmadaApi('/finance/tochka/sync',{method:'POST',headers:armadaApiJsonHeaders(),body:JSON.stringify({spaceId:payrollTochkaSid,start,end})},125000); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.detail||d.error||'ошибка'); payrollTochkaError='Загружено операций: '+(d.counts?.transactions||0)+' (поступлений '+(d.counts?.incoming||0)+', списаний '+(d.counts?.outgoing||0)+')'; }catch(e){payrollTochkaError=e.message||'ошибка';} payrollTochkaBusy=false; payrollTochkaRenderInto(form); };
+}
+async function payrollTochkaLoad(form,sid){
+  if(!sid) return;
+  if(payrollTochkaSid===sid && payrollTochka){ payrollTochkaRenderInto(form); return; }
+  if(payrollTochkaLoading) return;
+  payrollTochkaLoading=true; payrollTochkaSid=sid; payrollTochka=null; payrollTochkaError='';
+  payrollTochkaRenderInto(form);
+  try{const r=await fetchArmadaApi(`/finance/tochka/status?spaceId=${encodeURIComponent(sid)}`,{headers:armadaApiJsonHeaders()},30000); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.detail||d.error||'ошибка'); payrollTochka=d; }catch(e){payrollTochka=null; payrollTochkaError=e.message||'ошибка';}
+  payrollTochkaLoading=false; payrollTochkaRenderInto(form);
+}
 async function payrollFinanceLoad(form,sid){
   if(!sid) return;
   if(payrollFinSid===sid && payrollFinCache){ payrollFinanceRenderInto(form); return; }
@@ -117,7 +150,7 @@ function renderCabinetSettingsPayroll(form){
       ${payrollOpenId===d.id&&payrollOpenMode==='pay'?payrollPayFormHtml(r):''}${payrollOpenId===d.id&&payrollOpenMode==='det'?payrollDetailHtml(r):''}
       ${payrollOpenId===d.id&&payrollOpenMode==='pay'?'':`<div class="pr-acts"><button type="button" class="primary" data-pr-pay="1">Отметить выплату</button><button type="button" class="secondary" data-pr-det="1">${payrollOpenId===d.id&&payrollOpenMode==='det'?'Скрыть':'Подробно'}</button></div>`}
     </section>`).join('')}
-    <p class="hint">Период — 1–15 и 16–конец месяца. Способ оплаты водителя — в его карточке («Сотрудники»).</p><div id="pr-finance"></div>`;
+    <p class="hint">Период — 1–15 и 16–конец месяца. Способ оплаты водителя — в его карточке («Сотрудники»).</p><div id="pr-tochka"></div><div id="pr-finance"></div>`;
   const again=()=>renderCabinetSettingsPayroll(form);
   form.querySelectorAll('[data-pr-ledger]').forEach(b=>b.onclick=()=>{ const id=String(b.dataset.prLedger||''); payrollLedgerOpenId=payrollLedgerOpenId===id?null:id; again(); });
   form.querySelectorAll('[data-pr-step]').forEach(b=>b.onclick=()=>{ payrollScreenKey=payrollPeriodStep(key,Number(b.dataset.prStep)).key; payrollOpenId=null; again(); });
@@ -141,4 +174,5 @@ function renderCabinetSettingsPayroll(form){
     });
   });
   payrollFinanceLoad(form,sid);
+  payrollTochkaLoad(form,sid);
 }
