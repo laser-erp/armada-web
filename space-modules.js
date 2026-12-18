@@ -2,7 +2,7 @@
  * Не SaaS BILLING_PLANS. Только чтение при загрузке; запись — супер в конструкторе. */
 const SPACE_MODULE_IDS = ['orders_earnings', 'fuel', 'docs', 'counterparties', 'maintenance', 'exchange', 'branding', 'medical', 'mechanic', 'payroll'];
 /** Модули «по подключению»: без явного включения — выключены (Евгений 28.10: «медосмотр первым» — если подключён модуль). */
-const SPACE_MODULE_OPT_IN = ['medical', 'mechanic', 'payroll']; /* payroll — «ЗП и выплаты», Евгений 18.11: подключает администратор */
+const SPACE_MODULE_OPT_IN = ['medical', 'mechanic']; /* payroll — «ЗП и выплаты»: для ООО «Армада» включён по умолчанию (Евгений 18.12) */
 
 const MODULE_FUNCTION_IDS = {
   docs: ['tn_print', 'etrn_flow', 'export_1c'],
