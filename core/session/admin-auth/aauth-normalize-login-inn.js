@@ -146,7 +146,7 @@ function adminSuperUiActive(){
   return isSuperAdmin()&&!superAdminCabinetViewActive();
 }
 function saveAdminSession(){
-  if(!currentAdmin){ try{ localStorage.removeItem(ADMIN_SESSION_KEY); }catch(_){} return; }
+  if(!currentAdmin) return;
   try{
     let isSuper=!!currentAdmin.isSuper;
     const jwtPr=typeof armadaVerifiedAdminJwtPrincipal==='function'?armadaVerifiedAdminJwtPrincipal():null;
@@ -169,7 +169,13 @@ function restoreAdminSession(){
   if(!raw||(!raw.id && !raw.name)) return false;
   let adm=(state.admins||[]).find(a=>raw.id && a.id===raw.id);
   if(!adm && raw.name) adm=(state.admins||[]).find(a=>samePersonName(a.name, raw.name));
-  if(!adm){ clearAdminSession(); return false; }
+  /* Медленный старт/пустой локальный кэш: список админов ещё не пришёл с сервера. Не выкидываем из кабинета,
+     а восстанавливаем сессию по сохранённому отпечатку; после sync её проверит reconcileAdminSessionAfterSync. */
+  if(!adm){
+    if((state.admins||[]).length){ clearAdminSession(); return false; }
+    adm={ id:String(raw.id||raw.name||'').trim(), name:String(raw.name||'Админ').trim(), isSuper:!!raw.isSuper,
+      spaceId:raw.spaceId||null, staffRole:raw.staffRole||'logist' };
+  }
   let staffRole=String(adm.staffRole||raw.staffRole||'logist').trim().toLowerCase();
   if(staffRole!=='mechanic'&&staffRole!=='medical'&&staffRole!=='accountant') staffRole='logist'; // №146
   const hasApi=typeof API_BASE==='string'&&!!API_BASE;

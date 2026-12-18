@@ -1,6 +1,6 @@
 /* АРМАДА PWA — HTML network-first + offline fallback; кэш привязан к APP_BUILD (?v= в URL sw.js) */
 /** Ревизия оболочки SW (поднимать при деплое вместе с APP_BUILD). */
-const SW_SHELL_REV = 'v178';
+const SW_SHELL_REV = 'v181';
 const SW_BUILD = (() => {
   try {
     return new URL(self.location.href).searchParams.get('v') || 'dev';
@@ -168,11 +168,19 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isScriptOrStyle) {
+    // 18.12: скрипты и стили версионированы ?v=APP_BUILD. Сначала отдаём точный кэш (мгновенный старт на телефоне),
+    // а свежую версию подтягиваем в фоне. Если в кэше нет — сеть с таймаутом и только точный fallback.
     event.respondWith(
       asResponse(
-        networkFirstAsset(req, { pathFallback: false }).then((res) => {
-          if (res instanceof Response) return res;
-          return exactCache(req).then((cached) => cached || Response.error());
+        exactCache(req).then((cached) => {
+          if (cached) {
+            fetchWithTimeout(req, 10000).then((res) => cachePut(req, res)).catch(() => {});
+            return cached;
+          }
+          return networkFirstAsset(req, { pathFallback: false }).then((res) => {
+            if (res instanceof Response) return res;
+            return exactCache(req).then((hit) => hit || Response.error());
+          });
         })
       )
     );

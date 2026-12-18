@@ -171,6 +171,7 @@ function reconcileAdminSessionAfterSync(){
   if(typeof migrateSpaces==='function') migrateSpaces();
   let adm=(state.admins||[]).find(a=>a.id===currentAdmin.id)
     || (state.admins||[]).find(a=>samePersonName(a.name, currentAdmin.name));
+  if(!adm && !(state.admins||[]).length) return; // список админов ещё не загружен — сессию не рвём
   if(!adm && isAdminPinOk() && typeof restoreAdminSession==='function' && restoreAdminSession()) return;
   if(!adm){
     currentAdmin=null;

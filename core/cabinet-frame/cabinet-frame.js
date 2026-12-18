@@ -22,6 +22,7 @@ var CAB_FRAME_TABS = [
   { key: 'fleet', label: 'Автопарк', nav: 'cab:fleet', count: 'fleet' },
   { key: 'counterparties', label: 'Контрагенты', nav: 'cab:counterparties', count: 'counterparties' },
   { key: 'billing', label: 'Тарифы и оплата', nav: 'cab:billing', count: null },
+  { key: 'payroll', label: 'Бухгалтерия', nav: 'cab:payroll', count: null },
   { key: 'logist', label: 'Логист', nav: 'profile', count: null },
 ];
 
@@ -31,6 +32,7 @@ var CAB_FRAME_NAV_TO_KEY = {
   'cab:fleet': 'fleet',
   'cab:counterparties': 'counterparties',
   'cab:billing': 'billing',
+  'cab:payroll': 'payroll',
   profile: 'logist',
 };
 
@@ -40,6 +42,7 @@ var CAB_FRAME_KEY_TO_NAV = {
   fleet: 'cab:fleet',
   counterparties: 'cab:counterparties',
   billing: 'cab:billing',
+  payroll: 'cab:payroll',
   logist: 'profile',
 };
 
@@ -66,6 +69,10 @@ var CAB_FRAME_META = {
     h1: 'Тарифы и оплата',
     sub: 'Текущий тариф, лимиты, срок оплаты и история платежей.',
   },
+  payroll: {
+    h1: 'Бухгалтерия',
+    sub: 'Начисления, выплаты и остаток по водителям. Баланс собирается из операций.',
+  },
   logist: {
     h1: 'Логист',
     sub: 'Личные данные, печать, подпись и доступ в кабинет.',
@@ -81,10 +88,6 @@ var CAB_FRAME_META = {
   'doc-expiry': {
     h1: 'Сроки документов',
     sub: 'Пороги напоминаний и сводка по срокам документов парка и водителей.',
-  },
-  payroll: {
-    h1: 'ЗП и выплаты',
-    sub: 'Начисления, выплаты и выгрузка по водителям за полмесяца.',
   },
   drivers: {
     h1: 'Сотрудники',
@@ -417,7 +420,7 @@ function cabinetFrameActionsForCabinet(view) {
 /** Каркас для экрана «Настройки кабинета» (staff/fleet/counterparties/billing/hub/theme/…). */
 function cabinetFramePaintCabinet(view) {
   view = view || (typeof cabinetSettingsView !== 'undefined' ? cabinetSettingsView : 'hub');
-  var active = (view === 'staff' || view === 'fleet' || view === 'counterparties' || view === 'billing') ? view : null;
+  var active = (view === 'staff' || view === 'fleet' || view === 'counterparties' || view === 'billing' || view === 'payroll') ? view : null;
   cabinetFramePaint({
     screen: 'admin-cabinet-settings-screen',
     active: active,
@@ -587,6 +590,7 @@ function cabinetFrameGo(key) {
   }
   if (key === 'counterparties') { if (typeof openCabinetSettings === 'function') openCabinetSettings('counterparties'); return; }
   if (key === 'billing') { if (typeof openCabinetSettings === 'function') openCabinetSettings('billing'); return; }
+  if (key === 'payroll') { if (typeof openCabinetSettings === 'function') openCabinetSettings('payroll'); return; }
   if (key === 'logist') { if (typeof openAdminProfile === 'function') openAdminProfile(); return; }
 }
 

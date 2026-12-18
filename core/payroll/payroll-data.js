@@ -13,7 +13,13 @@ function payrollIsDriversItem(x, d){
 function payrollOrderBase(o, base){
   if(base==='withVat') return Number(o.rateWithVat)||0;
   if(base==='withoutVat') return Number(o.rateWithoutVat)||0;
-  if(typeof payrollRate==='function'){ const v=payrollRate(o); return v==null?0:Number(v)||0; }
+  if(typeof payrollRate==='function'){
+    const v=payrollRate(o);
+    if(v!=null) return Number(v)||0;
+  }
+  // Заказ, созданный ботом, хранит сумму заявки в priceForClient, а ставки перевозчика может не быть.
+  // Для схемы «% от наличных» это и есть база водителя (раньше такой заказ давал 0 З/П).
+  if(o&&o.source==='bot'&&o.priceForClient!=null&&o.rateCash==null) return Number(o.priceForClient)||0;
   return Number(o.rateCash)||0;
 }
 /** Итог по одному водителю за период (key «2026-11-2»; пусто — текущий). */

@@ -1,6 +1,6 @@
 /* АРМАДА — внешний загрузчик (CSP script-src 'self' без unsafe-inline) */
 (function () {
-  var APP_BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-12-18-assign-docs';
+  var APP_BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-12-18-session2';
   // 15.12: data-mode тега читаем СИНХРОННО при исполнении boot-loader.js. Раньше scriptBundle() вызывался
   // в .then() после загрузки манифеста — там document.currentScript уже null → customer-invite.html
   // грузил полный shell (без customer-invite.js) и висел на «Загрузка…» (/z/invite/<token>).
@@ -126,6 +126,7 @@
     'core/payroll/payroll-calc.js',
     'core/payroll/payroll-data.js',
     'core/payroll/payroll-pay.js',
+    'core/payroll/payroll-ledger.js',
     'core/payroll/payroll-screen.js',
     'core/app/app-armada-apply-mobile-enter-key-hints.js',
     'core/app/app-armada-localize-chat-visible-text.js',

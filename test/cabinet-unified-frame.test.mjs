@@ -3,7 +3,7 @@
  * Проверяем:
  *  - статику: каркас .cab-ui/.cab-frame/.cab-tabbar/.cab-card в отдельном переиспользуемом CSS (Onest, токены,
  *    карточки 14/#E2E2DE, топбар с крошкой «Рабочий стол / Кабинет», мобильный fallback);
- *  - хелпер cabinet-frame.js: 6 вкладок, счётчики, активная вкладка/пункт меню, CTA, вызовы существующих функций
+ *  - хелпер cabinet-frame.js: 7 вкладок, счётчики, активная вкладка/пункт меню, CTA, вызовы существующих функций
  *    (openCabinetSettings/openCatalogsFromCabinet/openAdminProfile), авто-открытие карточки при 1 компании,
  *    режимы каталогов (Компания/Водители/Авто/Тариф/Договоры/Контрагенты) и возврат к прежнему виду вне кабинета;
  *  - интеграцию: openCabinetSettings/openCatalogs/openAdminProfile/меню/редактор компании/профиль рисуют каркас,
@@ -160,7 +160,7 @@ const run = (sb, code) => vm.runInContext(code, sb);
 }
 
 /* =========================================================================
-   2. cabinetFrameHtml: 6 вкладок, счётчики, активная, eyebrow, CTA
+   2. cabinetFrameHtml: 7 вкладок, счётчики, активная, eyebrow, CTA
    ========================================================================= */
 {
   const sb = loadHelper();
@@ -179,9 +179,9 @@ const run = (sb, code) => vm.runInContext(code, sb);
   assert.match(html, /class="cab-eyebrow"><span class="cab-eyebrow-dot" aria-hidden="true"><\/span>Кабинет · ООО «Армада»/, 'eyebrow: Кабинет · фирма');
   assert.match(html, /<h1 class="cab-h1">Компания<\/h1>/, 'H1 по разделу');
   assert.match(html, /class="cab-sub">Реквизиты, банк и контакты — в счета и акты\./, 'подзаголовок');
-  // ровно 6 вкладок в порядке ТЗ
+  // ровно 7 вкладок в порядке ТЗ
   const tabs = [...html.matchAll(/class="cab-tab( on)?" role="tab" aria-selected="(true|false)" data-cab-tab="([a-z]+)">([^<]+)/g)].map((m) => m[3]);
-  assert.deepEqual(tabs, ['company', 'staff', 'fleet', 'counterparties', 'billing', 'logist'], '6 вкладок в порядке Компания/Сотрудники/Автопарк/Контрагенты/Тарифы/Логист');
+  assert.deepEqual(tabs, ['company', 'staff', 'fleet', 'counterparties', 'billing', 'payroll', 'logist'], '7 вкладок: Компания/Сотрудники/Автопарк/Контрагенты/Тарифы/Бухгалтерия/Логист');
   assert.match(html, /class="cab-tab on" role="tab" aria-selected="true" data-cab-tab="company">Компания<\/button>/, 'активная вкладка — class on + aria-selected');
   assert.match(html, /data-cab-tab="staff">Сотрудники<span class="cab-cnt">2<\/span>/, 'счётчик сотрудников');
   assert.match(html, /data-cab-tab="fleet">Автопарк<span class="cab-cnt">4<\/span>/, 'счётчик автопарка');
@@ -215,13 +215,14 @@ const run = (sb, code) => vm.runInContext(code, sb);
       openAdminProfile: () => calls.push('profile'),
     },
   });
-  for (const k of ['company', 'staff', 'fleet', 'counterparties', 'billing', 'logist']) sb.cabinetFrameGo(k);
+  for (const k of ['company', 'staff', 'fleet', 'counterparties', 'billing', 'payroll', 'logist']) sb.cabinetFrameGo(k);
   assert.deepEqual(calls, [
     'catalogs:companies', // Компания → существующий openCatalogsFromCabinet('companies')
     'settings:staff',
     'catalogs:vehicles', // Автопарк → существующий каталог «Авто» (тариф — внутренняя вкладка)
     'settings:counterparties',
     'settings:billing',
+    'settings:payroll', // Бухгалтерия → существующий экран ЗП/выплат
     'profile', // Логист → существующий openAdminProfile()
   ], 'вкладки вызывают существующие функции');
   calls.length = 0;
@@ -230,9 +231,10 @@ const run = (sb, code) => vm.runInContext(code, sb);
   assert.equal(sb.cabinetFrameGoNav('cab:fleet'), true, 'меню «Свой автопарк»');
   assert.equal(sb.cabinetFrameGoNav('cab:counterparties'), true, 'меню «Контрагенты»');
   assert.equal(sb.cabinetFrameGoNav('cab:billing'), true, 'меню «Тарифы и оплата»');
+  assert.equal(sb.cabinetFrameGoNav('cab:payroll'), true, 'меню «Бухгалтерия»');
   assert.equal(sb.cabinetFrameGoNav('profile'), true, 'меню «Профиль логиста»');
   assert.equal(sb.cabinetFrameGoNav('documents'), false, 'меню вне кабинета не перехватывается');
-  assert.deepEqual(calls, ['catalogs:companies', 'settings:staff', 'catalogs:vehicles', 'settings:counterparties', 'settings:billing', 'profile'], 'меню и вкладки → одни и те же функции');
+  assert.deepEqual(calls, ['catalogs:companies', 'settings:staff', 'catalogs:vehicles', 'settings:counterparties', 'settings:billing', 'settings:payroll', 'profile'], 'меню и вкладки → одни и те же функции');
 }
 
 /* =========================================================================
@@ -454,7 +456,7 @@ function catalogsEnv(opts = {}) {
     makeEl('n2', { dataset: { nav: 'profile' }, attrs: { 'data-nav': 'profile' } }),
   ];
   const gear = makeEl('admin-cabinet-settings-btn');
-  const tabButtons = ['company', 'staff', 'fleet', 'counterparties', 'billing', 'logist'].map((k) => makeEl('tab-' + k, { attrs: { 'data-cab-tab': k } }));
+  const tabButtons = ['company', 'staff', 'fleet', 'counterparties', 'billing', 'payroll', 'logist'].map((k) => makeEl('tab-' + k, { attrs: { 'data-cab-tab': k } }));
   const actButtons = [makeEl('act-0', { attrs: { 'data-cab-act': '0' } })];
   const frame = makeEl('frame', {
     qa: { '[data-cab-tab]': tabButtons, '[data-cab-act]': actButtons },

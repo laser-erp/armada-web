@@ -29,7 +29,7 @@ function openCabinetSettings(view){
       theme:'Оформление кабинета',
       'doc-expiry':'Сроки документов',
       billing:'Тарифы и оплата',
-      payroll:'ЗП и выплаты'
+      payroll:'Бухгалтерия'
     };
     title.textContent=titles[cabinetSettingsView]||titles.hub;
   }
@@ -152,7 +152,7 @@ function renderCabinetSettingsHub(form){
       'Открыть',
       'billing'
     )}
-    ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?cabinetBlockHtml('9. ЗП и выплаты','Водители: начислено, выплачено, к выплате','За полмесяца (1–15, 16–конец), отметка выплат, выгрузка в Excel','Открыть','payroll'):''}
+    ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?cabinetBlockHtml('9. Бухгалтерия','Водители: начисления, выплаты и остаток','Остаток собирается из операций, отметка выплат, выгрузка в Excel','Открыть','payroll'):''}
       </div>
     </section>
   `;
