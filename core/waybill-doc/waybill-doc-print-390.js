@@ -92,6 +92,13 @@ function wb4CommonRows(wb,shift){
     tech: wb390TechLine(wb.preTripTech),
   };
 }
+function wb4Route(x){
+  const l=String((x&&x.loadingAddress)||'').trim(); const u=String((x&&x.unloadingAddress)||'').trim();
+  const full=String((x&&(x.route||x.routeBrief))||'').trim();
+  if(full && full.includes('→')) return full;
+  if(l||u) return [l,u].filter(Boolean).join(' → ');
+  return full;
+}
 function wb4PassRows(wb,shift){
   const o=wb4Orders(shift), rows=[];
   for(let i=0;i<5;i++){
@@ -130,21 +137,21 @@ function buildWaybill4sHtml(wb,shift){
   const b=wb4BaseHtml(wb,shift,'4C');
   const rows=wb4PassRows(wb,shift);
   const orders=wb4Orders(shift);
-  const talons=orders.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.sequentialNumber!=null?String(x.sequentialNumber):'')}</td><td>${esc(x.customer||'')}</td><td>${esc(x.loadingAddress||x.route||'')}</td><td>${x.priceForClient!=null?esc(payrollMoney?payrollMoney(x.priceForClient):String(x.priceForClient)):''}</td></tr>`).join('');
+  const talons=orders.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.sequentialNumber!=null?String(x.sequentialNumber):'')}</td><td>${esc(x.customer||'')}</td><td>${esc(wb4Route(x))}</td><td>${x.priceForClient!=null?esc(payrollMoney?payrollMoney(x.priceForClient):String(x.priceForClient)):''}</td></tr>`).join('');
   return b.header+b.commonTable+`<h2>Задание водителю (сдельная)</h2>
     <table><thead><tr><th>№ заказа</th><th>Заказчик</th><th>Погрузка / маршрут</th><th>Выгрузка</th><th>Стоимость, ₽</th></tr></thead><tbody>${rows}</tbody></table>
     <h2>Талоны заказчиков</h2>
     <table><thead><tr><th>№</th><th>Заказ</th><th>Заказчик</th><th>Маршрут</th><th>Сумма, ₽</th></tr></thead><tbody>${talons||'<tr><td colspan="5"></td></tr>'}</tbody></table>
-    <div class="wb4-sign"><div>Диспетчер (выдал): ____________ / ____________</div><div>Водитель (принял): ____________ / ${esc((wb.driver||{}).name||'____________')}</div><div>Медработник: ____________ / ____________</div><div>Механик: ____________ / ____________</div><div>Водитель (сдал): ____________ / ____________</div><div>Диспетчер (принял): ____________ / ____________</div></div>`;
+    <div class="wb4-sign"><div>Выдал: ____________ / ____________</div><div>Водитель (принял): ____________ / ${esc((wb.driver||{}).name||'____________')}</div><div>Медработник: ____________ / ____________</div><div>Механик: ____________ / ____________</div><div>Водитель (сдал): ____________ / ____________</div><div>Принял: ____________ / ____________</div></div>`;
 }
 function buildWaybill4pHtml(wb,shift){
   const b=wb4BaseHtml(wb,shift,'4P');
   const orders=wb4Orders(shift);
-  const rows=orders.slice(0,2).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.customer||'')}</td><td>${esc(x.loadingAddress||x.route||'')}</td><td>${esc(x.unloadingAddress||'')}</td><td></td><td></td></tr>`).join('');
+  const rows=orders.slice(0,2).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.customer||'')}</td><td>${esc(wb4Route(x))}</td><td></td><td></td><td></td></tr>`).join('');
   return b.header+b.commonTable+`<h2>Работа по времени (повременная)</h2>
     <table><thead><tr><th>№</th><th>Заказчик</th><th>Маршрут / место работы</th><th>Выгрузка</th><th>Время работы, ч</th><th>Подпись заказчика</th></tr></thead><tbody>${rows||'<tr><td colspan="6"></td></tr>'}</tbody></table>
     <p class="hint" style="font-size:10px">Форма 4-П применяется при повременной оплате; в течение рабочего дня — не более двух заказчиков.</p>
-    <div class="wb4-sign"><div>Диспетчер (выдал): ____________ / ____________</div><div>Водитель (принял): ____________ / ${esc((wb.driver||{}).name||'____________')}</div><div>Медработник: ____________ / ____________</div><div>Механик: ____________ / ____________</div><div>Водитель (сдал): ____________ / ____________</div><div>Диспетчер (принял): ____________ / ____________</div></div>`;
+    <div class="wb4-sign"><div>Выдал: ____________ / ____________</div><div>Водитель (принял): ____________ / ${esc((wb.driver||{}).name||'____________')}</div><div>Медработник: ____________ / ____________</div><div>Механик: ____________ / ____________</div><div>Водитель (сдал): ____________ / ____________</div><div>Принял: ____________ / ____________</div></div>`;
 }
 function buildWaybillHtml(shift){
   const wb=ensureWaybillForShift(shift)||shift.waybill;
