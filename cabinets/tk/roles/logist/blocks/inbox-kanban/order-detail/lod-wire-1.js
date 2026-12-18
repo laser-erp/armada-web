@@ -92,5 +92,27 @@ function logistOrderDetailWire1(o,id,renderRouteEditor){
       flashCatOk('Назначение сохранено на сервере');
     };
   }
+  // Фото паспорта и прописка — загрузка прямо из «Документов водителя» заявки.
+  const bindOrderDriverDocSlots=()=>{
+    const order=state.orders.find(x=>x.id===id);
+    if(!order) return;
+    const firmId=order.executorType==='partner'?(order.carrierCompanyId||order.ownCompanyId):order.ownCompanyId;
+    const rec=typeof driverRecordForOrder==='function'?driverRecordForOrder(order, firmId):null;
+    if(!rec) return;
+    const done=(msg)=>{
+      if(typeof bumpDataEpoch==='function') bumpDataEpoch('order-drv-doc');
+      persist();
+      if(msg&&typeof flashCatOk==='function') flashCatOk(msg);
+      openDetail(id);
+    };
+    document.querySelectorAll('#detail-form [data-order-drv-photo]').forEach(inp=>{
+      if(typeof bindDocPhotoInput!=='function') return;
+      bindDocPhotoInput(inp, data=>{ rec[inp.getAttribute('data-order-drv-photo')]=data; done('Снимок добавлен'); });
+    });
+    document.querySelectorAll('#detail-form [data-order-drv-clear]').forEach(btn=>{
+      btn.onclick=()=>{ rec[btn.getAttribute('data-order-drv-clear')]=null; done('Снимок удалён'); };
+    });
+  };
+  bindOrderDriverDocSlots();
   return {detailActions,detailFirmId,refreshDetailDrvWarn};
 }

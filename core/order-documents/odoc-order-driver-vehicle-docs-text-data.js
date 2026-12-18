@@ -105,7 +105,13 @@ function orderDriverVehicleDocsSectionHtml(o){
   const drvRec=typeof findDriverRecord==='function'?driverRecordForOrder(o, firmId):null;
   const docsWarn=typeof driverDocsWarnBoxHtml==='function'?driverDocsWarnBoxHtml(drvRec, o.driverName):'';
   const textHtml=orderDriverVehicleDocsTextHtml(o, {emptyHint:'Заполните паспорт и ВУ в «Настройки кабинета → Сотрудники», госномер и СТС — в карточке авто.'});
-  const filesHtml=orderDriverVehicleDocsFilesHtml(o, {emptyHint:'Снимки документов не загружены — добавьте в справочниках.'});
+  const filesHtml=orderDriverVehicleDocsFilesHtml(o, {emptyHint:'Снимки документов не загружены — добавьте в справочнике или ниже.'});
+  const uploadHtml=drvRec&&typeof docPhotoUploadRow==='function'?`
+    <div class="order-drv-docs-upload" id="order-drv-docs-upload">
+      <p class="form-section-hint">Фото паспорта и прописку можно добавить прямо здесь.</p>
+      ${docPhotoUploadRow('Фото (разворот паспорта)', drvRec.passportPhoto, 'data-order-drv-photo="passportPhoto"', 'data-order-drv-clear="passportPhoto"')}
+      ${docPhotoUploadRow('Прописка', drvRec.passportRegPhoto, 'data-order-drv-photo="passportRegPhoto"', 'data-order-drv-clear="passportRegPhoto"')}
+    </div>`:'';
   const sentAt=o.customerDriverDocsConfirm&&o.customerDriverDocsConfirm.at;
   return `${docsWarn}<section class="form-section order-drv-docs-text-block" id="order-drv-docs-text">
     <h2 class="form-section-title">Водитель и ТС · данные заявки</h2>
@@ -116,6 +122,7 @@ function orderDriverVehicleDocsSectionHtml(o){
     <h2 class="form-section-title">Водитель и ТС · снимки</h2>
     <p class="form-section-hint">Файлы хранятся отдельно от текста и подтверждают реквизиты для заказчика.</p>
     ${filesHtml}
+    ${uploadHtml}
     <button type="button" class="secondary" id="d-sync-drv-docs" style="width:auto;margin-top:8px">Обновить из справочника</button>
   </section>`;
 }

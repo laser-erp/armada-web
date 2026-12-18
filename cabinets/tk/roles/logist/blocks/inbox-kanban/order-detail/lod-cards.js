@@ -181,9 +181,9 @@ function logistOrderDetailCardsInit(o,id){
   const orderNo=typeof adminOrderNumberTitle==='function'?adminOrderNumberTitle(o):'';
   const subBase=orderNo?('Заказ '+orderNo):'Заявка';
   const groups={
-    route:{title:'Рейс',sub:subBase+' · маршрут и время',tabs:[]},
+    route:{title:'Рейс',sub:subBase+' · маршрут, время, водитель и авто',tabs:[]},
     customer:{title:'Заказчик',sub:subBase+' · заказчик и договор',tabs:[]},
-    cargo:{title:'Груз и ТС',sub:subBase+' · груз, водитель и транспорт',tabs:[]},
+    cargo:{title:'Груз и ТС',sub:subBase+' · груз и требования к ТС',tabs:[]},
     money:{title:'Деньги и документы',sub:subBase+' · оплата и документы',tabs:[]},
     etrn:{title:'ЭТрН',sub:subBase+' · титулы и подписание',tabs:[]}
   };
@@ -192,6 +192,9 @@ function logistOrderDetailCardsInit(o,id){
   addTab('route','Рейс',[
     {cls:'admin-order-wide-main',nodes:[routeL]},
     {cls:'admin-order-wide-main',nodes:[routeR]}
+  ]);
+  if(carrier) addTab('route','Водитель и авто',[
+    {cls:'admin-order-wide-main',nodes:[carrier]}
   ]);
   if(svodka||crew) addTab('route','Сводка и смены',[
     {cls:'admin-order-wide-main',nodes:[svodka]},
@@ -202,9 +205,8 @@ function logistOrderDetailCardsInit(o,id){
     {cls:'admin-order-wide-main',nodes:[custM]},
     {cls:'admin-order-wide-main',nodes:[contracts]}
   ]);
-  addTab('cargo','Груз и ТС',[
-    {cls:'admin-order-wide-main',nodes:[cargo]},
-    {cls:'admin-order-wide-main',nodes:[carrier]}
+  addTab('cargo','Груз',[
+    {cls:'admin-order-wide-main',nodes:[cargo]}
   ]);
   if(drvText||drvFiles) addTab('cargo','Документы водителя',[
     {cls:'admin-order-wide-main',nodes:[drvText]},
