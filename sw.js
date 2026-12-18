@@ -1,6 +1,6 @@
 /* АРМАДА PWA — HTML network-first + offline fallback; кэш привязан к APP_BUILD (?v= в URL sw.js) */
 /** Ревизия оболочки SW (поднимать при деплое вместе с APP_BUILD). */
-const SW_SHELL_REV = 'v176';
+const SW_SHELL_REV = 'v177';
 const SW_BUILD = (() => {
   try {
     return new URL(self.location.href).searchParams.get('v') || 'dev';
@@ -35,13 +35,27 @@ function cacheMatchFlexible(req) {
   });
 }
 
-function networkFirstAsset(req) {
-  return fetch(req, { cache: 'no-store' })
+/** Сеть с таймаутом: иначе на мобильной сети запрос может висеть минутами. */
+function fetchWithTimeout(req, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { cache: 'no-store', signal: ctrl.signal })
+    .finally(() => clearTimeout(timer));
+}
+
+/** Для версионированных .js/.css при сбое сети — только точный кэш этого ?v=, без подмены старой версией. */
+function exactCache(req) {
+  return caches.match(req);
+}
+
+function networkFirstAsset(req, opts) {
+  const allowPathFallback = !opts || opts.pathFallback !== false;
+  return fetchWithTimeout(req, 10000)
     .then((res) => {
       if (res && res.ok) cachePut(req, res);
       return res;
     })
-    .catch(() => cacheMatchFlexible(req));
+    .catch(() => (allowPathFallback ? cacheMatchFlexible(req) : exactCache(req)));
 }
 
 function cachePut(req, res) {
@@ -108,6 +122,10 @@ self.addEventListener('activate', (event) => {
         )
       )
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .then((clients) => clients.forEach((client) => {
+        try { client.postMessage({ type: 'armada-sw-activated', build: SW_BUILD }); } catch (_) {}
+      }))
   );
 });
 
@@ -152,9 +170,9 @@ self.addEventListener('fetch', (event) => {
   if (isScriptOrStyle) {
     event.respondWith(
       asResponse(
-        networkFirstAsset(req).then((res) => {
+        networkFirstAsset(req, { pathFallback: false }).then((res) => {
           if (res instanceof Response) return res;
-          return cacheMatchFlexible(req).then((cached) => cached || fetch(req, { cache: 'no-store' }));
+          return exactCache(req).then((cached) => cached || Response.error());
         })
       )
     );

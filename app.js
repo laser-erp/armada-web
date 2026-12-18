@@ -132,6 +132,16 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 if('serviceWorker' in navigator){
+  var swReloading=false;
+  var swHadController=!!navigator.serviceWorker.controller;
+  /* Новая версия SW сама забирает управление; один раз перезагружаем страницу, чтобы не смешивать версии. */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!swHadController){ swHadController=true; return; }
+    if(swReloading) return;
+    swReloading=true;
+    try{ sessionStorage.setItem('armada_sw_reloaded_'+Date.now(),'1'); }catch(_){}
+    location.reload();
+  });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('/sw.js?v='+encodeURIComponent(APP_BUILD), {scope:'/'})
       .then(reg=>{ try{ reg.update(); }catch(_){} })

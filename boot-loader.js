@@ -1,6 +1,6 @@
 /* АРМАДА — внешний загрузчик (CSP script-src 'self' без unsafe-inline) */
 (function () {
-  var APP_BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-12-18-279aa35c';
+  var APP_BUILD = (typeof globalThis !== 'undefined' && globalThis.ARMADA_APP_BUILD) || '2026-12-18-cacheauto';
   // 15.12: data-mode тега читаем СИНХРОННО при исполнении boot-loader.js. Раньше scriptBundle() вызывался
   // в .then() после загрузки манифеста — там document.currentScript уже null → customer-invite.html
   // грузил полный shell (без customer-invite.js) и висел на «Загрузка…» (/z/invite/<token>).
@@ -10,6 +10,37 @@
     BOOT_MODE = (bootTagNow && bootTagNow.getAttribute && bootTagNow.getAttribute('data-mode')) || '';
   } catch (_) {}
   var OWNER_DRIVER_PREVIEW_KEY = 'armada_owner_driver_preview_v1';
+  /* Автосброс старого кэша при новой сборке: старый HTML/JS не должен смешиваться с новым CSS. */
+  function armadaEnsureFreshBuild() {
+    if (location.protocol === 'file:') return Promise.resolve(true);
+    return Promise.race([
+      fetch('/armada-build.js?ts=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+        return r && r.ok ? r.text() : '';
+      }),
+      new Promise(function (resolve) { setTimeout(function () { resolve(''); }, 4000); })
+    ]).then(function (text) {
+      var m = String(text || '').match(/ARMADA_APP_BUILD\s*=\s*'([^']+)'/);
+      if (!m || m[1] === APP_BUILD) return true;
+      var key = 'armada_auto_reset_' + m[1];
+      try { if (sessionStorage.getItem(key)) return true; sessionStorage.setItem(key, '1'); } catch (_) {}
+      var jobs = [];
+      if (self.caches && caches.keys) jobs.push(caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      }));
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister(); }));
+      }));
+      return Promise.all(jobs).catch(function () {}).then(function () {
+        try {
+          var u = new URL(location.href);
+          u.searchParams.set('v', m[1]);
+          location.replace(u.toString());
+        } catch (_) { location.reload(); }
+        return false;
+      });
+    }).catch(function () { return true; });
+  }
+
   var OWNER_DRIVER_PREVIEW_PARAM = 'ownerDriverPreview';
 
   function armadaOwnerDriverPreviewFromUrl() {
@@ -1311,13 +1342,16 @@
   }
 
   var bootHead = document.head || document.documentElement;
-  loadScriptsSequential(bootHead, ROUTE_BOOT_MANIFEST)
-    .then(function () {
-      return loadScriptsParallelOrdered(scriptBundle());
-    })
-    .then(finishBoot)
-    .catch(function (err) {
-      console.error('АРМАДА boot-loader', err);
-      finishBoot();
-    });
+  armadaEnsureFreshBuild().then(function (fresh) {
+    if (!fresh) return;
+    return loadScriptsSequential(bootHead, ROUTE_BOOT_MANIFEST)
+      .then(function () {
+        return loadScriptsParallelOrdered(scriptBundle());
+      })
+      .then(finishBoot)
+      .catch(function (err) {
+        console.error('АРМАДА boot-loader', err);
+        finishBoot();
+      });
+  });
 })();
