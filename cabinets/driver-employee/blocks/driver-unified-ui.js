@@ -153,7 +153,9 @@
   /* ---------- чистые HTML-сборки (их же проверяет тест) ---------- */
   function metaHtml(d) {
     var parts = [];
-    if (d && d.plate) {
+    // Авто в шапке показываем только у открытой смены: у закрытой смены
+    // остаётся только текст «Смена закрыта», без старой плашки машины.
+    if (d && d.plate && d.hasShift) {
       parts.push('<span class="drv-uni-meta-chip">' + icon('car') + '<span>' + escHtml(d.plate) + '</span></span>');
     }
     if (d && d.hasShift) {

@@ -135,6 +135,9 @@ test('шапка: «На линии»/«ЕТО пройден»/авто + ме�
   const closed = sb.drvUniMetaHtml({ plate: '', hasShift: false, etoDone: false });
   assert.match(closed, /Смена закрыта/);
   assert.doesNotMatch(closed, /ЕТО пройден/);
+  const closedWithOldPlate = sb.drvUniMetaHtml({ plate: 'О 535 МВ 198', hasShift: false, etoDone: false });
+  assert.match(closedWithOldPlate, /Смена закрыта/);
+  assert.doesNotMatch(closedWithOldPlate, /О 535 МВ 198/, 'у закрытой смены старая плашка авто не показывается');
   const needAdm = sb.drvUniMetaHtml({ plate: 'О 535 МВ 198', hasShift: true, etoDone: true, admitted: false });
   assert.match(needAdm, /Нужен допуск/);
   assert.match(needAdm, /drv-uni-meta-chip wait/);
