@@ -52,21 +52,31 @@ function payrollPayFormHtml(r){
 }
 function payrollFinMoney(v){ return (typeof payrollMoney==='function'?payrollMoney(Number(v)||0):String(Math.round((Number(v)||0)*100)/100)); }
 function payrollFinanceSummaryHtml(L){
-  const ex=Array.isArray(L&&L.expenses)?L.expenses:[];
-  const actual=ex.filter(x=>x&&x.type!=='transfer');
-  const transfers=ex.filter(x=>x&&x.type==='transfer');
-  const sum=ex.reduce((a,x)=>a+(Number(x.amount)||0),0);
-  const sumActual=actual.reduce((a,x)=>a+(Number(x.amount)||0),0);
-  const sumTransfer=transfers.reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const bank=Array.isArray(L&&L.expenses)?L.expenses:[];
+  const sheet=Array.isArray(L&&L.sheetExpenses)?L.sheetExpenses:[];
+  const refuels=Array.isArray(L&&L.refuels)?L.refuels:[];
+  const fixed=Array.isArray(L&&L.fixedCosts)?L.fixedCosts:[];
+  const actual=bank.filter(x=>x&&x.counted!==false&&x.type!=='transfer'&&x.type!=='advance').concat(sheet.filter(x=>x&&x.counted!==false));
+  const transfers=bank.filter(x=>x&&x.type!=='expense');
+  const total=actual.reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const byPlate={}; actual.forEach(x=>{ const p=String(x.vehiclePlate||'').trim()||'Общие'; if(!byPlate[p]) byPlate[p]={plate:p,sum:0,count:0,odo:null}; byPlate[p].sum+=(Number(x.amount)||0); byPlate[p].count++; if(x.odometer!=null&&+x.odometer>0) byPlate[p].odo=Math.max(byPlate[p].odo||0,+x.odometer); });
+  const plates=Object.values(byPlate).sort((a,b)=>b.sum-a.sum);
+  const sumVehicle=plates.filter(x=>x.plate!=='Общие').reduce((a,x)=>a+x.sum,0);
+  const sumGeneral=plates.filter(x=>x.plate==='Общие').reduce((a,x)=>a+x.sum,0);
   const adv=L&&L.advance||{}; const issued=(adv.issued||[]).reduce((a,x)=>a+(Number(x.sum)||0),0); const spent=(adv.spent||[]).reduce((a,x)=>a+(Number(x.sum)||0),0);
-  const list=ex.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  const shown=payrollFinOpen?list:list.slice(0,20);
-  const rows=shown.map(x=>`<tr><td>${esc(String(x.date||'').split('-').reverse().join('.'))}</td><td><span class="pr-fin-tag">${esc(x.category||x.source||'—')}</span>${x.car?' · '+esc(x.car):''}<br><span class="hint">${esc(x.supplier||x.purpose||'')}</span></td><td class="sum">${esc(payrollFinMoney(x.amount))}</td></tr>`).join('');
+  const list=actual.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const shownList=payrollFinOpen?list:list.slice(0,20);
+  const rows=shownList.map(x=>`<tr><td>${esc(String(x.date||'').split('-').reverse().join('.'))}</td><td>${esc(x.vehiclePlate||'Общие')}${x.odometer?'<br><span class="hint">одо '+esc(String(x.odometer))+'</span>':''}</td><td><span class="pr-fin-tag">${esc(x.category||x.source||'—')}</span><br><span class="hint">${esc(x.supplier||x.item||x.purpose||'')}</span></td><td class="sum">${esc(payrollFinMoney(x.amount))}</td></tr>`).join('');
+  const plateRows=plates.map(x=>`<tr><td>${esc(x.plate)}</td><td>${esc(String(x.count))}</td><td class="sum">${esc(payrollFinMoney(x.sum))}</td><td>${x.odo?esc(String(x.odo)):'—'}</td></tr>`).join('');
+  const fixedRows=fixed.map(x=>`<tr><td>${esc(x.article||'')}</td><td>${esc(x.vehiclePlate||'—')}</td><td class="sum">${x.month?esc(payrollFinMoney(x.month)):'—'}</td><td class="sum">${x.year?esc(payrollFinMoney(x.year)):'—'}</td></tr>`).join('');
   return `<section class="pr-finance" data-pr-fin><h2>Расходы и авансы</h2>
-    <div class="pr-fin-tot"><div>Всего операций<b>${esc(payrollFinMoney(sum))}</b></div><div>Расходы<b>${esc(payrollFinMoney(sumActual))}</b></div><div>Внутренние переводы<b class="red">${esc(payrollFinMoney(sumTransfer))}</b></div></div>
-    <p class="hint">Банк: ${ex.length} операций. Аванс выдан ${esc(payrollFinMoney(issued))} ₽, потрачено ${esc(payrollFinMoney(spent))} ₽. Переводы в фонды/себе в расходы не входят.</p>
-    <div class="pr-fin-list"><table class="pr-ledger"><thead><tr><th>Дата</th><th>Категория / контрагент</th><th>Сумма</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="pr-fin-tot"><div>Расходы всего<b>${esc(payrollFinMoney(total))}</b></div><div>По машинам<b>${esc(payrollFinMoney(sumVehicle))}</b></div><div>Общие<b>${esc(payrollFinMoney(sumGeneral))}</b></div></div>
+    <p class="hint">Банк: ${bank.length} операций, из них переводы/авансы ${esc(payrollFinMoney(transfers.reduce((a,x)=>a+(Number(x.amount)||0),0)))}. Запчасти/ремонты: ${sheet.length}; заправки: ${refuels.length}; постоянные: ${fixed.length}. Аванс выдан ${esc(payrollFinMoney(issued))} ₽, потрачено ${esc(payrollFinMoney(spent))} ₽.</p>
+    <div class="pr-fin-list"><table class="pr-ledger"><thead><tr><th>Дата</th><th>Машина / одометр</th><th>Категория / поставщик</th><th>Сумма</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${list.length>20?`<button type="button" class="secondary" data-pr-fin-toggle="1">${payrollFinOpen?'Свернуть':'Показать все ('+list.length+')'}</button>`:''}
+    <h3 style="margin:10px 0 4px;font-size:14px">По машинам</h3>
+    <table class="pr-ledger"><thead><tr><th>Машина</th><th>Операций</th><th>Сумма</th><th>Одометр</th></tr></thead><tbody>${plateRows}</tbody></table>
+    <details style="margin-top:8px"><summary>Постоянные расходы (${fixed.length})</summary><table class="pr-ledger"><thead><tr><th>Статья</th><th>Машина</th><th>В месяц</th><th>В год</th></tr></thead><tbody>${fixedRows}</tbody></table></details>
     </section>`;
 }
 function payrollFinanceRenderInto(form){
