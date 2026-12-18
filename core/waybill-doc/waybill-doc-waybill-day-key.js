@@ -62,6 +62,11 @@ function ensureWaybillForShift(shift) {
   const rec = typeof findDriverRecord === 'function' ? findDriverRecord(shift.driverName, shift.ownCompanyId) : null;
   const lic = waybillDriverLicense(shift, rec);
   wb.driver = { name: drv, license: lic.license || '—', licenseIssuedAt: lic.licenseIssuedAt, snils: String((rec && rec.snils) || '').trim() };
+  if (!wb.form) {
+    const sc = rec && rec.payScheme && typeof rec.payScheme === 'object' ? rec.payScheme : null;
+    // повременная (час/смена/оклад) → 4-П; сдельная (%/км/рейс) → 4-С
+    wb.form = sc && (sc.hourOn || sc.shiftOn || sc.salaryOn) ? '4P' : '4C';
+  }
   const vi = waybillVehicleInfo(shift);
   wb.vehicle = {
     plate: normalizeRuPlate(shift.vehiclePlate || '—'),
