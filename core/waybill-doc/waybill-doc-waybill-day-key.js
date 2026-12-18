@@ -21,7 +21,8 @@ function nextWaybillNumber(spaceId, dayKey) {
 
 function ensureWaybillForShift(shift) {
   if (!shift || !shift.id) return null;
-  if (!shiftLineAdmitted(shift)) return shift.waybill || null;
+  // ПЛ создаётся при открытии смены (как в боте): водитель идёт с ним к медику и механику.
+  if (!shift.startedAt && !shift.waybill) return null;
   const wb = shift.waybill && typeof shift.waybill === 'object' ? { ...shift.waybill } : {};
   const sid = shift.spaceId || shift.ownCompanyId;
   const day = waybillDayKey(shift.startedAt || new Date().toISOString());

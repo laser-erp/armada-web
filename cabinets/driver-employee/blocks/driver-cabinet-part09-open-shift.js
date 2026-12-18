@@ -27,6 +27,8 @@ function openShift(){
     // Медосмотр первым (Евгений 26.10) — только при подключённом модуле «medical» (Евгений 28.10); иначе прежний порядок
     state.shift={id:uuid(),startedAt:new Date().toISOString(),vehiclePlate:null,odometer:null,lastOdometerPoint:null,orders:[],messages:[],endedAt:null,parkingOdometer:null,completedAt:null,driverName:DRIVER};
     stampShiftOwner(state.shift, DRIVER, null);
+    // ПЛ на открытии смены — до медосмотра/техконтроля (как в боте)
+    if(typeof ensureWaybillForShift==='function') ensureWaybillForShift(state.shift);
     const medFirst=typeof driverMedFirstEnabled==='function'&&driverMedFirstEnabled(state.shift);
     if(medFirst) state.shift.medStatus='pending';
     add('driver','Открыть смену');
@@ -69,6 +71,7 @@ function selectVehicle(plate){
     state.step='awaitMedical'; state.error='Сначала медосмотр: машину можно выбрать после допуска медика.'; renderInput(); return;
   }
   state.shift.vehiclePlate=plate;
+  if(typeof ensureWaybillForShift==='function') ensureWaybillForShift(state.shift);
   if(state.orderStep!=='chooseVehicle'&&typeof recordFleetCrewFromShift==='function'){
     recordFleetCrewFromShift(state.shift, 'Выбор ТС в смене');
   }
