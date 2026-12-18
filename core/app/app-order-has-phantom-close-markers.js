@@ -29,7 +29,12 @@ function logistMarginLine(o){
 /* order-guards: merge/prune/reconcile → core/order/order-guards.js */
 function statusText(o){
   if(o.cancelledAt || (o.closedAt && o.cancelReason)) return 'Отменён';
-  if(looksClosedOrder(o)) return 'Закрыт';
+  if(looksClosedOrder(o)){
+    // Статус из базы бота: payment = «рассчитан», unpay = «закрыт, не рассчитан».
+    if(o.botStatus==='payment') return 'Рассчитан';
+    if(o.botStatus==='unpay') return 'Закрыт · не рассчитан';
+    return 'Закрыт';
+  }
   if(isLogistInboxOrder(o)){
     if(typeof isBookingRequested==='function' && isBookingRequested(o)) return 'Бронь · жду подтверждения';
     if(typeof isBookingConfirmed==='function' && isBookingConfirmed(o)) return o.fulfillment==='direct'?'Прямой · бронь в календаре':'Входящая · бронь в календаре';
