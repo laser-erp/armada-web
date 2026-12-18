@@ -9,10 +9,14 @@ function driverPayrollCardHtml(rec){
   if(!rec||!driverPayrollOn()) return '';
   const key=driverPayrollKey||payrollPeriodOf(new Date()).key;
   const r=payrollForDriver(rec,key);
+  const L=typeof payrollLedgerOf==='function'?payrollLedgerOf(rec):null;
   const m=(v)=>typeof payrollMoney==='function'?payrollMoney(v):`${Math.round(v)} ₽`;
   const p=r.parts, row=(t,v)=>v?`<div class="drv-profile-row"><span>${esc(t)}</span><b>${esc(m(v))}</b></div>`:'';
   const pays=(r.payments||[]).map(x=>`<div class="drv-profile-row"><span>${esc(String(x.paidAt||'').split('-').reverse().join('.'))} · ${esc((typeof PAYROLL_METHOD_LABEL==='object'&&PAYROLL_METHOD_LABEL[x.method])||x.method||'')}</span><b>${esc(m(x.amount))}</b></div>`).join('');
-  return `<div class="drv-section-label">Мои смены и ЗП</div>
+  const bal=L&&L.opening?`<div class="drv-section-label">Мой баланс</div>
+  <div class="drv-earn"><div style="width:100%"><span class="lbl" style="display:block">Остаток на сегодня</span><b style="font-size:1.5rem">${esc(m(L.balance))}</b></div></div>
+  <div class="drv-profile-stats"><div class="m"><span>Входящий</span><b>${esc(m(L.opening.amount))}</b></div><div class="m"><span>Начислено</span><b>${esc(m(L.accrued))}</b></div><div class="m"><span>Выплачено</span><b>${esc(m(L.paid))}</b></div></div>`:'';
+  return `${bal}<div class="drv-section-label">Мои смены и ЗП</div>
   <div class="drv-earn" id="drv-payroll-card">
     <div style="display:flex;align-items:center;gap:6px;width:100%">
       <button type="button" class="secondary" data-drv-pr-step="-1" aria-label="Прошлый период" style="width:44px;min-height:40px;padding:0">‹</button>

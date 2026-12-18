@@ -96,7 +96,7 @@ function looksClosedOrder(o){
   if(!o||o.cancelledAt) return false;
   // Исторический перенос из бота: заказ закрыт по closedAt, но одометров выезда в боте нет.
   // Без этой ветки такие заказы считались «не начатыми» и висели в «Просроченных».
-  if(o.closedAt && (o.sourceTrackId!=null || o.botTrackId!=null)) return true;
+  if(o.closedAt && (o.sourceTrackId!=null || o.botTrackId!=null || (o.sequentialNumber!=null && !Number.isFinite(Number(o.sequentialNumber))))) return true;
   if(typeof isUnassignedPortalOrder==='function' && isUnassignedPortalOrder(o)) return false;
   // Заявка с портала без выезда — «закрыт» из чата/синка ложный (closedAt/km без startOdometer)
   if(orderNeverStartedTrip(o) && typeof orderKeepsLogist==='function' && orderKeepsLogist(o)) return false;
