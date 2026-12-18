@@ -129,7 +129,7 @@ function adminOrderCardHtml(o){
   const etrnBadge=typeof orderEtrnBadgeHtml==='function'?orderEtrnBadgeHtml(o):'';
   const etrnCheck=typeof orderEtrnChecklistHtml==='function'?orderEtrnChecklistHtml(o):'';
   const etrnAct=typeof adminOrderEtrnActionHtml==='function'?adminOrderEtrnActionHtml(o):'';
-  const orderHeading=adminOrderHasSeq(o)?`Заказ №${adminOrderSeqNo(o)}`:`Заказ · ${adminOrderNumberTitle(o)}`;
+  const orderHeading=adminOrderHasSeq(o)?`Заказ №${adminOrderSeqNo(o)}`:'Заказ · б/н';
   return `<div class="order-card${onEx?' exchange-mark':''}" data-order-card="${esc(o.id)}">
     <div class="order-card-head">
       ${adminOrderPickHtml(o)}
