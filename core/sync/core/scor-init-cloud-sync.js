@@ -57,11 +57,17 @@ async function initCloudSync(){
       }
       const remoteEpoch=Number(remote.dataEpoch)||0;
       const localEpoch=Number(state.dataEpoch)||0;
+      // Если на сервере больше заказов (например, после импорта истории бота),
+      // серверный срез важнее локальной эпохи: иначе клиент навсегда застревает на старом кэше.
+      const remoteHasMoreOrders=Array.isArray(remote.orders)
+        && Array.isArray(state.orders)
+        && remote.orders.length>state.orders.length;
+      const replaceStaleLocal = remoteHasMoreOrders && localEpoch>remoteEpoch;
       // Сервер — источник правды при старте, если эпоха не ниже локальной.
       // Раньше при равной эпохе «более новый» localStorage затирал очистку на сервере.
-      if(remoteEpoch>=localEpoch || !localEpoch){
-        const localShifts=(state.shifts||[]).map(s=>structuredClone(s));
-        const localOrders=(state.orders||[]).map(o=>structuredClone(o));
+      if(remoteEpoch>=localEpoch || !localEpoch || remoteHasMoreOrders){
+        const localShifts=replaceStaleLocal?[]:(state.shifts||[]).map(s=>structuredClone(s));
+        const localOrders=replaceStaleLocal?[]:(state.orders||[]).map(o=>structuredClone(o));
         const preserve=typeof localOrdersToPreserveOnRemoteMerge==='function'
           ?localOrdersToPreserveOnRemoteMerge(localOrders, remote)
           :localOrders;

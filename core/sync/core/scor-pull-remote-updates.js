@@ -39,7 +39,11 @@ async function pullRemoteUpdates(reason){
     }
     const remoteEpoch=Number(remote.dataEpoch)||0;
     const localEpoch=Number(state.dataEpoch)||0;
-    if(remoteEpoch<=localEpoch){
+    const remoteHasMoreOrders=Array.isArray(remote.orders)
+      && Array.isArray(state.orders)
+      && remote.orders.length>state.orders.length;
+    const replaceStaleLocal = remoteHasMoreOrders && remoteEpoch<=localEpoch;
+    if(remoteEpoch<=localEpoch && !remoteHasMoreOrders){
       let minor=false;
       if(typeof mergeRemoteShiftClosures==='function'&&mergeRemoteShiftClosures(remote)){
         bumpDataEpoch('poll-remote-shift-close');
@@ -60,10 +64,10 @@ async function pullRemoteUpdates(reason){
       }
       return false;
     }
-    const localShifts=(state.shifts||[]).map(s=>structuredClone(s));
-    const localOrders=(state.orders||[]).map(o=>structuredClone(o));
-    const localInvoices=(state.invoices||[]).map(i=>structuredClone(i));
-    const liveShift=state.shift && !state.shift.endedAt ? structuredClone(state.shift) : null;
+    const localShifts=replaceStaleLocal?[]:(state.shifts||[]).map(s=>structuredClone(s));
+    const localOrders=replaceStaleLocal?[]:(state.orders||[]).map(o=>structuredClone(o));
+    const localInvoices=replaceStaleLocal?[]:(state.invoices||[]).map(i=>structuredClone(i));
+    const liveShift=(!replaceStaleLocal && state.shift && !state.shift.endedAt) ? structuredClone(state.shift) : null;
     const inDriver=!!DRIVER && !!document.querySelector('#driver.show');
     const inAdmin=!!currentAdmin && !inDriver;
     const detailId=state.detailId;
