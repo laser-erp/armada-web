@@ -96,7 +96,10 @@ function payrollTochkaHtml(st){
   const acc=st.account||{};
   const today=new Date().toISOString().slice(0,10);
   const week=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+  const funds=(st.funds||[]);
+  const fundRows=funds.map(f=>{const b=(f.balances||[]).find(x=>x.type==='ClosingAvailable')||((f.balances||[])[0]); return `<tr><td>${esc(f.name||'')}</td><td>${esc((f.accountId||'').split('/')[0])}</td><td class="sum">${esc(payrollFinMoney(b&&b.amount))}</td></tr>`;}).join('');
   return `<section class="pr-tochka"><h2>Точка</h2><p class="hint">Счёт ${esc(acc.accountId||'')}${acc.currency?' · '+esc(acc.currency):''}</p><div class="bal">${esc(payrollFinMoney(bal&&bal.amount))}</div>
+    ${fundRows?`<p class="hint">Счета фондов</p><table class="pr-ledger"><thead><tr><th>Фонд</th><th>Счёт</th><th>Остаток</th></tr></thead><tbody>${fundRows}</tbody></table>`:''}
     <div class="row"><label>Выписка с<input id="pr-tochka-start" type="date" value="${week}"/></label><label>по<input id="pr-tochka-end" type="date" value="${today}"/></label></div>
     <div class="error" id="pr-tochka-err">${esc(payrollTochkaError||'')}</div>
     <div class="acts"><button type="button" class="secondary" data-pr-tochka-sync="1">Синхронизировать выписку</button></div>
