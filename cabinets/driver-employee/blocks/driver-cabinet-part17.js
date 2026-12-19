@@ -13,11 +13,29 @@ function showShifts(){
   const kmN=days.reduce((n,d)=>n+(d.km!=null?d.km:0),0);
   const kmPeriodDisp={ km: kmN, hint: days.some(d=>d.kmHint)?'проверьте одометр ЕТО':'' };
   let html=driverHistCalHtml(allDays);
+  html+=`<div class="drv-hist-period">Период: ${esc(cal.from?driverHistPeriodLabel(cal):'всё время')}</div>`;
   html+=`<div class="drv-hist-stats">
     <div class="m"><span>Смен</span><b>${shiftsN}</b></div>
     <div class="m"><span>Заказов</span><b>${ordersN}</b></div>
     <div class="m"><span>Км</span>${typeof driverDayKmHtml==='function'?driverDayKmHtml(kmPeriodDisp):`<b class="accent">${esc(fmt(kmN))}</b>`}</div>
   </div>`;
+  const allShifts=[];
+  days.forEach(d=>(d.shifts||[]).forEach(s=>allShifts.push({d,s})));
+  allShifts.sort((a,b)=>new Date(b.s.startedAt||0)-new Date(a.s.startedAt||0));
+  if(allShifts.length){
+    html+=`<div class="drv-section-label">Смены · ${allShifts.length}</div><div class="drv-hist-shifts">`;
+    allShifts.forEach(({d,s})=>{
+      const t=x=>x?new Date(x).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+      const orders=(s.orders||[]).length;
+      html+=`<button type="button" class="drv-hist-shift" data-hist-shift-day="${esc(d.id)}">
+        <span class="drv-hist-shift-date">${esc(d.label)}</span>
+        <span class="drv-hist-shift-time">${esc(t(s.startedAt))}${s.endedAt?'–'+esc(t(s.endedAt)):''}</span>
+        <span class="drv-hist-shift-car">${esc(s.vehiclePlate||d.plate||'—')}</span>
+        <span class="drv-hist-shift-meta">${orders} зак.${s.endedAt?'':' · открыта'}</span>
+      </button>`;
+    });
+    html+='</div>';
+  }
   html+=`<div class="drv-section-label">${cal.from?'Выбранный период':'По дням'}</div>`;
   if(!days.length){
     html+=`<div class="empty">Нет смен и заказов за выбранные дни</div>`;
@@ -49,6 +67,15 @@ function showShifts(){
   if(reset) reset.onclick=()=>{ const c=ensureDriverHistCal(); c.from=null; c.to=null; showShifts(); };
   document.querySelectorAll('#shifts-list [data-cal-day]').forEach(btn=>{
     btn.onclick=e=>{ e.stopPropagation(); driverHistSelectDay(btn.dataset.calDay); };
+  });
+  document.querySelectorAll('#shifts-list [data-hist-shift-day]').forEach(btn=>{
+    btn.onclick=()=>{
+      const d=days.find(x=>x.id===btn.dataset.histShiftDay); if(!d) return;
+      const s=d.shifts[0]; const dt=s&&s.startedAt?new Date(s.startedAt):null;
+      if(dt){ cal.year=dt.getFullYear(); cal.month=dt.getMonth(); }
+      cal.from=null; cal.to=null; state.driverHistOpen[d.id]=true; showShifts();
+      requestAnimationFrame(()=>{ const el=document.querySelector(`#shifts-list [data-hist-day="${CSS.escape(d.id)}"]`); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); });
+    };
   });
   document.querySelectorAll('#shifts-list [data-hist-day]').forEach(card=>{
     card.onclick=e=>{
