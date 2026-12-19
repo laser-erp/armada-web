@@ -77,7 +77,9 @@ const payrollR2=(x)=>Math.round(x*100)/100;
 function payrollCompute({ driver, shifts, orders, payments, period, orderBase, orderBonus }){
   const sc=payrollScheme(driver);
   const p=period;
-  const shs=(shifts||[]).filter(s=>s&&!s.draft&&(s.endedAt||s.completedAt)&&payrollInPeriod(s.startedAt||s.endedAt||s.completedAt,p));
+  // draft у смен — {}, а не false: пустой объект не должен исключать закрытую смену
+  const hasDraft=s=>!!(s&&s.draft)&&(typeof s.draft!=='object'||Object.keys(s.draft).length>0);
+  const shs=(shifts||[]).filter(s=>s&&!hasDraft(s)&&(s.endedAt||s.completedAt)&&payrollInPeriod(s.startedAt||s.endedAt||s.completedAt,p));
   const ords=(orders||[]).filter(o=>o&&o.closedAt&&!o.cancelledAt&&payrollInPeriod(o.closedAt,p));
   let hours=0, km=0;
   shs.forEach(s=>{ const f=payrollShiftFacts(s); hours+=f.hours; km+=f.km; });
