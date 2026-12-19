@@ -59,6 +59,9 @@ assert.equal(r.due, 28760);
 sb.drv2 = { payScheme: { salaryMonth: 40000, salaryOn: false, perShift: 2000 } };
 r = j(C(`payrollCompute({ driver:drv2, shifts, orders, payments:[], period:P, orderBase:base })`));
 assert.equal(r.parts.salary, 0); assert.equal(r.parts.shift, 4000); assert.equal(r.parts.percent, 0);
+// смена из АРМАДЫ приходит с draft:{ } — это не черновик
+sb.emptyDraftShifts=shifts.concat([{ startedAt:'2026-11-23T05:00:00Z', endedAt:'2026-11-23T06:00:00Z', draft:{} }]);
+assert.equal(j(C(`payrollCompute({ driver:{ salaryPercent:25 }, shifts: emptyDraftShifts, orders, payments:[], period:P, orderBase:base })`)).shifts, 3);
 console.log('payroll-calc.test.mjs: OK');
 
 // данные из state: по id и по ФИО, выплаты водителя, итоги кабинета
