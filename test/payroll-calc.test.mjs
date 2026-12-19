@@ -35,7 +35,7 @@ const orders = [
 const shifts = [
   { startedAt: '2026-11-17T05:00:00Z', endedAt: '2026-11-17T15:00:00Z', odometer: 1000, parkingOdometer: 1200 },
   { startedAt: '2026-11-20T05:00:00Z', endedAt: '2026-11-20T13:30:00Z', odometer: 1200, parkingOdometer: 1350 },
-  { startedAt: '2026-11-21T05:00:00Z' }, // не закрыта
+  { startedAt: '2026-11-21T05:00:00Z', completedAt: '2026-11-21T06:00:00Z', status: 'open' }, // ЕТО есть, смена не закрыта
   { startedAt: '2026-11-22T05:00:00Z', endedAt: '2026-11-22T06:00:00Z', draft: true },
 ];
 sb.orders = orders; sb.shifts = shifts;
