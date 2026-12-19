@@ -170,7 +170,8 @@ test('Главная: карточка ЕТО (пройден / не пройд�
   assert.match(notDone, /Нужно пройти ЕТО/);
   const noShift = sb.drvUniEtoCardHtml({ hasShift: false, etoDone: false });
   assert.match(noShift, /Смена закрыта/);
-  assert.match(noShift, /Откройте смену, чтобы пройти ЕТО/);
+  assert.match(noShift, /Откройте смену, чтобы работать с заказами и пройти ЕТО/);
+  assert.doesNotMatch(noShift, /data-drv-uni-eto/);
 });
 
 test('Главная: «Мои заявки» — закрытые №17/№16 с маршрутом, временем и км', () => {
@@ -198,7 +199,7 @@ test('Главная: подсказка зависит от состояния 
   assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: false }), /Сейчас нужно пройти ЕТО/);
   assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: true, needClose: true }), /нажмите «Закрыть смену»/);
   assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: true, admitted: false }), /нужен допуск — отметку ставит медик или механик/);
-  assert.match(sb.drvUniHomeNoteHtml({ hasShift: false, etoDone: false }), /Смена закрыта/);
+  assert.equal(sb.drvUniHomeNoteHtml({ hasShift: false, etoDone: false }), '');
 });
 
 test('ЕТО: чек-лист «Что проверено» на реальных данных staging', () => {

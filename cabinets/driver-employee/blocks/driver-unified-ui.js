@@ -185,7 +185,7 @@
       ? (d.etoDone
         ? [d.plate, d.odo != null ? 'одометр ' + fmtNum(d.odo) : ''].filter(Boolean).join(' · ')
         : 'Пройдите осмотр перед выездом')
-      : 'Откройте смену, чтобы пройти ЕТО';
+      : 'Откройте смену, чтобы работать с заказами и пройти ЕТО';
     var chips = '';
     if (d.hasShift && d.etoDone) {
       chips = d.admitted
@@ -194,12 +194,12 @@
     } else if (d.hasShift) {
       chips = '<span class="drv-uni-chip wait">Нужно пройти ЕТО</span>';
     }
+    var foot = d.hasShift ? '<div class="drv-uni-eto-foot">' + chips +
+      '<button type="button" class="drv-uni-link" data-drv-uni-eto="1">Открыть ЕТО ' + icon('chevron') + '</button></div>' : '';
     return '<div class="drv-uni-card drv-uni-eto-card">' +
       '<div class="drv-uni-eto-head"><span class="drv-uni-tile ' + tile + '">' + icon('shield') + '</span>' +
       '<div class="drv-uni-eto-t"><b>' + escHtml(title) + '</b><span>' + escHtml(sub) + '</span></div></div>' +
-      '<div class="drv-uni-eto-foot">' + chips +
-      '<button type="button" class="drv-uni-link" data-drv-uni-eto="1">Открыть ЕТО ' + icon('chevron') + '</button></div>' +
-      '</div>';
+      foot + '</div>';
   }
   function recentCardHtml(list) {
     var rows = '';
@@ -224,8 +224,8 @@
   }
   function homeNoteHtml(d) {
     var text;
-    if (!d || !d.hasShift) text = 'Смена закрыта. Откройте смену, чтобы работать с заказами и пройти ЕТО.';
-    else if (d.needClose) text = 'Смена ещё открыта. Перед уходом нажмите «Закрыть смену» и укажите одометр на стоянке.';
+    if (!d || !d.hasShift) return '';
+    if (d.needClose) text = 'Смена ещё открыта. Перед уходом нажмите «Закрыть смену» и укажите одометр на стоянке.';
     else if (d.etoDone && d.admitted === false) text = 'Смена открыта. ЕТО на сегодня пройден, но нужен допуск — отметку ставит медик или механик.';
     else if (d.etoDone) text = 'Смена открыта. ЕТО на сегодня пройден — можно работать с заказами или закрыть смену.';
     else text = 'Смена открыта. Сейчас нужно пройти ЕТО — откройте вкладку ЕТО.';

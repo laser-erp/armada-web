@@ -79,7 +79,6 @@ function renderInput(){
   }
   else if(state.step==='idle'){
     html+=`<button class="primary" id="open-shift">Открыть смену</button>`;
-    html+=`<button type="button" class="secondary" id="goto-eto-idle">ЕТО</button>`;
   }
   else if(state.step==='done'){
     const open=inProgressOrder();
