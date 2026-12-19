@@ -11,10 +11,33 @@ function payrollIsDriversItem(x, d){
   return !!(x.driverName&&d.name&&payrollSamePerson(x.driverName,d.name));
 }
 function payrollAllOrders(){
-  const out=[], seen=new Set();
+  // 19.12: у части заказов из загруженных исторических смен нет closedAt в состоянии водителя,
+  // хотя смена закрыта. Для расчёта ЗП берём дату закрытия смены, иначе такие заказы выпадают из периода.
+  const shiftEnd={};
+  (state.shifts||[]).forEach(sh=>{
+    const end=sh&&(sh.endedAt||sh.completedAt);
+    (sh&&sh.orders||[]).forEach(o=>{
+      if(!o||!o.id||shiftEnd[o.id]) return;
+      const at=o.closedAt||end;
+      if(at) shiftEnd[o.id]=at;
+    });
+  });
+  const out=[], seen=new Map();
   const add=o=>{
     if(!o) return;
-    if(o.id){ if(seen.has(o.id)) return; seen.add(o.id); }
+    if(o.id){
+      const at=shiftEnd[o.id];
+      const fixed=(!o.closedAt&&at)?{...o,closedAt:at}:o;
+      const prev=seen.get(o.id);
+      if(prev){
+        if(!prev.closedAt&&fixed.closedAt){
+          const i=out.indexOf(prev); if(i>=0) out[i]=fixed;
+          seen.set(o.id,fixed);
+        }
+        return;
+      }
+      seen.set(o.id,fixed); out.push(fixed); return;
+    }
     out.push(o);
   };
   (state.orders||[]).forEach(add);
