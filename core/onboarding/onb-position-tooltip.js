@@ -201,9 +201,19 @@ function renderTooltip(){
   };
 }
 
+/** Нижнее меню закреплено (absolute/fixed bottom) — его нельзя двигать scrollIntoView: оно уедет в середину экрана. */
+function onbPinnedBottomNav(target){
+  try{
+    const nav=target && target.closest && target.closest('.driver-nav,.driver-tabbar,.owner-driver-nav');
+    if(!nav) return false;
+    const cs=getComputedStyle(nav);
+    return cs.position==='absolute'||cs.position==='fixed'||cs.position==='sticky';
+  }catch(_){ return false; }
+}
+
 /** Прокрутить цель в кадр (по центру) — для всех шагов; для высокой цели центрируем, затем onbFitTarget поправит. */
 function onbScrollTargetIntoView(target){
-  if(!target || typeof target.scrollIntoView!=='function') return;
+  if(!target || typeof target.scrollIntoView!=='function' || onbPinnedBottomNav(target)) return;
   try{
     target.scrollIntoView({block:'center', inline:'nearest', behavior:'auto'});
   }catch(_){
@@ -244,7 +254,7 @@ function onbViewportFor(target){
 /** После первичной прокрутки: если тултип всё ещё перекрывает цель — подвинуть скролл так, чтобы оба поместились.
  *  Учитываем верх видимой области (на /z это топбар 56/64 px): шапка секции не должна уезжать под него. */
 function onbFitTarget(target){
-  if(!tooltipEl || !target) return;
+  if(!tooltipEl || !target || onbPinnedBottomNav(target)) return;
   const tr=onbRect(tooltipEl);
   const r=onbRect(target);
   if(!tr || !r) return;
