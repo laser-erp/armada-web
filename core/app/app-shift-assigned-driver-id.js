@@ -94,6 +94,7 @@ function orderRepeatSourceFields(o){
 }
 function looksClosedOrder(o){
   if(!o||o.cancelledAt) return false;
+  if(o.status==='closed') return true;  // 19.12: бот-заказы приходят со status closed, но без closedAt
   // Исторический перенос из бота: заказ закрыт по closedAt, но одометров выезда в боте нет.
   // Без этой ветки такие заказы считались «не начатыми» и висели в «Просроченных».
   if(o.closedAt && (o.sourceTrackId!=null || o.botTrackId!=null || (o.sequentialNumber!=null && !Number.isFinite(Number(o.sequentialNumber))))) return true;
