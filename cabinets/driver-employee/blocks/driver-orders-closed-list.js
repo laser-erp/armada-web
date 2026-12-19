@@ -26,9 +26,14 @@ function driverClosedDayLabel(iso){
   return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'});
 }
 function driverClosedRouteShort(o){
+  // 19.12: не обрезать адрес до города/индекса (было «78 → 78», «197375 → 195027»).
+  // Убираем только ведущий код региона/индекс, сам адрес оставляем.
+  const clean=a=>String(a||'').trim().replace(/^\s*(?:\d{2}|\d{5,6})\s*,\s*/,'').trim();
   const pts=(typeof ensureRoutePoints==='function'?ensureRoutePoints(o):null)||[];
-  const city=a=>String(a||'').split(',').map(s=>s.trim()).filter(Boolean)[0]||'—';
-  if(pts.length>=2) return `${city(pts[0].address)} → ${city(pts[pts.length-1].address)}`;
+  const byKind=k=>pts.find(p=>p&&p.kind===k)||null;
+  const load=clean(o.loadingAddress)||clean(byKind('loading')&&byKind('loading').address)||clean(pts[0]&&pts[0].address);
+  const unload=clean(o.unloadingAddress)||clean(byKind('unloading')&&byKind('unloading').address)||clean(pts[pts.length-1]&&pts[pts.length-1].address);
+  if(load||unload) return `${load||'—'} → ${unload||'—'}`;
   return (typeof routeText==='function'?routeText(o):'')||'Маршрут не указан';
 }
 function driverClosedRowHtml(o){
