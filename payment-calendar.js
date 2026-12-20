@@ -58,6 +58,8 @@ let _pcWired = false;
 let _pcHolidaysOpen = false;
 let _pcToastTimer = null;
 let _pcBusy = false;
+let _pcView = 'cards';
+let _pcMobileFiltersOpen = false;
 
 /* ============================ утилиты ============================ */
 
@@ -359,6 +361,60 @@ function paycalTableHeadHtml() {
   </tr></thead>`;
 }
 
+
+function paycalIsMobile(){
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 800px)').matches;
+}
+function paycalMobileTabsHtml(rows, todayIso){
+  const defs = [['overdue','Просрочено'],['today','Сегодня'],['tomorrow','Завтра'],['in_progress','Срок идёт'],['all','Все']];
+  const counts = paycalFilterCounts(rows, todayIso);
+  return `<div class="pc-m-tabs" role="tablist">${defs.map(([id,label])=>{
+    const n = counts[id] || 0;
+    return `<button type="button" class="pc-m-tab${_pcFilter===id?' on':''}" data-pc-chip="${id}" role="tab" aria-selected="${_pcFilter===id?'true':'false'}">${esc(label)} <b>${n}</b></button>`;
+  }).join('')}</div>`;
+}
+function paycalMobileCardHtml(row, opts){
+  const todayIso = (opts && opts.todayIso) || paycalTodayIso();
+  const paid = row.paymentState === 'paid';
+  const tomorrowIso = paycalAddDays(todayIso, 1);
+  const soonCls = paid ? 'is-paid' : row.isOverdue || row.status === 'overdue' ? 'is-overdue' : row.dueDate === todayIso ? 'is-today' : row.dueDate === tomorrowIso ? 'is-tomorrow' : '';
+  const id = esc(row.calendarId || '');
+  const seq = row.orderSeq != null && row.orderSeq !== '' ? esc(row.orderSeq) : '—';
+  const trip = esc(row.tripDateRu || paycalDateRu(row.tripDate) || '—');
+  const due = row.dueDate ? esc(row.dueDateRu || paycalDateRu(row.dueDate)) : '—';
+  const rel = paycalDueRel(row, todayIso);
+  const inn = row.customerInn ? `<div class="pc-mcard-inn">ИНН ${esc(row.customerInn)}</div>` : '';
+  const doc = paycalDocGotCell(row);
+  const partial = row.paymentState === 'partial' ? `<div class="pc-mcard-note">оплачено ${esc(paycalRub(row.paidKop))} · остаток ${esc(paycalRub(row.remainingKop))}</div>` : '';
+  return `<article class="pc-mcard ${soonCls}" data-pc-open="${id}">
+    <div class="pc-mcard-top"><b class="pc-mcard-sum">${esc(paycalRub(row.amountKop))}</b>${paycalStatusChipHtml(row)}</div>
+    <div class="pc-mcard-name" title="${esc(row.customerName || '')}">${esc(row.customerName || '—')}</div>
+    ${inn}${partial}
+    <div class="pc-mcard-meta"><span>№${seq} · рейс <b>${trip}</b></span><span>срок <b>${due}</b></span>${rel?`<span class="pc-mcard-rel">${esc(rel)}</span>`:''}</div>
+    <div class="pc-mcard-foot"><span>${doc}</span></div>
+    <span class="pc-mcard-chev" aria-hidden="true">›</span>
+  </article>`;
+}
+function paycalMobileCardsHtml(rows, opts){
+  return `<div class="pc-mcards">${rows.map((r)=>paycalMobileCardHtml(r,opts)).join('')}</div>`;
+}
+function paycalMobileTableHtml(rows, opts){
+  const todayIso = (opts && opts.todayIso) || paycalTodayIso();
+  const body = rows.map((row)=>{
+    const id = esc(row.calendarId || '');
+    const seq = row.orderSeq != null && row.orderSeq !== '' ? esc(row.orderSeq) : '—';
+    const trip = esc(row.tripDateRu || paycalDateRu(row.tripDate) || '—');
+    const due = row.dueDate ? esc(row.dueDateRu || paycalDateRu(row.dueDate)) : '—';
+    const side = `<div class="pc-mtable-sub">№${seq} · рейс ${trip}</div>`;
+    return `<tr data-pc-open="${id}">
+      <td class="pc-mtable-sum"><b>${esc(paycalRub(row.amountKop))}</b></td>
+      <td class="pc-mtable-cust"><b title="${esc(row.customerName || '')}">${esc(row.customerName || '—')}</b>${side}</td>
+      <td class="pc-mtable-due">${due}</td>
+      <td class="pc-mtable-status">${paycalStatusChipHtml(row)}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="pc-card pc-mtable-card"><table class="pc-mtable"><thead><tr><th>Сумма</th><th>Заказчик</th><th>Срок</th><th>Статус</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
 function paycalTableHtml(rows, opts) {
   if (_pcLoading && !(rows || []).length) return '<div class="pc-loading">Загрузка платёжного календаря…</div>';
   if (!(rows || []).length) {
@@ -367,6 +423,9 @@ function paycalTableHtml(rows, opts) {
       <div class="pc-empty-actions">${canEdit ? '<button type="button" class="pc-btn pc-btn-primary pc-btn-sm" id="paycal-empty-sync">↻ Синхронизировать</button><button type="button" class="pc-btn pc-btn-outline pc-btn-sm" id="paycal-empty-add">+ Строка</button>' : ''}</div></div>`;
   }
   const todayIso = (opts && opts.todayIso) || paycalTodayIso();
+  if (paycalIsMobile()) {
+    return _pcView === 'table' ? paycalMobileTableHtml(rows, { ...opts, todayIso }) : paycalMobileCardsHtml(rows, { ...opts, todayIso });
+  }
   const body = rows.map((r) => paycalRowHtml(r, { ...opts, todayIso })).join('');
   return `<div class="pc-card pc-table-card">
     <div class="pc-table-head"><h2>Строки календаря</h2><span class="pc-total">Показано: <b>${rows.length}</b></span></div>
@@ -744,10 +803,18 @@ function paycalRenderFilters() {
   const host = document.getElementById('paycal-filters');
   if (!host) return;
   const todayIso = _pcAsOf || paycalTodayIso();
-  host.innerHTML = `<div class="pc-card pc-filters">
+  const visible = paycalVisibleRows();
+  const cur = (PC_FILTERS.find(([id]) => id === _pcFilter) || ['all', 'Все'])[1];
+  const tabs = paycalIsMobile() ? paycalMobileTabsHtml(_pcRows, todayIso) : '';
+  const view = paycalIsMobile() ? `<div class="pc-m-viewrow">
+    <span class="pc-m-current">${esc(cur)} <b>${visible.length}</b></span>
+    <div class="pc-m-viewtoggle"><button type="button" class="${_pcView==='cards'?'on':''}" data-pc-view="cards">Карточки</button><button type="button" class="${_pcView==='table'?'on':''}" data-pc-view="table">Таблица</button></div>
+  </div>` : '';
+  host.innerHTML = `${tabs}<div class="pc-card pc-filters${_pcMobileFiltersOpen?' mobile-open':''}">
     <div class="pc-chips" id="paycal-chips">${paycalChipsHtml(_pcRows, _pcFilter, todayIso)}</div>
     <div class="pc-search-row">
       <input class="pc-input pc-search" id="paycal-search" type="search" placeholder="Поиск: заказчик, № заказа/счёта, трек, комментарий…" value="${esc(_pcSearch)}" autocomplete="off">
+      <button type="button" class="pc-btn pc-btn-outline pc-btn-sm pc-m-filter-btn" id="paycal-m-filter-btn">Фильтры</button>
       <select class="pc-select" id="paycal-linked" title="Связь с АРМАДОЙ">
         <option value="all"${_pcLinked === 'all' ? ' selected' : ''}>Все строки</option>
         <option value="armada"${_pcLinked === 'armada' ? ' selected' : ''}>Связаны с АРМАДОЙ</option>
@@ -761,7 +828,7 @@ function paycalRenderFilters() {
       <input class="pc-input pc-date" id="paycal-to" type="text" inputmode="numeric" placeholder="по ДД.ММ.ГГГГ" value="${esc(_pcTo)}">
       <button type="button" class="pc-btn pc-btn-ghost pc-btn-sm" data-pc-reset="1">Сбросить</button>
     </div>
-  </div>`;
+  </div>${view}`;
 }
 
 function paycalRenderHolidays() {
@@ -1200,12 +1267,15 @@ function paycalOnTableClick(e) {
   if (payBtn) { e.preventDefault(); paycalOpenDrawer(payBtn.dataset.pcPay, { focusPay: true }); return; }
   const editBtn = t && t.closest ? t.closest('[data-pc-edit]') : null;
   if (editBtn) { e.preventDefault(); paycalOpenDrawer(editBtn.dataset.pcEdit, {}); return; }
-  const tr = t && t.closest ? t.closest('tr[data-pc-open]') : null;
-  if (tr) paycalOpenDrawer(tr.dataset.pcOpen, {});
+  const row = t && t.closest ? t.closest('[data-pc-open]') : null;
+  if (row) paycalOpenDrawer(row.dataset.pcOpen, {});
 }
 
 function paycalOnFiltersClick(e) {
   const t = e.target;
+  const view = t && t.closest ? t.closest('[data-pc-view]') : null;
+  if (view) { _pcView = view.dataset.pcView === 'table' ? 'table' : 'cards'; paycalRender(); return; }
+  if (t && t.id === 'paycal-m-filter-btn') { _pcMobileFiltersOpen = !_pcMobileFiltersOpen; paycalRenderFilters(); return; }
   const chip = t && t.closest ? t.closest('[data-pc-chip]') : null;
   if (chip) { _pcFilter = chip.dataset.pcChip || 'all'; paycalRender(); return; }
   if (t && t.closest && t.closest('[data-pc-reset]')) {
@@ -1278,6 +1348,13 @@ function wirePaycalScreen() {
   if (hol) hol.addEventListener('click', paycalOnHolidaysClick);
   const add = byId('paycal-add');
   if (add) add.onclick = () => paycalOpenDrawer('__new__', {});
+  const addM = byId('paycal-add-mobile');
+  if (addM) addM.onclick = () => paycalOpenDrawer('__new__', {});
+  const more = byId('paycal-more-btn');
+  const topbar = document.querySelector('#admin-pay-calendar-screen .pc-topbar');
+  if (more && topbar) more.onclick = () => { topbar.classList.toggle('pc-actions-open'); more.setAttribute('aria-expanded', topbar.classList.contains('pc-actions-open') ? 'true' : 'false'); };
+  const actions = document.querySelector('#admin-pay-calendar-screen .pc-topbar-actions');
+  if (actions && topbar) actions.addEventListener('click', () => topbar.classList.remove('pc-actions-open'));
   const sync = byId('paycal-sync');
   if (sync) sync.onclick = () => paycalSync();
   const csv = byId('paycal-export-csv');
