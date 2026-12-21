@@ -23,6 +23,26 @@ function driverSessionCompanyLabel(companyId, driverName){
 }
 
 /** Водителю название заказчика не показываем никогда */
+/** Подробности до подтверждения: контакты и груз. Заказчика и цену водителю не показываем. */
+function driverPreShiftInfoHtml(o){
+  if(!o||typeof orderDriverAckState!=='function') return '';
+  const st=orderDriverAckState(o);
+  if(st!=='pending'&&st!=='confirmed') return '';
+  const rows=[];
+  const add=(label,name,phone)=>{
+    if(!name&&!phone) return;
+    const ph=phone?formatPhone(phone):'';
+    rows.push(`<div class="meta"><b>${esc(label)}:</b> ${esc(name||'')}${ph?' · '+esc(ph):''}</div>`);
+  };
+  add('Погрузка',o.loadingContactName,o.loadingContactPhone);
+  add('Выгрузка',o.unloadingContactName,o.unloadingContactPhone);
+  let cargo=String(o.cargoDescription||'').trim();
+  const req=String(o.requirements||'').trim();
+  if(req&&!cargo.includes('Требования:')) cargo=(cargo?cargo+'\n':'')+'Требования: '+req;
+  if(cargo) rows.push(`<div class="meta"><b>Груз:</b> ${esc(cargo).replace(/\n/g,'<br>')}</div>`);
+  if(!rows.length) return '';
+  return `<div class="hint"><b>Информация до выезда</b></div>${rows.join('')}`;
+}
 function driverContactLine(o){
   if(!driverMaySeeContact(o)) return '';
   const parts=[];

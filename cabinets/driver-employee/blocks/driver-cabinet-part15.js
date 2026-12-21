@@ -65,6 +65,7 @@ function driverOrderCardHtml(o, opts){
     ${canDepart&&typeof driverDepartChecklistHtml==='function'?driverDepartChecklistHtml(o):''}
     ${typeof orderOverloadWarningHtml==='function'?orderOverloadWarningHtml(o):''}
     ${driverOrderPointsHtml(o)}
+    ${typeof driverPreShiftInfoHtml==='function'?driverPreShiftInfoHtml(o):''}
     ${driverOrderAckBlock(o)}
     <div class="meta">${esc(o.vehiclePlate||'—')}${o.vehicleAt?` · подача ${esc(formatRuDateTimeAt(o.vehicleAt))}`:''}</div>
     ${o.freeAt||o.vehicleAt?`<div class="meta">${o.freeAt?`Освобождение: ${esc(formatRuDateTimeAt(o.freeAt||computeFreeAt(o.vehicleAt,o,financeForOrder(o))))}`:''}</div>`:''}
