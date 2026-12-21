@@ -45,6 +45,14 @@ function orderDriverAckKey(o){
 }
 function orderDriverAckState(o){
   if(!o||!(o.driverId||o.driverName)||o.cancelledAt||looksClosedOrder(o)) return '';
+  // Подтверждение нужно только до старта рейса и только на сегодня/будущие даты.
+  // Старые незакрытые заказы не должны висеть как «Ожидает подтверждения».
+  if(o.startOdometer!=null||o.departOdometer!=null||o.departAt||o.arrivedAt) return '';
+  const raw=String((o.vehicleAt||o.date)||'');
+  if(!raw) return '';
+  const day=(typeof moscowDayKey==='function')?moscowDayKey(raw):(Number.isFinite(Date.parse(raw))?new Date(Date.parse(raw)+3*36e5).toISOString().slice(0,10):'');
+  const today=(typeof moscowDayKey==='function')?moscowDayKey(new Date()):new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+  if(!day||!today||day<today) return '';
   if(!o.driverAckAt) return 'pending';
   return o.driverAckSig===orderDriverAckKey(o)?'confirmed':'pending';
 }
