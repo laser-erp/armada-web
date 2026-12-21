@@ -1,0 +1,199 @@
+
+    @media(min-width:900px){
+      .phone:has(#roles.show){
+        max-width:min(1120px,96vw);
+        height:auto;min-height:100dvh;max-height:none;
+        overflow-x:hidden;overflow-y:auto
+      }
+      #roles.show .center.roles-hub{
+        justify-content:center;max-width:1080px;padding:28px 24px calc(40px + env(safe-area-inset-bottom,0));gap:20px
+      }
+      .roles-hub-head .logo{width:72px}
+      .roles-hub-title{font-size:clamp(1.45rem,2.2vw,1.85rem)}
+      .roles-hub-lead{max-width:520px;font-size:1rem}
+      .role-hub-stack{
+        display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;align-items:stretch
+      }
+      .role-hub-card{
+        flex-direction:column;align-items:stretch;gap:12px;
+        padding:22px 20px 20px;min-height:300px;border-radius:18px
+      }
+      .role-hub-card::before{
+        left:0;right:0;top:0;bottom:auto;width:auto;height:5px;border-radius:18px 18px 0 0
+      }
+      .role-hub-icon{
+        flex:0 0 auto;width:56px;height:56px;font-size:1.65rem;border-radius:14px
+      }
+      .role-hub-name{font-size:1.08rem}
+      .role-hub-teaser{font-size:.88rem;flex:1}
+      .role-hub-cta{margin-top:auto;padding-top:10px;font-size:.88rem}
+      .role-hub-login{max-width:640px;margin-left:auto;margin-right:auto;width:100%}}
+    .auth-back{
+      border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer;
+      padding:6px 0;min-height:36px;font-size:.85rem;font-family:inherit
+    }
+    .auth-panel{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;text-align:left}
+    .auth-panel .logo{width:64px;align-self:flex-start;margin:2px 0 4px}
+    .auth-panel h2{margin:0;font-size:1.15rem;font-weight:700;color:var(--text)}
+    .auth-panel .sub{text-align:left}
+    .auth-panel label{display:block;text-align:left;color:var(--muted);font-size:.8rem;margin:0}
+    .auth-panel label+input,.auth-panel label+select{margin-top:2px}
+    .auth-panel button.primary:disabled{opacity:.55;cursor:not-allowed}
+    .auth-panel button.primary:not(:disabled){opacity:1;cursor:pointer}
+    .auth-panel select,.auth-panel input{
+      width:100%;border:1px solid var(--border);border-radius:var(--radius);
+      padding:10px 12px;background:#fff;color:var(--text);font-size:16px;min-height:var(--touch);font-family:inherit
+    }
+    .nums button.on,.yesno button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .exchange-mark{border-color:color-mix(in srgb,var(--accent) 45%,transparent)!important}
+    .schedule-box{margin-top:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:var(--radius);color:var(--text);font-size:var(--fs-sm);line-height:1.35}
+    .schedule-box strong{color:var(--accent)}
+    #cust-quote-variants:empty{display:none} /* БАГИ №151: пустая рамка над «Вид оплаты» */
+    /* Мобильная полировка */
+    @media (max-width:699px){
+      /* кнопки таббара 56px → clearance больше, иначе низ чата/панелей под меню */
+      :root{ --touch:44px; --fs:15px; --fs-sm:12.5px; --ctrl-pad:10px 12px; --driver-tab-clear:70px; }
+      .phone,.phone.wide{max-width:100%}
+      .filters,#admin-owner-filters{
+        flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+        overscroll-behavior-x:contain
+      }
+      .filters::-webkit-scrollbar,#admin-owner-filters::-webkit-scrollbar{display:none}
+      .filters button,#admin-owner-filters button{flex:0 0 auto;min-height:40px;padding:8px 14px;font-size:.8rem}
+      .stat-row{gap:6px;padding:8px 8px 0}
+      .stat-card{padding:8px 8px}
+      .stat-card .lbl{font-size:.62rem}
+      .stat-card .val{font-size:.9rem}
+      .admin-cards{padding:8px 8px 18px;gap:8px}
+      .admin-desktop-only{display:none!important}
+      .driver-nav button,.driver-tabbar button{min-height:56px;font-size:.74rem}
+      .driver-shift-chip{max-width:36%;font-size:.62rem;padding:6px 7px}
+      .driver-banner{margin:8px 8px 0}
+      #chat{padding:10px 10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+      .admin-content,.admin-form-scroll,.panel-body,.table-wrap{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+      .form-meta{display:none}
+      .metric-strip{grid-template-columns:repeat(2,1fr)}
+      .form-pair{grid-template-columns:1fr}
+      .cust-vtype-cols{grid-template-columns:1fr}
+      .cust-vtype-col{max-height:200px}
+      .cust-form-layout{flex-direction:column;gap:10px}
+      .cust-form-checklist{
+        position:static;flex:none;width:100%;padding:10px;
+      }
+      .cust-checklist-items{
+        flex-direction:row;gap:8px;overflow-x:auto;padding-bottom:2px;
+        scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+      }
+      .cust-checklist-item{
+        flex:0 0 148px;scroll-snap-align:start;padding:8px;
+      }
+      .cust-checklist-detail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .cust-checklist-submit{display:none}
+      #customer-portal .form-topbar{
+        padding:8px 10px;gap:6px;min-height:48px;align-items:center;
+      }
+      #customer-portal .form-topbar h1{
+        font-size:.88rem;line-height:1.2;flex:1 1 100%;order:2;min-width:0;
+      }
+      #customer-portal .form-back{order:1;font-size:.8rem;padding:4px 2px;min-height:32px;max-width:calc(100% - 76px)}
+      #customer-portal #cust-notify-toggle{
+        order:3;margin-left:auto!important;font-size:.68rem!important;white-space:nowrap;
+      }
+      #customer-portal .form-topbar > a.hint{display:none}
+      #customer-portal .cust-portal-tabs{padding:6px 10px}
+      #customer-portal .cust-portal-tabs button{
+        font-size:.72rem;padding:6px 10px;min-height:34px;
+      }
+      #customer-portal .admin-form-scroll{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0))}
+      #customer-portal .cust-form-block-head{font-size:.78rem;padding:8px 12px}
+      #customer-portal .cust-form-block-body{padding:10px 12px 12px}
+      #customer-portal .cust-order-head{align-items:flex-start}
+      #customer-portal .cust-chat-preview-link{display:none}
+      #customer-portal .form-triple{grid-template-columns:1fr}
+      #customer-portal #cust-order-form .cust-cargo-meta-row{
+        grid-template-columns:1fr 1fr!important;gap:8px;
+      }
+      #customer-portal #cust-order-form .cust-cargo-meta-row > div:last-child{grid-column:1 / -1}
+      #customer-portal .cust-alert-row{
+        grid-template-columns:8px minmax(0,1fr);
+        align-items:start;padding:8px 10px;
+      }
+      #customer-portal .cust-alert-row-actions{
+        grid-column:2;justify-content:flex-start;margin-top:4px;
+      }
+      #customer-portal #cust-contract-preview{display:none}
+      .center{padding:16px 14px calc(16px + env(safe-area-inset-bottom,0))}
+      .pin,.stack{max-width:100%}
+      button.primary:active,button.secondary:active,.nums button:active,.yesno button:active,
+      .admin-nav-item:active,.driver-nav button:active,.driver-tabbar button:active{transform:scale(.985)}
+    }
+    @media (max-width:380px){
+      .driver-who h1{font-size:.92rem}
+      .admin-top-cta{padding:8px 10px;font-size:.78rem}
+      .park-ex-switch{max-width:none;font-size:.8rem}
+      .park-ex-switch button{padding:8px 8px;font-size:.8rem}
+      .stat-row{grid-template-columns:1fr 1fr 1fr;gap:4px}}
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    /* Онбординг: welcome + product tour */
+    body.onboard-active{overflow:hidden}
+    .onboard-overlay{
+      position:fixed;inset:0;z-index:10000;background:rgba(17,24,39,.45);pointer-events:none
+    }
+    .onboard-highlight{
+      position:relative;z-index:10001!important;
+      outline:3px solid var(--accent,#E01F26)!important;outline-offset:3px!important;
+      box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,#E01F26) 28%,transparent),0 0 0 9999px rgba(17,24,39,.72)!important;
+      border-radius:var(--radius,14px)!important
+    }
+    /* 17.12 (task-49): цель внутри сайдбара/топбара/таббара не должна уходить под оверлей тура */
+    body.onboard-active .onboard-elevate{z-index:10001!important}
+    .onboard-tooltip{
+      position:fixed;z-index:10002;background:var(--surface);border:1px solid var(--border);
+      border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px rgba(17,24,39,.18);
+      pointer-events:auto;box-sizing:border-box
+    }
+    .onboard-tooltip.onboard-tooltip--mobile-dock{
+      width:auto;max-width:none
+    }
+    .onboard-tooltip.centered{
+      left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(380px,calc(100vw - 24px))
+    }
+    .onboard-meta{font-size:.72rem;color:var(--muted);margin-bottom:4px}
+    .onboard-title{margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--text)}
+    .onboard-body,.onboard-welcome-body{font-size:.88rem;line-height:1.45;color:var(--text)}
+    .onboard-body p,.onboard-welcome-body p{margin:0 0 8px}
+    .onboard-body p:last-child,.onboard-welcome-body p:last-child{margin-bottom:0}
+    .onboard-body a{color:var(--accent);font-weight:600}
+    .onboard-actions{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap
+    }
+    .onboard-nav{display:flex;gap:8px;flex-wrap:wrap}
+    .onboard-skip,.onboard-welcome-skip{
+      border:0;background:transparent;color:var(--muted);font-size:.8rem;font-weight:600;
+      cursor:pointer;padding:6px 4px;font-family:inherit
+    }
+    .onboard-prev,.onboard-next,.onboard-welcome-prev,.onboard-welcome-next{
+      min-height:40px;padding:8px 14px;font-size:.85rem
+    }
+    .onboard-welcome{
+      position:fixed;inset:0;z-index:10003;background:rgba(17,24,39,.55);
+      display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto
+    }
+    .onboard-welcome-card{
+      background:var(--surface);border-radius:16px;padding:20px 18px 16px;max-width:400px;width:100%;
+      box-shadow:0 16px 48px rgba(17,24,39,.22);border:1px solid var(--border)
+    }
+    .onboard-welcome-brand{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700;font-size:1rem}
+    .onboard-welcome-brand img{border-radius:10px}
+    .onboard-help-menu{
+      position:fixed;inset:0;z-index:10004;background:rgba(17,24,39,.45);
+      display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto
+    }
+    .onboard-help-menu-card{
+      background:var(--surface);border-radius:14px;padding:18px 16px;max-width:320px;width:100%;
+      border:1px solid var(--border);box-shadow:0 12px 40px rgba(17,24,39,.18);display:flex;flex-direction:column;gap:10px
+    }
+    .onboard-help-menu-card h3{margin:0 0 4px;font-size:1.05rem}
+    .onboard-help-menu-card button{min-height:44px;width:100%}
+    .catalog-veh-row .grow{text-align:left}

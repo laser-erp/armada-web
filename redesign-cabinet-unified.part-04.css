@@ -1,0 +1,193 @@
+
+
+/* ---------- Мобильная версия (<800): каркас не рендерим, поведение прежнее ---------- */
+@media (max-width:799px){
+  #admin-cabinet-settings-screen .cab-frame,
+  #admin-catalogs-screen .cab-frame,
+  #admin-profile-screen .cab-frame{display:none!important}
+  .admin-topbar-cab-crumb{display:none!important}
+}
+
+/* ==========================================================================
+   Дополнения и базовые (не зависящие от .cab-ui) стили каркаса/карточек:
+   используются на мобиле (где .cab-ui не добавляется) и в переиспользуемых блоках.
+   ========================================================================== */
+.cab-card-head{padding:10px 0 8px}
+.cab-card-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.25;letter-spacing:-.012em;color:var(--text,#17181B)}
+.cab-card-sub{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--muted,#5F6168)}
+.cab-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0 0;border-top:1px solid var(--rl-line,var(--border,#EFEFEC));font-size:11.5px;line-height:1.4;color:var(--muted,#5F6168)}
+.cab-foot-note{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.cab-card-link{border:0;background:transparent;padding:0;margin:0;width:auto;min-height:0;cursor:pointer;font:700 12px/1.2 'Onest',system-ui,sans-serif;color:var(--accent,#E01F26);white-space:nowrap}
+.cab-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-height:0!important;
+  width:auto!important;padding:0 14px;margin:0;border-radius:10px;border:1px solid transparent;
+  font:700 13px/1 'Onest',system-ui,sans-serif;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;
+  text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s,color .15s;
+}
+.cab-btn .cab-ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cab-btn-primary{background:var(--accent,#E01F26);color:#fff;box-shadow:0 1px 2px color-mix(in srgb,var(--accent,#E01F26) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+.cab-btn-primary:hover{background:color-mix(in srgb,var(--accent,#E01F26) 84%,#000)}
+.cab-btn-outline{background:var(--surface,#fff);border-color:#D5D5CF;color:var(--text,#17181B)}
+.cab-btn-outline:hover{border-color:#B9B9B2}
+.cab-btn-ghost{background:transparent;color:var(--muted,#5F6168);border-color:transparent}
+
+@media (min-width:800px){
+  /* --- дополнения к десктопному каркасу --- */
+  .cab-ui .cab-cat-card .cab-card-body{display:flex;flex-direction:column;gap:10px}
+  .cab-ui .cab-plans--current{margin:0 0 14px}
+  .cab-ui .cab-staff-form-wrap{max-width:none;margin:0;padding:17px 22px 20px}
+  .cab-ui .cab-staff-form-wrap .form-section-title{margin:0 0 10px!important;font-size:15.5px;font-weight:700;letter-spacing:-.012em}
+  .cab-ui .cab-staff-form-wrap .cabinet-theme-form label.fld{margin:10px 0 0;gap:5px}
+  .cab-ui .cab-staff-form-wrap .cabinet-theme-form .fld span{font-size:11px;font-weight:600;color:var(--cab-muted);letter-spacing:.005em}
+  .cab-ui .cab-staff-form-wrap .cabinet-theme-form .fld input:not([type="radio"]):not([type="checkbox"]),
+  .cab-ui .cab-staff-form-wrap .cabinet-theme-form .fld select{
+    min-height:42px;height:42px;padding:9px 12px;border:1px solid var(--cab-field);border-radius:10px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.35 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cab-staff-form-wrap .cab-staff-login-modes input[type="radio"]{
+    width:18px!important;height:18px!important;min-height:0!important;margin:0;padding:0;border:0;box-shadow:none;background:none;
+  }
+  .cab-ui .cab-staff-form-wrap .cab-staff-login-modes label{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;font-size:12.5px;font-weight:600;color:var(--cab-ink);white-space:nowrap}
+  .cab-ui .cab-staff-form-wrap .cab-staff-login-modes label{font-size:12px;color:var(--cab-ink)}
+  .cab-ui .cab-staff-form-wrap .cab-staff-form-actions button{width:auto!important;min-height:40px;height:40px;padding:0 14px!important;border-radius:10px;font:700 13px/1 'Onest',system-ui,sans-serif}
+  .cab-ui .cab-card--form{padding:0}
+  .cab-ui .cab-card--checklist .pilot-setup-card{margin:0;padding:15px 22px 14px;border:0;background:transparent}
+  .cab-ui .cab-card--checklist .pilot-setup-card h3{margin:0 0 4px;font-size:15.5px;font-weight:700}
+  .cab-ui .cab-card--checklist .pilot-setup-list{font-size:12px;line-height:1.55;margin:8px 0 0}
+  .cab-ui .pilot-setup-card .hint{font-size:11.5px;color:var(--cab-muted)}
+  .cab-ui .cab-card--hub .cabinet-block-open{padding:11px 14px}
+  .cab-ui .cabinet-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+  .cab-ui .cabinet-tile{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;text-align:left;cursor:pointer;
+    border:1px solid var(--cab-line);border-radius:12px;background:var(--cab-card);color:var(--cab-ink);
+  }
+  .cab-ui .cabinet-tile:hover{border-color:var(--cab-accent);background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui .cabinet-tile-n{font-size:20px;font-weight:800;line-height:1.1;color:var(--cab-ink)}
+  .cab-ui .cabinet-tile b{font-size:13px;font-weight:700}
+  .cab-ui .cabinet-tile .meta{font-size:11.5px;color:var(--cab-muted)}
+  .cab-ui .cab-card--counterparties #cab-cp-new{display:none!important}
+  .cab-ui .cab-card--counterparties .cab-toolbar .cabinet-partner-tabs{margin-left:auto}
+  .cab-ui .cab-card--plan .cab-plan.cur{max-width:420px}
+  .cab-ui .cab-card--plan .cab-plan{margin-bottom:0}
+  .cab-ui .svc-full{display:block;font-size:11px;font-weight:600;color:var(--cab-muted);margin:0 0 6px}
+  .cab-ui .svc-full select{display:block;width:100%;margin-top:5px;min-height:38px;height:38px;padding:0 10px;border:1px solid var(--cab-field);border-radius:10px;background:var(--cab-card);color:var(--cab-ink);font:500 12.5px/1.2 'Onest',system-ui,sans-serif}
+  .cab-ui .cat-quick.drv-add{display:block}
+  .cab-ui .cat-quick.drv-add .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .cab-ui .cat-quick.drv-add input{flex:1 1 120px;min-height:36px;height:36px}
+  .cab-ui .cat-quick.drv-add .pct{flex:0 0 64px}
+  .cab-ui .cat-quick.drv-add #own-drv-pin{flex:0 0 64px}
+  .cab-ui .cat-quick.drv-add .icon-btn.ok{flex:0 0 36px}
+  .cab-ui .item-card{border:1px solid var(--cab-line-soft);border-radius:12px;background:var(--cab-card);padding:12px}
+  .cab-ui .item-card .item-name{font-size:13.5px;font-weight:700;color:var(--cab-ink)}
+  .cab-ui .item-card .meta{font-size:11.5px;color:var(--cab-muted);margin-top:2px}
+  .cab-ui .item-card .drv-list-open{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;color:inherit;cursor:pointer}
+  .cab-ui .item-card .primary.cat-add-btn{width:auto!important;align-self:flex-start;min-height:32px;height:32px;padding:0 12px!important;margin-top:8px!important;border-radius:8px;font:700 12px/1 'Onest',system-ui,sans-serif}
+  .cab-ui .contracts-journal-card,
+  .cab-ui #catalogs-form .cat-panel > .cab-card > .cab-card-body > .cat-list > .dense-row{margin:0}}
+
+@media (min-width:800px){
+  /* --- профиль логиста: карточки на всю ширину контейнера (перебиваем старые max-width:720px и прозрачные секции) --- */
+  #admin-profile-screen.cab-mode .adm-profile-scroll,
+  #admin-profile-screen.cab-mode #admin-profile-form{
+    max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important;
+  }
+  .cab-ui #admin-profile-form .adm-profile-section{
+    margin:0!important;padding:17px 22px 20px!important;
+    border:1px solid var(--cab-line)!important;border-radius:14px!important;
+    background:var(--cab-card)!important;box-shadow:0 1px 2px rgba(23,24,27,.03)!important;
+  }
+  .cab-ui #admin-profile-form .adm-profile-section--kontur{padding:17px 22px 20px!important;border:1px solid var(--cab-line)!important;background:var(--cab-card)!important;border-radius:14px!important}
+  .cab-ui #admin-profile-form .adm-profile-section--kontur .epd-sign-card,
+  .cab-ui #admin-profile-form .adm-profile-section--sign .epd-sign-card{
+    margin:12px 0 0!important;padding:14px 16px!important;border:1px solid var(--cab-line-soft)!important;border-radius:12px!important;
+    background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))!important;box-shadow:none!important;
+  }
+  .cab-ui #admin-profile-form .adm-profile-section--kontur .epd-sign-card{margin:0!important}
+  .cab-ui #admin-profile-form .adm-profile-subtitle,
+  .cab-ui #admin-profile-form .form-section-title{text-transform:none!important;letter-spacing:-.012em!important}
+  .cab-ui #admin-profile-form .admin-profile-fields .primary{display:none!important}
+  .cab-ui #admin-profile-form .toast-ok{padding:8px 10px;border-radius:8px;background:#E8F6EE;color:var(--cab-ok);font-size:12px;font-weight:600}
+  .cab-ui #admin-profile-form .admin-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* заголовки карточек в едином стиле (без CAPS из .form-section-title) */
+  .cab-ui .cab-overload .form-section-title,
+  .cab-ui .cab-staff-form-wrap .form-section-title,
+  .cab-ui .cab-card .form-section-title{text-transform:none!important}
+  /* тариф: «Сохранить тариф» — в шапке каркаса; инлайн-дубль на ПК скрываем */
+  #admin-catalogs-screen.cab-mode #fin-save{display:none!important}
+  #admin-catalogs-screen.cab-mode #co-editor.show .cab-inn-hint{font-size:11.5px}
+  #admin-catalogs-screen.cab-mode .catalog-veh-toolbar{align-items:flex-end}
+  /* контрагенты: кнопка «Все договоры» — в тулбаре, не в шапке */
+  .cab-ui .cab-card--counterparties .cab-toolbar #cab-contracts-all{height:38px;min-height:38px}}
+
+/* справочники вне кабинета («Справочники»): каркас кабинета не показываем */
+#admin-catalogs-screen:not(.cab-mode) > .admin-form-shell > [data-cab-frame]{display:none!important}
+
+/* ==========================================================================
+   /a (кабинет логиста/админа): тёмно-зелёный сайдбар и красный акцент #E01F26
+   как в утверждённом макете Варианта 1 — НЕЗАВИСИМО от темы пространства
+   (на чистом staging у «Армады» темы нет → раньше сайдбар был светлый).
+   Скоуп — только маршрут /a: html[data-armada-entry="admin-pin"] (ставит
+   entry-route-early.js). /z, /v, /o, лендинг и хаб / не затрагиваются.
+   --menu-bg/--menu-text не переопределяем: мобильная шапка #admin (--rl-header)
+   остаётся прежней; сайдбар красим явными селекторами.
+   ========================================================================== */
+html[data-armada-entry="admin-pin"]{
+  --accent:#E01F26!important;
+  --on-accent:#FFFFFF!important;
+  --link:#E01F26!important;
+  --entry-accent:#E01F26!important;
+}
+/* Сайдбар: градиент #172E23 → #13271D → #0D1F18, как в вариант-1.html */
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar{
+  background:
+    radial-gradient(circle at -12% -8%, rgba(224,31,38,.16), rgba(224,31,38,0) 55%),
+    radial-gradient(circle at -8% 96%, rgba(70,160,120,.14), rgba(70,160,120,0) 55%),
+    linear-gradient(180deg,#172E23 0%,#13271D 42%,#0D1F18 100%)!important;
+  border-right:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.06);
+  color:#fff!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-brand,
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-brand>span{
+  color:#fff!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-logo{
+  width:40px;height:40px;min-width:40px;min-height:40px;max-height:40px;
+  padding:3px;border-radius:11px;background:#fff!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+  object-fit:contain;box-sizing:border-box;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-user{
+  color:#9FB3A7!important;border-bottom:1px solid rgba(255,255,255,.09)!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet{border-bottom-color:rgba(255,255,255,.09)}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-label,
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-hint{color:#9FB3A7!important}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-label select{
+  background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item{
+  color:#D5E0DA!important;font-weight:500;border-radius:10px;min-height:42px;padding:10px 12px;
+  transition:background .15s,color .15s;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item .admin-nav-ico{
+  color:#93A99D!important;opacity:1;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item:hover{
+  background:rgba(255,255,255,.07)!important;color:#fff!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item:hover .admin-nav-ico{color:#fff!important}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.on{
+  background:#E01F26!important;color:#fff!important;font-weight:700!important;
+  box-shadow:0 8px 18px rgba(224,31,38,.28)!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.on .admin-nav-ico{color:#fff!important}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-foot{border-top:1px solid rgba(255,255,255,.09)}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost{color:#B9C8BF!important;font-weight:500}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost:hover{
+  color:#fff!important;background:rgba(255,255,255,.07)!important;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost .admin-nav-ico{color:#8CA296!important}
+/* Скроллбар сайдбара — тёмный, чтобы не светился на тёмно-зелёном */
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar-nav{scrollbar-color:rgba(255,255,255,.22) transparent}

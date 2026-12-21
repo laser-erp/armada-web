@@ -1,0 +1,199 @@
+
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-total-card .day-card-top h3{
+  font-size:.9rem;margin:0;line-height:1.2;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-total-card > p{
+  margin:4px 0 0;font-size:.72rem;color:var(--rl-muted);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-total-card .day-status{display:none}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-total-card .day-metrics{
+  display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-metrics .m{
+  padding:0;font-size:.68rem;display:inline-flex;gap:4px;align-items:baseline;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-metrics .m span{color:var(--rl-muted)}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-metrics .m b{font-size:.72rem;font-weight:700}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .day-total-details{
+  margin-top:4px;border-top:1px solid var(--rl-line);padding-top:0;
+  content-visibility:auto;contain-intrinsic-size:auto 240px;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .orders-board-head .board-metrics .m{padding:6px 8px}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .orders-board-head .cat-panel-hint{font-size:.78rem;margin:0 0 6px}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .order-card{display:none}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row{
+  display:grid;
+  grid-template-columns:24px minmax(90px,max-content) minmax(72px,180px) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(5rem,7rem) auto;
+  gap:4px 8px;align-items:center;padding:4px 8px;min-height:32px;
+  font-size:.8rem;line-height:1.25;border-bottom:1px solid var(--rl-line);cursor:pointer;
+  content-visibility:auto;contain-intrinsic-size:auto 36px;contain:layout paint style;
+  box-shadow:none;filter:none;backdrop-filter:none;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row:hover{background:var(--rl-sheet)}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-more{
+  display:block;width:calc(100% - 16px);margin:6px 8px;min-height:36px;font-size:.78rem;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row:last-child{border-bottom:0}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row .order-pick{align-self:center}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-num{
+  font-weight:800;color:var(--rl-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-st{
+  font-size:.68rem;padding:2px 6px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:180px;justify-self:start;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-route,
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-cust,
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-crew{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rl-ink);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-crew{color:var(--rl-muted);font-size:.76rem}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-when{
+  font-size:.72rem;color:var(--rl-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-open{
+  min-height:34px;padding:0 10px;font-size:.72rem;width:auto;margin:0;
+}
+@media (max-width:959px){
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row{
+    grid-template-columns:24px minmax(0,1fr) minmax(72px,180px);
+    grid-template-rows:auto auto auto;
+    align-items:center;
+  }
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row .order-pick{grid-column:1;grid-row:1/span 3;align-self:start;margin-top:2px}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-num{grid-column:2;grid-row:1}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-st{grid-column:3;grid-row:1;max-width:none}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-route{grid-column:2/span 2;grid-row:2}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-cust{grid-column:2;grid-row:3;min-width:0}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-crew{display:none}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-when{grid-column:3;grid-row:3;justify-self:end;text-align:right}
+  html[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-open{grid-column:3;grid-row:1}}
+html.adm-park-list-shot-legacy[data-armada-theme] #admin-list.adm-park-list-v2 .order-card{display:block}
+html.adm-park-list-shot-legacy[data-armada-theme] #admin-list.adm-park-list-v2 .park-list-row{display:none}
+
+/* Парк компакт: неделя, чипы, липкая массовая панель, входящие */
+html[data-armada-theme] #admin .admin-park-hint{
+  flex:none;width:32px;height:32px;min-height:32px;padding:0;border-radius:999px;
+  border:1px solid var(--rl-line);background:var(--rl-sheet);color:var(--rl-muted);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+html[data-armada-theme] #admin .admin-park-hint svg{display:block}
+html[data-armada-theme] #admin .admin-topbar-cabinet{flex:none;max-width:min(240px,42vw)}
+html[data-armada-theme] #admin .admin-super-elevate-btn{
+  flex:none;width:40px;height:40px;min-height:40px;padding:0;gap:0;border-radius:10px;border:1px solid var(--border,#d8dee8);
+  background:linear-gradient(180deg,#fff 0%,#f4f7fb 100%);color:var(--text,#1a2332);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;
+  box-shadow:0 1px 0 rgba(15,23,42,.06);
+}
+html[data-armada-theme] #admin .admin-super-elevate-btn .admin-super-elevate-ico{flex:none}
+html[data-armada-theme] #admin .admin-super-elevate-btn .admin-super-elevate-label{white-space:nowrap}
+html[data-armada-theme] #admin .admin-super-elevate-btn.is-elevated{
+  color:#fff;border-color:var(--primary,#1a5cff);background:var(--primary,#1a5cff);
+  box-shadow:0 2px 8px rgba(26,92,255,.35);
+}
+html[data-armada-theme] #admin .admin-super-elevate-btn.is-elevated .admin-super-elevate-ico{stroke:#fff}
+@media (max-width:520px){
+  html[data-armada-theme] #admin .admin-super-elevate-btn .admin-super-elevate-label{display:none}
+  html[data-armada-theme] #admin .admin-super-elevate-btn{padding:0;width:40px}}
+html[data-armada-theme] .admin-super-elevate-modal{
+  position:fixed;inset:0;z-index:12000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;
+}
+html[data-armada-theme] .admin-super-elevate-modal[hidden]{display:none!important}
+html[data-armada-theme] .admin-super-elevate-dialog{
+  width:min(360px,100%);background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+html[data-armada-theme] .admin-super-elevate-dialog .btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+html[data-armada-theme] .admin-super-elevate-dialog{width:min(100%,360px);box-sizing:border-box}
+html[data-armada-theme] .admin-super-elevate-pin-field{width:100%;margin:8px 0 4px}
+html[data-armada-theme] .admin-super-elevate-pin-field #admin-super-elevate-pin{
+  width:100%;min-height:44px;font-size:1rem;padding:10px 12px;box-sizing:border-box
+}
+html[data-armada-theme] .super-cabinet-picker--header{position:relative}
+html[data-armada-theme] .super-cabinet-picker-trigger{
+  min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--rl-line);
+  background:var(--rl-sheet);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+html[data-armada-theme] #admin .admin-topbar{
+  position:relative;z-index:120;isolation:isolate;
+}
+html[data-armada-theme] .super-cabinet-picker-pop{
+  position:absolute;top:calc(100% + 4px);right:0;z-index:200;min-width:min(320px,92vw);
+  padding:10px;border-radius:12px;border:1px solid var(--rl-line);background:#fff;
+  box-shadow:0 12px 32px rgba(17,24,39,.18);display:flex;flex-direction:column;gap:8px;
+}
+html[data-armada-theme] .super-cabinet-picker-item{background:#fff}
+html[data-armada-theme] .super-cabinet-picker-pop[hidden]{display:none!important}
+html[data-armada-theme] .super-cabinet-picker-items{
+  max-height:min(50vh,280px);overflow:auto;display:flex;flex-direction:column;gap:2px;
+}
+html[data-armada-theme] .super-cabinet-picker-item{
+  text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;
+  font-size:.8rem;cursor:pointer;color:var(--rl-ink);
+}
+html[data-armada-theme] .super-cabinet-picker-item.on,
+html[data-armada-theme] .super-cabinet-picker-item[aria-current="true"]{
+  background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:700;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .drv-cal--compact{
+  margin:0 12px 4px;padding:6px 8px;border-radius:10px;border:1px solid var(--rl-line);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .drv-cal-strip{
+  display:flex;align-items:center;gap:4px;flex-wrap:nowrap;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-nav{
+  flex:none;width:28px;height:32px;padding:0;border:1px solid var(--rl-line);border-radius:8px;
+  background:var(--rl-sheet);cursor:pointer;font-size:1rem;line-height:1;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-days{
+  flex:1;display:flex;gap:2px;justify-content:space-between;min-width:0;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-day{
+  flex:1;min-width:0;max-width:2.6rem;padding:4px 2px;border:1px solid transparent;border-radius:8px;
+  background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:.72rem;font-weight:700;color:var(--rl-ink);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-day.has .admin-cal-week-dot{
+  width:4px;height:4px;border-radius:50%;background:var(--accent);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-day.today{border-color:var(--accent)}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-day.edge,
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-week-day.in{
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-month-btn{
+  flex:none;width:36px;height:32px;border:1px solid var(--rl-line);border-radius:8px;
+  background:var(--rl-sheet);cursor:pointer;font-size:1rem;line-height:1;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-month-pop{position:relative;flex:none}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-month-panel{
+  position:absolute;top:calc(100% + 4px);right:0;z-index:70;width:min(280px,88vw);
+  padding:8px;border-radius:12px;border:1px solid var(--rl-line);background:var(--rl-bg);
+  box-shadow:0 10px 28px rgba(17,24,39,.12);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-cal-month-panel[hidden]{display:none!important}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-filter-chips{
+  display:flex;flex-wrap:wrap;gap:6px;margin:4px 12px 6px;padding:0;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--rl-line);background:var(--rl-sheet);font-size:.72rem;color:var(--rl-muted);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-chip b{font-size:.78rem;color:var(--rl-ink)}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-chip.on{border-color:var(--accent)}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-chip.warn b{color:#B45309}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .park-chip.ok b{color:#047857}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-bulk-bar{
+  display:none;margin:0;border-radius:0;border-left:0;border-right:0;padding:6px 12px;
+  font-size:.78rem;gap:6px 10px;box-shadow:0 -4px 16px rgba(17,24,39,.08);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-bulk-bar.admin-bulk-bar--open{
+  display:flex;position:fixed;left:var(--admin-sidebar-w,0);right:0;bottom:0;z-index:60;
+  background:var(--rl-bg);border-top:1px solid var(--rl-line);
+}
+html[data-armada-theme] #admin.adm-bulk-bar-open .admin-content{padding-bottom:52px}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-bulk-bar .hint{display:none}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-bulk-bar select{
+  min-height:32px;font-size:.75rem;padding:4px 8px;max-width:130px;
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .admin-bulk-bar button{min-height:32px;font-size:.75rem;padding:0 10px}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .board-head .cat-panel-hint{display:none}

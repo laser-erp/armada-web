@@ -1,0 +1,87 @@
+
+
+.landing-footer{
+  margin-top:32px;padding:24px 16px 32px;
+  background:var(--menu-bg);color:var(--menu-text);
+  text-align:center;font-size:.8rem;
+}
+.landing-footer a{color:#F3F3F1;font-weight:600}
+.landing-footer--inset{
+  margin-top:32px;padding-top:20px;border-top:1px solid var(--line);
+  background:transparent;color:var(--muted);
+}
+.landing-footer--inset a{color:var(--accent)}
+.landing-footer p{margin:6px 0}
+
+.landing-compare{width:100%;border-collapse:collapse;font-size:.88rem}
+.landing-compare th,.landing-compare td{
+  text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+.landing-compare th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase}
+.landing-compare .yes{color:var(--ok);font-weight:700}
+.landing-compare .no{color:#94a3b8}
+
+@media(max-width:719px){
+  .landing-hero-visual{order:-1}}
+
+.landing-lead-modal{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  padding:16px;background:rgba(15,23,42,.45);
+}
+.landing-lead-modal[hidden]{display:none!important}
+.landing-lead-modal.show{align-items:center}
+.landing-lead-dialog{
+  position:relative;width:min(100%,440px);max-height:min(92vh,720px);overflow:auto;
+  background:#fff;border-radius:var(--radius);padding:22px 20px 20px;box-shadow:var(--shadow-lg);
+}
+.landing-lead-close{
+  position:absolute;top:10px;right:12px;border:0;background:transparent;
+  font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px;
+}
+.landing-lead-dialog h2{margin:0 0 8px;font-size:1.2rem}
+.landing-lead-intro{margin:0 0 16px;font-size:.92rem;color:var(--muted)}
+.landing-lead-form{display:grid;gap:12px}
+.landing-lead-form label{display:grid;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.landing-lead-form .req{color:#dc2626}
+.landing-lead-form input,.landing-lead-form textarea{
+  font:inherit;font-weight:500;color:var(--text);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;
+}
+.landing-lead-status{font-size:.85rem;margin:0}
+.landing-lead-status.is-ok{color:var(--ok)}
+.landing-lead-status.is-err{color:#dc2626}
+.landing-lead-success p{margin:0 0 10px}
+body.landing-modal-open{overflow:hidden}
+
+/* order.html — заявка с armada.sx */
+.landing-hero--order{margin-bottom:8px}
+.landing-order-card{max-width:640px;margin:0 auto}
+.landing-order-form fieldset{border:none;margin:0;padding:0}
+.landing-order-form legend{font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:8px;padding:0}
+.landing-order-vtype-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:4px}
+.landing-order-vtype{display:block;cursor:pointer}
+.landing-order-vtype input{position:absolute;opacity:0;pointer-events:none}
+.landing-order-vtype span{
+  display:block;padding:10px 12px;border:1px solid var(--border,#e2e8f0);border-radius:10px;
+  font-size:.88rem;font-weight:600;text-align:center;background:#fff;transition:border-color .15s,background .15s
+}
+.landing-order-vtype input:checked+span{
+  border-color:var(--brand,#0f766e);background:rgba(15,118,110,.08);color:var(--brand,#0f766e)
+}
+.landing-order-datetime{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.landing-order-legal{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+.landing-order-legal a{color:inherit}
+.landing-order-law-warn{
+  margin:10px 0 0;padding:10px 12px;font-size:.8rem;line-height:1.45;
+  border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:8px;white-space:pre-wrap
+}
+.landing-hero--order .landing-hero-badge{text-transform:none;letter-spacing:.02em;font-size:.78rem}
+.landing-order-form .field-label{display:inline}
+.landing-order-form .order-field-invalid{border-color:#ef4444;box-shadow:0 0 0 1px rgba(239,68,68,.35)}
+.landing-order-form legend .field-label{display:inline}
+.landing-order-legal-check{display:flex;gap:8px;align-items:center;font-size:.78rem;margin-top:10px}
+.landing-order-legal-check input{margin-top:0;flex-shrink:0}
+.landing-order-success{margin-top:0}
+@media(max-width:520px){
+  .landing-order-datetime{grid-template-columns:1fr}
+  .landing-order-vtype-grid{grid-template-columns:repeat(2,1fr)}}

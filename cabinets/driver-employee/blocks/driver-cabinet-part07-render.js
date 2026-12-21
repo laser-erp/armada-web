@@ -110,8 +110,10 @@ function renderInput(){
       if(!bannerPending){
         // №153: пока не пройдены шаги до выезда — чек-лист и неактивная «Выехал»
         assignedPending().forEach(o=>{
-          const notReady=typeof driverDepartChecklistReady==='function'&&!driverDepartChecklistReady(o);
-          if(notReady) html+=driverDepartChecklistHtml(o);
+          const ackWait=typeof orderDriverAckState==='function'&&orderDriverAckState(o)==='pending';
+          const notReady=(typeof driverDepartChecklistReady==='function'&&!driverDepartChecklistReady(o))||ackWait;
+          if(ackWait) html+=`<div class="hint">Сначала подтвердите заказ №${o.sequentialNumber} в разделе «Заявки».</div>`;
+          else if(notReady) html+=driverDepartChecklistHtml(o);
           html+=`<button class="primary depart-assigned" data-id="${o.id}"${notReady?' disabled':''}>Выехал · заказ №${o.sequentialNumber}</button>`;
         });
       }

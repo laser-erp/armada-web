@@ -1,0 +1,191 @@
+
+
+/* ==========================================================================
+   Кабинет на ПК: оверлеи 3 экранов — под топбаром (топбар и сайдбар остаются),
+   контейнер ~1180 по центру правой части, контент — в единых карточках.
+   На <800px каркас скрыт: остаётся прежняя мобильная шапка .form-topbar и медиа.
+   ========================================================================== */
+@media (min-width:800px){
+  /* 1. Экран-оверлей: ниже топбара, справа от сайдбара 220px, скроллится целиком */
+  #admin-cabinet-settings-screen.cab-mode,
+  #admin-catalogs-screen.cab-mode,
+  #admin-profile-screen.cab-mode{
+    position:absolute;top:var(--cab-topbar-h,56px)!important;left:220px;right:0;bottom:0;z-index:130;
+    display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--bg0,#F3F3F1) 78%,var(--surface,#fff)) 0%,var(--bg0,#F3F3F1) 180px)!important;
+  }
+  #admin-cabinet-settings-screen.cab-mode.show,
+  #admin-catalogs-screen.cab-mode.show,
+  #admin-profile-screen.cab-mode.show{display:block!important}
+
+  /* 2. Контейнер: max-width ~1180 (реально 1164 при 1440), по центру правой части */
+  #admin-cabinet-settings-screen.cab-mode > .admin-form-shell,
+  #admin-catalogs-screen.cab-mode > .admin-form-shell,
+  #admin-profile-screen.cab-mode > .admin-form-shell{
+    display:block!important;width:100%!important;max-width:1236px!important;margin:0 auto!important;
+    padding:22px 28px 28px!important;height:auto!important;min-height:0!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  #admin-cabinet-settings-screen.cab-mode .form-topbar,
+  #admin-catalogs-screen.cab-mode .form-topbar,
+  #admin-profile-screen.cab-mode .form-topbar{display:none!important}
+  #admin-cabinet-settings-screen.cab-mode .admin-form-scroll,
+  #admin-catalogs-screen.cab-mode .admin-form-scroll,
+  #admin-profile-screen.cab-mode .admin-form-scroll,
+  #admin-profile-screen.cab-mode .adm-profile-scroll{
+    flex:none!important;overflow:visible!important;max-height:none!important;padding:0!important;
+  }
+  #admin-cabinet-settings-screen.cab-mode .filters.cat-owner-filters,
+  #admin-catalogs-screen.cab-mode .filters.cat-owner-filters{
+    display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;background:transparent;border:0;
+  }
+  #admin-cabinet-settings-screen.cab-mode .filters.cat-owner-filters:empty,
+  #admin-catalogs-screen.cab-mode .filters.cat-owner-filters:empty{display:none}
+  /* старые «плитки» и субнавигация остаются только на мобиле */
+  #admin-cabinet-settings-screen.cab-mode .cabinet-subnav{display:none!important}
+
+  /* 3. Сотрудники / Контрагенты: таблицы в карточке */
+  .cab-ui .cab-staff-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .cab-ui .cab-staff-tools input[type="search"]{
+    width:280px;max-width:100%;flex:0 1 280px;min-height:38px;height:38px;margin:0;padding:0 12px;
+    border:1px solid var(--cab-field);border-radius:10px;background:var(--cab-card);color:var(--cab-ink);
+    font:500 13px/1.2 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cab-staff-chip{
+    width:auto!important;min-height:32px;height:32px;padding:0 12px;margin:0;border-radius:999px;
+    border:1px solid var(--cab-line);background:var(--cab-card);color:var(--cab-muted);
+    font:600 12px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+  }
+  .cab-ui .cab-staff-chip.on{background:var(--cab-ink-2);border-color:var(--cab-ink-2);color:#fff;font-weight:700}
+  .cab-ui .cab-staff-table-wrap{
+    overflow-x:auto;border:1px solid var(--cab-line-soft);border-radius:10px;background:var(--cab-card);
+  }
+  .cab-ui .cab-staff-table{width:100%;border-collapse:collapse;font-size:13px;font-family:inherit}
+  .cab-ui .cab-staff-table th{
+    text-align:left;padding:10px 12px;background:color-mix(in srgb,var(--cab-card) 94%,var(--cab-sheet));
+    color:var(--cab-muted-2);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;
+  }
+  .cab-ui .cab-staff-table td{padding:11px 12px;border-top:1px solid var(--cab-line-soft);vertical-align:middle;font-size:13px;line-height:1.35}
+  .cab-ui .cab-staff-table tbody tr:hover{background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui .cab-staff-name{font-weight:600;color:var(--cab-ink)}
+  .cab-ui .cab-staff-role{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap}
+  .cab-ui .cab-staff-login{color:var(--cab-muted);white-space:nowrap}
+  .cab-ui .cab-staff-act{text-align:right;white-space:nowrap}
+  .cab-ui .cab-staff-act button{
+    width:auto!important;min-height:32px;height:32px;padding:0 12px!important;margin:0;border-radius:8px!important;
+    font:700 12px/1 'Onest',system-ui,sans-serif;font-size:12px!important;
+  }
+  .cab-ui .cab-staff-act .icon-btn{
+    width:32px!important;min-height:32px;height:32px;padding:0!important;border-radius:8px;background:transparent;color:#B92126;border:0;
+  }
+  .cab-ui .cab-staff-table td .cab-cp-name{
+    background:none;border:0;padding:0;width:auto;font:700 13px/1.3 'Onest',system-ui,sans-serif;color:var(--cab-ink);
+    text-align:left;cursor:pointer;text-decoration:none;
+  }
+  .cab-ui .cab-staff-table td .cab-cp-name:hover{color:var(--cab-accent);text-decoration:underline;text-underline-offset:3px}
+  .cab-ui .cab-cp-meta,.cab-ui .cab-cp-debt{color:var(--cab-muted);white-space:nowrap}
+  .cab-ui .cab-cp-debt-bad{color:#B92126;font-weight:700}
+  .cab-ui .cab-cp-on{color:var(--cab-ok);font-weight:600}
+
+  /* 4. Контрагенты: тулбар с поиском и чипами-фильтрами */
+  .cab-ui .cab-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+  .cab-ui .cab-toolbar .cat-search{
+    flex:1 1 240px;min-width:180px;width:auto;min-height:38px;height:38px;margin:0;padding:0 12px;
+    border:1px solid var(--cab-field);border-radius:10px;background:var(--cab-card);color:var(--cab-ink);
+    font:500 13px/1.2 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cabinet-partner-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .cab-ui .cabinet-partner-tabs button{
+    flex:0 0 auto;width:auto;min-height:32px;height:32px;padding:0 12px;margin:0;border-radius:999px;
+    border:1px solid var(--cab-line);background:var(--cab-card);color:var(--cab-muted);
+    font:600 12px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+  }
+  .cab-ui .cabinet-partner-tabs button.on{background:var(--cab-ink-2);border-color:var(--cab-ink-2);color:#fff;font-weight:700}
+  .cab-ui .cab-toolbar .cab-btn{height:36px;padding:0 12px;font-size:12px}
+  /* инлайн-кнопки добавления дублируют CTA в шапке — на ПК скрываем (на мобиле остаются) */
+  #admin-cabinet-settings-screen.cab-mode #cab-cp-new,
+  #admin-cabinet-settings-screen.cab-mode #cab-add-staff,
+  #admin-cabinet-settings-screen.cab-mode #cab-add-driver,
+  #admin-catalogs-screen.cab-mode #co-new,
+  #admin-catalogs-screen.cab-mode #own-veh-add-open{display:none!important}
+
+  /* 5. Тарифы и оплата */
+  .cab-ui .cab-card .cab-bill-now{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;margin:0;padding:0;border:0;background:transparent;
+  }
+  .cab-ui .cab-bill-now .lbl{display:block;margin:0 0 3px;font-size:11px;font-weight:600;color:var(--cab-muted);letter-spacing:.005em}
+  .cab-ui .cab-bill-now b{font-size:14px;font-weight:700;color:var(--cab-ink);line-height:1.3}
+  .cab-ui .cab-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .cab-ui .cab-plan{
+    display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--cab-line);border-radius:12px;
+    background:var(--cab-card);
+  }
+  .cab-ui .cab-plan.cur{border-color:var(--cab-accent);box-shadow:0 0 0 1px var(--cab-accent)}
+  .cab-ui .cab-plan-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cab-ui .cab-plan-head b{font-size:14px;font-weight:700}
+  .cab-ui .cab-plan-badge{font-size:10px;font-weight:700;color:var(--cab-accent);background:var(--cab-accent-soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .cab-ui .cab-plan-price{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .cab-ui .cab-plan-price span{font-size:12px;font-weight:500;color:var(--cab-muted)}
+  .cab-ui .cab-plan .meta{font-size:11.5px;line-height:1.4;color:var(--cab-muted)}
+  .cab-ui .cab-card .cab-ledger{padding:0;border:0;background:transparent}
+  .cab-ui .cab-ledger-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--cab-line-soft);font-size:12.5px}
+  .cab-ui .cab-ledger-row:first-child{border-top:0}
+  .cab-ui .cab-card .cab-ledger .hint{margin:0;padding:10px 0 2px;font-size:12.5px}
+  .cab-ui .cab-card .form-section-title{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.012em}
+  .cab-ui .cab-card-head + .cab-card-body > .hint:first-child{margin-top:0}
+
+  /* 6. Профиль логиста */
+  .cab-ui #admin-profile-form{display:flex;flex-direction:column;gap:16px}
+  .cab-ui #admin-profile-form .adm-profile-section{
+    margin:0;padding:17px 22px 20px;border:1px solid var(--cab-line);border-radius:14px;
+    background:var(--cab-card);box-shadow:0 1px 2px rgba(23,24,27,.03);
+  }
+  .cab-ui #admin-profile-form .adm-profile-subtitle,
+  .cab-ui #admin-profile-form .form-section-title{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-.012em;color:var(--cab-ink)}
+  .cab-ui #admin-profile-form .cat-panel-hint,
+  .cab-ui #admin-profile-form .hint{font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+  .cab-ui #admin-profile-form .admin-profile-alert{
+    margin:0 0 12px;padding:9px 11px;border-radius:10px;font-size:11.5px;line-height:1.4;
+    background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;
+  }
+  .cab-ui #admin-profile-form .admin-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:12px 0 0}
+  .cab-ui #admin-profile-form .admin-profile-fields label{font-size:11px;font-weight:600;color:var(--cab-muted);margin:0 0 -4px;line-height:1.2}
+  .cab-ui #admin-profile-form .admin-profile-fields input{
+    width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--cab-field);border-radius:10px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.35 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui #admin-profile-form .admin-profile-fields .hint,
+  .cab-ui #admin-profile-form .admin-profile-fields .primary,
+  .cab-ui #admin-profile-form .admin-profile-fields .toast-ok,
+  .cab-ui #admin-profile-form .admin-profile-fields .err{grid-column:1/-1}
+  /* «Сохранить» в шапке; инлайн-кнопку на ПК прячем */
+  .cab-ui #admin-profile-form .admin-profile-fields > .primary{display:none!important}
+  .cab-ui #admin-profile-form .epd-sign-card{margin:12px 0 0;padding:14px 16px;border:1px solid var(--cab-line);border-radius:12px;background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui #admin-profile-form .adm-profile-section--kontur .epd-sign-card{margin:0}
+  .cab-ui #admin-profile-form .admin-profile-grid{display:grid;gap:12px;margin:14px 0 0}
+  @media (min-width:1000px){.cab-ui #admin-profile-form .admin-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .cab-ui #admin-profile-form .doc-photo-row{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--cab-line);border-radius:10px;background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui #admin-profile-form .file-pick-btn,
+  .cab-ui #admin-profile-form .doc-photo-clear{min-height:38px;border-radius:10px;font-weight:600;font-size:12.5px}
+  .cab-ui #admin-profile-form .admin-profile-preview{margin-top:16px;padding:14px;border:1px dashed var(--cab-field);border-radius:12px;background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui #admin-profile-form .admin-profile-preview .meta{font-size:11px;font-weight:700;color:var(--cab-muted);text-transform:uppercase;letter-spacing:.04em}
+  .cab-ui #admin-profile-form .admin-profile-sample{position:relative;min-height:88px;margin-top:6px;padding:8px;background:var(--cab-card);border:1px solid var(--cab-line-soft);border-radius:8px}
+
+  /* 7. «Компания» / каталоги в кабинете */
+  #admin-catalogs-screen.cab-mode #cat-tabs{
+    display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 12px;background:transparent;border:0;
+  }
+  #admin-catalogs-screen.cab-mode #cat-tabs button{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;height:32px;padding:0 12px;
+    border-radius:999px;border:1px solid var(--cab-line);background:var(--cab-card);color:var(--cab-muted);
+    font:600 12px/1 'Onest',system-ui,sans-serif;cursor:pointer;box-shadow:none;width:auto;
+  }
+  #admin-catalogs-screen.cab-mode #cat-tabs button .n{display:inline;margin:0;font-size:10px;font-weight:700;opacity:.8}
+  #admin-catalogs-screen.cab-mode #cat-tabs button.on{background:var(--cab-ink-2);border-color:var(--cab-ink-2);color:#fff}
+  #admin-catalogs-screen.cab-mode #catalogs-form{
+    display:flex!important;flex-direction:column;gap:16px;padding:0!important;max-height:none!important;overflow:visible!important;
+  }
+  #admin-catalogs-screen.cab-mode #catalogs-form > .cat-panel.on{
+    display:flex!important;flex-direction:column;gap:12px;padding:0;margin:0;max-height:none!important;overflow:visible!important;
+  }
+  #admin-catalogs-screen.cab-mode #catalogs-form > .co-editor-box{margin:0}}

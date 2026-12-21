@@ -1,0 +1,192 @@
+
+
+body.landing--night-kp .landing-trust b {
+  color: #e8e9ed;
+}
+
+body.landing--night-kp .landing-section {
+  padding: 12px 0 20px;
+}
+
+body.landing--night-kp .landing-section h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: 'Unbounded', system-ui, sans-serif;
+}
+
+body.landing--night-kp .landing-section-sub {
+  margin: 0 0 18px;
+  color: #a9aab2;
+  font-size: 0.95rem;
+}
+
+body.landing--night-kp .landing-card {
+  background: rgba(14, 15, 20, 0.72);
+  border-radius: 16px;
+  padding: 22px 20px;
+  margin-bottom: 14px;
+  border: 1px solid #24262e;
+}
+
+body.landing--night-kp .landing-card h2,
+body.landing--night-kp .landing-card h3 {
+  margin: 0 0 10px;
+}
+
+body.landing--night-kp .landing-card ul {
+  margin: 0;
+  padding-left: 1.2em;
+  color: #c9cad1;
+}
+
+body.landing--night-kp .landing-pain-grid {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  body.landing--night-kp .landing-pain-grid {
+    grid-template-columns: 1fr 1fr;
+  }}
+
+body.landing--night-kp .landing-pain {
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #2a2c35;
+}
+
+body.landing--night-kp .landing-pain.bad {
+  border-color: rgba(224, 31, 38, 0.45);
+  background: rgba(40, 10, 14, 0.55);
+}
+
+body.landing--night-kp .landing-pain.good {
+  border-color: rgba(43, 212, 111, 0.35);
+  background: rgba(10, 32, 22, 0.45);
+}
+
+body.landing--night-kp .landing-pain-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+body.landing--night-kp .landing-pain.bad .landing-pain-label {
+  color: #ff8a8f;
+}
+
+body.landing--night-kp .landing-pain.good .landing-pain-label {
+  color: #5ee9a0;
+}
+
+body.landing--night-kp .landing-pain p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #d5d6dc;
+}
+
+body.landing--night-kp .landing-features {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  body.landing--night-kp .landing-features {
+    grid-template-columns: 1fr 1fr;
+  }}
+
+body.landing--night-kp .landing-feature {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid #2a2c35;
+  border-radius: 12px;
+  background: rgba(10, 11, 16, 0.65);
+}
+
+body.landing--night-kp .landing-feature-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(224, 31, 38, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+body.landing--night-kp .landing-feature b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+body.landing--night-kp .landing-feature p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #a9aab2;
+}
+
+body.landing--night-kp .landing-steps {
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.landing--night-kp .landing-steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 18px 44px;
+  color: #c9cad1;
+}
+
+body.landing--night-kp .landing-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--red, #e01f26);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.landing--night-kp .landing-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 32px;
+  bottom: 4px;
+  width: 2px;
+  background: #2a2c35;
+}
+
+body.landing--night-kp .landing-steps b {
+  display: block;
+  margin-bottom: 4px;
+  color: #f2f2f4;
+}
+
+body.landing--night-kp .landing-reviews {
+  display: grid;
+  gap: 12px;
+}
+
+body.landing--night-kp .landing-review {
+  border: 1px solid #2a2c35;
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: rgba(10, 11, 16, 0.55);
+}

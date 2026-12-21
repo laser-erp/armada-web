@@ -1,0 +1,197 @@
+
+
+@media (min-width:800px) and (max-width:1180px){
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html[data-armada-entry="admin-pin"] .sup-shell .ent-row-chips{display:none}}
+@media (min-width:800px) and (max-width:980px){
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-kpis,
+  html[data-armada-entry="admin-pin"] #admin .sup-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-armada-entry="admin-pin"] .sup-shell .ent-create-grid,
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-leads-grid,
+  html[data-armada-entry="admin-pin"] .sup-shell .ent-tariff{grid-template-columns:1fr}
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:799px){
+  .admin-topbar-sup-crumb,.sup-head{display:none!important}
+  .sup-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+  .sup-kpi{padding:8px 10px}
+  .sup-modebar{padding:8px 12px}
+  .sup-modebar-in{gap:6px}
+  .sup-modebar-l1,.sup-modebar-l2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .sup-modebar-pills,.sup-modebar-enters{display:flex;gap:5px;flex-wrap:wrap}
+  .sup-modebar-right,.sup-modebar-note{display:none}
+  .sup-modebar-actions{margin-left:0}
+  .sup-pill,.sup-enter-btn,.sup-setup-btn{max-width:200px}
+  .ent-create-grid,.sup-leads-grid{display:flex;flex-direction:column;gap:10px}
+  .ent-row{flex-wrap:wrap}
+  .ent-row-enter{margin-left:44px}}
+
+/* Раздел «Супер-админ» и группа «Кабинет» в тёмном сайдбаре /a (только в режиме супера) */
+html[data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-group{
+  display:none;margin:10px 12px 3px;padding:0;font:700 9px/1 'Onest',system-ui,sans-serif;
+  letter-spacing:.11em;text-transform:uppercase;color:#7C9488;
+}
+html[data-armada-entry="admin-pin"] body.super-elevated #admin .admin-sidebar .admin-nav-group:not([hidden]){display:block}
+
+/* Кабинетные оверлеи (настройки/справочники/профиль) в режиме супера — ниже тёмного бара */
+@media (min-width:800px){
+  html[data-armada-entry="admin-pin"] body.super-bar-on #shell > .screen.cab-mode{
+    top:var(--sup-content-top,118px)!important;
+  }
+}
+
+/* ==========================================================================
+   КАБИНЕТЫ МЕДИКА И МЕХАНИКА (#staff-medical, #staff-mechanic) — Вариант 1.
+   Тёмно-зелёный сайдбар 224, белый топбар 64, контейнер 1180, карточки
+   radius 14 / #E2E2DE, Onest, акцент #E01F26, фон #F3F3F1.
+   Скоуп — только экраны staff-*; /a и /o не затрагиваются.
+   ========================================================================== */
+#staff-medical,#staff-mechanic{
+  --st-accent:#E01F26;--st-accent-dark:#C4191F;--st-ink:#17181B;--st-muted:#5F6168;--st-muted2:#7A7D77;--st-muted3:#9A9C96;
+  --st-line:#E2E2DE;--st-line-soft:#EFEFEC;--st-field:#D2D2CC;--st-ok:#0E7A43;--st-bad:#B92126;--st-sheet:#F3F3F1;--st-blue:#1F55C0;
+  font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--st-ink);
+  -webkit-font-smoothing:antialiased;background:var(--st-sheet);
+}
+#staff-medical *,#staff-mechanic *{box-sizing:border-box}
+#staff-medical.show,#staff-mechanic.show{display:flex!important;flex-direction:row!important;align-items:stretch;background:var(--st-sheet)}
+
+/* ---------- Сайдбар ---------- */
+#staff-medical .staff-side,#staff-mechanic .staff-side{
+  flex:0 0 224px;width:224px;display:flex;flex-direction:column;position:relative;z-index:5;
+  padding:18px 12px 14px;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(circle at -12% -8%,rgba(224,31,38,.16),rgba(224,31,38,0) 55%),
+    radial-gradient(circle at -8% 96%,rgba(70,160,120,.14),rgba(70,160,120,0) 55%),
+    linear-gradient(180deg,#172E23 0%,#13271D 42%,#0D1F18 100%);
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.06);
+}
+#staff-medical .staff-side-brand,#staff-mechanic .staff-side-brand{display:flex;align-items:center;gap:10px;padding:0 4px;position:relative;z-index:1}
+#staff-medical .staff-side-logo,#staff-mechanic .staff-side-logo{
+  width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.14);
+}
+#staff-medical .staff-side-logo img,#staff-mechanic .staff-side-logo img{width:26px;height:26px;display:block}
+#staff-medical .staff-side-brandtext,#staff-mechanic .staff-side-brandtext{min-width:0}
+#staff-medical .staff-side-brandtext b,#staff-mechanic .staff-side-brandtext b{display:block;font-size:14px;font-weight:700;line-height:1.2;letter-spacing:-.005em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:144px}
+#staff-medical .staff-side-brandtext span,#staff-mechanic .staff-side-brandtext span{display:block;font-size:10px;font-weight:500;line-height:1.3;color:#9FB3A7;margin-top:2px;letter-spacing:.015em}
+#staff-medical .staff-side-user,#staff-mechanic .staff-side-user{
+  position:relative;z-index:1;margin:13px 4px 6px;padding:0 0 13px;border-bottom:1px solid rgba(255,255,255,.09);
+  font-size:10.5px;font-weight:500;line-height:1.4;color:#9FB3A7;letter-spacing:.01em;overflow-wrap:anywhere;
+}
+#staff-medical .staff-side-cap,#staff-mechanic .staff-side-cap{
+  position:relative;z-index:1;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.38);padding:0 12px;margin:12px 0 6px;line-height:1.2;
+}
+#staff-medical .staff-nav,#staff-mechanic .staff-nav{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}
+#staff-medical .staff-nav button,#staff-mechanic .staff-nav button{
+  display:flex;align-items:center;gap:10px;width:100%;height:42px;min-height:42px;padding:0 12px;border:0;border-radius:10px;
+  background:transparent;color:#D5E0DA;font:500 13.5px/1.2 'Onest',system-ui,sans-serif;letter-spacing:-.005em;text-align:left;
+  cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;
+}
+#staff-medical .staff-nav button .staff-ic,#staff-mechanic .staff-nav button .staff-ic{width:18px;height:18px;color:#93A99D;flex:none;transition:color .15s}
+#staff-medical .staff-nav button:hover,#staff-mechanic .staff-nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+#staff-medical .staff-nav button:hover .staff-ic,#staff-mechanic .staff-nav button:hover .staff-ic{color:#fff}
+#staff-medical .staff-nav button.on,#staff-mechanic .staff-nav button.on{background:#E01F26!important;color:#fff!important;font-weight:700!important;box-shadow:0 8px 18px rgba(224,31,38,.28)}
+#staff-medical .staff-nav button.on .staff-ic,#staff-mechanic .staff-nav button.on .staff-ic{color:#fff!important}
+#staff-medical .staff-nav-sub button,#staff-mechanic .staff-nav-sub button{height:40px;min-height:40px}
+#staff-medical .staff-side-foot,#staff-mechanic .staff-side-foot{
+  margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;
+}
+#staff-medical .staff-logout,#staff-mechanic .staff-logout{
+  display:flex;align-items:center;gap:10px;width:100%;height:38px;min-height:38px;padding:0 12px;border:0;border-radius:10px;
+  background:transparent;color:#B9C8BF;font:500 13px/1.2 'Onest',system-ui,sans-serif;cursor:pointer;text-align:left;
+}
+#staff-medical .staff-logout .staff-ic,#staff-mechanic .staff-logout .staff-ic{width:18px;height:18px;color:#8CA296}
+#staff-medical .staff-logout:hover,#staff-mechanic .staff-logout:hover{background:rgba(255,255,255,.07);color:#fff}
+#staff-medical .staff-logout:hover .staff-ic,#staff-mechanic .staff-logout:hover .staff-ic{color:#fff}
+
+/* ---------- Основная область и топбар ---------- */
+#staff-medical .staff-main,#staff-mechanic .staff-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--st-sheet)}
+#staff-medical .staff-top,#staff-mechanic .staff-top{
+  height:64px;flex:0 0 64px;background:#fff;border-bottom:1px solid var(--st-line);display:flex;align-items:center;gap:12px;
+  padding:0 28px;position:relative;z-index:4;
+}
+#staff-medical .staff-crumb,#staff-mechanic .staff-crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--st-muted);line-height:1}
+#staff-medical .staff-crumb span,#staff-mechanic .staff-crumb span{color:#BFBFC4;font-size:15px}
+#staff-medical .staff-crumb b,#staff-mechanic .staff-crumb b{color:var(--st-ink);font-weight:600}
+#staff-medical .staff-top-right,#staff-mechanic .staff-top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#staff-medical .staff-top-role,#staff-mechanic .staff-top-role{font-size:11.5px;font-weight:600;color:var(--st-muted)}
+#staff-medical .staff-top-ava,#staff-mechanic .staff-top-ava{
+  width:32px;height:32px;border-radius:50%;background:#14261C;color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;line-height:1;
+}
+#staff-medical .staff-content,#staff-mechanic .staff-content{
+  flex:1;min-height:0;overflow-y:auto;padding:18px 28px 28px;
+  background:linear-gradient(180deg,#F7F7F5 0%,var(--st-sheet) 160px);
+}
+#staff-medical .staff-content > *,#staff-mechanic .staff-content > *{max-width:1180px;margin-left:auto;margin-right:auto}
+#staff-medical .staff-page-head,#staff-mechanic .staff-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 auto 14px}
+#staff-medical .staff-eyebrow,#staff-mechanic .staff-eyebrow{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#85887F;margin:0 0 8px;line-height:1}
+#staff-medical .staff-eyebrow-dot,#staff-mechanic .staff-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#E01F26;box-shadow:0 0 0 3px rgba(224,31,38,.12);flex:none}
+#staff-medical .staff-h1,#staff-mechanic .staff-h1{margin:0 0 6px;font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.025em;color:var(--st-ink)}
+#staff-medical .staff-sub,#staff-mechanic .staff-sub{margin:0;color:var(--st-muted);font-size:13px;line-height:1.45;max-width:730px}
+#staff-medical .staff-kpi,#staff-mechanic .staff-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 auto 16px}
+#staff-medical .staff-kpi[hidden],#staff-mechanic .staff-kpi[hidden]{display:none!important}
+#staff-medical .staff-kpi-card,#staff-mechanic .staff-kpi-card{background:#fff;border:1px solid var(--st-line);border-radius:14px;padding:12px 16px;box-shadow:0 1px 2px rgba(23,24,27,.03);min-width:0}
+#staff-medical .staff-kpi-k,#staff-mechanic .staff-kpi-k{display:block;font-size:10.5px;font-weight:600;color:var(--st-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#staff-medical .staff-kpi-v,#staff-mechanic .staff-kpi-v{display:block;font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-top:6px;color:var(--st-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#staff-medical .staff-kpi-v.ok,#staff-mechanic .staff-kpi-v.ok{color:var(--st-ok)}
+#staff-medical .staff-kpi-v.bad,#staff-mechanic .staff-kpi-v.bad{color:var(--st-bad)}
+#staff-medical .staff-kpi-v.warn,#staff-mechanic .staff-kpi-v.warn{color:#B45309}
+#staff-medical .staff-cabinet-body,#staff-mechanic .staff-cabinet-body{flex:none!important;overflow:visible!important;padding:0!important;min-height:0}
+#staff-medical .staff-cabinet-body > *,#staff-mechanic .staff-cabinet-body > *{max-width:1180px;margin-left:auto;margin-right:auto}
+
+/* ---------- Доска ЕТО / список смен ---------- */
+#staff-medical .eto-board-head,#staff-mechanic .eto-board-head{display:none}
+#staff-medical .admin-auto-close-strip,#staff-mechanic .admin-auto-close-strip{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FFF8EC;border:1px solid #F3D9A8;font-size:12px;color:#7A4B08}
+#staff-medical .eto-shift-list,#staff-mechanic .eto-shift-list{
+  display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--st-line);border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(23,24,27,.03);margin:0 auto;
+}
+#staff-medical .eto-shift-row,#staff-mechanic .eto-shift-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;border:0;border-bottom:1px solid var(--st-line-soft);
+  background:#fff;border-radius:0;min-width:0;
+}
+#staff-medical .eto-shift-row:last-child,#staff-mechanic .eto-shift-row:last-child{border-bottom:0}
+#staff-medical .eto-shift-main,#staff-mechanic .eto-shift-main{flex:1;min-width:0}
+#staff-medical .eto-shift-title,#staff-mechanic .eto-shift-title{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--st-ink);line-height:1.25}
+#staff-medical .eto-shift-meta,#staff-mechanic .eto-shift-meta{margin:5px 0 0;font-size:11.5px;font-weight:500;color:var(--st-muted);line-height:1.4}
+#staff-medical .eto-shift-note,#staff-mechanic .eto-shift-note{margin:4px 0 0;font-size:11px;font-weight:500;color:var(--st-muted2);line-height:1.35}
+#staff-medical .eto-shift-tel,#staff-mechanic .eto-shift-tel{color:#E01F26;font-weight:600;text-decoration:none}
+#staff-medical .eto-shift-side,#staff-mechanic .eto-shift-side{flex:none;display:flex;align-items:center;gap:10px;max-width:none}
+#staff-medical .eto-shift-pill,#staff-mechanic .eto-shift-pill{
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;
+  border:1px solid var(--st-line);background:#F3F3F1;color:var(--st-muted);
+}
+#staff-medical .eto-shift-pill.ok,#staff-mechanic .eto-shift-pill.ok{background:#E8F6EE;border-color:#C6EAD5;color:var(--st-ok)}
+#staff-medical .eto-shift-pill.bad,#staff-mechanic .eto-shift-pill.bad{background:#FDECEC;border-color:#F6D1CE;color:var(--st-bad)}
+#staff-medical .eto-shift-pill.wait,#staff-mechanic .eto-shift-pill.wait{background:#F3F3F1;border-color:#E7E7E3;color:#5F6168}
+#staff-medical .eto-shift-pill.overdue,#staff-mechanic .eto-shift-pill.overdue{background:#FDECEC;border-color:#F6D1CE;color:var(--st-bad)}
+#staff-medical .eto-shift-row .primary,#staff-medical .eto-shift-row .secondary,
+#staff-mechanic .eto-shift-row .primary,#staff-mechanic .eto-shift-row .secondary,
+#staff-medical .eto-adm-actions .primary,#staff-medical .eto-adm-actions .secondary,
+#staff-mechanic .eto-adm-actions .primary,#staff-mechanic .eto-adm-actions .secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto!important;height:38px;min-height:38px;padding:0 14px;border-radius:10px;
+  font:700 12.5px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;border:1px solid transparent;margin:0;
+}
+#staff-medical .eto-shift-row .primary,#staff-medical .eto-adm-actions .primary,
+#staff-mechanic .eto-shift-row .primary,#staff-mechanic .eto-adm-actions .primary{background:#E01F26;color:#fff;box-shadow:0 1px 2px rgba(224,31,38,.3)}
+#staff-medical .eto-shift-row .primary:hover,#staff-mechanic .eto-shift-row .primary:hover{background:#C4191F}
+#staff-medical .eto-shift-row .secondary,#staff-medical .eto-adm-actions .secondary,
+#staff-mechanic .eto-shift-row .secondary,#staff-mechanic .eto-adm-actions .secondary{background:#fff;color:var(--st-ink);border-color:#D5D5CF}
+#staff-medical .eto-adm-pills,#staff-mechanic .eto-adm-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+#staff-medical .eto-adm-pill,#staff-mechanic .eto-adm-pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--st-line);background:#F3F3F1;color:var(--st-muted)}
+#staff-medical .eto-adm-pill.ok,#staff-mechanic .eto-adm-pill.ok{background:#E8F6EE;border-color:#C6EAD5;color:var(--st-ok)}
+#staff-medical .eto-adm-pill.wait,#staff-mechanic .eto-adm-pill.wait{background:#F3F3F1;border-color:#E7E7E3;color:#5F6168}
+#staff-medical .eto-shift-step,#staff-mechanic .eto-shift-step{font-size:10.5px;font-weight:600;color:var(--st-muted);text-align:right;line-height:1.3}
+#staff-medical .eto-shift-space,#staff-mechanic .eto-shift-space{font-weight:600;color:var(--st-muted2);margin-right:6px}
+#staff-medical .eto-board-empty,#staff-mechanic .eto-board-empty{
+  margin:0 auto;padding:30px 18px;border:1px dashed var(--st-field);border-radius:14px;background:#fff;text-align:center;
+}
+#staff-medical .eto-empty-title,#staff-mechanic .eto-empty-title{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--st-ink)}
+#staff-medical .eto-board-empty .hint,#staff-mechanic .eto-board-empty .hint{margin:0 auto;max-width:46em;font-size:12.5px;line-height:1.45;color:var(--st-muted)}
+#staff-medical .eto-shift-row .owner-driver-only-mobile,#staff-mechanic .eto-shift-row .owner-driver-only-mobile{display:none}
+#staff-medical .shift-compliance-warn,#staff-mechanic .shift-compliance-warn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FFF8EC;border:1px solid #F3D9A8;font-size:12px;color:#7A4B08}
+
+/* ---------- Журналы (.adm-journal) в кабинетах staff ---------- */
+#staff-medical .adm-docs-section,#staff-mechanic .adm-docs-section{display:block}

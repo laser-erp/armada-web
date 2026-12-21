@@ -1,0 +1,198 @@
+/* Справочники и карточки сущностей — широкий экран (как профиль логиста №36, баги №52/54) */
+
+@media (min-width: 1200px) {
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-ui-v2 .admin-form-shell {
+    max-width: min(1480px, calc(100vw - 200px));
+  }
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-editor-open #catalogs-form {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.95fr) minmax(360px, 1.05fr);
+    gap: 12px 18px;
+    align-items: start;
+    max-height: calc(100dvh - 132px);
+    overflow: hidden;
+    padding-bottom: 8px;
+  }
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-editor-open .cat-panel.on {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-editor-open #co-editor.show,
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-editor-open #contract-editor.show {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    min-height: 0;
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+  }
+  html[data-armada-theme] #admin-catalogs-screen.adm-catalog-editor-open .co-editor-box.show {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    align-content: start;
+    align-items: start;
+  }
+  html[data-armada-theme] .co-editor-box.show > .co-editor-span-full,
+  html[data-armada-theme] .co-editor-box.show > h4,
+  html[data-armada-theme] .co-editor-box.show > #co-save,
+  html[data-armada-theme] .co-editor-box.show > #co-contracts-tab,
+  html[data-armada-theme] .co-editor-box.show > #co-contract-editor.show,
+  html[data-armada-theme] .co-editor-box.show > .role-toggles,
+  html[data-armada-theme] .co-editor-box.show > #co-contacts,
+  html[data-armada-theme] .co-editor-box.show > #co-add-contact,
+  html[data-armada-theme] .co-editor-box.show > #co-own-kind,
+  html[data-armada-theme] .co-editor-box.show > #co-own-fleet,
+  html[data-armada-theme] .co-editor-box.show > #co-customer-fields,
+  html[data-armada-theme] .co-editor-box.show > #co-carrier-fields {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] .co-editor-cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    align-items: start;
+  }
+  html[data-armada-theme] .co-editor-cols-2 > .form-pair,
+  html[data-armada-theme] .co-editor-cols-2 > .co-editor-span-full {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] #co-customer-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    align-items: start;
+  }
+  html[data-armada-theme] #co-customer-fields > h4,
+  html[data-armada-theme] #co-customer-fields > p.hint,
+  html[data-armada-theme] #co-customer-fields > button,
+  html[data-armada-theme] #co-customer-fields > #co-framework-contract,
+  html[data-armada-theme] #co-customer-fields > textarea,
+  html[data-armada-theme] #co-customer-fields > label.check,
+  html[data-armada-theme] #co-customer-fields > .co-email-list {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] #co-carrier-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+  html[data-armada-theme] #co-carrier-fields > h4,
+  html[data-armada-theme] #co-carrier-fields > button,
+  html[data-armada-theme] #co-carrier-fields > #co-vehicles,
+  html[data-armada-theme] #co-carrier-fields > #co-drivers {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] #contract-editor.show,
+  html[data-armada-theme] #co-contract-editor.show {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    align-items: start;
+  }
+  html[data-armada-theme] #contract-editor.show > .row,
+  html[data-armada-theme] #contract-editor.show > h4,
+  html[data-armada-theme] #contract-editor.show > .hint,
+  html[data-armada-theme] #contract-editor.show > button.primary,
+  html[data-armada-theme] #contract-editor.show > #ctr-linked,
+  html[data-armada-theme] #co-contract-editor.show > .row,
+  html[data-armada-theme] #co-contract-editor.show > h4,
+  html[data-armada-theme] #co-contract-editor.show > .hint,
+  html[data-armada-theme] #co-contract-editor.show > button.primary,
+  html[data-armada-theme] #co-contract-editor.show > #ctr-linked {
+    grid-column: 1 / -1;
+  }
+
+  html[data-armada-theme] #admin-driver-card.adm-entity-card-v2 .admin-form-shell,
+  html[data-armada-theme] #admin-vehicle-card.adm-entity-card-v2 .admin-form-shell {
+    max-width: min(1180px, calc(100vw - 260px));
+  }
+  html[data-armada-theme] #admin-driver-card.adm-entity-card-v2 .admin-form-scroll,
+  html[data-armada-theme] #admin-vehicle-card.adm-entity-card-v2 .admin-form-scroll {
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    padding-bottom: 20px;
+  }
+  html[data-armada-theme] #driver-card-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    align-items: start;
+  }
+  html[data-armada-theme] #driver-card-form > .cat-panel-hint,
+  html[data-armada-theme] #driver-card-form > .drv-card-warn,
+  html[data-armada-theme] #driver-card-form > .hint {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] #driver-card-form .form-section {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border, #e6e6e3);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+  }
+  html[data-armada-theme] #vehicle-card-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    align-items: start;
+  }
+  html[data-armada-theme] #vehicle-card-form > .form-section--wide {
+    grid-column: 1 / -1;
+  }
+  html[data-armada-theme] #vehicle-card-form .form-section {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border, #e6e6e3);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+  }
+  html[data-armada-theme] #vehicle-card-form .fin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-armada-theme] #vehicle-card-form .fin-grid .svc-full,
+  html[data-armada-theme] #vehicle-card-form .fin-grid .fin-full,
+  html[data-armada-theme] #vehicle-card-form .fin-grid .form-section-hint,
+  html[data-armada-theme] #vehicle-card-form .fin-grid .meta,
+  html[data-armada-theme] #vehicle-card-form .fin-grid #vc-height-board-hint,
+  html[data-armada-theme] #vehicle-card-form .fin-grid #vc-floor-wrap,
+  html[data-armada-theme] #vehicle-card-form .fin-grid #vc-trailer-plate-wrap {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1400px) {
+  html[data-armada-theme] #vehicle-card-form .fin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }}
+
+/* Карточка машины на телефоне (Евгений 17.11: «жирная кнопка», сроки в узких столбиках, тарифы за край, дни по-английски).
+   Вложенные блоки (сроки документов, таблицы смен, подсказки, кнопки) — на всю ширину сетки, кнопки не растягиваются по высоте. */
+#vehicle-card-form .fin-grid > .doc-expiry-fields,
+#vehicle-card-form .fin-grid > .fin-grid,
+#vehicle-card-form .fin-grid > div.svc-full,
+#vehicle-card-form .fin-grid > table,
+#vehicle-card-form .fin-grid > p,
+#vehicle-card-form .fin-grid > button { grid-column: 1 / -1 !important; }
+#vehicle-card-form .fin-grid > button { align-self: start; height: auto; min-height: 44px; width: 100%; }
+#vehicle-card-form .fin-grid > button.secondary { width: auto; justify-self: start; }
+#vehicle-card-form .doc-expiry-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px 10px; }
+#vehicle-card-form .doc-expiry-fields label { min-width: 0; }
+#vehicle-card-form .vc-shift-table { display: block; overflow-x: auto; max-width: 100%; }
+#vehicle-card-form .vc-shift-table input { min-width: 3.2rem; }
+#vehicle-card-form .fin-grid label, #vehicle-card-form .fin-grid select, #vehicle-card-form .fin-grid input { min-width: 0; max-width: 100%; }
+#vehicle-card-form .vc-sched-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+#vehicle-card-form .vc-sched-row { display: grid; grid-template-columns: 2.6rem 1fr auto 1fr; align-items: center; gap: 8px; margin: 0; font-size: .9rem; }
+#vehicle-card-form .vc-sched-row input { width: 100% !important; margin: 0; }
+#vehicle-card-form .vc-sched-row b { font-weight: 600; }
+/* ТС перевозчика в карточке контрагента: подписи над полями, габариты тремя столбиками без выезда за край. */
+.cce-veh label { display: block; font-size: .78rem; color: var(--muted, #555); margin: 6px 0 0; }
+.cce-veh label input, .cce-veh label select { margin-top: 2px; width: 100%; }
+.cce-veh-dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cce-veh-dims input { min-width: 0; }

@@ -1,0 +1,197 @@
+/* ==========================================================================
+   АРМАДА — кабинет заказчика /z в едином стиле Варианта 1 (утверждён 17.12).
+   Тёмно-зелёный сайдбар 224, белый топбар 64, контейнер 1180, белые карточки
+   radius 14 / рамка #E2E2DE, красный акцент #E01F26, Onest, фон #F3F3F1.
+   Файл подключается после styles.css / entry.css / redesign-cabinet-unified.css
+   и переопределяет только #customer-portal — остальные экраны не затронуты.
+   ========================================================================== */
+
+#customer-portal{
+  --cu-accent:#E01F26;
+  --cu-accent-dark:#C4191F;
+  --cu-accent-soft:#FDECEC;
+  --cu-green-900:#14261C;
+  --cu-green-950:#0C1D16;
+  --cu-ink:#17181B;
+  --cu-ink-2:#1E1F22;
+  --cu-muted:#5F6168;
+  --cu-muted-2:#7A7D77;
+  --cu-muted-3:#9A9C96;
+  --cu-sheet:#F3F3F1;
+  --cu-line:#E2E2DE;
+  --cu-line-soft:#EFEFEC;
+  --cu-field:#D2D2CC;
+  --cu-ok:#0E7A43;
+  --cu-blue:#1F55C0;
+  /* Перебиваем тему пространства: /z всегда в утверждённом красном акценте */
+  --accent:#E01F26;
+  --on-accent:#FFFFFF;
+  --brand:#E01F26;
+  --link:#E01F26;
+  --bg0:#F3F3F1;
+  --bg1:#F3F3F1;
+  --surface:#FFFFFF;
+  --surface2:#FAFAF8;
+  --field:#FFFFFF;
+  --text:#17181B;
+  --ink:#17181B;
+  --muted:#5F6168;
+  --border:#E2E2DE;
+  --radius:14px;
+  --pill:10px;
+  background:#F3F3F1;
+  color:var(--cu-ink);
+  font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:13.5px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:'ss01' on;
+}
+#customer-portal *{box-sizing:border-box}
+#customer-portal [hidden]{display:none!important}
+#customer-portal button{font-family:'Onest',system-ui,sans-serif}
+#customer-portal .hint{color:var(--cu-muted-2);font-size:11.5px;line-height:1.45}
+#customer-portal .hint.warn{color:#8A6416}
+#customer-portal .error{color:#B92126;font-size:11.5px;line-height:1.4;margin-top:2px}
+#customer-portal .error:empty{display:none}
+#customer-portal .empty{font-size:12px;color:var(--cu-muted-2)}
+#customer-portal .meta{font-size:12px;color:var(--cu-muted);line-height:1.45;margin:0}
+#customer-portal .req{color:var(--cu-accent);font-weight:700}
+#customer-portal input[type="checkbox"]{accent-color:var(--cu-accent);width:16px;height:16px;min-height:0;margin:0;flex:0 0 16px;cursor:pointer}
+
+/* ============================ КАРКАС ============================ */
+#customer-portal .cust-app{position:relative;display:flex;width:100%;height:100%;min-height:0;background:#F3F3F1}
+#customer-portal .cust-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;height:100%}
+
+/* -------- Сайдбар 224 -------- */
+#customer-portal .cust-side{
+  position:relative;z-index:30;flex:0 0 224px;width:224px;height:100%;min-height:0;
+  display:flex;flex-direction:column;padding:18px 12px 14px;overflow:hidden;
+  background:linear-gradient(180deg,#172E23 0%,#13271D 42%,#0D1F18 100%);
+  color:#fff;box-shadow:inset -1px 0 0 rgba(255,255,255,.06);
+}
+#customer-portal .cust-side::before{
+  content:'';position:absolute;left:-80px;top:-110px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,31,38,.16),rgba(224,31,38,0) 68%);pointer-events:none;
+}
+#customer-portal .cust-side::after{
+  content:'';position:absolute;left:-60px;bottom:40px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(70,160,120,.14),rgba(70,160,120,0) 68%);pointer-events:none;
+}
+#customer-portal .cust-side-brand{display:flex;align-items:center;gap:10px;padding:0 4px;position:relative;z-index:1}
+#customer-portal .cust-side-logo{
+  width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.14);
+}
+#customer-portal .cust-side-logo img{display:block;width:26px;height:26px;object-fit:contain}
+#customer-portal .cust-side-brand-txt{min-width:0}
+#customer-portal .cust-side-firm{
+  font-size:14px;font-weight:700;line-height:1.2;letter-spacing:-.005em;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;
+}
+#customer-portal .cust-side-role{font-size:10px;font-weight:500;line-height:1.3;color:#9FB3A7;margin-top:2px;letter-spacing:.015em}
+#customer-portal .cust-side-user{
+  position:relative;z-index:1;margin:13px 4px 6px;padding:0 0 13px;
+  border-bottom:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:3px;
+}
+#customer-portal .cust-side-user b{font-size:11px;font-weight:600;color:#D5E0DA;letter-spacing:.005em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#customer-portal .cust-side-user span{font-size:10px;font-weight:500;color:#8FA598;letter-spacing:.01em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#customer-portal .cust-side-nav{
+  position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;
+  overflow-y:auto;scrollbar-width:none;margin:0;padding:0;
+}
+#customer-portal .cust-side-nav::-webkit-scrollbar{display:none}
+#customer-portal .cust-side-cap{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.38);padding:0 12px;margin:12px 0 6px;line-height:1.2;
+}
+#customer-portal .cust-side-nav button{
+  display:flex;align-items:center;gap:10px;height:42px;width:100%;flex:none;padding:0 12px;
+  border:0;border-radius:10px;background:transparent;color:#D5E0DA;
+  font:500 13.5px/1 'Onest',system-ui,sans-serif;letter-spacing:-.005em;
+  text-align:left;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s;
+}
+#customer-portal .cust-side-nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+#customer-portal .cust-side-nav button.on{background:var(--cu-accent);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(224,31,38,.28)}
+#customer-portal .cust-nav-ico{width:18px;height:18px;flex:0 0 18px;color:#93A99D;transition:color .15s;fill:none;stroke:currentColor}
+#customer-portal .cust-side-nav button:hover .cust-nav-ico{color:#fff}
+#customer-portal .cust-side-nav button.on .cust-nav-ico{color:#fff}
+#customer-portal .cust-nav-badge{
+  margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:var(--cu-accent);color:#fff;font-size:9.5px;font-weight:800;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+}
+#customer-portal .cust-side-nav button.on .cust-nav-badge{background:#fff;color:var(--cu-accent)}
+#customer-portal .cust-side-foot{
+  position:relative;z-index:1;flex:none;display:flex;flex-direction:column;gap:2px;
+  margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09);
+}
+#customer-portal .cust-side-link{
+  display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border:0;border-radius:10px;
+  background:transparent;color:#B9C8BF;font:500 13px/1 'Onest',system-ui,sans-serif;
+  text-decoration:none;text-align:left;white-space:nowrap;cursor:pointer;width:100%;
+}
+#customer-portal .cust-side-link:hover{background:rgba(255,255,255,.07);color:#fff}
+#customer-portal .cust-side-link .cust-nav-ico{width:17px;height:17px;color:#8CA296}
+#customer-portal .cust-side-backdrop{display:none;border:0;padding:0;cursor:pointer}
+#customer-portal .cust-menu-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;flex:none;padding:0;border:1px solid #E7E7E3;border-radius:10px;background:#fff;color:#3C3F42;cursor:pointer}
+#customer-portal .cust-menu-toggle svg{width:20px;height:20px}
+
+/* -------- Топбар 64 -------- */
+#customer-portal .cust-topbar{
+  display:flex;align-items:center;flex-wrap:nowrap!important;gap:12px;height:64px;min-height:64px;flex:0 0 64px;
+  padding:0 28px;margin:0;background:#fff;border-bottom:1px solid var(--cu-line);
+  position:relative;z-index:16;box-shadow:none;overflow:hidden;
+}
+#customer-portal .cust-top-crumb{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;overflow:hidden}
+#customer-portal .cust-top-brand{
+  font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--cu-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;flex:0 1 auto;min-width:0;
+}
+#customer-portal .cust-top-slash{font-size:15px;font-weight:500;color:#BFBFC4;line-height:1;margin-left:-4px}
+#customer-portal .cust-top-cur{font-size:13.5px;font-weight:500;color:var(--cu-muted);letter-spacing:.005em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#customer-portal .cust-top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+#customer-portal .cust-top-ic{
+  width:36px;height:36px;flex:none;padding:0;border:1px solid #E7E7E3;border-radius:10px;
+  background:#fff;display:inline-flex;align-items:center;justify-content:center;
+  color:#3C3F42;cursor:pointer;transition:background .15s,border-color .15s;text-decoration:none;
+}
+#customer-portal .cust-top-ic svg{width:17px;height:17px;fill:none;stroke:currentColor}
+#customer-portal .cust-top-ic:hover{background:#FAFAF8;border-color:#D9D9D4}
+#customer-portal .cust-top-ic.on{background:var(--cu-accent-soft);border-color:#F6D2D0;color:var(--cu-accent)}
+#customer-portal .cust-notify-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#customer-portal .cust-top-cta{height:38px;min-height:38px;padding:0 14px;gap:7px;border-radius:10px;font:700 13px/1 'Onest',system-ui,sans-serif}
+#customer-portal .cust-top-cta svg{width:15px;height:15px}
+#customer-portal .cust-cta-short{display:none}
+
+/* -------- Кнопки -------- */
+#customer-portal .cust-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-height:0;
+  width:auto;padding:0 14px;margin:0;border-radius:10px;border:1px solid transparent;
+  font:700 13px/1 'Onest',system-ui,sans-serif;letter-spacing:-.005em;white-space:nowrap;
+  cursor:pointer;text-decoration:none;flex:none;
+  transition:background .15s,border-color .15s,box-shadow .15s,color .15s;
+}
+#customer-portal .cust-btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#customer-portal .cust-btn-primary{background:var(--cu-accent);color:#fff;box-shadow:0 1px 2px rgba(224,31,38,.3),inset 0 1px 0 rgba(255,255,255,.16)}
+#customer-portal .cust-btn-primary:hover{background:var(--cu-accent-dark)}
+#customer-portal .cust-btn-outline{background:#fff;border-color:#D5D5CF;color:var(--cu-ink)}
+#customer-portal .cust-btn-outline:hover{border-color:#B9B9B2;background:#FAFAF8}
+#customer-portal .cust-btn-ghost{background:transparent;color:var(--cu-muted);border-color:transparent}
+#customer-portal .cust-btn-ghost:hover{background:#F3F3F1;color:var(--cu-ink)}
+#customer-portal .cust-btn-danger{color:#B92126}
+#customer-portal .cust-btn-sm{height:32px;padding:0 10px;font-size:11.5px;border-radius:8px;gap:5px}
+#customer-portal .cust-btn-sm svg{width:13px;height:13px}
+
+/* Старые кнопки (primary/secondary) внутри /z — в том же стиле */
+#customer-portal button.primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--cu-accent);color:#fff;border:0;border-radius:10px;
+  height:40px;min-height:40px;padding:0 16px;width:auto;
+  font:700 13px/1 'Onest',system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 1px 2px rgba(224,31,38,.3),inset 0 1px 0 rgba(255,255,255,.16);
+}
+#customer-portal button.primary:hover{background:var(--cu-accent-dark)}
+#customer-portal button.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}

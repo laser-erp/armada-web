@@ -1,0 +1,199 @@
+/* КП и связанные лендинги — «Ночная трасса» без анимации дороги */
+body.landing.landing--night-kp {
+  margin: 0;
+  background: #04050a;
+  color: #f2f2f4;
+  font-family: 'Onest', system-ui, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kp-night-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 75% 8%, rgba(224, 31, 38, 0.14), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 10% 90%, rgba(40, 44, 80, 0.35), transparent),
+    linear-gradient(180deg, #0c0d14 0%, #04050a 28%, #04050a 100%);
+}
+
+.kp-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body.landing--night-kp .kp-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(4, 5, 10, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #1e2028;
+}
+
+body.landing--night-kp .top nav a.nav-text.is-active {
+  color: #fff;
+  background: rgba(224, 31, 38, 0.22);
+  border-radius: 10px;
+}
+
+body.landing--night-kp .landing-wrap {
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 24px) 48px;
+  flex: 1;
+}
+
+body.landing--night-kp .landing-hero {
+  padding: 28px 0 24px;
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 720px) {
+  body.landing--night-kp .landing-hero {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+    padding: 40px 0 32px;
+  }}
+
+body.landing--night-kp .landing-role-plate {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffb4b7;
+  background: rgba(224, 31, 38, 0.18);
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(224, 31, 38, 0.35);
+}
+
+body.landing--night-kp .landing-hero-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d5d6dc;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+body.landing--night-kp .landing-hero h1 {
+  margin: 0 0 12px;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+body.landing--night-kp .landing-hero-lead {
+  margin: 0 0 20px;
+  font-size: 1.05rem;
+  color: #a9aab2;
+  max-width: 38em;
+}
+
+body.landing--night-kp .landing-hero-note {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: #8e9099;
+}
+
+body.landing--night-kp .landing-hero-note a {
+  color: #f2f2f4;
+  text-decoration: underline;
+}
+
+body.landing--night-kp .landing-hero-cta {
+  display: grid;
+  gap: 10px;
+  max-width: 100%;
+}
+
+@media (min-width: 520px) {
+  body.landing--night-kp .landing-hero-cta {
+    grid-template-columns: 1fr 1fr;
+    max-width: 560px;
+  }}
+
+body.landing--night-kp .landing-hero-cta--with-pilot {
+  max-width: 560px;
+}
+
+@media (min-width: 520px) {
+  body.landing--night-kp .landing-hero-cta--with-pilot .landing-hero-cta-pilot {
+    grid-column: 1 / -1;
+  }}
+
+body.landing--night-kp .landing-hero-cta .btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: clamp(13px, 2.8vw, 15px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+body.landing--night-kp .landing-hero-visual {
+  background: linear-gradient(145deg, rgba(224, 31, 38, 0.85) 0%, rgba(120, 12, 18, 0.95) 100%);
+  border-radius: 16px;
+  padding: 22px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+body.landing--night-kp .landing-hero-visual h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+body.landing--night-kp .landing-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+body.landing--night-kp .landing-stat {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+body.landing--night-kp .landing-stat b {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+body.landing--night-kp .landing-stat span {
+  font-size: 0.78rem;
+  opacity: 0.9;
+  line-height: 1.35;
+}
+
+body.landing--night-kp .landing-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 0 4px;
+  font-size: 0.82rem;
+  color: #8e9099;
+}

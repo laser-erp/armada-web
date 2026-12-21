@@ -1,0 +1,56 @@
+
+@media (max-width:900px){
+  .cpd-grid{grid-template-columns:1fr}
+  .cpd-detail{order:0}
+  .cpd-chips{margin-left:0}
+  .cpd-actions .cpd-btn.danger{margin-left:0}
+  .cpd-kv,.cpd-bank{grid-template-columns:100px 1fr}}
+@media (max-width:640px){
+  .cpd-fgrid{grid-template-columns:1fr}
+  .cpd-title{font-size:20px}
+  .cpd-overlay{padding:0}
+  .cpd-modal{border-radius:0;min-height:100vh}
+  .cpd-modal-foot{border-radius:0}
+  .cpd-row-right .cpd-chip.grey{display:none}}
+
+/* 16.12: глобальное правило `button.primary {width:100%}` растягивало кнопки «Контрагентов» на всю ширину — перебиваем */
+.cpd-wrap button.cpd-btn,
+.cpd-overlay button.cpd-btn{width:auto;min-height:0;border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.2;text-align:center}
+.cpd-wrap button.cpd-btn.sm,
+.cpd-overlay button.cpd-btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.cpd-wrap button.cpd-dots{width:30px;min-height:0;padding:0;border-radius:8px}
+.cpd-wrap button.cpd-x,.cpd-overlay button.cpd-x{width:auto;min-height:0;padding:2px 6px}
+.cpd-wrap button.cpd-chipbtn{width:auto;min-height:0;padding:6px 11px}
+.cpd-wrap button.cpd-menu-item{width:100%;min-height:0}
+
+/* 16.12: экраны настроек админки (#admin-*-screen) — прямые дети #shell (.phone). После фикса лишнего </div>
+   в index.html (1c34e8e7) они снова внутри #shell, как и #admin/#admin-pin/#driver. На десктопе (>=800)
+   #shell.wide занимает всю ширину, сайдбар #admin — 0–220px; сдвигаем оверлеи вправо от меню, иначе
+   заголовки/поля уезжают под сайдбар (скрин «Профиль компании»).
+   #admin — подложка, #admin-pin — экран входа: их НЕ сдвигаем. На мобильном (<800) сайдбар скрыт — сдвига нет.
+   Плюс «Профиль компании» (каталоги) не должен обрезаться по ширине. */
+@media (min-width:800px){
+  #shell > .screen[id^="admin-"]:not(#admin):not(#admin-pin){left:220px}
+  #admin-catalogs-screen.adm-catalog-ui-v2>.admin-form-shell{max-width:min(1480px,calc(100vw - 244px));width:100%}
+}
+
+/* 16.12 (P0 show-regression, 7bd1fd29): оверлеи админки — выше шапки #admin (.admin-topbar: z-index 120),
+   иначе «Рабочий стол / + Заказ» перекрывает их .form-topbar; 130 > 120, но ниже модалок (kanban-assign 1200, confirm 9500+).
+   Сайдбар (0–220px) не перекрываем: оверлеи сдвинуты left:220. */
+#shell > .screen[id^="admin-"]:not(#admin):not(#admin-pin){z-index:130}
+
+/* 16.12 fix(3д): в entry-режиме .screen прозрачный, поэтому экранам админки без своего фона нужен непрозрачный.
+   Перечисляем только те, у кого своего root-фона нет: Сотрудники/настройки кабинета, Долги, Ссылки, Ход работы,
+   Планы, Тарифы, Модули кабинетов, карточка водителя. Градиенты #admin-create/#admin-detail/#admin-claim/
+   #admin-catalogs/#admin-activity/#admin-connect-leads/#admin-social/#admin-vehicle-card (styles.css) и тематические
+   фоны #admin-profile-screen/#admin-docs-screen (redesign-profile.css / redesign-docs.css) не перебиваем.
+   Экраны — прямые дети #shell (после фикса лишнего </div> в index.html). */
+html[data-armada-entry] #shell > .screen:is(#admin-cabinet-settings-screen,#admin-billing-screen,#admin-entitlements-screen,#admin-links-screen,#admin-debts-screen,#admin-runs-screen,#admin-plans-screen,#admin-driver-card,#admin-pay-calendar-screen),
+body.entry-page #shell > .screen:is(#admin-cabinet-settings-screen,#admin-billing-screen,#admin-entitlements-screen,#admin-links-screen,#admin-debts-screen,#admin-runs-screen,#admin-plans-screen,#admin-driver-card,#admin-pay-calendar-screen){
+  background:var(--bg0,#f3f4f6);
+}
+/* #admin-profile-screen и #admin-docs-screen в теме имеют свой фон (--prof-sheet/--docs-sheet); без темы — fallback. */
+html[data-armada-entry]:not([data-armada-theme]) #shell > .screen:is(#admin-profile-screen,#admin-docs-screen),
+html:not([data-armada-theme]) body.entry-page #shell > .screen:is(#admin-profile-screen,#admin-docs-screen){
+  background:var(--bg0,#f3f4f6);
+}

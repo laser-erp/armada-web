@@ -1,0 +1,21 @@
+
+
+/* ---------- Топбар: крошка «Рабочий стол / Кабинет» вместо заголовка раздела ---------- */
+@media (min-width:800px){
+  .admin-topbar-cab-crumb{display:none;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
+  body:has(#admin-cabinet-settings-screen.show) #admin .admin-topbar-cab-crumb,
+  body:has(#admin-profile-screen.show) #admin .admin-topbar-cab-crumb,
+  body:has(#admin-catalogs-screen.cab-mode.show) #admin .admin-topbar-cab-crumb,
+  body:has(#admin-driver-card.show) #admin .admin-topbar-cab-crumb{display:inline-flex}
+  body:has(#admin-cabinet-settings-screen.show) #admin #admin-title,
+  body:has(#admin-profile-screen.show) #admin #admin-title,
+  body:has(#admin-catalogs-screen.cab-mode.show) #admin #admin-title,
+  body:has(#admin-driver-card.show) #admin #admin-title{display:none!important}
+  .admin-topbar-cab-home{
+    border:0;background:transparent;padding:0;margin:0;width:auto;min-height:0;cursor:pointer;white-space:nowrap;
+    font:800 1.65rem/1 'Onest',system-ui,sans-serif;letter-spacing:-.01em;color:var(--rl-ink,var(--text,#17181B));
+  }
+  .admin-topbar-cab-home:hover{color:var(--accent,#E01F26)}
+  .admin-topbar-cab-slash{font-size:1rem;font-weight:500;color:#BFBFC4;line-height:1}
+  .admin-topbar-cab-cur{font-size:13.5px;font-weight:500;color:var(--muted,#5F6168);letter-spacing:.005em;line-height:1}
+}

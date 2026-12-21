@@ -1,0 +1,187 @@
+
+.cabinet-theme-form .ct-fld > span,
+.cabinet-theme-form label.fld > span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .005em;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-fld input,
+.cabinet-theme-form .ct-fld select,
+.cabinet-theme-form label.fld input,
+.cabinet-theme-form label.fld select {
+  width: 100%;
+  max-width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ct-line);
+  border-radius: 10px;
+  background: var(--ct-card);
+  color: var(--ct-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .15s, box-shadow .15s;
+}
+.cabinet-theme-form .ct-fld input::placeholder,
+.cabinet-theme-form label.fld input::placeholder { color: var(--ct-muted); opacity: .75; }
+.cabinet-theme-form .ct-fld input:focus,
+.cabinet-theme-form .ct-fld select:focus,
+.cabinet-theme-form label.fld input:focus,
+.cabinet-theme-form label.fld select:focus {
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ct-accent) 12%, transparent);
+}
+.cabinet-theme-form .ct-fld input:disabled,
+.cabinet-theme-form .ct-fld select:disabled,
+.cabinet-theme-form label.fld input:disabled,
+.cabinet-theme-form label.fld select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* ---------- «Цвет фирмы» ---------- */
+.cabinet-theme-form .ct-colors,
+.cabinet-theme-form .cabinet-theme-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 12px;
+}
+.cabinet-theme-form .ct-colors .cabinet-theme-swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.cabinet-theme-form .ct-colors .cabinet-theme-swatch:hover { transform: scale(1.07); }
+.cabinet-theme-form .ct-colors .cabinet-theme-swatch:focus-visible {
+  outline: 2px solid var(--ct-accent);
+  outline-offset: 2px;
+}
+.cabinet-theme-form .ct-colors .cabinet-theme-swatch.on {
+  border-color: var(--ct-card);
+  box-shadow: 0 0 0 2px var(--ct-ink), inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.cabinet-theme-form .ct-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.cabinet-theme-form .ct-field-row .ct-fld { flex: 1 1 180px; max-width: 260px; }
+.cabinet-theme-form .ct-contrast {
+  margin: 8px 0 0;
+  min-height: 1.25em;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-contrast.warn { color: #9A5B00; }
+.cabinet-theme-form .ct-btn-inline,
+.cabinet-theme-form .ct-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ct-line);
+  border-radius: 10px;
+  background: var(--ct-card);
+  color: var(--ct-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.cabinet-theme-form .ct-btn-inline:hover,
+.cabinet-theme-form .ct-btn:hover:not(:disabled) {
+  background: var(--ct-soft);
+  border-color: color-mix(in srgb, var(--ct-ink) 24%, var(--ct-line));
+}
+.cabinet-theme-form .ct-btn:disabled,
+.cabinet-theme-form .ct-btn-inline:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* ---------- «Шрифт и форма» ---------- */
+.cabinet-theme-form .ct-grid {
+  display: grid;
+  gap: 12px 14px;
+}
+.cabinet-theme-form .ct-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- «Логотип» ---------- */
+.cabinet-theme-form .ct-logo-row,
+.cabinet-theme-form .cabinet-theme-logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.cabinet-theme-form .ct-logo-box,
+.cabinet-theme-form .cabinet-theme-logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 120px;
+  min-height: 64px;
+  max-width: 240px;
+  max-height: 72px;
+  padding: 8px 14px;
+  border: 1px solid var(--ct-line);
+  border-radius: 12px;
+  background: var(--ct-soft);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.cabinet-theme-form .cabinet-theme-logo-preview {
+  display: block;
+  max-height: 48px;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 0;
+}
+.cabinet-theme-form .cabinet-theme-logo-empty {
+  padding: 4px;
+  font-size: 11.5px;
+  text-align: center;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-logo-actions,
+.cabinet-theme-form .cabinet-theme-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cabinet-theme-form .ct-logo-actions .ct-btn { height: 40px; min-height: 40px; }
+
+/* ---------- «Где применять» ---------- */
+.cabinet-theme-form .ct-apply-list,
+.cabinet-theme-form .cabinet-theme-apply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+}

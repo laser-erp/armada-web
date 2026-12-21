@@ -1,0 +1,18 @@
+
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+}
+.compare-col {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.compare-col h2 { font-size: 22px; margin-bottom: 12px; }
+.compare-col.no h2 { color: #b91c1c; }
+.compare-col.yes h2 { color: var(--accent); }
+.compare-col p { font-size: 18px; line-height: 1.45; color: var(--muted); }

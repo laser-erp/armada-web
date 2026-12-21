@@ -1,0 +1,184 @@
+/* ==========================================================================
+   АРМАДА — раздел «Настройки кабинета → Оформление кабинета» (task-43).
+   Единый стиль Варианта 1: карточки-секции, галерея тем с мини-превью,
+   цвет/шрифт/логотип/«Где применять», живое превью кабинета, кнопки.
+   Подключается последним (после styles.css / redesign-*.css); старые стили
+   .cabinet-theme-* перекрываются только здесь, id/логика не меняются.
+
+   Токены: --ct-* собираются из темы/кабинета (--cab-*, --surface, --rl-line …),
+   поэтому раздел одинаково выглядит в обычном /a (тёмно-зелёный/красный/Onest)
+   и в теме компании («Брендбук 2.0»: Golos Text, #E5242A, Warm Paper, линии #E3E5E5).
+   ========================================================================== */
+
+.cabinet-theme-form {
+  --ct-card: var(--cab-card, var(--surface, #fff));
+  --ct-line: var(--cab-line, var(--rl-line, #E2E2DE));
+  --ct-line-soft: color-mix(in srgb, var(--ct-line) 55%, var(--ct-card));
+  --ct-soft: var(--cab-sheet, var(--bg0, #F4F4F2));
+  --ct-ink: var(--cab-ink, var(--text, #17181B));
+  --ct-muted: var(--cab-muted, var(--muted, #5F6168));
+  --ct-accent: var(--cab-accent, var(--accent, #E01F26));
+  --ct-on-accent: var(--on-accent, #fff);
+  --ct-radius: 14px;
+  --ct-ok: #0E7A43;
+  color: var(--ct-ink);
+  min-width: 0;
+}
+
+/* ---------- вводный текст и баннер блокировки ---------- */
+.cabinet-theme-form .ct-lead {
+  margin: 0 0 14px;
+  max-width: 860px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .cabinet-theme-lock-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #B45309 30%, transparent);
+  background: #FEF6E7;
+  color: #7A4B08;
+  font-size: 12px;
+}
+
+/* ---------- сетка: основное + липкое превью справа ---------- */
+.cabinet-theme-form .cabinet-theme-layout.ct-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+}
+.cabinet-theme-form .ct-main { min-width: 0; width: 100%; }
+.cabinet-theme-form .ct-side { display: none; }
+.cabinet-theme-form .ct-preview-mobile { width: 100%; }
+.cabinet-theme-form .ct-preview-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--ct-line);
+  border-radius: 12px;
+  background: var(--ct-card);
+  color: var(--ct-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(23, 24, 27, .04);
+  transition: border-color .15s, background .15s;
+}
+.cabinet-theme-form .ct-preview-toggle:hover {
+  border-color: color-mix(in srgb, var(--ct-ink) 26%, var(--ct-line));
+  background: var(--ct-soft);
+}
+.cabinet-theme-form .ct-preview-toggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--ct-accent) 50%, var(--ct-line));
+  color: var(--ct-accent);
+}
+.cabinet-theme-form .ct-preview-wrap { margin-top: 10px; }
+
+@media (min-width: 1180px) {
+  .cabinet-theme-form .cabinet-theme-layout.ct-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+    gap: 18px 22px;
+    align-items: start;
+  }
+  .cabinet-theme-form .ct-preview-mobile { display: none; }
+  .cabinet-theme-form .ct-side {
+    display: block;
+    position: sticky;
+    top: 10px;
+    align-self: start;
+    min-width: 0;
+  }}
+
+/* ---------- карточки-секции ---------- */
+.cabinet-theme-form .ct-card {
+  min-width: 0;
+  background: var(--ct-card);
+  border: 1px solid var(--ct-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(23, 24, 27, .03);
+}
+.cabinet-theme-form .ct-card + .ct-card { margin-top: 14px; }
+.cabinet-theme-form .ct-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 10px;
+}
+.cabinet-theme-form .ct-card-head > div { min-width: 0; }
+.cabinet-theme-form .ct-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.012em;
+  color: var(--ct-ink);
+}
+.cabinet-theme-form .ct-card-sub {
+  margin: 4px 0 0;
+  max-width: 640px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-card-body { padding: 0 20px 18px; min-width: 0; }
+.cabinet-theme-form .ct-current {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ct-accent) 24%, var(--ct-card));
+  background: color-mix(in srgb, var(--ct-accent) 9%, var(--ct-card));
+  color: var(--ct-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* карточка «Подпись для заказчиков» приходит из portalRoleLabelFieldHtml (h4 + hint + fld) */
+.cabinet-theme-form .ct-card--sign { padding: 16px 20px 18px; }
+.cabinet-theme-form .ct-card--sign > .form-section-title {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.012em;
+  text-transform: none;
+  color: var(--ct-ink);
+}
+.cabinet-theme-form .ct-card--sign > .hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-card--sign .ct-fld,
+.cabinet-theme-form .ct-card--sign .fld { max-width: 420px; }
+.cabinet-theme-form .ct-card--sign .fld + .fld { margin-top: 10px; }
+
+/* ---------- «Тема»: галерея пресетов с мини-превью ---------- */
+.cabinet-theme-form .ct-presets,
+.cabinet-theme-form .cabinet-theme-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .cabinet-theme-form .ct-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+@media (min-width: 1380px) {
+  .cabinet-theme-form .ct-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); }}

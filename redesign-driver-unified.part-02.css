@@ -1,0 +1,194 @@
+
+html.drv-ui #driver .drv-uni-chip{
+  display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:7px;
+  font-size:10.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;
+  border:1px solid transparent;background:#F4F4F1;color:var(--drv-muted);
+}
+html.drv-ui #driver .drv-uni-chip .drv-uni-ic{width:12px;height:12px;stroke-width:2.4}
+html.drv-ui #driver .drv-uni-chip.ok{background:var(--drv-green-soft);color:var(--drv-green-ok);border-color:var(--drv-green-line)}
+html.drv-ui #driver .drv-uni-chip.wait{background:var(--drv-amber-soft);color:var(--drv-amber);border-color:var(--drv-amber-line)}
+html.drv-ui #driver .drv-uni-chip.grey{background:#F4F4F1;color:var(--drv-muted);border-color:var(--drv-line)}
+html.drv-ui #driver .drv-uni-link{
+  display:inline-flex;align-items:center;gap:2px;width:auto!important;min-height:0!important;height:auto!important;
+  padding:4px 2px!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  border-radius:0!important;color:var(--drv-accent)!important;font-size:11.5px!important;font-weight:700!important;
+  line-height:1.2;white-space:nowrap;cursor:pointer;
+}
+html.drv-ui #driver .drv-uni-link .drv-uni-ic{width:13px;height:13px;stroke-width:2.2}
+
+/* «Мои заявки» на Главной */
+html.drv-ui #driver .drv-uni-recent-card{padding:11px 14px 6px}
+html.drv-ui #driver .drv-uni-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:6px}
+html.drv-ui #driver .drv-uni-card-head b{display:block;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--drv-ink)}
+html.drv-ui #driver .drv-uni-card-head span{display:block;font-size:11px;color:var(--drv-muted);margin-top:2px}
+html.drv-ui #driver .drv-uni-orow{
+  display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--drv-line-soft);
+  background:transparent;text-align:left;cursor:pointer;font-family:inherit;min-height:0;
+}
+html.drv-ui #driver .drv-uni-orow-main{flex:1;min-width:0}
+html.drv-ui #driver .drv-uni-orow-l1{display:flex;align-items:center;gap:6px}
+html.drv-ui #driver .drv-uni-orow .onr{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--drv-ink)}
+html.drv-ui #driver .drv-uni-orow .onr-meta{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--drv-muted-2);white-space:nowrap}
+html.drv-ui #driver .drv-uni-orow-route{
+  display:flex;align-items:flex-start;gap:5px;margin-top:2px;font-size:12.5px;font-weight:700;
+  color:var(--drv-ink-2);white-space:normal;overflow:visible;min-width:0;line-height:1.3;
+}
+html.drv-ui #driver .drv-uni-orow-route>span:last-child{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+html.drv-ui #driver .drv-uni-orow-route .drv-uni-ic{width:12px;height:12px;color:var(--drv-muted-3);stroke-width:2.2;flex-shrink:0;margin-top:2px}
+html.drv-ui #driver .drv-uni-orow .st{
+  display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:6px;
+  font-size:10px;font-weight:700;line-height:1;border:1px solid var(--drv-line);background:#F4F4F1;color:var(--drv-muted);
+}
+html.drv-ui #driver .drv-uni-orow .st.closed{background:var(--drv-green-soft);color:var(--drv-green-ok);border-color:var(--drv-green-line)}
+html.drv-ui #driver .drv-uni-orow .st.progress{background:var(--drv-blue-soft);color:var(--drv-blue);border-color:#D3E0F6}
+html.drv-ui #driver .drv-uni-orow .st.wait{background:var(--drv-amber-soft);color:var(--drv-amber);border-color:var(--drv-amber-line)}
+html.drv-ui #driver .drv-uni-chev{
+  width:26px;height:26px;flex:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--drv-muted-3);background:#F7F7F5;border:1px solid var(--drv-line-soft);
+}
+html.drv-ui #driver .drv-uni-chev .drv-uni-ic{width:14px;height:14px;stroke-width:2}
+html.drv-ui #driver .drv-uni-empty{padding:8px 0 10px;font-size:11.5px;color:var(--drv-muted)}
+
+/* Подсказка-примечание */
+html.drv-ui #driver .drv-uni-note{
+  display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:12px;
+  background:#FAFAF7;border:1px solid #ECECE7;color:var(--drv-muted);font-size:11.5px;line-height:1.4;
+}
+html.drv-ui #driver .drv-uni-note .drv-uni-ic{width:15px;height:15px;margin-top:1px;color:var(--drv-muted-2);stroke-width:2}
+
+/* ---------- Панели (ЕТО / Заявки / История / Профиль) ---------- */
+html.drv-ui #driver .driver-panel{
+  position:absolute;top:var(--drv-head-h,0px);left:0;right:0;
+  bottom:calc(var(--driver-tab-clear) + env(safe-area-inset-bottom,0px));
+  z-index:25;display:none;flex-direction:column;min-height:0;overflow:hidden;
+  background:var(--drv-sheet);padding:0;
+}
+html.drv-ui #driver .driver-panel.show{display:flex}
+html.drv-ui #driver .driver-panel .form-topbar{display:none}
+html.drv-ui #driver .drv-uni-phead{flex:none;padding:14px 14px 0}
+html.drv-ui #driver .drv-uni-eyebrow{
+  display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--drv-muted-2);line-height:1;
+}
+html.drv-ui #driver .drv-uni-eyebrow i{
+  width:6px;height:6px;border-radius:50%;background:var(--drv-accent);
+  box-shadow:0 0 0 3px rgba(224,31,38,.12);flex:none;
+}
+html.drv-ui #driver .drv-uni-phead h1{
+  margin:5px 0 0;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--drv-ink);
+}
+html.drv-ui #driver .drv-uni-sub{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--drv-muted)}
+html.drv-ui #driver .driver-panel .panel-body{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:transparent;
+  padding:10px 14px calc(24px + env(safe-area-inset-bottom,0px));
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+}
+html.drv-ui #driver .driver-panel .panel-body>*{flex:0 0 auto}
+html.drv-ui #driver #orders-panel .orders-panel-scroll{display:flex;flex-direction:column;min-height:0}
+html.drv-ui #driver #orders-list{flex:0 0 auto;width:100%}
+html.drv-ui #driver:has(.driver-panel.show) #driver-home{display:none!important}
+html.drv-ui #driver:has(.driver-panel.show) #input-bar{display:none!important}
+html.drv-ui #driver #chat{display:none!important}
+
+/* ---------- Кнопки / поля (единый вид) ---------- */
+html.drv-ui #driver button.primary,
+html.drv-ui #driver button.secondary{
+  border-radius:12px;min-height:46px;padding:10px 14px;font-family:inherit;
+  font-size:13.5px;font-weight:700;letter-spacing:-.005em;line-height:1.25;
+  transition:background .15s,border-color .15s,box-shadow .15s,color .15s;
+}
+html.drv-ui #driver button.primary{
+  background:var(--drv-accent);color:#fff;border:1px solid var(--drv-accent);
+  box-shadow:0 8px 18px rgba(224,31,38,.22);
+}
+html.drv-ui #driver button.primary:hover{background:var(--drv-accent-dark);border-color:var(--drv-accent-dark)}
+html.drv-ui #driver button.primary:disabled{background:#C9C9C4;border-color:#C9C9C4;box-shadow:none;color:#fff}
+html.drv-ui #driver button.secondary{
+  background:#fff;color:var(--drv-ink);border:1px solid #D5D5CF;box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html.drv-ui #driver button.secondary:hover{border-color:#B9B9B2;background:#FCFCFB}
+html.drv-ui #driver .hint{font-size:12px;line-height:1.42;color:var(--drv-muted);margin:0}
+html.drv-ui #driver .hint.ok-hint{color:var(--drv-green-ok);font-weight:600}
+html.drv-ui #driver .hint.warn-close{color:var(--drv-accent);font-weight:600}
+html.drv-ui #driver .error{font-size:12px;line-height:1.4;color:#B91C1C;font-weight:600}
+html.drv-ui #driver .empty{padding:14px 4px;font-size:12px;color:var(--drv-muted);text-align:center}
+html.drv-ui #driver input[type="text"],
+html.drv-ui #driver input[type="number"],
+html.drv-ui #driver input:not([type]),
+html.drv-ui #driver textarea,
+html.drv-ui #driver select{
+  border:1px solid var(--drv-field);border-radius:11px;background:#fff;color:var(--drv-ink);
+  font-family:inherit;font-size:15px;padding:10px 12px;min-height:46px;width:100%;
+}
+html.drv-ui #driver input:focus,html.drv-ui #driver textarea:focus,html.drv-ui #driver select:focus{
+  outline:0;border-color:var(--drv-accent);box-shadow:0 0 0 3px rgba(224,31,38,.14);
+}
+
+/* ---------- Секции / заголовки внутри экранов ---------- */
+html.drv-ui #driver .drv-section-label{
+  display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:10.5px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--drv-muted-2);line-height:1.2;
+}
+html.drv-ui #driver .drv-section-label::after{content:'';flex:1;height:1px;background:var(--drv-line)}
+html.drv-ui #driver .orders-hint{font-size:11.5px;line-height:1.42;color:var(--drv-muted);padding:0 2px 4px}
+html.drv-ui #driver .orders-hint.drv-uni-exchange-empty{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 4px;
+  background:#FAFAF7;border:1px dashed #DCDCD6;border-radius:12px;color:var(--drv-ink-2);
+}
+html.drv-ui #driver .orders-hint.drv-uni-exchange-empty::before{
+  content:'⇄';width:34px;height:34px;flex:none;border-radius:10px;background:#F1F1EE;
+  border:1px solid var(--drv-line);display:inline-flex;align-items:center;justify-content:center;
+  color:var(--drv-muted-2);font-size:16px;font-weight:700;
+}
+html.drv-ui #driver .drv-uni-ex-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+html.drv-ui #driver .drv-uni-ex-t b{font-size:12.5px;font-weight:700;color:var(--drv-ink-2);line-height:1.25}
+html.drv-ui #driver .drv-uni-ex-t span{font-size:11px;color:var(--drv-muted);line-height:1.3}
+
+/* ================= ЕТО ================= */
+html.drv-ui #driver .driver-eto-panel{display:flex;flex-direction:column;gap:9px;min-height:0}
+html.drv-ui #driver #eto-chat{display:none!important}
+html.drv-ui #driver .driver-eto-body{display:flex;flex-direction:column;gap:9px;min-height:0}
+html.drv-ui #driver .drv-uni-dup{display:none!important}
+html.drv-ui #driver .drv-uni-eto-result{padding:13px 14px}
+html.drv-ui #driver .drv-uni-eto-chips{
+  display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--drv-line-soft);flex-wrap:wrap;
+}
+html.drv-ui #driver .drv-uni-eto-check{padding:12px 14px}
+html.drv-ui #driver .drv-uni-eto-check .drv-uni-card-head{padding-bottom:4px;border-bottom:1px solid var(--drv-line-soft);margin-bottom:3px}
+html.drv-ui #driver .drv-uni-chk-row{
+  display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--drv-line-soft);
+}
+html.drv-ui #driver .drv-uni-chk-row:last-child{border-bottom:0;padding-bottom:2px}
+html.drv-ui #driver .drv-uni-chk-ic{
+  width:20px;height:20px;border-radius:50%;background:var(--drv-green-soft);color:var(--drv-green-ok);
+  display:flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--drv-green-line);
+}
+html.drv-ui #driver .drv-uni-chk-ic .drv-uni-ic{width:11px;height:11px;stroke-width:3}
+html.drv-ui #driver .drv-uni-chk-l{flex:1;font-size:12px;font-weight:600;color:var(--drv-ink-2);line-height:1.3}
+html.drv-ui #driver .drv-uni-chk-v{text-align:right;flex:none;max-width:66%}
+html.drv-ui #driver .drv-uni-chk-v b{display:block;font-size:11.5px;font-weight:700;color:var(--drv-ink);line-height:1.3}
+html.drv-ui #driver .drv-uni-chk-v span{display:block;font-size:9px;color:var(--drv-muted-2);margin-top:1px;line-height:1.3;white-space:nowrap}
+html.drv-ui #driver .drv-uni-eto-status{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+  background:var(--drv-green-soft);border:1px solid var(--drv-green-line);color:#0B5C33;
+  font-size:11.5px;font-weight:600;line-height:1.35;
+}
+html.drv-ui #driver .drv-uni-eto-status .drv-uni-ic{width:15px;height:15px;stroke-width:2;flex:none}
+
+/* Шаги ЕТО: подсказки-карточки, чипы, Да/Нет, жидкости, освещение */
+html.drv-ui #driver .driver-eto-body>.hint,
+html.drv-ui #driver .driver-eto-body>.driver-step-hint{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+  background:#fff;border:1px solid var(--drv-line);font-size:12px;line-height:1.4;color:var(--drv-ink-2);
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html.drv-ui #driver .driver-eto-body>.driver-step-hint{border-color:var(--drv-green-line);background:#FBFDFB;color:#0B5C33}
+html.drv-ui #driver .driver-eto-body>.hint.warn-close{background:#FCF7F6;border-color:#F8E4E2;color:#B91C1C}
+html.drv-ui #driver .driver-eto-body>.hint.ok-hint{background:var(--drv-green-soft);border-color:var(--drv-green-line);color:var(--drv-green-ok)}
+html.drv-ui #driver .driver-eto-body>.error{background:#FDECEC;border:1px solid #F6D2D0;border-radius:12px;padding:10px 12px}
+html.drv-ui #driver .driver-eto-body .driver-num-row,
+html.drv-ui #driver .driver-eto-body .driver-text-row,
+html.drv-ui #driver .driver-odo-row{
+  display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;
+  background:#fff;border:1px solid var(--drv-line);box-shadow:0 1px 2px rgba(23,24,27,.03);
+}

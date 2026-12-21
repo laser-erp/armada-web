@@ -13,7 +13,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
 const INDEX = read('index.html');
 const CSS = read('redesign-paycal.css');
-const JS = read('payment-calendar.js');
+const PAYCAL_MODULES = ['00-state-utils.js', '01-filters.js', '02-kpi.js', '03-table.js', '04-drawer-render.js', '05-export.js', '06-bot-access-api.js', '07-render.js', '08-drawer-open.js', '09-drawer-save.js', '10-drawer-payments.js', '11-events.js'];
+const JS = PAYCAL_MODULES.map((m) => read(`payment-calendar/${m}`)).join('\n');
 const BOOT_TK = read('cabinets/boot/boot-tk.js');
 const NAV_JS = read('cabinets/tk/admin/admin-maybe-notify-admin-inbox-updates.js');
 const STAFF_JS = read('staff-permissions.js');
@@ -95,7 +96,8 @@ describe('Платёжный календарь: статика экрана', (
   });
 
   it('скрипт подключён на /a, навигация и show() знают экран', () => {
-    assert.match(BOOT_TK, /'payment-calendar\.js'/);
+    assert.match(BOOT_TK, /'payment-calendar\/00-state-utils\.js'/);
+    assert.match(BOOT_TK, /'payment-calendar\/11-events\.js'/);
     assert.match(NAV_JS, /nav==='payment-calendar'/);
     assert.match(NAV_JS, /onPaycal\?'payment-calendar'/);
     const showHits = (SHOW_JS.match(/id==='admin-pay-calendar-screen'/g) || []).length;

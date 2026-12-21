@@ -1,0 +1,197 @@
+
+    .cabinet-theme-logo-empty{font-size:.72rem;text-align:center;padding:4px}
+    .cabinet-theme-logo-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .cabinet-theme--tariff-lock .cabinet-theme-main,
+    .cabinet-theme--readonly .cabinet-theme-main{opacity:.72;pointer-events:none;user-select:none}
+    .cabinet-theme--tariff-lock .cabinet-theme-presets button,
+    .cabinet-theme--tariff-lock .cabinet-theme-swatch{pointer-events:none}
+    .owner-driver-view.owner-driver-theme-wide{max-width:none;margin:0;width:100%}
+    @media (min-width:1024px){
+      .cabinet-theme-layout{
+        display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:24px 28px;align-items:start
+      }
+      .cabinet-theme-preview-mobile{display:none}
+      .cabinet-theme-side{display:block;position:sticky;top:8px;align-self:start}}
+    .cabinet-theme-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    @media (min-width:900px){.cabinet-theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .cabinet-theme-tile{
+      border:1px solid var(--border);border-radius:var(--radius);padding:8px;min-width:0;width:100%;
+      background:var(--surface);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit
+    }
+    .cabinet-theme-tile.on{border:2px solid var(--accent);padding:7px;box-shadow:none}
+    .cabinet-theme-tile-thumb{display:flex;height:42px;border-radius:6px;overflow:hidden;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);margin-bottom:2px}
+    .cabinet-theme-tile-thumb-menu{flex:0 0 28%;background:var(--tile-menu);display:block}
+    .cabinet-theme-tile-thumb-body{flex:1;background:linear-gradient(135deg,var(--tile-bg) 0%,var(--tile-surface,var(--tile-bg)) 55%,color-mix(in srgb,var(--tile-accent) 22%,var(--tile-bg)) 100%);display:block}
+    .cabinet-theme-tile-name{font-size:.78rem;font-weight:700;line-height:1.2}
+    .cabinet-theme-tile-note{font-size:.65rem;line-height:1.3;color:var(--muted);display:block}
+    .cabinet-theme-colors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .cabinet-theme-swatch{width:32px;height:32px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0}
+    .cabinet-theme-swatch.on{border-color:var(--text)}
+    .cabinet-theme-live{border:1px solid var(--border);padding:12px;min-height:200px;box-shadow:0 2px 12px color-mix(in srgb,var(--text) 6%,transparent)}
+    .cabinet-theme-live-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .cabinet-theme-live-logo-frame{
+      height:36px;max-height:40px;max-width:min(200px,55%);width:auto;min-width:36px;flex:0 1 auto;
+      border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;
+      background:color-mix(in srgb,var(--surface) 92%,#fff);overflow:hidden;padding:2px 8px;box-sizing:border-box
+    }
+    .cabinet-theme-live-logo{max-height:32px;width:auto;max-width:100%;height:auto;object-fit:contain;display:block}
+    .cabinet-theme-live-logo-ph{
+      font-weight:800;font-size:1.1rem;background:color-mix(in srgb,var(--text) 8%,transparent)
+    }
+    .cabinet-theme-live-title{font-weight:700;font-size:.9rem;line-height:1.2}
+    .cabinet-theme-live-menu{border-radius:6px;padding:8px 10px;font-size:.72rem;margin-bottom:10px;opacity:.95}
+    .cabinet-theme-live-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .cabinet-theme-live-primary,.cabinet-theme-live-secondary{border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.78rem;cursor:default}
+    .cabinet-theme-live-secondary{background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+    .cabinet-theme-live-card{border-radius:8px;padding:10px;margin-bottom:10px;font-size:.78rem}
+    .cabinet-theme-live-card-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+    .cabinet-theme-live-status{font-size:.7rem;font-weight:700;color:var(--success,#157A4A)}
+    .cabinet-theme-live-route{margin:0;opacity:.85;font-size:.75rem}
+    .cabinet-theme-live-field-invalid{display:flex;flex-direction:column;gap:4px;font-size:.72rem}
+    .cabinet-theme-live-field-invalid input{border:1px solid var(--danger);border-radius:6px;padding:6px 8px;background:var(--surface,#fff);color:inherit}
+    .cabinet-theme-live-field-invalid em{color:var(--danger);font-style:normal;font-size:.68rem}
+    .cabinet-theme-live-btn-hint{margin:8px 0 0;font-size:.68rem}
+    .hint.warn{color:var(--warning)}
+    html[data-armada-theme] .admin-sidebar-cabinet-hint{color:color-mix(in srgb,var(--menu-text) 92%,#fff)}
+    html[data-armada-theme] .admin-sidebar-user{color:color-mix(in srgb,var(--menu-text) 95%,#fff)}
+    html[data-armada-theme] .kanban-card-meta{color:color-mix(in srgb,var(--text) 72%,var(--muted))}
+    html[data-armada-theme] #admin-pin .hint,html[data-armada-theme] #driver-login .hint,html[data-armada-theme] #customer-login .hint{color:var(--text)}
+    html[data-armada-theme] .auth-panel h2,html[data-armada-theme] .auth-panel .sub,html[data-armada-theme] .auth-panel label{color:var(--text)}
+    html[data-armada-theme] #admin-pin .auth-panel,html[data-armada-theme] #driver-login .auth-panel,html[data-armada-theme] #customer-login .auth-panel{
+      background:color-mix(in srgb,var(--surface) 94%,transparent);padding:14px 12px;border-radius:var(--radius);
+      box-shadow:0 1px 0 color-mix(in srgb,var(--border) 80%,transparent)
+    }
+    html[data-armada-theme] .form-back{color:var(--text)}
+    html[data-armada-theme] .veh-assign-block-hint{color:color-mix(in srgb,var(--warning) 45%,var(--text))}
+    html[data-armada-theme] .veh-assign-block-hint b{color:var(--text)}
+    html[data-armada-theme] .drv-docs-warn__title{color:color-mix(in srgb,var(--warning) 40%,var(--text))}
+    html[data-armada-theme] .admin-sidebar-cabinet-label{color:var(--menu-text)}
+    html[data-armada-theme] .form-section-hint{color:color-mix(in srgb,var(--text) 75%,var(--muted))}
+    #staff-mechanic.show,#staff-medical.show{display:flex;flex-direction:column;min-height:100%;background:var(--bg,#f5f5f3)}
+    .staff-cabinet-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e0e0dc)}
+    .staff-cabinet-brand{font-weight:700;font-size:.95rem}
+    .staff-cabinet-user{flex:1;font-size:.82rem;color:var(--muted,#666)}
+    .staff-cabinet-tabs{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}
+    .staff-cabinet-tabs button{padding:8px 12px;border-radius:8px;border:1px solid var(--border,#ddd);background:#fff;font-size:.82rem}
+    .staff-cabinet-tabs button.on{background:var(--primary,#2563eb);color:#fff;border-color:transparent}
+    .staff-cabinet-body{flex:1;overflow:auto;padding:8px 12px 24px}
+
+/* №153 (Евгений 02.11): чек-лист «до выезда» у водителя на назначенном заказе */
+.drv-depart-checklist{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:var(--surface-2,#f4f6f8)}
+.drv-depart-checklist .hint{margin:0 0 4px}
+.drv-depart-checklist ul{list-style:none;margin:0;padding:0}
+.drv-depart-checklist li{padding:2px 0;font-size:14px}
+.drv-depart-checklist li.ok{color:#2e7d32}
+.drv-depart-checklist li.todo{color:inherit}
+.drv-depart-checklist li.deny{color:#c62828;font-weight:600}
+button.depart-assigned[disabled]{opacity:.5;cursor:not-allowed}
+.drv-depart-checklist li.warn{color:#b26a00}
+.depart-badge{display:inline-block;margin:2px 0;padding:1px 6px;border-radius:8px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.depart-badge.todo{background:#fff4e0;color:#8a5300}
+.depart-badge.deny{background:#fde7e7;color:#b71c1c;font-weight:600}
+/* Евгений 23.11: блок «Заказчик» в новом заказе компактнее — ИНН шире на компьютере, контакт+телефон в одну строку и на телефоне */
+#admin-create .form-pair.cust-inn-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+@media (max-width:520px){ #admin-create .form-pair.cust-inn-pair{grid-template-columns:1fr}}
+#admin-create .form-pair.cust-contact-pair{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+/* Евгений 23.11: блок «Маршрут» в новом заказе компактнее */
+#admin-create .route-tpl-row{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+#admin-create .route-tpl-row select{flex:1 1 auto;min-width:0}
+#admin-create .route-tpl-row button{width:auto;flex:0 0 auto;padding:8px 10px;margin:0}
+#admin-create #create-route-template-hint:empty{display:none}
+#admin-create .route-point-row{display:grid;gap:8px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:8px}
+#admin-create .route-point-row > div{display:flex;flex-direction:column;gap:5px;min-width:0}
+#admin-create .route-point-row .route-point-addr{grid-column:1/-1}
+#admin-create .route-point-row textarea{min-height:0;resize:vertical}
+#admin-create .route-tpl-row button{min-width:40px}
+#admin-create [data-admin-step="route"] .cust-check-item{display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:6px}
+#admin-create [data-admin-step="route"] .cust-check-item input{width:auto;margin:0;flex:0 0 auto}
+/* Подбор машины по грузу у заказчика (core/vehicle-autopick/vap-ui-cust.js, Евгений 24.11) */
+.vap-cust{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.vap-cust .vap-open{width:100%;text-align:left;white-space:normal}
+.vap-cust .vap-q{font-weight:600;font-size:1.02rem}
+.vap-cust .vap-opts{display:flex;flex-wrap:wrap;gap:6px}
+.vap-cust .vap-opt{width:auto;margin:0;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface,var(--card));color:var(--text);font:inherit;font-size:.92rem;cursor:pointer;text-align:left;white-space:normal}
+.vap-cust .vap-opt:hover{border-color:var(--accent)}
+.vap-cust .vap-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vap-cust .vap-foot .primary{width:auto;margin:0}
+.vap-cust .vap-link{width:auto;margin:0;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:.9rem;cursor:pointer}
+.vap-cust .vap-res{border:1px solid var(--border);border-radius:var(--radius,12px);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.vap-cust .vap-res-main{font-weight:700;font-size:1.05rem}
+.vap-cust .vap-res-sub{color:var(--muted);font-size:.9rem}
+.vap-cust .vap-res-price{font-weight:600}
+.vap-cust .vap-warn{font-size:.85rem;color:var(--warning,#9a5b00)}
+.vap-cust .vap-done{font-size:.9rem;color:var(--success,#1f7a45)}
+
+/* 16.12: ГО/ГП заказчика (справочник, поиск по ИНН, сверка с ФНС) */
+.cust-party-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.cust-party-actions .primary,.cust-party-actions .secondary{width:auto;flex:0 0 auto;padding:8px 12px}
+.cust-party-status{margin:4px 0 0;font-size:13px;line-height:1.35}
+.cust-party-status-ok{color:#1b7f3a}
+.cust-party-status-warn{color:#a05a00}
+.cust-party-status-err{color:#b42318}
+.cust-party-status-muted{color:#667085}
+.cust-party-diff{margin:8px 0 4px;padding:10px 12px;border:1px solid #f0c36d;border-radius:10px;background:#fffaf0}
+.cust-party-diff-title{font-weight:600;margin-bottom:6px;font-size:13px}
+.cust-party-diff-row{font-size:13px;line-height:1.45;margin:2px 0}
+.cust-party-diff-label{color:#667085}
+.cust-party-diff-was{color:#b42318;text-decoration:line-through}
+.cust-party-diff-now{color:#1b7f3a;font-weight:600}
+.cust-party-warning{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff4e5;color:#8a4b00;font-size:13px}
+
+/* OTA: карточный вид заявки и компактные модалки (18.12.2026) */
+#detail-form .ota-rich-facts{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(260px,.9fr);margin-top:10px}
+#detail-form .ota-rich-facts.ota-rich-facts--no-etrn{grid-template-columns:repeat(4,minmax(0,1fr))}
+#detail-form .admin-order-head-bar .ota-rich-facts .etrn-checklist{
+  margin:0;padding:6px 8px;background:var(--surface,#fff);border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;flex-direction:column;justify-content:center;min-width:0;cursor:pointer;box-sizing:border-box
+}
+#detail-form .admin-order-head-bar .ota-rich-facts .etrn-checklist:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+#detail-form .ota-rich-facts .m.warn{background:color-mix(in srgb,#D97706 9%,var(--surface,#fff));border-color:color-mix(in srgb,#D97706 38%,var(--border,#D6D7DA))}
+#detail-form .ota-rich-facts .m.warn span{color:#9A5B08}
+#detail-form .ota-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;margin:14px 0 0}
+#detail-form .ota-cards-grid .ota-card .metric-strip{grid-template-columns:1fr 1fr}
+#detail-form .ota-card{cursor:pointer;outline:none}
+#detail-form .ota-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+#detail-form .ota-card:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#detail-form .ota-card .form-section-hint{padding:8px 14px 14px;margin:0}
+#detail-form .ota-cards-grid .ota-card .metric-strip{margin-top:12px}
+#detail-form .ota-lock-note{margin:10px 0 0}
+#detail-form .ota-legacy-hidden{display:none!important}
+
+/* Модалка */
+.ota-modal-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,18,16,.48);font-family:Onest,system-ui,sans-serif;color:#17181B;box-sizing:border-box}
+.ota-modal-overlay[hidden]{display:none!important}
+.ota-modal{width:min(1780px,calc(100vw - 28px));height:auto;max-height:calc(100vh - 24px);background:#fff;border-radius:18px;box-shadow:0 24px 64px rgba(15,20,17,.28);display:flex;flex-direction:column;overflow:hidden}
+.ota-modal-head{display:flex;align-items:flex-start;gap:12px;padding:16px 22px 13px;border-bottom:1px solid #EFEFEC;flex:none}
+.ota-modal-head h2{margin:0 0 3px;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:#17181B}
+.ota-modal-head p{margin:0;font-size:11.5px;color:#5F6168}
+.ota-modal-close{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid #E3E4E7;background:#fff;color:#5F6168;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.ota-modal-body{flex:0 0 auto;min-height:0;overflow:auto;padding:12px 16px 4px;background:#F7F7F8;display:flex;flex-direction:column}
+.ota-modal-foot{display:flex;gap:8px;padding:11px 22px 16px;border-top:1px solid #EFEFEC;background:#fff;flex:none}
+.ota-modal-foot .primary,.ota-modal-foot .secondary{width:auto;min-height:38px;padding:7px 16px;font-size:.86rem}
+.ota-modal-panes{min-width:0}
+.ota-pane[hidden],.ota-tab-pane[hidden]{display:none!important}
+.ota-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.ota-tabs .ota-tab{appearance:none;border:1px solid var(--border,#E3E4E7);background:#fff;color:#5F6168;border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ota-tabs .ota-tab.on{background:#F3F4F6;color:#17181B;border-color:#D6D7DA}
+.ota-grid{display:grid;gap:12px;align-items:start;min-width:0}
+.ota-grid.cols-1{grid-template-columns:1fr}
+.ota-grid.cols-2{grid-template-columns:1fr 1fr}
+.ota-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.ota-grid.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.ota-grid.ota-grid-money{grid-template-columns:1fr 1.7fr}
+.ota-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ota-col > .form-section{margin:0}
+.ota-modal-body .form-section-title{font-size:.86rem}
+.ota-modal-body .ota-col > .form-section .form-section-hint{padding-top:10px}
+.ota-modal-body .ota-col .drv-docs-warn{margin:0}
+@media (max-width:900px){
+  #detail-form .ota-rich-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail-form .ota-rich-facts.ota-rich-facts--no-etrn{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail-form .ota-cards-grid{grid-template-columns:1fr}
+  .ota-grid.cols-2,.ota-grid.cols-3,.ota-grid.cols-4,.ota-grid.ota-grid-money{grid-template-columns:1fr}}
+#detail-form .ota-lock-note{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:8px 0 0;border-radius:10px
+}
+#detail-form .ota-lock-note p{margin:0;font-size:.75rem}
+#detail-form .ota-lock-note .secondary{width:auto;min-height:30px;padding:4px 10px;font-size:.72rem}

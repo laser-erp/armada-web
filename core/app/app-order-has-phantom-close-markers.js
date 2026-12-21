@@ -27,6 +27,27 @@ function logistMarginLine(o){
 }
 /** Подача в прошлом, рейс не начат и не закрыт — «просрочена» в канбане. */
 /* order-guards: merge/prune/reconcile → core/order/order-guards.js */
+/** Подпись данных заказа, которые водитель подтверждает. Ход рейса и скрытый от водителя заказчик сюда не входят. */
+function orderDriverAckKey(o){
+  const pts=(Array.isArray(o&&o.routePoints)?o.routePoints:[]).map(p=>String((p&&p.kind)||'')+':'+String((p&&p.address)||'').trim()).join('|');
+  return JSON.stringify([
+    String((o&&o.date)||''),String((o&&o.time)||''),String((o&&o.vehicleAt)||''),
+    String((o&&o.driverId)||''),String((o&&o.vehicleId)||''),String((o&&o.vehiclePlate)||''),
+    String((o&&o.loadingAddress)||''),String((o&&o.unloadingAddress)||''),pts,
+    String((o&&o.cargoDescription)||''),String((o&&o.requirements)||''),'',
+    String((o&&o.priceForClient)??''),String((o&&o.loadingContactName)||''),String((o&&o.loadingContactPhone)||''),
+    String((o&&o.unloadingContactName)||''),String((o&&o.unloadingContactPhone)||''),
+    String((o&&o.contactName)||''),String((o&&o.contactPhone)||''),
+    String((o&&o.comment)||''),String((o&&o.notes)||''),String((o&&o.transportDocMode)||''),
+    String((o&&o.cargoWeightKg)??''),String((o&&o.cargoVolumeM3)??''),
+    String((o&&o.price)??''),String((o&&o.driverPercent)??''),String((o&&o.salaryBonus)??'')
+  ]);
+}
+function orderDriverAckState(o){
+  if(!o||!(o.driverId||o.driverName)||o.cancelledAt||looksClosedOrder(o)) return '';
+  if(!o.driverAckAt) return 'pending';
+  return o.driverAckSig===orderDriverAckKey(o)?'confirmed':'pending';
+}
 function statusText(o){
   if(o.cancelledAt || (o.closedAt && o.cancelReason)) return 'Отменён';
   if(looksClosedOrder(o)){
@@ -35,6 +56,9 @@ function statusText(o){
     if(o.botStatus==='unpay') return 'Закрыт · не рассчитан';
     return 'Закрыт';
   }
+  const ack=(typeof orderDriverAckState==='function')?orderDriverAckState(o):'';
+  if(ack==='pending') return 'Ожидает подтверждения';
+  if(ack==='confirmed') return 'Подтверждён';
   if(isLogistInboxOrder(o)){
     if(typeof isBookingRequested==='function' && isBookingRequested(o)) return 'Бронь · жду подтверждения';
     if(typeof isBookingConfirmed==='function' && isBookingConfirmed(o)) return o.fulfillment==='direct'?'Прямой · бронь в календаре':'Входящая · бронь в календаре';

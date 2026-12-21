@@ -1,0 +1,165 @@
+
+html[data-armada-theme] #admin-list.adm-park-list-v2 .ex-card{
+  margin:0 12px 6px;padding:8px 10px;border-radius:10px;border:1px solid var(--rl-line);
+}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .ex-card .order-card-head h3{font-size:.9rem;margin:0}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .ex-card p{margin:4px 0;font-size:.78rem}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .ex-card .ex-assign-box label{font-size:.72rem}
+html[data-armada-theme] #admin-list.adm-park-list-v2 .ex-card select{min-height:34px;font-size:.78rem}
+@media (min-width:960px){
+  html[data-armada-theme] #admin.adm-park-list-mode .admin-topbar h1{flex:0 1 auto}
+  html[data-armada-theme] #admin.adm-park-list-mode .admin-topbar-cabinet{margin-right:4px}}
+
+/* Документы — см. redesign-docs.css (adm-docs-ui-v2) */
+
+/* Лента дня — перетаскивание заказов */
+html[data-armada-theme] .day-tl-bar--draggable{cursor:grab;touch-action:none}
+html[data-armada-theme] .day-tl-bar--draggable:active{cursor:grabbing}
+html[data-armada-theme] .day-tl-bar--locked{cursor:pointer;opacity:.92}
+html[data-armada-theme] .day-tl-bar--dragging{opacity:.35}
+html[data-armada-theme] .day-tl-row--drop-target .day-tl-track{
+  outline:2px dashed color-mix(in srgb,var(--rl-accent,#2563eb) 55%,transparent);outline-offset:-2px;
+  background:color-mix(in srgb,var(--rl-accent,#2563eb) 6%,#fff);
+}
+html[data-armada-theme] .day-tl-drag-ghost{
+  position:fixed;z-index:1300;pointer-events:none;min-width:80px;max-width:160px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);transform:translate(0,0);
+}
+html[data-armada-theme] .day-tl-undo-banner{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:10px 12px;
+  border-radius:10px;border:1px solid var(--rl-line);background:color-mix(in srgb,var(--rl-accent,#2563eb) 8%,#fff);
+}
+html[data-armada-theme] .day-tl-undo-text{font-size:.82rem;font-weight:700;color:var(--rl-ink)}
+html[data-armada-theme] .day-tl-move-q{margin:0 0 10px;font-size:.9rem;line-height:1.4}
+html[data-armada-theme] .day-tl-move-warn{
+  margin:0 0 12px;padding:8px 10px;border-radius:8px;font-size:.8rem;font-weight:600;line-height:1.35;
+  color:#b45309;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);
+}
+html[data-armada-theme] .day-tl-move-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+html[data-armada-theme] .day-tl-move-actions .primary,
+html[data-armada-theme] .day-tl-move-actions .secondary{min-height:44px;flex:1 1 auto;max-width:10rem}
+/* Сроки документов (ОСАГО, ВУ, медсправка, ТО) */
+html[data-armada-theme] .doc-expiry-badge{
+  display:inline-block;border-radius:999px;padding:2px 8px;font-size:.68rem;font-weight:700;vertical-align:middle;
+}
+html[data-armada-theme] .doc-expiry-over{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+html[data-armada-theme] .doc-expiry-urgent{background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger)}
+html[data-armada-theme] .doc-expiry-warn{background:color-mix(in srgb,var(--warn,#f59e0b) 16%,transparent);color:var(--warn,#b45309)}
+html[data-armada-theme] .doc-expiry-ok{background:color-mix(in srgb,var(--ok,#16a34a) 12%,transparent);color:var(--ok,#15803d)}
+html[data-armada-theme] .doc-expiry-list{list-style:none;margin:8px 0 0;padding:0}
+html[data-armada-theme] .doc-expiry-row{padding:8px 0;border-bottom:1px solid var(--rl-line,var(--line))}
+html[data-armada-theme] .doc-expiry-row:last-child{border-bottom:0}
+html[data-armada-theme] .doc-expiry-row-label{display:block;font-weight:700;font-size:.82rem}
+html[data-armada-theme] .doc-expiry-row-meta{font-size:.78rem;color:var(--rl-muted,var(--muted))}
+html[data-armada-theme] .doc-expiry-summary-lead{margin:0 0 10px;font-size:.88rem;line-height:1.4}
+html[data-armada-theme] .doc-expiry-alert-list{display:flex;flex-direction:column;gap:6px}
+html[data-armada-theme] .doc-expiry-alert{
+  display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:var(--radius,10px);
+  background:var(--rl-sheet,var(--surface));
+  border:1px solid var(--rl-line,var(--line));
+}
+html[data-armada-theme] .doc-expiry-alert--over{border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+html[data-armada-theme] .doc-expiry-alert-who{font-weight:700;font-size:.82rem}
+html[data-armada-theme] .doc-expiry-alert-what{flex:1;min-width:0;font-size:.78rem;color:var(--rl-muted,var(--muted))}
+html[data-armada-theme] .doc-expiry-catalog-strip{
+  margin:8px 0;padding:8px 10px;border-radius:var(--radius,10px);font-size:.8rem;line-height:1.35;
+}
+html[data-armada-theme] .doc-expiry-catalog-strip.ok{background:color-mix(in srgb,var(--ok,#16a34a) 8%,transparent)}
+html[data-armada-theme] .doc-expiry-catalog-strip.warn{background:color-mix(in srgb,var(--warn,#f59e0b) 12%,transparent)}
+html[data-armada-theme] .doc-expiry-fields label{font-size:.82rem}
+/* Портал /z — блок ЭТрН T1 в «Мои заявки» */
+html[data-armada-theme] .cust-etrn-t1-block{
+  border:1px solid var(--rl-line);border-radius:12px;background:#fff;
+  padding:12px 14px;margin-top:10px;font-size:.88rem;
+}
+html[data-armada-theme] .cust-etrn-t1-block--sandbox{
+  border-color:#c4ddd8;background:linear-gradient(180deg,#f6fbf9 0%,#fff 100%);
+}
+html[data-armada-theme] .cust-etrn-t1-head{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;
+}
+html[data-armada-theme] .cust-etrn-t1-mode{
+  font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;background:#e8f5f1;color:#0f766e;border:1px solid #b8e0d4;
+}
+html[data-armada-theme] .cust-etrn-t1-block .hint{color:var(--rl-muted);line-height:1.4}
+html[data-armada-theme] .cust-etrn-t1-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html[data-armada-theme] .cust-etrn-t1-actions .primary,
+html[data-armada-theme] .cust-etrn-t1-actions .secondary{min-height:40px;font-size:.85rem}
+html[data-armada-theme] .cust-shipper-etrn-card{
+  border:1px solid var(--rl-line);border-radius:14px;box-shadow:0 12px 40px rgba(23,24,27,.12);
+}
+html[data-armada-theme] .cust-alert-row--etrn .cust-alert-row-label{color:#0f766e}
+
+/* compact1: плотнее кабинет, справочники-чипсы */
+html[data-armada-theme] #admin .admin-content{padding:8px 12px 16px}
+html[data-armada-theme] #admin .form-section-title{font-size:.92rem;margin:0 0 6px}
+html[data-armada-theme] #admin-catalogs-screen .cat-sticky{padding:6px 12px}
+html[data-armada-theme] #admin-catalogs-screen .cat-sticky h2{font-size:.88rem}
+html[data-armada-theme] #admin-catalogs-screen .cat-tabs{
+  display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  grid-template-columns:unset;padding:6px 12px;
+}
+html[data-armada-theme] #admin-catalogs-screen .cat-tabs button{
+  flex:0 0 auto;min-height:40px;padding:6px 12px;border-radius:999px;font-size:.75rem;
+  white-space:nowrap;
+}
+html[data-armada-theme] #admin-catalogs-screen .cat-list{gap:4px}
+html[data-armada-theme] #admin-catalogs-screen .co-card,
+html[data-armada-theme] #admin-catalogs-screen .cat-card{
+  padding:8px 10px;border-radius:10px;
+}
+html[data-armada-theme] #admin .admin-nav-item{min-height:40px;padding:8px 10px;font-size:.82rem}
+html[data-armada-theme] #admin-filters button{min-height:36px;padding:0 10px;font-size:.72rem}
+html[data-armada-theme] #admin-list .order-card{padding:8px 10px;margin-bottom:6px}
+html[data-armada-theme] body.entry-admin #admin-pin .auth-panel{padding:20px 18px}
+html[data-armada-theme-boot] #admin-pin,
+html[data-armada-theme-boot] #owner-login,
+html[data-armada-theme-boot] #driver-login,
+html[data-armada-theme-boot] #customer-login{display:none!important}
+html[data-armada-theme-boot] #splash.show{display:flex!important}
+
+/* Настройки → Оформление (всегда: не зависеть от data-armada-theme на html) */
+#admin-cabinet-settings-screen .cabinet-theme-presets,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-presets{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;
+}
+@media (min-width:900px){
+  #admin-cabinet-settings-screen .cabinet-theme-presets,
+  html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#admin-cabinet-settings-screen .cabinet-theme-tile,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-tile{
+  border:1px solid var(--border,#E6E6E3);border-radius:var(--radius,6px);padding:8px;min-width:0;width:100%;
+  background:var(--surface,#fff);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;
+  color:inherit;font:inherit;
+}
+#admin-cabinet-settings-screen .cabinet-theme-tile.on,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-tile.on{
+  border:2px solid var(--accent);padding:7px;
+}
+#admin-cabinet-settings-screen .cabinet-theme-apply-item input[type=checkbox],
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-apply-item input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
+  margin:0;flex:0 0 auto;border:1.5px solid var(--border,#D1D5DB);border-radius:4px;background:#fff;cursor:pointer;
+}
+#admin-cabinet-settings-screen .cabinet-theme-apply-item input[type=checkbox]:checked,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-apply-item input[type=checkbox]:checked{
+  background:var(--accent);border-color:var(--accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.2l2.8 2.8 6.2-6.2'/%3E%3C/svg%3E");
+  background-size:11px 11px;background-position:center;background-repeat:no-repeat;
+}
+#admin-cabinet-settings-screen .cabinet-theme-live-head,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-live-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+#admin-cabinet-settings-screen .cabinet-theme-live-logo-ph,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-live-logo-ph{
+  font-size:0;color:transparent;background:color-mix(in srgb,var(--text,#17181B) 8%,transparent);
+}
+#admin-cabinet-settings-screen .cabinet-theme-form .fld input,
+#admin-cabinet-settings-screen .cabinet-theme-form .fld select,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-form .fld input,
+html[data-armada-theme] #admin-cabinet-settings-screen .cabinet-theme-form .fld select{
+  width:100%;max-width:100%;min-height:40px;font-size:16px;padding:10px 12px;
+  border-radius:var(--radius,6px);border:1px solid var(--border,#E6E6E3);background:var(--field,#F2F2EF);
+}

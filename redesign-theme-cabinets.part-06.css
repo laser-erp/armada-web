@@ -1,0 +1,198 @@
+
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-enter-btn {
+  color: var(--th-menu-text, #DADCDD) !important;
+  border-color: color-mix(in srgb, var(--th-menu-text, #fff) 13%, transparent) !important;
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 7%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-enter-btn:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 14%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+/* акценты экранов суперадмина (Модули кабинетов, Соцсети, Заявки…) — из темы */
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell a { color: var(--th-accent, #E5242A) !important; }
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell :is(textarea, input, select):focus {
+  border-color: var(--th-accent, #E5242A) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-accent, #E5242A) 10%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell :is(.ent-tab.on, #social-form .sup-tabs button.on) {
+  color: var(--th-accent, #E5242A) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell :is(.ent-tab.on .ent-tab-cnt, .ent-row-icon.is-owner, .ent-row.open .ent-row-chev) {
+  background: color-mix(in srgb, var(--th-accent, #E5242A) 10%, #fff) !important;
+  color: var(--th-accent, #E5242A) !important;
+  border-color: color-mix(in srgb, var(--th-accent, #E5242A) 24%, #fff) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell .ent-row-enter:hover {
+  border-color: color-mix(in srgb, var(--th-accent, #E5242A) 34%, #fff) !important;
+  color: var(--th-accent, #E5242A) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell .ent-row.open {
+  border-color: color-mix(in srgb, var(--th-accent, #E5242A) 34%, #fff) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell #social-form .sup-tabs button.on::after {
+  background: var(--th-accent, #E5242A) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .sup-shell .sup-plan-badge.red {
+  background: var(--th-accent, #E5242A) !important;
+  border-color: var(--th-accent, #E5242A) !important;
+  color: var(--th-on-accent, #fff) !important;
+}
+
+/* ==========================================================================
+   6. /z — КАБИНЕТ ЗАКАЗЧИКА (redesign-customer-unified.css)
+   По умолчанию /z остаётся в утверждённом виде (тёмно-зелёный/#E01F26/Onest:
+   форс-переменные --cu-* внутри #customer-portal). При выбранной теме компании
+   (или ?theme=) переводим --cu-* и каркас на токены темы.
+   ========================================================================== */
+html[data-armada-theme-source] #customer-portal {
+  --cu-accent: var(--th-accent, #E5242A);
+  --cu-accent-dark: var(--th-accent-dark, #C71E23);
+  --cu-accent-soft: color-mix(in srgb, var(--th-accent, #E5242A) 10%, #fff);
+  --cu-green-900: var(--th-menu-top, var(--th-menu-bg, #292B2D));
+  --cu-green-950: var(--th-menu-bg, #17191A);
+  --cu-ink: var(--th-text, #17191A);
+  --cu-ink-2: var(--th-ink2, #292B2D);
+  --cu-muted: var(--th-muted, #5C6064);
+  --cu-muted-2: var(--th-muted2, #75797B);
+  --cu-muted-3: var(--th-muted3, #9A9D9D);
+  --cu-sheet: var(--th-bg, #F4F4F2);
+  --cu-line: var(--th-line, #E3E5E5);
+  --cu-line-soft: var(--th-line-soft, #ECEEEE);
+  --cu-field: var(--th-field-border, #CFD2D2);
+  --accent: var(--th-accent, #E5242A);
+  --on-accent: var(--th-on-accent, #FFFFFF);
+  --brand: var(--th-accent, #E5242A);
+  --link: var(--th-link, var(--th-accent, #E5242A));
+  --bg0: var(--th-bg, #F4F4F2);
+  --bg1: var(--th-bg, #F4F4F2);
+  --surface: var(--th-surface, #FFFFFF);
+  --surface2: var(--th-surface2, #F8F8F6);
+  --field: var(--th-field-bg, #FFFFFF);
+  --text: var(--th-text, #17191A);
+  --ink: var(--th-text, #17191A);
+  --muted: var(--th-muted, #5C6064);
+  --border: var(--th-line, #E3E5E5);
+  --radius: var(--th-radius, 14px);
+  --pill: var(--th-pill, 10px);
+  background: var(--th-bg, #F4F4F2) !important;
+  color: var(--th-text, #17191A) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-app { background: var(--th-bg, #F4F4F2) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side {
+  background:
+    radial-gradient(circle at -12% -8%, color-mix(in srgb, var(--th-accent, #E5242A) 16%, transparent), transparent 55%),
+    radial-gradient(circle at -8% 96%, color-mix(in srgb, var(--th-menu-text, #fff) 4.5%, transparent), transparent 55%),
+    linear-gradient(180deg,
+      var(--th-menu-top, var(--th-menu-bg, #17191A)) 0%,
+      color-mix(in srgb, var(--th-menu-top, var(--th-menu-bg, #17191A)) 45%, var(--th-menu-bg, #17191A)) 42%,
+      var(--th-menu-bg, #17191A) 100%) !important;
+  color: var(--th-menu-text, #DADCDD) !important;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--th-menu-text, #fff) 6%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--th-accent, #E5242A) 16%, transparent), transparent 68%) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--th-menu-text, #fff) 4.5%, transparent), transparent 68%) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-firm { color: var(--th-menu-text, #DADCDD) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-role { color: var(--th-menu-muted, #A6A9AB) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-user {
+  border-bottom-color: color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-user b { color: var(--th-menu-text, #DADCDD) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-user span { color: var(--th-menu-muted, #A6A9AB) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-cap {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 42%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-nav button {
+  color: var(--th-menu-text, #DADCDD) !important;
+  background: transparent !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-nav-ico {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 70%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-nav button:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-nav button:hover .cust-nav-ico { color: var(--th-menu-text, #fff) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-nav button.on {
+  background: var(--th-accent, #E5242A) !important;
+  color: var(--th-on-accent, #fff) !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--th-accent, #E5242A) 28%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-nav button.on .cust-nav-ico { color: var(--th-on-accent, #fff) !important; }
+html[data-armada-theme-source] #customer-portal .cust-side-foot {
+  border-top-color: color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-link {
+  background: transparent !important;
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 84%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-link:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-side-link .cust-nav-ico {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 58%, transparent) !important;
+}
+/* «Брендбук»: белый горизонтальный официальный логотип в сайдбаре /z */
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-brand {
+  flex-direction: column; align-items: flex-start; gap: 4px; padding: 2px 4px 0;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-logo {
+  width: auto; height: 28px; flex: 0 0 auto; border-radius: 0; background: transparent !important;
+  box-shadow: none !important; display: inline-flex; align-items: center;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-logo img {
+  width: auto; height: 28px; max-width: 150px; object-fit: contain; object-position: left center;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-brand-txt {
+  display: flex; flex-direction: column; gap: 2px;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-firm {
+  font-size: 9.5px; font-weight: 500; letter-spacing: .02em; color: var(--th-menu-muted, #A6A9AB) !important; max-width: 190px;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #customer-portal .cust-side-role {
+  font-size: 9.5px; font-weight: 500; letter-spacing: .02em; color: var(--th-menu-muted, #A6A9AB) !important; margin-top: 0;
+}
+/* топбар /z: поверхность и линии темы */
+html[data-armada-theme-source] #customer-portal .cust-topbar {
+  background: var(--th-surface, #fff) !important;
+  border-bottom-color: var(--th-line, #E3E5E5) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-top-brand { color: var(--th-text, #17191A) !important; }
+html[data-armada-theme-source] #customer-portal .cust-top-slash { color: color-mix(in srgb, var(--th-muted, #5C6064) 55%, transparent) !important; }
+html[data-armada-theme-source] #customer-portal .cust-top-cur { color: var(--th-muted, #5C6064) !important; }
+html[data-armada-theme-source] #customer-portal .cust-top-ic {
+  background: var(--th-surface, #fff) !important;
+  border-color: var(--th-line, #E3E5E5) !important;
+  color: var(--th-text, #17191A) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-top-ic:hover {
+  background: var(--th-surface-hover, #F8F8F6) !important;
+  border-color: var(--th-field-border, #CFD2D2) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-top-ic.on {
+  background: var(--cu-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--th-accent, #E5242A) 22%, #fff) !important;
+  color: var(--th-accent, #E5242A) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-menu-toggle {
+  background: var(--th-surface, #fff) !important;
+  border-color: var(--th-line, #E3E5E5) !important;
+  color: var(--th-text, #17191A) !important;
+}
+html[data-armada-theme-source] #customer-portal #cust-portal-scroll {
+  background: linear-gradient(180deg, var(--th-bg-top, #F8F8F6) 0%, var(--th-bg, #F4F4F2) 180px) !important;
+}
+html[data-armada-theme-source] #customer-portal .cust-eyebrow { color: var(--th-muted, #5C6064) !important; }
+html[data-armada-theme-source] #customer-portal .cust-eyebrow-dot {
+  background: var(--th-accent, #E5242A) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-accent, #E5242A) 12%, transparent) !important;
+}
+html[data-armada-theme-source] #customer-portal :is(input, select, textarea):focus {
+  border-color: var(--th-accent, #E5242A) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-accent, #E5242A) 12%, transparent) !important;
+}

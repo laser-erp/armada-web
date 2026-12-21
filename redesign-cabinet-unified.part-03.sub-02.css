@@ -1,0 +1,195 @@
+
+
+/* ==========================================================================
+   Кабинет на ПК: оверлеи 3 экранов — под топбаром (топбар и сайдбар остаются),
+   контейнер ~1180 по центру правой части, контент — в единых карточках.
+   На <800px каркас скрыт: остаётся прежняя мобильная шапка .form-topbar и медиа.
+   ========================================================================== */
+@media (min-width:800px){
+
+  /* карточка-редактор компании/контрагента */
+  #admin-catalogs-screen.cab-mode #co-editor.show,
+  #admin-catalogs-screen.cab-mode #co-contract-editor.show,
+  #admin-catalogs-screen.cab-mode #contract-editor.show{
+    display:flex!important;flex-direction:column;gap:0;margin:0;padding:17px 22px 20px;
+    background:var(--cab-card);border:1px solid var(--cab-line);border-radius:14px;
+    box-shadow:0 1px 2px rgba(23,24,27,.03);
+  }
+  #admin-catalogs-screen.cab-mode #co-editor > .row:first-child{align-items:center;margin:0 0 2px!important;padding:0 0 8px;gap:8px}
+  #admin-catalogs-screen.cab-mode #co-editor > .row:first-child h3{
+    flex:1;margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.012em;line-height:1.25;color:var(--cab-ink);
+  }
+  #admin-catalogs-screen.cab-mode #co-editor #co-cancel{
+    width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;background:var(--cab-sheet);
+    color:var(--cab-muted);font-size:18px;line-height:1;
+  }
+  #admin-catalogs-screen.cab-mode #co-editor .co-editor-cols-2{display:flex!important;flex-direction:column;gap:0;width:100%}
+  #admin-catalogs-screen.cab-mode #co-editor .co-editor-cols-2 > label,
+  #admin-catalogs-screen.cab-mode #co-editor > label,
+  #admin-catalogs-screen.cab-mode #co-editor #co-customer-fields > label,
+  #admin-catalogs-screen.cab-mode #co-editor #co-carrier-fields > label,
+  #admin-catalogs-screen.cab-mode #co-editor #co-own-kind > label:not(.role-tog){display:block;font-size:11px;font-weight:600;color:var(--cab-muted);margin:10px 0 5px;line-height:1.2;letter-spacing:.005em}
+  #admin-catalogs-screen.cab-mode #co-editor label:not(.check):not(.role-tog){display:block;font-size:11px;font-weight:600;color:var(--cab-muted);margin:10px 0 5px;line-height:1.2;letter-spacing:.005em}
+  #admin-catalogs-screen.cab-mode #co-editor input:not([type="checkbox"]):not([type="radio"]),
+  #admin-catalogs-screen.cab-mode #co-editor select,
+  #admin-catalogs-screen.cab-mode #co-editor textarea{
+    width:100%;min-height:42px;margin:0;padding:9px 12px;border:1px solid var(--cab-field);border-radius:10px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.35 'Onest',system-ui,sans-serif;box-shadow:none;
+  }
+  #admin-catalogs-screen.cab-mode #co-editor textarea{min-height:84px;resize:vertical}
+  #admin-catalogs-screen.cab-mode #co-editor .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
+  #admin-catalogs-screen.cab-mode #co-editor .form-pair > div{min-width:0}
+  #admin-catalogs-screen.cab-mode #co-editor .co-editor-span-full{width:100%}
+  #admin-catalogs-screen.cab-mode #co-editor > h4{margin:18px 0 2px;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--cab-ink)}
+  #admin-catalogs-screen.cab-mode #co-editor > .hint,
+  #admin-catalogs-screen.cab-mode #co-editor > p.hint,
+  #admin-catalogs-screen.cab-mode #co-editor .co-editor-span-full.hint{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+  #admin-catalogs-screen.cab-mode #co-editor .hint:empty{display:none}
+  #admin-catalogs-screen.cab-mode #co-editor .card{
+    margin:10px 0!important;padding:12px;border:1px solid var(--cab-line-soft);border-radius:12px;
+    background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet));display:flex;flex-direction:column;gap:0;
+  }
+  #admin-catalogs-screen.cab-mode #co-editor .role-toggles{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  #admin-catalogs-screen.cab-mode #co-editor .role-tog{
+    display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 9px;border:1px solid var(--cab-line-soft);
+    border-radius:999px;background:var(--cab-card);font-size:11.5px;font-weight:600;color:var(--cab-muted);
+  }
+  #admin-catalogs-screen.cab-mode #co-editor button.secondary{
+    width:auto!important;min-height:34px;height:34px;padding:0 12px!important;margin:8px 0 0;border-radius:9px;
+    border:1px solid var(--cab-line);background:var(--cab-card);color:var(--cab-ink);font:600 12px/1 'Onest',system-ui,sans-serif;
+  }
+  #admin-catalogs-screen.cab-mode #co-editor button.secondary:hover{border-color:var(--cab-field)}
+  /* «Сохранить» и «Заполнить по ИНН» — в шапке каркаса; инлайн-дубли на ПК скрываем */
+  #admin-catalogs-screen.cab-mode #co-save,
+  #admin-catalogs-screen.cab-mode #co-inn-lookup{display:none!important}
+  #admin-catalogs-screen.cab-mode #co-editor .co-profile-own-note,
+  #admin-catalogs-screen.cab-mode #co-editor #co-own-kind .hint{font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+  #admin-catalogs-screen.cab-mode #co-editor .cce-veh label{margin:8px 0 4px;font-size:11px;font-weight:600;color:var(--cab-muted)}
+  #admin-catalogs-screen.cab-mode #co-editor .cce-veh label input,
+  #admin-catalogs-screen.cab-mode #co-editor .cce-veh label select{margin-top:4px}
+
+  /* карточка договора в журнале (прямой потомок #catalogs-form — правая колонка, как карточка компании) */
+  #admin-catalogs-screen.cab-mode #contract-editor > .row:first-child{align-items:center;margin:0 0 2px!important;padding:0 0 8px;gap:8px}
+  #admin-catalogs-screen.cab-mode #contract-editor > .row:first-child h3{
+    flex:1;margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.012em;line-height:1.25;color:var(--cab-ink);
+  }
+  #admin-catalogs-screen.cab-mode #contract-editor #contract-editor-close{
+    width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;background:var(--cab-sheet);
+    color:var(--cab-muted);font-size:18px;line-height:1;flex:none;
+  }
+  #admin-catalogs-screen.cab-mode #contract-editor label:not(.check):not(.role-tog){
+    display:block;font-size:11px;font-weight:600;color:var(--cab-muted);margin:10px 0 5px;line-height:1.2;letter-spacing:.005em;
+  }
+  #admin-catalogs-screen.cab-mode #contract-editor input:not([type="checkbox"]):not([type="radio"]),
+  #admin-catalogs-screen.cab-mode #contract-editor select,
+  #admin-catalogs-screen.cab-mode #contract-editor textarea{
+    width:100%;min-height:42px;margin:0;padding:9px 12px;border:1px solid var(--cab-field);border-radius:10px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.35 'Onest',system-ui,sans-serif;box-shadow:none;
+  }
+  #admin-catalogs-screen.cab-mode #contract-editor .row{display:flex;flex-wrap:wrap;align-items:center}
+  #admin-catalogs-screen.cab-mode #contract-editor .co-editor-span-full{width:100%}
+  #admin-catalogs-screen.cab-mode #contract-editor > .hint,
+  #admin-catalogs-screen.cab-mode #contract-editor > p.hint{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+  #admin-catalogs-screen.cab-mode #contract-editor button.secondary{
+    width:auto!important;min-height:34px;height:34px;padding:0 12px!important;margin:8px 0 0;border-radius:9px;
+    border:1px solid var(--cab-line);background:var(--cab-card);color:var(--cab-ink);font:600 12px/1 'Onest',system-ui,sans-serif;
+  }
+  #admin-catalogs-screen.cab-mode #contract-editor button.secondary:hover{border-color:var(--cab-field)}
+  #admin-catalogs-screen.cab-mode #contract-editor button.primary.cat-add-btn{width:100%;min-height:40px;margin-top:10px}
+  #admin-catalogs-screen.cab-mode #contract-editor.show{scroll-margin-top:84px}
+
+  /* «Компания»: 2+ компаний — список слева + карточка справа; 1 компания / карточка контрагента — карточка на всю ширину */
+  #admin-catalogs-screen.cab-mode.adm-catalog-editor-open #catalogs-form{
+    display:grid!important;grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr)!important;gap:16px!important;
+    align-items:start;max-height:none!important;overflow:visible!important;padding-bottom:0!important;
+  }
+  #admin-catalogs-screen.cab-mode.adm-catalog-editor-open #catalogs-form > .cat-panel.on{
+    grid-column:1;grid-row:1;min-height:0;max-height:none!important;overflow:visible!important;padding-right:0!important;
+  }
+  #admin-catalogs-screen.cab-mode.adm-catalog-editor-open #co-editor.show,
+  #admin-catalogs-screen.cab-mode.adm-catalog-editor-open #co-contract-editor.show,
+  #admin-catalogs-screen.cab-mode.adm-catalog-editor-open #contract-editor.show{
+    grid-column:2;grid-row:1;position:static!important;top:auto!important;min-height:0;max-height:none!important;overflow:visible!important;margin:0!important;
+  }
+  #admin-catalogs-screen.cab-mode.cab-single-company #catalogs-form,
+  #admin-catalogs-screen.cab-mode.cab-counterparty-edit #catalogs-form{display:block!important}
+  #admin-catalogs-screen.cab-mode.cab-single-company #catalogs-form > .cat-panel.on,
+  #admin-catalogs-screen.cab-mode.cab-counterparty-edit #catalogs-form > .cat-panel.on{display:none!important}
+  #admin-catalogs-screen.cab-mode.cab-single-company #catalogs-form > #co-editor.show,
+  #admin-catalogs-screen.cab-mode.cab-counterparty-edit #catalogs-form > #co-editor.show{width:100%;max-width:none}
+
+  /* 17.12: блок «Письма заказчику» — галочки по типам + пример текста письма */
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-list{display:flex;flex-direction:column;gap:8px;width:100%}
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-item{
+    padding:10px 12px;border:1px solid var(--cab-line-soft);border-radius:10px;
+    background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet));
+  }
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-item label.check{margin:0}
+  #admin-catalogs-screen.cab-mode #co-editor .co-email-text{
+    margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--cab-muted);white-space:pre-line;
+  }
+
+  /* карточки-списки внутри каталогов */
+  .cab-ui .cab-cat-card .cab-card-body{gap:10px}
+  .cab-ui .cat-list{display:flex;flex-direction:column;gap:8px}
+  .cab-ui .dense-row{
+    display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;margin:0;
+    border:1px solid var(--cab-line-soft);border-radius:12px;background:var(--cab-card);
+  }
+  .cab-ui .dense-row:hover{border-color:var(--cab-line);background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui .dense-row .grow{flex:1;min-width:0;text-align:left;background:0;border:0;color:inherit;padding:0;cursor:pointer}
+  .cab-ui .dense-row .name{font-size:13.5px;font-weight:700;line-height:1.3;color:var(--cab-ink);white-space:normal;overflow:visible;text-overflow:clip}
+  .cab-ui .dense-row .meta{font-size:11.5px;line-height:1.4;color:var(--cab-muted);margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
+  .cab-ui .dense-row .icon-btn.danger{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;background:transparent;border:0;color:#B92126;font-size:18px;line-height:1;flex:none}
+  .cab-ui .cat-search{
+    width:100%;min-height:38px;height:38px;padding:0 12px;margin:0;border:1px solid var(--cab-field);border-radius:10px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.2 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cat-panel-hint{font-size:11.5px;line-height:1.45;color:var(--cab-muted);margin:0}
+  .cab-ui .catalog-veh-toolbar{margin:0 0 10px!important;gap:8px!important}
+  .cab-ui .catalog-veh-toolbar > label{flex:0 0 180px!important;min-width:0}
+  .cab-ui .catalog-veh-toolbar select{width:100%;min-height:38px;height:38px;padding:0 10px;border:1px solid var(--cab-field);border-radius:10px;background:var(--cab-card);color:var(--cab-ink);font:500 12.5px/1.2 'Onest',system-ui,sans-serif}
+  .cab-ui .catalog-veh-toolbar .hint{font-size:10.5px;margin:0 0 3px;color:var(--cab-muted)}
+  .cab-ui .doc-expiry-catalog-strip{margin:0;padding:8px 11px;border-radius:9px;font-size:11.5px;line-height:1.4}
+  .cab-ui .doc-expiry-catalog-strip.ok{background:#E8F6EE;border:1px solid #C6EAD5;color:var(--cab-ok)}
+  .cab-ui .doc-expiry-catalog-strip.warn{background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412}
+  .cab-ui .fleet-params-notice{margin:0;padding:9px 11px;border-radius:10px}
+  .cab-ui .fleet-params-notice-text{font-size:11.5px}
+  .cab-ui .cat-quick{
+    margin:12px 0 0;padding:12px;border:1px solid var(--cab-line-soft);border-radius:12px;
+    background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet));
+  }
+  .cab-ui .cat-quick.fleet-veh-add-collapsed{display:none}
+  .cab-ui .cat-quick.drv-add .row{gap:6px;flex-wrap:wrap}
+  .cab-ui .cat-quick input,.cab-ui .cat-quick select{
+    min-height:36px;padding:7px 10px;border:1px solid var(--cab-card);border-radius:9px;
+    background:var(--cab-card);color:var(--cab-ink);font:500 12.5px/1.2 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cat-quick .icon-btn.ok{width:36px;min-width:36px;height:36px;min-height:36px;border-radius:9px;background:var(--cab-accent);border:0;color:#fff;font-size:18px}
+  .cab-ui #own-veh-add-box .veh-add-fld > label:not(.check){font-size:11px;font-weight:600;color:var(--cab-muted)}
+  .cab-ui #own-veh-add-box .veh-add-fld input,
+  .cab-ui #own-veh-add-box .veh-add-fld select{min-height:38px;border:1px solid var(--cab-field);border-radius:9px;background:var(--cab-card);color:var(--cab-ink);font:500 13px/1.2 'Onest',system-ui,sans-serif}
+  .cab-ui #own-veh-add-box .own-veh-add-actions button.secondary{
+    width:auto!important;min-height:34px;height:34px;padding:0 12px!important;border-radius:9px;border:1px solid var(--cab-line);
+    background:var(--cab-card);color:var(--cab-ink);font:600 12px/1 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cat-quick .hint{font-size:11px;line-height:1.4;color:var(--cab-muted)}
+
+  /* «Перегруз при назначении своих машин» — отдельная белая карточка */
+  .cab-ui .cab-overload{
+    margin:16px 0 0;padding:17px 22px 18px;background:var(--cab-card);border:1px solid var(--cab-line);
+    border-radius:14px;box-shadow:0 1px 2px rgba(23,24,27,.03);
+  }
+  .cab-ui .cab-overload .form-section-title{margin:0 0 8px;font-size:15.5px;font-weight:700;letter-spacing:-.012em;color:var(--cab-ink)}
+  .cab-ui .cab-overload .fin-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:end;margin:0}
+  .cab-ui .cab-overload .fin-grid label{display:block;margin:0;font-size:11px;font-weight:600;color:var(--cab-muted);line-height:1.25}
+  .cab-ui .cab-overload .fin-grid select{
+    display:block;width:100%;min-height:42px;height:42px;margin:5px 0 0;padding:0 12px;
+    border:1px solid var(--cab-field);border-radius:10px;background:var(--cab-card);color:var(--cab-ink);
+    font:500 13px/1.2 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cab-overload .fin-grid button.primary{
+    width:auto!important;min-height:42px;height:42px;padding:0 18px!important;margin:0;border-radius:10px!important;
+    border:0;background:var(--cab-accent)!important;color:#fff!important;font:700 13px/1 'Onest',system-ui,sans-serif;
+  }
+  .cab-ui .cab-overload .fin-grid button.primary:hover{background:var(--cab-accent-dark)!important}}

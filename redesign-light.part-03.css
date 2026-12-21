@@ -1,0 +1,196 @@
+
+
+/* ParkKanbanMob.dc — телефон */
+@media (max-width:768px){
+  html[data-armada-theme] #admin .admin-topbar{
+    background:var(--rl-header);color:var(--rl-header-text);border-bottom:0;padding:8px 12px 12px;
+    flex-wrap:wrap;align-items:center;gap:8px;
+  }
+  html[data-armada-theme] #admin .admin-topbar-brand{display:flex}
+  html[data-armada-theme] #admin .admin-topbar h1{display:none}
+  html[data-armada-theme] #admin .admin-menu-toggle,
+  html[data-armada-theme] #admin .admin-top-notify{
+    color:var(--rl-header-text);border:1px solid #3A3B40;border-radius:10px;min-width:44px;min-height:44px;
+    background:transparent;padding:0;
+  }
+  html[data-armada-theme] #admin .admin-menu-toggle{border-color:transparent}
+  html[data-armada-theme] #admin .admin-top-settings{display:none!important}
+  html[data-armada-theme] #admin .admin-top-cta{
+    border-radius:10px;font-weight:700;min-height:44px;padding:0 14px;
+  }
+  html[data-armada-theme] #admin .park-ex-switch{
+    order:5;flex:1 0 100%;width:100%;max-width:none;background:#2B2C30;border:0;padding:3px;border-radius:10px;
+  }
+  html[data-armada-theme] #admin .admin-top-settings[hidden]{display:none!important}
+  html[data-armada-theme] #admin .park-ex-switch button{
+    border-radius:8px;min-height:38px;font-size:.88rem;
+  }
+  html[data-armada-theme] #admin .park-ex-switch button.on{
+    background:var(--rl-sheet);color:var(--rl-ink);
+  }
+  html[data-armada-theme] #admin .park-ex-switch button:not(.on){color:#D8D9DC;font-weight:500;background:transparent}
+  html[data-armada-theme] #admin .admin-orders-view-bar{
+    background:#fff;border-bottom:1px solid var(--rl-line);padding:10px 12px;flex-wrap:wrap;gap:8px;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle{
+    border:1px solid var(--rl-field-border);border-radius:8px;padding:2px;background:#fff;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle button{
+    border-radius:6px;min-height:44px;min-width:44px;padding:0 14px;font-size:.82rem;font-weight:500;color:#45474D;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle button.on{
+    background:var(--rl-header);color:#fff;font-weight:600;
+  }
+  html[data-armada-theme] #admin .kanban-mob-tabs{
+    display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;margin:0;
+    -webkit-overflow-scrolling:touch;
+  }
+  html[data-armada-theme] #admin .kanban-mob-tab{
+    flex:none;min-height:44px;height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rl-field-border);
+    background:#fff;color:var(--rl-ink);font-size:.82rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+    cursor:pointer;font-family:inherit;
+  }
+  html[data-armada-theme] #admin .kanban-mob-tab.on{
+    background:color-mix(in srgb,var(--kanban-tab-accent,var(--accent)) 14%,#fff);
+    color:var(--rl-ink);border-color:var(--kanban-tab-accent,var(--accent));font-weight:700;
+  }
+  html[data-armada-theme] #admin .kanban-mob-dot{width:8px;height:8px;border-radius:50%;flex:none}
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col] .kanban-col{display:none}
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col="inbox"] .kanban-col[data-kanban-col="inbox"],
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col="assigned"] .kanban-col[data-kanban-col="assigned"],
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col="exchange"] .kanban-col[data-kanban-col="exchange"],
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col="progress"] .kanban-col[data-kanban-col="progress"],
+  html[data-armada-theme] #admin .kanban-board-wrap[data-kanban-mob-col="closed"] .kanban-col[data-kanban-col="closed"]{
+    display:flex;flex:1 1 auto;max-width:none;width:100%;
+  }
+  html[data-armada-theme] #admin .kanban-board{flex-direction:column;min-width:0}
+  html[data-armada-theme] #admin .kanban-col{
+    background:transparent;border:0;border-radius:0;max-height:none;
+  }
+  html[data-armada-theme] #admin .kanban-col-head{display:none}
+  html[data-armada-theme] #admin .kanban-col-body{padding:0 12px 16px}
+  html[data-armada-theme] #admin .kanban-card{
+    border-radius:12px;border:1px solid var(--rl-line);box-shadow:none;padding:14px;
+  }
+  html[data-armada-theme] #admin .kanban-col-empty{display:none}
+}
+
+/* KanbanB.dc — широкий экран */
+@media (min-width:960px){
+  html[data-armada-theme] #admin .phone.wide,
+  html[data-armada-theme] #admin .admin-main{background:#fff}
+  html[data-armada-theme] #admin .admin-sidebar{border-right:1px solid #E6E6E3}
+  html[data-armada-theme] #admin .admin-topbar{
+    border-bottom:1px solid #E6E6E3;background:#fff;min-height:56px;padding:8px 20px;flex-wrap:nowrap;
+  }
+  html[data-armada-theme] #admin .admin-topbar-brand{display:none}
+  html[data-armada-theme] #admin .admin-topbar h1{
+    position:static;width:auto;height:auto;overflow:visible;clip:auto;
+    font-size:1.65rem;font-weight:800;letter-spacing:-.01em;color:var(--rl-ink);flex:0 1 auto;
+  }
+  html[data-armada-theme] #admin .admin-menu-toggle{display:none}
+  html[data-armada-theme] #admin .park-ex-switch{display:none}
+  html[data-armada-theme] #admin .admin-top-notify{
+    border:0;color:var(--rl-ink);min-width:44px;min-height:44px;margin-left:auto;
+  }
+  html[data-armada-theme] #admin .admin-top-notify-count{top:8px;right:8px;width:8px;height:8px;min-width:8px;padding:0;font-size:0}
+  html[data-armada-theme] #admin .admin-top-cta{
+    border-radius:6px;padding:0 20px;min-height:44px;margin-left:0;
+  }
+  html[data-armada-theme] #admin .admin-orders-view-bar{
+    padding:12px 28px 0;border:0;align-items:center;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle{
+    gap:18px;background:transparent;border:0;padding:0;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle button{
+    background:transparent;border:0;border-radius:0;padding:10px 0;font-size:.88rem;color:var(--rl-muted);
+    min-height:auto;
+  }
+  html[data-armada-theme] #admin .admin-view-toggle button.on{
+    color:var(--rl-ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--rl-ink);background:transparent;
+  }
+  html[data-armada-theme] #admin .orders-board-head{padding:0 28px}
+  html[data-armada-theme] #admin .kanban-etrn-hint{padding:0 28px;margin-top:8px}
+  html[data-armada-theme] #admin .kanban-board-wrap{
+    padding:18px 28px 28px;display:flex;justify-content:center;
+  }
+  html[data-armada-theme] #admin .kanban-board{max-width:1280px;width:100%;min-width:0}
+  html[data-armada-theme] #admin .kanban-col{
+    background:transparent;border:0;border-radius:0;max-height:none;
+    flex:0 0 min(320px, calc((100% - 40px) / 5));max-width:320px;min-width:0;
+    border-top:3px solid var(--kanban-col-accent,var(--accent));padding-top:6px;
+  }
+  html[data-armada-theme] #admin .kanban-col .kanban-card{
+    border-left:3px solid color-mix(in srgb,var(--kanban-col-accent,var(--accent)) 55%,#fff);
+  }
+  html[data-armada-theme] #admin .kanban-card{padding:10px 12px}
+  html[data-armada-theme] #admin .kanban-col-head{
+    border-bottom:2px solid var(--kanban-col-accent,var(--accent));
+    text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:700;color:var(--rl-ink);
+    padding:0 0 8px;background:transparent;
+  }
+  html[data-armada-theme] #admin .kanban-col-head span{text-transform:none}
+  html[data-armada-theme] #admin .kanban-col-head b{font-size:.88rem;color:var(--rl-muted);font-weight:600}
+  html[data-armada-theme] #admin .kanban-col-empty{display:none}
+  html[data-armada-theme] #admin .kanban-card{border-radius:6px;border:1px solid #E6E6E3;box-shadow:none}
+}
+
+/* Контраст меню (светлая тема) + иконки разделов */
+html[data-armada-theme] .admin-sidebar .admin-nav-item{
+  color:#45474D;display:flex;align-items:center;gap:10px;text-align:left;
+}
+html[data-armada-theme] .admin-sidebar .admin-nav-item.ghost{color:#5F6168}
+html[data-armada-theme] .admin-sidebar-user{color:#5F6168}
+html[data-armada-theme] .admin-nav-ico{
+  flex:none;width:20px;height:20px;opacity:.88;color:var(--rl-muted);
+}
+html[data-armada-theme] .admin-sidebar .admin-nav-item.on .admin-nav-ico{color:var(--accent)}
+html[data-armada-theme] .admin-sidebar .admin-nav-item.on{
+  color:var(--rl-ink);font-weight:700;
+}
+
+/* Суперадмин в кабинете перевозчика — заметная полоска, «Выйти» слева, место под метку STAGING */
+html[data-armada-theme] .admin-super-cabinet-bar{
+  padding:10px 12px 10px 14px;padding-right:max(14px,env(safe-area-inset-right,0px) + 84px);
+  font-size:.84rem;font-weight:600;line-height:1.35;
+  background:rgba(37,99,235,.16);border-bottom:1px solid rgba(37,99,235,.32);color:var(--rl-ink);
+  flex-wrap:nowrap;align-items:center;gap:12px;
+}
+html[data-armada-theme] .admin-super-cabinet-bar-exit{
+  order:0;flex-shrink:0;margin:0;
+  font-size:.8rem;font-weight:700;min-height:40px;padding:8px 12px;
+  border-color:rgba(37,99,235,.45);color:#1D4ED8;background:#fff;
+}
+html[data-armada-theme] .admin-super-cabinet-bar-text{
+  order:1;flex:1;min-width:0;font-weight:600;color:var(--rl-ink);
+}
+
+/* Шапка: шестерёнка и колокольчик рядом с заголовком */
+@media (min-width:960px){
+  html[data-armada-theme] #admin .admin-topbar{gap:6px}
+  html[data-armada-theme] #admin .admin-topbar h1{margin-right:4px}
+  html[data-armada-theme] #admin .admin-top-settings{
+    display:inline-flex!important;flex:none;margin:0;
+    min-width:44px;min-height:44px;border:0;color:var(--rl-ink);
+  }
+  html[data-armada-theme] #admin .admin-top-notify{margin-left:0}
+  html[data-armada-theme] #admin .admin-top-cta{margin-left:auto}
+}
+
+/* ЕТО — компактные счётчики и список экипажей */
+html[data-armada-theme] #admin .eto-board-head{padding:12px 12px 0}
+html[data-armada-theme] #admin .eto-metrics-row{
+  display:flex;flex-wrap:nowrap;gap:8px;margin:0;
+}
+html[data-armada-theme] #admin .eto-metrics-row .m{
+  flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;border-radius:10px;border:1px solid var(--rl-line);background:#fff;
+  box-shadow:none;
+}
+html[data-armada-theme] #admin .eto-metrics-row .m span{
+  display:inline;font-size:.78rem;font-weight:600;color:var(--rl-muted);margin:0;
+}
+html[data-armada-theme] #admin .eto-metrics-row .m b{
+  display:inline;margin:0;font-size:1.05rem;font-weight:800;line-height:1;
+}

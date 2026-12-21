@@ -1,0 +1,192 @@
+
+
+body.landing--night-kp .landing-review q {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-style: normal;
+  color: #e8e9ed;
+}
+
+body.landing--night-kp .landing-review cite {
+  font-style: normal;
+  font-size: 0.82rem;
+  color: #8e9099;
+}
+
+body.landing--night-kp .landing-tariffs-note {
+  border: 1px solid #2a2c35;
+  border-radius: 16px;
+  padding: 22px 20px;
+  background: rgba(14, 15, 20, 0.65);
+  text-align: center;
+}
+
+body.landing--night-kp .landing-tariffs-note strong {
+  display: block;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+body.landing--night-kp .landing-tariffs-note p {
+  margin: 0;
+  color: #a9aab2;
+  font-size: 0.95rem;
+}
+
+body.landing--night-kp .landing-tariffs-note a {
+  color: #ffb4b7;
+  font-weight: 700;
+}
+
+body.landing--night-kp .landing-pilot {
+  background: linear-gradient(135deg, rgba(224, 31, 38, 0.92) 0%, rgba(100, 10, 16, 0.95) 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+body.landing--night-kp .landing-pilot h2,
+body.landing--night-kp .landing-pilot p {
+  color: #fff;
+}
+
+body.landing--night-kp .landing-pilot a {
+  color: #fff;
+  font-weight: 700;
+}
+
+body.landing--night-kp .landing-cta-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (min-width: 480px) {
+  body.landing--night-kp .landing-cta-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }}
+
+body.landing--night-kp .landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+
+body.landing--night-kp .landing-btn-primary,
+body.landing--night-kp a.landing-btn-primary {
+  background: var(--red, #e01f26);
+  color: #fff;
+  border-color: var(--red, #e01f26);
+}
+
+body.landing--night-kp .landing-btn-secondary {
+  background: #fff;
+  color: var(--red, #e01f26);
+  border-color: #fff;
+}
+
+body.landing--night-kp .landing-btn-ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+body.landing--night-kp .kp-footer {
+  margin-top: auto;
+  padding: 24px clamp(16px, 4vw, 48px) max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #8e9099;
+  font-size: 14px;
+  border-top: 1px solid #1e2028;
+  background: rgba(4, 5, 10, 0.6);
+}
+
+body.landing--night-kp .kp-footer a {
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #d5d6dc;
+}
+
+body.landing--night-kp .kp-footer span {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+body.landing--night-kp .landing-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+body.landing--night-kp .landing-compare th,
+body.landing--night-kp .landing-compare td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #2a2c35;
+  vertical-align: top;
+  color: #c9cad1;
+}
+
+body.landing--night-kp .landing-compare th {
+  color: #8e9099;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+body.landing--night-kp .landing-hero--order {
+  margin-bottom: 8px;
+}
+
+body.landing--night-kp .landing-order-card {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+body.landing--night-kp .landing-lead-form {
+  display: grid;
+  gap: 12px;
+}
+
+body.landing--night-kp .landing-lead-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #a9aab2;
+}
+
+body.landing--night-kp .landing-lead-form .req {
+  color: #ff6b6b;
+}
+
+body.landing--night-kp .landing-lead-form input,
+body.landing--night-kp .landing-lead-form textarea,
+body.landing--night-kp .landing-lead-form select.owner-reg-select {
+  font: inherit;
+  font-weight: 500;
+  color: #f2f2f4;
+  background: #0e0f14;
+  border: 1px solid #2a2c35;
+  border-radius: 10px;
+  padding: 10px 12px;
+}

@@ -1,0 +1,197 @@
+
+    .catalog-veh-toolbar .cat-search{min-height:44px}
+    .onboard-welcome-card h2{margin:0 0 10px;font-size:1.15rem}
+    .onboard-welcome-dots{display:flex;gap:6px;margin:12px 0 4px}
+    .onboard-welcome-dots span{
+      width:8px;height:8px;border-radius:50%;background:var(--border);display:block
+    }
+    .onboard-welcome-dots span.on{background:var(--accent)}
+    .onboard-welcome-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+    .onboard-welcome-foot{margin:12px 0 0;text-align:center;font-size:.75rem}
+    .onboard-welcome-foot a{color:var(--accent)}
+
+    /* Планы (супер-админ) */
+    #admin-plans-screen .admin-form-shell{max-width:980px}
+    .admin-plans-shell .plans-hint{margin:0 14px 8px}
+    .plans-layout{display:flex;flex-direction:column;min-height:0;flex:1}
+    .plans-nav{
+      display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px;
+      border-bottom:1px solid var(--border);background:var(--surface)
+    }
+    .plans-nav-item{
+      border:1px solid var(--border);border-radius:10px;padding:8px 12px;
+      background:var(--field);cursor:pointer;text-align:left;font-family:inherit;
+      min-width:0;flex:1 1 calc(50% - 6px);max-width:100%
+    }
+    .plans-nav-item.on{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent);color:var(--accent)}
+    .plans-nav-title{display:block;font-weight:700;font-size:.82rem}
+    .plans-nav-short{display:block;font-size:.68rem;color:var(--muted);margin-top:2px}
+    .plans-nav-item.on .plans-nav-short{color:inherit;opacity:.85}
+    .plans-scroll{flex:1;padding-top:4px}
+    .plan-article{padding:4px 2px 24px;font-size:.9rem;line-height:1.55}
+    .plan-article .plan-h1{font-size:1.25rem;margin:0 0 12px}
+    .plan-article .plan-h2{font-size:1.05rem;margin:18px 0 8px}
+    .plan-article .plan-h3{font-size:.95rem;margin:14px 0 6px}
+    .plan-article p{margin:8px 0}
+    .plan-article .plan-list{margin:8px 0;padding-left:1.25rem}
+    .plan-article .plan-list li{margin:6px 0}
+    .plan-article .plan-hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+    .plan-article code{
+      font-size:.82em;background:var(--field);padding:1px 5px;border-radius:4px;border:1px solid var(--border)
+    }
+    .plan-article .plan-code{
+      background:#1e293b;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:.78rem
+    }
+    .plan-article .plan-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}
+    .plan-article .plan-table th,.plan-article .plan-table td{
+      text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top
+    }
+    .plan-article .plan-table th{color:var(--muted);font-weight:600;font-size:.75rem}
+    .plan-article a{color:var(--accent);font-weight:600}
+    @media (min-width:720px){
+      .plans-layout{flex-direction:row;align-items:stretch}
+      .plans-nav{
+        flex:0 0 200px;flex-direction:column;border-bottom:0;border-right:1px solid var(--border);
+        padding:8px 10px 14px;max-height:none;overflow:auto
+      }
+      .plans-nav-item{flex:0 0 auto;max-width:none;width:100%}
+      .plans-scroll{flex:1;min-width:0}}
+    .plans-sc-root{padding:0 4px 20px}
+    .plans-sc-meta{margin-bottom:12px}
+    .plans-sc-chain{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--surface)}
+    .plans-sc-chain-head{display:flex;gap:10px;align-items:flex-start}
+    .plans-sc-chain-icon{font-size:1.35rem;line-height:1}
+    .plans-sc-chain-code{margin:0;font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.02em}
+    .plans-sc-chain-title{margin:2px 0 4px;font-size:1rem}
+    .plans-sc-chain-participants,.plans-sc-chain-status{margin:0;font-size:.78rem;color:var(--muted)}
+    .plans-sc-chain-desc{margin:8px 0 0;font-size:.82rem}
+    .plans-sc-steps{margin:10px 0 0;padding-left:1.1rem}
+    .plans-sc-step{margin:8px 0;display:flex;gap:8px;align-items:flex-start}
+    .plans-sc-step-icon{flex:0 0 auto;line-height:1.35}
+    .plans-sc-step-body{min-width:0;flex:1}
+    .plans-sc-step-code{font-size:.78rem}
+    .plans-sc-checks{display:block;margin-top:4px}
+    .plans-sc-check{font-size:.68rem;margin-right:4px}
+    .plans-sc-goto-run{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+
+    /* Профиль администратора */
+    #admin-profile-screen .admin-form-shell{max-width:640px}
+    .admin-profile-card{padding:4px 0 24px}
+    .admin-profile-card h2{margin:0 0 8px;font-size:1.15rem}
+    .admin-profile-alert{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(255,180,0,.12);border:1px solid rgba(255,180,0,.35);font-size:var(--fs-sm);line-height:1.4}
+    .admin-profile-fields{display:grid;gap:8px;margin:0 0 8px}
+    .admin-profile-fields label{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+    .admin-profile-fields input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--field);font:inherit}
+    .admin-profile-fields .primary{margin-top:4px;width:100%}
+    .admin-profile-fields .err{color:var(--danger,#c0392b)}
+    .admin-profile-grid{display:grid;gap:16px;margin:16px 0}
+    .admin-profile-preview{margin-top:20px;padding:14px;border:1px dashed var(--border);border-radius:10px;background:var(--field)}
+    .admin-profile-sample{position:relative;height:88px;margin-top:8px}
+    .admin-profile-sample .doc-sign-marks{height:80px;width:200px;margin-left:auto}
+    .admin-profile-sample .doc-sign-marks--scan .doc-sign-stamp{width:72px;height:72px;object-fit:contain;opacity:.9;mix-blend-mode:multiply;filter:contrast(1.06) saturate(.92);transform:rotate(-7deg)}
+    .admin-profile-sample .doc-sign-marks--scan .doc-sign-signature{width:88px;max-height:32px;object-fit:contain;mix-blend-mode:multiply;opacity:.93;right:56px;bottom:8px}
+
+    /* Оплаты по счетам */
+    .inv-pay-section{margin-top:12px;display:grid;gap:12px}
+    .inv-pay-block{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+    .inv-pay-title{font-size:.88rem;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .inv-pay-status{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border)}
+    .inv-pay-status.paid{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4)}
+    .inv-pay-status.partial{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.45)}
+    .inv-pay-status.unpaid{background:rgba(148,163,184,.12)}
+    .inv-pay-list{margin:6px 0 0;padding-left:18px;font-size:.82rem}
+    .inv-pay-mark-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+    .inv-pay-mark-row label{flex:1;min-width:120px;font-size:.78rem}
+    .inv-pay-mark-row input{width:100%}
+    .inv-pay-mark-row .inv-pay-date{max-width:140px;flex:0 1 140px}
+    .inv-debt-table{width:100%;font-size:.82rem;border-collapse:collapse}
+    .inv-debt-table th,.inv-debt-table td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    .inv-debt-head{cursor:pointer;background:var(--surface)}
+    .inv-debt-inv-table{width:100%;font-size:.78rem;margin:6px 0}
+    #admin-debts-screen .admin-form-shell{max-width:960px}
+
+    /* Документы (админ) */
+    #admin-docs-screen .admin-form-shell{max-width:920px}
+    .adm-docs-scroll{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+    .adm-docs-tabs{
+      display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 10px;
+      border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:2
+    }
+    .adm-docs-tab{
+      border:1px solid var(--border);border-radius:999px;padding:8px 14px;
+      background:var(--field);font-weight:600;font-size:.8rem;cursor:pointer;font-family:inherit
+    }
+    .adm-docs-tab.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .adm-docs-panel{display:none;padding:12px 14px 24px}
+    .adm-docs-panel.on{display:block}
+    .adm-docs-toolbar{
+      display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px
+    }
+    .adm-docs-toolbar input,.adm-docs-toolbar select{
+      flex:1;min-width:140px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);font:inherit
+    }
+    .adm-doc-card{
+      background:var(--surface);border:1px solid var(--border);border-radius:12px;
+      padding:14px 16px;margin-bottom:10px;display:grid;gap:8px
+    }
+    @media (min-width:640px){
+      .adm-doc-card{grid-template-columns:1fr auto;align-items:center}}
+    .adm-doc-card h3{margin:0;font-size:.95rem}
+    .adm-doc-badge{
+      display:inline-block;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:999px;
+      background:rgba(30,90,168,.12);color:#1e5aa8;margin-right:6px
+    }
+    .adm-doc-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .adm-doc-actions--stack{flex-direction:column;align-items:stretch;min-width:108px}
+    .adm-doc-actions--stack button,.adm-doc-actions--stack a.secondary{width:100%;text-align:center}
+    .adm-doc-actions button,.adm-doc-actions a.secondary{width:auto;flex:0 0 auto;padding:8px 12px;font-size:.78rem}
+    .adm-docs-subtitle{margin:18px 0 10px;font-size:.9rem;font-weight:700;color:var(--text)}
+    .adm-order-group{
+      background:var(--surface);border:1px solid var(--border);border-radius:12px;
+      padding:12px 14px;margin-bottom:12px
+    }
+    .adm-order-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .adm-order-group h4{margin:0;font-size:.9rem}
+    .adm-doc-role-tag{
+      font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:999px;
+      background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);white-space:nowrap
+    }
+    .adm-order-doc-line{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      padding:8px 0;border-top:1px solid var(--border);font-size:.85rem
+    }
+    .adm-order-doc-line:first-of-type{border-top:0}
+    .adm-order-pack-row{margin-top:10px}
+    .adm-order-pack-row button{width:auto;padding:8px 14px;font-size:.82rem}
+    .adm-letter-page{max-width:180mm;margin:0 auto;padding:12mm 10mm;font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.45}
+    .adm-letterhead{
+      display:grid;grid-template-columns:72px 1fr;gap:14px 16px;padding-bottom:10px;
+      border-bottom:2.5px solid #1e5aa8;margin-bottom:18px;font-family:Inter,Arial,sans-serif
+    }
+    .adm-letterhead__logo{width:68px;height:auto;border-radius:8px}
+    .adm-letterhead__logo--ph{width:68px;height:68px;border-radius:8px;background:#e2e8f0;border:1px dashed #94a3b8}
+    .adm-letterhead__name{font-size:15pt;font-weight:700;color:#1e5aa8;margin:0 0 4px}
+    .adm-letterhead__req,.adm-letterhead__contacts{font-size:8.5pt;color:#475569;margin:0;line-height:1.35}
+
+    /* Конструктор шаблонов */
+    #admin-docs-screen .adm-docs-panel#adm-docs-panel-constructor{padding:0}
+    .adm-tpl-layout{display:flex;flex-direction:column;gap:0;min-height:0}
+    .adm-tpl-side{padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+    .adm-tpl-side-title{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .adm-tpl-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .adm-tpl-item{
+      border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--field);
+      cursor:pointer;text-align:left;font-family:inherit;width:100%
+    }
+    .adm-tpl-item.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+    .adm-tpl-item-title{display:block;font-weight:700;font-size:.82rem}
+    .adm-tpl-item-hint{display:block;font-size:.68rem;color:var(--muted);margin-top:2px}
+    .adm-tpl-vars{display:flex;flex-direction:column;gap:8px}
+    .adm-tpl-vars-intro{margin:0 0 4px;font-size:.72rem;line-height:1.4;color:var(--muted)}
+    .adm-tpl-var-group{border:1px solid var(--border);border-radius:10px;background:var(--field);overflow:hidden}
+    .adm-tpl-var-group-title{
+      padding:8px 10px;font-size:.72rem;font-weight:700;cursor:pointer;list-style:none;
+      color:var(--text);background:rgba(0,0,0,.02)
+    }
+    .adm-tpl-var-group-title::-webkit-details-marker{display:none}
+    .adm-tpl-var-list{list-style:none;margin:0;padding:0 6px 6px}

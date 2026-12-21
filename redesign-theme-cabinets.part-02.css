@@ -1,0 +1,199 @@
+
+@media (min-width: 800px) {
+  html[data-armada-theme-source] #admin .admin-topbar {
+    background: var(--th-surface, #FFFFFF) !important;
+    border-bottom: 1px solid var(--th-line, #E3E5E5) !important;
+    color: var(--th-text, #17191A) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar h1,
+  html[data-armada-theme-source] #admin .admin-topbar-cab-home {
+    color: var(--th-text, #17191A) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar-cab-home:hover {
+    color: var(--th-accent, #E5242A) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar-cab-cur {
+    color: var(--th-muted, #5C6064) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar-cab-slash {
+    color: color-mix(in srgb, var(--th-muted, #5C6064) 55%, transparent) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-top-settings,
+  html[data-armada-theme-source] #admin .admin-top-notify {
+    color: var(--th-text, #17191A) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-top-settings.on {
+    background: color-mix(in srgb, var(--th-accent, #E5242A) 12%, transparent) !important;
+    border-color: color-mix(in srgb, var(--th-accent, #E5242A) 35%, transparent) !important;
+  }}
+/* мобильная шапка /a: фон/текст из темы (--rl-header), у «Брендбука» — белый логотип */
+@media (max-width: 768px) {
+  html[data-armada-theme-source][data-armada-preset="brandbook"] #admin .admin-topbar-brand {
+    display: flex; flex-direction: row; align-items: center; gap: 8px;
+  }
+  html[data-armada-theme-source][data-armada-preset="brandbook"] #admin .admin-topbar-brand::before {
+    content: ''; display: block; width: 96px; height: 34px; flex: none;
+    background: url('/brand/armada-logo-horizontal-white.svg') left center / contain no-repeat;
+  }
+  html[data-armada-theme-source][data-armada-preset="brandbook"] #admin .admin-topbar-brand-armada {
+    display: none;
+  }
+  html[data-armada-theme-source][data-armada-preset="brandbook"] #admin .admin-topbar-brand-sub {
+    color: var(--th-menu-muted, #A6A9AB) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar-brand-armada {
+    color: var(--th-accent, #E5242A) !important;
+  }
+  html[data-armada-theme-source] #admin .admin-topbar-brand-sub {
+    color: var(--th-menu-muted, #A6A9AB) !important;
+  }
+}
+/* подложки оверлеев «Настройки/Справочники/Профиль» — фон темы */
+html[data-armada-theme-source] #admin-cabinet-settings-screen.cab-mode,
+html[data-armada-theme-source] #admin-catalogs-screen.cab-mode,
+html[data-armada-theme-source] #admin-profile-screen.cab-mode {
+  background: linear-gradient(180deg, var(--th-bg-top, #F8F8F6) 0%, var(--th-bg, #F4F4F2) 180px) !important;
+}
+
+/* ==========================================================================
+   3. КАБИНЕТЫ МЕДИКА И МЕХАНИКА (#staff-medical / #staff-mechanic)
+   ========================================================================== */
+html[data-armada-theme-source] #staff-medical,
+html[data-armada-theme-source] #staff-mechanic {
+  --st-accent: var(--th-accent, #E5242A) !important;
+  --st-accent-dark: var(--th-accent-dark, #C71E23) !important;
+  --st-ink: var(--th-text, #17191A) !important;
+  --st-muted: var(--th-muted, #5C6064) !important;
+  --st-muted2: var(--th-muted2, #75797B) !important;
+  --st-muted3: var(--th-muted3, #9A9D9D) !important;
+  --st-line: var(--th-line, #E3E5E5) !important;
+  --st-line-soft: var(--th-line-soft, #ECEEEE) !important;
+  --st-field: var(--th-field-border, #CFD2D2) !important;
+  --st-sheet: var(--th-bg, #F4F4F2) !important;
+  background: var(--th-bg, #F4F4F2) !important;
+  color: var(--th-text, #17191A) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-side,
+html[data-armada-theme-source] #staff-mechanic .staff-side {
+  background:
+    radial-gradient(circle at -12% -8%, color-mix(in srgb, var(--th-accent, #E5242A) 16%, transparent), transparent 55%),
+    radial-gradient(circle at -8% 96%, color-mix(in srgb, var(--th-menu-text, #fff) 4.5%, transparent), transparent 55%),
+    linear-gradient(180deg,
+      var(--th-menu-top, var(--th-menu-bg, #17191A)) 0%,
+      color-mix(in srgb, var(--th-menu-top, var(--th-menu-bg, #17191A)) 45%, var(--th-menu-bg, #17191A)) 42%,
+      var(--th-menu-bg, #17191A) 100%) !important;
+  color: var(--th-menu-text, #DADCDD) !important;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--th-menu-text, #fff) 6%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-side-brandtext b,
+html[data-armada-theme-source] #staff-mechanic .staff-side-brandtext b { color: var(--th-menu-text, #DADCDD) !important; }
+html[data-armada-theme-source] #staff-medical .staff-side-brandtext span,
+html[data-armada-theme-source] #staff-mechanic .staff-side-brandtext span { color: var(--th-menu-muted, #A6A9AB) !important; }
+html[data-armada-theme-source] #staff-medical .staff-side-user,
+html[data-armada-theme-source] #staff-mechanic .staff-side-user {
+  color: var(--th-menu-muted, #A6A9AB) !important;
+  border-bottom-color: color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-side-cap,
+html[data-armada-theme-source] #staff-mechanic .staff-side-cap {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 42%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button {
+  color: var(--th-menu-text, #DADCDD) !important;
+  background: transparent !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button .staff-ic,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button .staff-ic {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 70%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button:hover,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button:hover .staff-ic,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button:hover .staff-ic {
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button.on,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button.on {
+  background: var(--th-accent, #E5242A) !important;
+  color: var(--th-on-accent, #fff) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--th-accent, #E5242A) 28%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-nav button.on .staff-ic,
+html[data-armada-theme-source] #staff-mechanic .staff-nav button.on .staff-ic {
+  color: var(--th-on-accent, #fff) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-side-foot,
+html[data-armada-theme-source] #staff-mechanic .staff-side-foot {
+  border-top-color: color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-logout,
+html[data-armada-theme-source] #staff-mechanic .staff-logout {
+  background: transparent !important;
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 84%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-logout .staff-ic,
+html[data-armada-theme-source] #staff-mechanic .staff-logout .staff-ic {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 58%, transparent) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-logout:hover,
+html[data-armada-theme-source] #staff-mechanic .staff-logout:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-logout:hover .staff-ic,
+html[data-armada-theme-source] #staff-mechanic .staff-logout:hover .staff-ic {
+  color: var(--th-menu-text, #fff) !important;
+}
+/* официальный логотип «Брендбука» в сайдбаре staff (белый горизонтальный, без плитки) */
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-brand,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-brand {
+  flex-direction: column; align-items: flex-start; gap: 4px; padding: 2px 4px 0;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-logo,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-logo {
+  width: auto; height: 28px; flex: 0 0 auto; border-radius: 0; background: transparent !important;
+  box-shadow: none !important; display: inline-flex; align-items: center;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-logo img,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-logo img {
+  width: auto; height: 28px; max-width: 150px; object-fit: contain; object-position: left center;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-brandtext,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-brandtext {
+  display: flex; flex-direction: column; gap: 2px;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-brandtext b,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-brandtext b {
+  font-size: 9.5px; font-weight: 500; letter-spacing: .02em; color: var(--th-menu-muted, #A6A9AB) !important; max-width: 190px;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-medical .staff-side-brandtext span,
+html[data-armada-theme-source][data-armada-preset="brandbook"] #staff-mechanic .staff-side-brandtext span {
+  font-size: 9.5px; font-weight: 500; letter-spacing: .02em; color: var(--th-menu-muted, #A6A9AB) !important; margin-top: 0;
+}
+
+/* контент staff */
+html[data-armada-theme-source] #staff-medical .staff-main,
+html[data-armada-theme-source] #staff-mechanic .staff-main { background: var(--th-bg, #F4F4F2) !important; }
+html[data-armada-theme-source] #staff-medical .staff-top,
+html[data-armada-theme-source] #staff-mechanic .staff-top {
+  background: var(--th-surface, #fff) !important;
+  border-bottom: 1px solid var(--th-line, #E3E5E5) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-crumb span,
+html[data-armada-theme-source] #staff-mechanic .staff-crumb span { color: color-mix(in srgb, var(--th-muted, #5C6064) 55%, transparent) !important; }
+html[data-armada-theme-source] #staff-medical .staff-top-ava,
+html[data-armada-theme-source] #staff-mechanic .staff-top-ava {
+  background: var(--th-menu-bg, #17191A) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-content,
+html[data-armada-theme-source] #staff-mechanic .staff-content {
+  background: linear-gradient(180deg, var(--th-bg-top, #F8F8F6) 0%, var(--th-bg, #F4F4F2) 160px) !important;
+}
+html[data-armada-theme-source] #staff-medical .staff-eyebrow,
+html[data-armada-theme-source] #staff-mechanic .staff-eyebrow { color: var(--th-muted, #5C6064) !important; }

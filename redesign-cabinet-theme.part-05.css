@@ -1,0 +1,194 @@
+
+.cabinet-theme-form .cabinet-theme-live-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  padding: 10px;
+  min-width: 0;
+}
+.cabinet-theme-form .cabinet-theme-live-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.cabinet-theme-form .cabinet-theme-live-primary,
+.cabinet-theme-form .cabinet-theme-live-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+}
+.cabinet-theme-form .cabinet-theme-live-secondary { border: 1px solid; font-weight: 600; }
+.cabinet-theme-form .cabinet-theme-live-card {
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 10px;
+}
+.cabinet-theme-form .cabinet-theme-live-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.cabinet-theme-form .cabinet-theme-live-card-top b { font-size: 10.5px; font-weight: 800; }
+.cabinet-theme-form .cabinet-theme-live-status { font-size: 9.5px; font-weight: 700; color: var(--ct-ok); }
+.cabinet-theme-form .cabinet-theme-live-route { margin: 0; font-size: 10px; line-height: 1.35; opacity: .82; }
+.cabinet-theme-form .cabinet-theme-live-field-invalid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+.cabinet-theme-form .cabinet-theme-live-field-invalid span { font-weight: 600; opacity: .75; }
+.cabinet-theme-form .cabinet-theme-live-field-invalid input {
+  width: 100%;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 7px;
+  border: 1px solid;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 10px;
+  box-sizing: border-box;
+}
+.cabinet-theme-form .cabinet-theme-live-field-invalid em { color: #B92126; font-style: normal; font-size: 9px; }
+.cabinet-theme-form .cabinet-theme-live-btn-hint { margin: 0; font-size: 9.5px; }
+.cabinet-theme-form .cabinet-theme-live-zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--ct-line);
+  background: var(--ct-card);
+}
+.cabinet-theme-form .cabinet-theme-live-zones span {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ct-ink) 6%, transparent);
+  color: var(--ct-muted);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- кнопки действий и статус ---------- */
+.cabinet-theme-form .ct-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--ct-line);
+  border-radius: 14px;
+  background: var(--ct-card);
+  box-shadow: 0 1px 2px rgba(23, 24, 27, .03);
+}
+.cabinet-theme-form .ct-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+}
+.cabinet-theme-form .ct-actions .primary,
+.cabinet-theme-form .ct-actions #cabinet-theme-save {
+  border: 0;
+  background: var(--ct-accent);
+  color: var(--ct-on-accent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ct-accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.cabinet-theme-form .ct-actions .primary:hover,
+.cabinet-theme-form .ct-actions #cabinet-theme-save:hover {
+  background: color-mix(in srgb, var(--ct-accent) 84%, #000);
+}
+.cabinet-theme-form .ct-actions .secondary {
+  border: 1px solid var(--ct-line);
+  background: var(--ct-card);
+  color: var(--ct-ink);
+}
+.cabinet-theme-form .ct-actions .secondary:hover {
+  border-color: color-mix(in srgb, var(--ct-ink) 24%, var(--ct-line));
+  background: var(--ct-soft);
+}
+.cabinet-theme-form .ct-status {
+  flex: 1 1 200px;
+  margin: 0 0 0 auto;
+  min-height: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--ct-muted);
+}
+.cabinet-theme-form .ct-status.warn { color: #9A5B00; }
+
+/* ---------- мобильная версия (390 и уже) ---------- */
+@media (max-width: 799px) {
+  .cabinet-theme-form .ct-lead { margin-bottom: 10px; font-size: 12px; }
+  .cabinet-theme-form .ct-card-head { padding: 13px 14px 8px; }
+  .cabinet-theme-form .ct-card-body { padding: 0 14px 14px; }
+  .cabinet-theme-form .ct-card--sign { padding: 13px 14px 14px; }
+  .cabinet-theme-form .ct-card + .ct-card { margin-top: 12px; }
+  .cabinet-theme-form .ct-presets { gap: 8px; }
+  .cabinet-theme-form .ct-presets .cabinet-theme-tile { padding: 7px; }
+  .cabinet-theme-form .ct-presets .cabinet-theme-tile.on { padding: 7px; }
+  .cabinet-theme-form .ct-presets .cabinet-theme-tile-thumb { height: 66px; }
+  .cabinet-theme-form .ct-presets .cabinet-theme-tile-note { min-height: 0; }
+  .cabinet-theme-form .ct-card--presets .ct-card-head { flex-wrap: wrap; }
+  .cabinet-theme-form .ct-current { order: 3; }
+  .cabinet-theme-form .ct-grid--3 { grid-template-columns: 1fr; }
+  .cabinet-theme-form .ct-fld input,
+  .cabinet-theme-form .ct-fld select,
+  .cabinet-theme-form label.fld input,
+  .cabinet-theme-form label.fld select {
+    height: 46px;
+    min-height: 46px;
+    font-size: 16px; /* iOS: без зума при фокусе */
+  }
+  .cabinet-theme-form .ct-btn-inline,
+  .cabinet-theme-form .ct-btn { height: 44px; min-height: 44px; font-size: 13px; }
+  .cabinet-theme-form .ct-logo-box { min-width: 100px; min-height: 58px; }
+  .cabinet-theme-form .ct-logo-actions { width: 100%; }
+  .cabinet-theme-form .ct-apply-item { padding: 10px 11px; }
+  .cabinet-theme-form .ct-field-row .ct-fld { max-width: none; flex: 1 1 100%; }
+  .cabinet-theme-form .ct-field-row .ct-btn-inline { align-self: flex-start; }
+  .cabinet-theme-form .ct-actions { padding: 10px; gap: 8px; }
+  .cabinet-theme-form .ct-actions button { flex: 1 1 auto; height: 44px; min-height: 44px; }
+  .cabinet-theme-form .ct-actions #cabinet-theme-save { flex: 1 1 100%; }
+  .cabinet-theme-form .ct-status { flex: 1 1 100%; margin: 2px 0 0; text-align: left; }
+  .cabinet-theme-form .cabinet-theme-live-frame { min-height: 184px; }
+}
+@media (max-width: 479px) {
+  .cabinet-theme-form .ct-presets { gap: 7px; }
+  .cabinet-theme-form .cabinet-theme-live-side { flex-basis: 82px; padding: 8px 6px; }
+  .cabinet-theme-form .cabinet-theme-live-body { padding: 8px; }}
+
+/* мобильный пункт меню «Настройки кабинета» (шестерёнка в шапке скрыта на телефоне) */
+@media (min-width: 769px) {
+  #admin .admin-nav-item.admin-nav-settings { display: none !important; }
+}

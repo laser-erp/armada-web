@@ -1,0 +1,115 @@
+
+
+/* ==========================================================================
+   СУПЕР-АДМИН (task-34, Вариант 1): экраны «Модули кабинетов», «Заявки на
+   подключение», «Тарифы», «Активность», «Соцсети» + тёмный бар «Режим
+   суперадмина». Только /a (html[data-armada-entry="admin-pin"]); на мобиле
+   (<800px) остаётся прежний вид экранов. Логика/обработчики/id не меняются.
+   ========================================================================== */
+html[data-armada-entry="admin-pin"] #admin .admin-topbar{order:-1}
+html[data-armada-entry="admin-pin"] .admin-topbar-sup-crumb{display:none;align-items:center;gap:10px;min-width:0}
+html[data-armada-entry="admin-pin"] .sup-crumb-brand{font:800 20px/1 'Onest',system-ui,sans-serif;letter-spacing:-.01em;color:#17181B}
+html[data-armada-entry="admin-pin"] .sup-crumb-sep{font-size:16px;font-weight:500;color:#BFBFC4;line-height:1}
+html[data-armada-entry="admin-pin"] .sup-crumb-t{font:500 19px/1 'Onest',system-ui,sans-serif;color:#2C2E32;letter-spacing:-.01em}
+html[data-armada-entry="admin-pin"] .sup-crumb-t::after{content:''}
+body:has(#admin-entitlements-screen.show) #admin .admin-topbar-sup-crumb,
+body:has(#admin-connect-leads-screen.show) #admin .admin-topbar-sup-crumb,
+body:has(#admin-billing-screen.show) #admin .admin-topbar-sup-crumb,
+body:has(#admin-activity-screen.show) #admin .admin-topbar-sup-crumb,
+body:has(#admin-social-screen.show) #admin .admin-topbar-sup-crumb{display:inline-flex}
+body:has(#admin-entitlements-screen.show) #admin .sup-crumb-t::after{content:'Модули кабинетов'}
+body:has(#admin-connect-leads-screen.show) #admin .sup-crumb-t::after{content:'Заявки на подключение'}
+body:has(#admin-billing-screen.show) #admin .sup-crumb-t::after{content:'Тарифы'}
+body:has(#admin-activity-screen.show) #admin .sup-crumb-t::after{content:'Активность'}
+body:has(#admin-social-screen.show) #admin .sup-crumb-t::after{content:'Соцсети'}
+body:has(#admin-entitlements-screen.show) #admin .admin-topbar #admin-title,
+body:has(#admin-connect-leads-screen.show) #admin .admin-topbar #admin-title,
+body:has(#admin-billing-screen.show) #admin .admin-topbar #admin-title,
+body:has(#admin-activity-screen.show) #admin .admin-topbar #admin-title,
+body:has(#admin-social-screen.show) #admin .admin-topbar #admin-title{display:none!important}
+
+/* Тёмный бар «Режим суперадмина» (под топбаром) */
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar{
+  order:0;position:relative;z-index:125;padding:0;margin:0;border:0;
+  background:linear-gradient(90deg,#14261C 0%,#1A3025 58%,#172C22 100%)!important;
+  color:#fff!important;box-shadow:0 6px 18px rgba(15,30,23,.13);
+}
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar[hidden]{display:none!important}
+.sup-modebar{width:100%;padding:9px 28px 10px;box-sizing:border-box}
+.sup-modebar-in{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:7px}
+.sup-modebar-l1{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.sup-modebar-badge{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;flex:none;
+  background:#E01F26;color:#fff;font:800 10px/1 'Onest',system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;
+  box-shadow:0 6px 14px rgba(224,31,38,.32);
+}
+.sup-modebar-badge svg{width:13px;height:13px;flex:none}
+.sup-modebar-what{font:600 11px/1 'Onest',system-ui,sans-serif;color:#9FB3A7;white-space:nowrap;flex:none}
+.sup-modebar-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.sup-pill{
+  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:999px;width:auto!important;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#D5E0DA;
+  font:600 11px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;
+}
+.sup-pill:hover{background:rgba(255,255,255,.12);color:#fff}
+.sup-pill.on{background:#fff;color:#14261C;border-color:#fff;font-weight:700}
+.sup-pill .cnt{
+  display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:16px;padding:0 4px;border-radius:999px;
+  background:rgba(255,255,255,.14);color:#fff;font:700 9px/1 'Onest',system-ui,sans-serif;
+}
+.sup-pill.on .cnt{background:#FDECEC;color:#B92126}
+.sup-pill .tag{font:700 8.5px/1 'Onest',system-ui,sans-serif;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.12);color:#C9D8CF}
+.sup-pill.on .tag{background:#F3F3F1;color:#5F6168}
+.sup-modebar-right{margin-left:auto;font:600 10.5px/1.3 'Onest',system-ui,sans-serif;color:#9FB3A7;white-space:nowrap;flex:none}
+.sup-modebar-l2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.sup-modebar-cap{font:700 9px/1 'Onest',system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8CA296;white-space:nowrap;flex:none}
+.sup-modebar-enters{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.sup-enter-btn{
+  display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:8px;width:auto!important;
+  border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07);color:#E8EFEA;
+  font:600 10.5px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;
+}
+.sup-enter-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.sup-enter-btn.on{border-color:rgba(224,31,38,.65);background:rgba(224,31,38,.22);color:#fff}
+.sup-enter-btn .tag{font:800 8.5px/1 'Onest',system-ui,sans-serif;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.13);color:#C9D8CF}
+.sup-enter-btn .arr{color:#8CA296;font-size:10px}
+.sup-modebar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;flex:none}
+.sup-setup-btn{
+  display:inline-flex;align-items:center;height:27px;padding:0 10px;border-radius:8px;width:auto!important;
+  border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;
+  font:700 10.5px/1 'Onest',system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+}
+.sup-setup-btn:hover{background:rgba(255,255,255,.12)}
+.sup-modebar-note{font:500 10px/1.3 'Onest',system-ui,sans-serif;color:#9FB3A7;white-space:nowrap}
+.sup-link{border:0;background:transparent;padding:0;margin:0;width:auto!important;min-height:0;color:#fff;font:600 10px/1.3 'Onest',system-ui,sans-serif;text-decoration:underline;cursor:pointer;text-underline-offset:2px}
+/* Просмотр роли (role-preview) в тёмном баре: прежний текст + «Выйти из просмотра» */
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar .admin-super-cabinet-bar-text{
+  flex:1;min-width:0;font:600 12px/1.35 'Onest',system-ui,sans-serif;color:#fff;padding:10px 0 10px 28px;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar .admin-super-cabinet-bar-exit{
+  width:auto!important;margin:0 28px 0 0;flex:none;min-height:32px;padding:0 12px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;
+  font:700 11px/1 'Onest',system-ui,sans-serif;cursor:pointer;
+}
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar .admin-super-cabinet-bar-exit:hover{background:rgba(255,255,255,.2)}
+html[data-armada-entry="admin-pin"] #admin .admin-super-cabinet-bar:has(.admin-super-cabinet-bar-text){display:flex;align-items:center;padding:0}
+
+/* Скрываем дубли пикера/CTA в топбаре, когда бар супер-режима активен */
+@media (min-width:800px){
+  html[data-armada-entry="admin-pin"] body.super-bar-on #admin .admin-topbar #admin-topbar-cabinet{display:none!important}
+  body:has(#admin-entitlements-screen.show) #admin .admin-topbar #admin-new,
+  body:has(#admin-connect-leads-screen.show) #admin .admin-topbar #admin-new,
+  body:has(#admin-billing-screen.show) #admin .admin-topbar #admin-new,
+  body:has(#admin-activity-screen.show) #admin .admin-topbar #admin-new,
+  body:has(#admin-social-screen.show) #admin .admin-topbar #admin-new,
+  body:has(#admin-entitlements-screen.show) #admin .admin-topbar #admin-cabinet-settings-btn,
+  body:has(#admin-connect-leads-screen.show) #admin .admin-topbar #admin-cabinet-settings-btn,
+  body:has(#admin-billing-screen.show) #admin .admin-topbar #admin-cabinet-settings-btn,
+  body:has(#admin-activity-screen.show) #admin .admin-topbar #admin-cabinet-settings-btn,
+  body:has(#admin-social-screen.show) #admin .admin-topbar #admin-cabinet-settings-btn{display:none!important}
+  html[data-armada-entry="admin-pin"] #admin .admin-topbar .admin-super-elevate-btn.is-elevated{
+    width:auto!important;padding:0 12px 0 10px;gap:6px;border-radius:999px;background:#17181B;color:#fff;border-color:#17181B;
+    font:700 11px/1 'Onest',system-ui,sans-serif;
+  }
+  html[data-armada-entry="admin-pin"] #admin .admin-topbar .admin-super-elevate-btn.is-elevated::after{content:'Суперадмин'}
+}

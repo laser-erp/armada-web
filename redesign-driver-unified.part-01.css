@@ -1,0 +1,198 @@
+/* ==========================================================================
+   АРМАДА — кабинет водителя /v в едином стиле Варианта 1 (task-36).
+   Токены: акцент #E01F26, фон #F3F3F1, карточка #fff / рамка #E2E2DE,
+   тёмно-зелёная шапка #172E23→#0D1F18, Onest, радиус 14.
+   Слой только представления: включается классом html.drv-ui (его ставит
+   cabinets/driver-employee/blocks/driver-unified-ui.js, когда показан #driver).
+   Бизнес-логика (смена, ЕТО, заказы, история, профиль, ПЭП, ЗП) — в прежних
+   блоках; здесь только обёртки/классы/оформление.
+   Мобильный каркас: тёмная шапка + контент + нижнее меню 5 пунктов.
+   ПК (≥900px): тёмная шапка с вкладками + центрированная колонка 1120.
+   ========================================================================== */
+
+html.drv-ui{
+  --drv-accent:#E01F26;
+  --drv-accent-dark:#C4191F;
+  --drv-green-ok:#0E7A43;
+  --drv-green-soft:#E7F4EC;
+  --drv-green-line:#C8E8D4;
+  --drv-amber:#A96500;
+  --drv-amber-soft:#FFF4E0;
+  --drv-amber-line:#F3DDB4;
+  --drv-ink:#17181B;
+  --drv-ink-2:#1E1F22;
+  --drv-muted:#5F6168;
+  --drv-muted-2:#7A7D77;
+  --drv-muted-3:#9A9C96;
+  --drv-sheet:#F3F3F1;
+  --drv-line:#E2E2DE;
+  --drv-line-soft:#EFEFEC;
+  --drv-field:#D2D2CC;
+  --drv-blue:#1F55C0;
+  --drv-blue-soft:#EAF0FB;
+}
+html.drv-ui body{background:var(--drv-sheet)}
+html.drv-ui .phone{
+  max-width:none;width:100%;height:100dvh;max-height:100dvh;
+  margin:0;background:var(--drv-sheet);overflow:hidden;
+}
+html.drv-ui #driver{
+  --accent:#E01F26;--on-accent:#fff;
+  --driver-tab-clear:66px;
+  background:var(--drv-sheet);color:var(--drv-ink);
+  font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:'ss01' on;
+}
+html.drv-ui #driver *{box-sizing:border-box}
+html.drv-ui #driver .drv-uni-ic{
+  width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+html.drv-ui #driver [hidden]{display:none!important}
+
+/* ================= МОБИЛЬНЫЙ КАРКАС ================= */
+html.drv-ui #driver.show{
+  position:relative;inset:auto;height:100dvh;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;background:var(--drv-sheet);
+  padding:0 0 calc(var(--driver-tab-clear) + env(safe-area-inset-bottom,0px));
+}
+
+/* ---------- Тёмно-зелёная шапка (бренд) ---------- */
+html.drv-ui #driver .driver-topbar{
+  flex:none;position:relative;z-index:6;display:flex;flex-wrap:wrap;align-items:center;
+  gap:10px;min-height:0;padding:14px 16px 12px;border:0;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#172E23 0%,#13271D 52%,#0D1F18 100%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.06);
+}
+html.drv-ui #driver .driver-topbar::before{
+  content:'';position:absolute;right:-70px;top:-100px;width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,31,38,.24),rgba(224,31,38,0) 68%);pointer-events:none;
+}
+html.drv-ui #driver .driver-topbar::after{
+  content:'';position:absolute;left:-90px;bottom:-120px;width:270px;height:270px;border-radius:50%;
+  background:radial-gradient(circle,rgba(70,160,120,.16),rgba(70,160,120,0) 68%);pointer-events:none;
+}
+html.drv-ui #driver .driver-topbar>*{position:relative;z-index:1}
+html.drv-ui #driver .drv-uni-logo{
+  width:38px;height:38px;flex:none;border-radius:11px;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.26),0 0 0 1px rgba(255,255,255,.14);
+}
+html.drv-ui #driver .drv-uni-logo img{width:26px;height:26px;display:block}
+html.drv-ui #driver .drv-uni-brand{display:none}
+html.drv-ui #driver .driver-who{flex:1;min-width:0;display:block}
+html.drv-ui #driver .driver-who h1{
+  margin:0;font-size:16.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2;
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html.drv-ui #driver .driver-sub{
+  margin-top:3px;font-size:11px;font-weight:500;color:#9FB3A7;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0;letter-spacing:.01em;
+}
+html.drv-ui #driver .driver-build{display:none}
+html.drv-ui #driver .driver-shift-chip{
+  flex:none;max-width:none;height:27px;padding:0 9px;border-radius:8px;
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  line-height:1;text-align:left;white-space:nowrap;border:1px solid transparent;
+  background:var(--drv-green-soft);color:var(--drv-green-ok);
+}
+html.drv-ui #driver .driver-shift-chip::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 0 3px rgba(22,160,90,.18);flex:none;
+}
+html.drv-ui #driver .driver-shift-chip.ok{background:var(--drv-green-soft);color:var(--drv-green-ok);border-color:var(--drv-green-line)}
+html.drv-ui #driver .driver-shift-chip.wait{background:var(--drv-amber-soft);color:var(--drv-amber);border-color:var(--drv-amber-line)}
+html.drv-ui #driver .driver-shift-chip.warn{background:#FDECEC;color:#B91C1C;border-color:#F6D2D0}
+html.drv-ui #driver .driver-shift-chip.wait::before{box-shadow:0 0 0 3px rgba(169,101,0,.16)}
+html.drv-ui #driver .driver-shift-chip.warn::before{box-shadow:0 0 0 3px rgba(224,31,38,.16)}
+html.drv-ui #driver .drv-uni-meta{
+  flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;
+}
+html.drv-ui #driver .drv-uni-meta-chip{
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);
+  color:#DCE7E0;font-size:10.5px;font-weight:600;letter-spacing:.005em;white-space:nowrap;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;
+}
+html.drv-ui #driver .drv-uni-meta-chip .drv-uni-ic{width:13px;height:13px;stroke-width:2}
+html.drv-ui #driver .drv-uni-meta-chip.ok{color:#9BE7BB;background:rgba(70,190,130,.12);border-color:rgba(110,220,160,.22)}
+html.drv-ui #driver .drv-uni-meta-chip.wait{color:#FFCF8A;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.26)}
+html.drv-ui #driver .drv-uni-meta-right{
+  margin-left:auto;flex:none;color:#8FA79A;font-size:10px;font-weight:500;white-space:nowrap;padding-right:2px;
+}
+
+/* ---------- Служебные полосы (сеть/баннер) ---------- */
+html.drv-ui #driver .driver-net{
+  flex:none;margin:8px 14px 0;padding:8px 12px;border-radius:11px;font-size:11.5px;font-weight:600;
+  background:var(--drv-amber-soft);color:#92400E;border:1px solid var(--drv-amber-line);
+}
+html.drv-ui #driver .driver-net.bad{background:#FDECEC;color:#B91C1C;border-color:#F6D2D0}
+html.drv-ui #driver .driver-banner{
+  flex:none;margin:10px 14px 0;padding:11px 12px;border-radius:12px;
+  background:var(--drv-amber-soft);border:1px solid var(--drv-amber-line);
+}
+html.drv-ui #driver .driver-banner.remind-close{background:#FCF7F6;border-color:#F8E4E2}
+html.drv-ui #driver .driver-banner strong{display:block;font-size:13px;font-weight:700;margin:0 0 2px;color:var(--drv-ink)}
+html.drv-ui #driver .driver-banner p{margin:0;color:var(--drv-muted);font-size:11.5px;line-height:1.4}
+html.drv-ui #driver .driver-banner .banner-actions{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+
+/* ---------- Главная ---------- */
+html.drv-ui #driver #driver-home{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
+  gap:9px;padding:14px 14px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+html.drv-ui #driver #driver-home::-webkit-scrollbar{display:none}
+html.drv-ui #driver #driver-home-summary{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;overflow:hidden;
+  border:1px solid var(--drv-line);border-radius:14px;background:#fff;
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html.drv-ui #driver #driver-home-summary .m{
+  padding:11px 14px 15px;border-right:1px solid var(--drv-line-soft);
+  border-bottom:1px solid var(--drv-line-soft);min-width:0;
+}
+html.drv-ui #driver #driver-home-summary .m:nth-child(2n){border-right:0}
+html.drv-ui #driver #driver-home-summary .m:nth-last-child(-n+2){border-bottom:0}
+html.drv-ui #driver #driver-home-summary .m span{display:block;font-size:10.5px;font-weight:600;color:var(--drv-muted-2);letter-spacing:.02em;line-height:1.25}
+html.drv-ui #driver #driver-home-summary .m b{
+  display:block;margin-top:5px;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+  color:var(--drv-ink);white-space:nowrap;
+}
+html.drv-ui #driver #driver-home-summary .m b.ok{color:var(--drv-green-ok);font-size:19px}
+html.drv-ui #driver #driver-home-summary .m b.warn{color:var(--drv-amber)}
+html.drv-ui #driver #driver-home-summary .m b.accent{color:var(--drv-accent)}
+html.drv-ui #driver .driver-home-orders{display:flex;flex-direction:column;gap:9px}
+html.drv-ui #driver .driver-home-orders:empty{display:none}
+html.drv-ui #driver .driver-home-orders-hint{
+  display:flex;flex-direction:column;gap:8px;padding:11px 13px;border:1px solid var(--drv-line);
+  border-radius:14px;background:#fff;font-size:12px;line-height:1.4;color:var(--drv-muted);
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html.drv-ui #driver .driver-home-orders-hint b{color:var(--drv-ink)}
+html.drv-ui #driver .driver-home-orders-hint button{align-self:flex-start;width:auto;min-height:38px;padding:0 12px}
+html.drv-ui #driver .drv-uni-home-extra{display:flex;flex-direction:column;gap:9px}
+html.drv-ui #driver .drv-uni-card{
+  background:#fff;border:1px solid var(--drv-line);border-radius:14px;
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html.drv-ui #driver .drv-uni-tile{
+  width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;
+}
+html.drv-ui #driver .drv-uni-tile .drv-uni-ic{width:20px;height:20px;stroke-width:2}
+html.drv-ui #driver .drv-uni-tile.ok{background:var(--drv-green-soft);color:var(--drv-green-ok);border:1px solid var(--drv-green-line)}
+html.drv-ui #driver .drv-uni-tile.wait{background:var(--drv-amber-soft);color:var(--drv-amber);border:1px solid var(--drv-amber-line)}
+html.drv-ui #driver .drv-uni-tile.grey{background:#F4F4F1;color:var(--drv-muted-2);border:1px solid var(--drv-line)}
+html.drv-ui #driver .drv-uni-tile.xs{width:28px;height:28px;border-radius:9px}
+html.drv-ui #driver .drv-uni-tile.xs .drv-uni-ic{width:15px;height:15px}
+
+/* ЕТО-карточка на Главной */
+html.drv-ui #driver .drv-uni-eto-card{padding:11px 14px}
+html.drv-ui #driver .drv-uni-eto-head{display:flex;align-items:center;gap:10px}
+html.drv-ui #driver .drv-uni-eto-t{min-width:0;flex:1}
+html.drv-ui #driver .drv-uni-eto-t b{display:block;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--drv-ink)}
+html.drv-ui #driver .drv-uni-eto-t span{display:block;font-size:11.5px;color:var(--drv-muted);margin-top:2px;line-height:1.35}
+html.drv-ui #driver .drv-uni-eto-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--drv-line-soft);
+}

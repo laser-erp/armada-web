@@ -1,0 +1,197 @@
+
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-save-notice{
+  background:#FFF8EC;border:1px solid #F3D9A8;color:#7A4B08;border-radius:12px;padding:11px 14px;font-size:12.5px;line-height:1.45;margin:0 0 10px;
+}
+
+/* Сводка «Смена и день» */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 0!important;
+  background:#fff;border:1px solid #E2E2DE;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m{
+  display:flex;flex-direction:column;gap:4px;min-width:0;background:#F9F9F7;border:1px solid #EFEFEC;border-radius:10px;padding:10px 12px;margin:0;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m span{font-size:10.5px;font-weight:600;color:#5F6168;line-height:1.25;margin:0}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m b{
+  font-size:18px;font-weight:800;letter-spacing:-.02em;color:#17181B;line-height:1.15;font-variant-numeric:tabular-nums;margin:0;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m b.accent{color:#E01F26}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m b.ok{color:#0E7A43}
+
+/* Списки-переходы (Профиль / мобильные Контрагенты) */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-list-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#fff!important;border:1px solid #E2E2DE!important;
+  border-radius:12px;padding:13px 16px;font:600 13px/1.25 'Onest',system-ui,sans-serif!important;color:#17181B!important;cursor:pointer;text-align:left;
+  transition:border-color .15s,background .15s;min-height:46px;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-list-row::after{content:'›';color:#B9B9B2;font-size:18px;font-weight:500;line-height:1;flex:none}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-list-row:hover{background:#FCFCFB!important;border-color:#D5D5CF!important}
+
+/* Таблицы (Рейсы, Контрагенты, ТО, Топливо) */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-table-wrap{
+  background:#fff;border:1px solid #E2E2DE;border-radius:14px;overflow:auto;box-shadow:0 1px 2px rgba(23,24,27,.03);margin:10px 0 14px;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:0;background:transparent}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table th{
+  text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#85887F;
+  padding:11px 14px;border-bottom:1px solid #EFEFEC;white-space:nowrap;background:#FCFCFB;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table td{padding:12px 14px;border-bottom:1px solid #EFEFEC;vertical-align:middle;line-height:1.4;color:#2B2D30}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table tbody tr:last-child td{border-bottom:0}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table tbody tr:hover{background:#FAFAF8}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-cp-row{cursor:pointer}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-data-table td .st,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip .st,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .st{
+  display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1;
+  background:#F3F3F1;border:1px solid #E7E7E3;color:#5F6168;white-space:nowrap;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-docs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-docs .secondary,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-td-docs .secondary{height:30px;min-height:30px;padding:0 9px;font-size:11px;border-radius:8px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-td-docs .owner-driver-trip-docs{margin:0;gap:5px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-row .od-trip-continue{height:32px;min-height:32px;padding:0 11px;font-size:11.5px}
+
+/* Мобильные карточки рейсов / ТО / топлива */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-list{gap:10px;margin-top:10px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip{
+  background:#fff;border:1px solid #E2E2DE;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;align-items:flex-start}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip .od-trip-continue{margin-top:10px;width:100%}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-svc-log{background:#fff;border:1px solid #E2E2DE;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-fuel-summary .m{background:#F9F9F7;border:1px solid #EFEFEC;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:3px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-fuel-summary .m b{font-size:16px;font-weight:800;color:#17181B}
+
+/* Тариф: модули */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list{
+  list-style:none;padding:0;margin:10px 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list li{
+  display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin:0;background:#fff;border:1px solid #E2E2DE;border-radius:10px;
+  font-size:12px;font-weight:500;line-height:1.4;color:#2B2D30;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list li::before{
+  content:'✓';width:18px;height:18px;flex:none;border-radius:50%;background:#E8F6EE;color:#0E7A43;font-size:11px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;margin-top:1px;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list li.off{opacity:.72}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list li.off::before{content:'—';background:#F3F3F1;color:#5F6168}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view #od-tariff-change-hint{margin-top:10px}
+
+/* Профиль: почта восстановления PIN */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section{
+  background:#fff;border:1px solid #E2E2DE;border-radius:14px;padding:16px 20px 18px;margin:14px 0 0;max-width:none;
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section h2{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;color:#17181B;text-transform:none}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section p{font-size:12px;line-height:1.45;color:#5F6168;margin:0 0 10px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section label{display:block;font-size:11px;font-weight:600;color:#5F6168;margin:10px 0 5px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section input{
+  width:100%;height:42px;padding:0 12px;border:1px solid #D2D2CC;border-radius:10px;font:500 13px/1.35 'Onest';color:#17181B;background:#fff;outline:none;box-sizing:border-box;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section input:focus{border-color:#E01F26;box-shadow:0 0 0 3px rgba(224,31,38,.12)}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section button{
+  display:inline-flex;align-items:center;justify-content:center;width:auto;height:38px;min-height:38px;padding:0 14px;margin-top:12px;border-radius:10px;
+  border:1px solid #D5D5CF;background:#fff;color:#17181B;font:700 12.5px/1 'Onest';cursor:pointer;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .adm-profile-section button:hover{background:#FAFAF8}
+
+/* ---------- Телефон /o (до 1023px): тёмная шапка + нижнее меню 6 пунктов ---------- */
+@media (max-width:1023px){
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-shell{flex-direction:column;align-items:stretch;background:#F3F3F1}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-sidebar{display:contents!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-sidebar-head,
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-sidebar-foot,
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-cap{display:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-main{display:flex;flex-direction:column;flex:1;min-height:0;padding:0!important;background:#F3F3F1}
+  html[data-armada-entry="owner-login"] .od-mhead{
+    display:flex;align-items:center;gap:10px;height:58px;flex:0 0 58px;padding:0 14px;position:relative;z-index:6;color:#fff;
+    background:radial-gradient(circle at 0% 0%,rgba(224,31,38,.16),rgba(224,31,38,0) 55%),linear-gradient(180deg,#172E23 0%,#13271D 100%);
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);
+  }
+  html[data-armada-entry="owner-login"] .od-mhead-logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  html[data-armada-entry="owner-login"] .od-mhead-logo img{width:22px;height:22px;display:block}
+  html[data-armada-entry="owner-login"] .od-mhead-text{flex:1;min-width:0}
+  html[data-armada-entry="owner-login"] .od-mhead-firm{font-size:13.5px;font-weight:700;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-armada-entry="owner-login"] .od-mhead-sub{font-size:10px;font-weight:500;line-height:1.3;color:#9FB3A7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-armada-entry="owner-login"] .od-mhead-bell{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;position:relative}
+  html[data-armada-entry="owner-login"] .od-mhead-bell svg{width:18px;height:18px}
+  html[data-armada-entry="owner-login"] .od-mhead-bell::after{content:'';position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#E01F26;box-shadow:0 0 0 2px #172E23}
+  html[data-armada-entry="owner-login"] .od-topbar{display:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view{padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))!important;background:#F3F3F1}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view > *{max-width:none;margin-left:0;margin-right:0}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .od-page-title{font-size:23px!important}
+  html[data-armada-entry="owner-login"] .od-eyebrow{font-size:9px;letter-spacing:.1em;margin-bottom:7px;flex-wrap:wrap;white-space:normal;line-height:1.35}
+  html[data-armada-entry="owner-login"] .od-page-sub{font-size:12px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-form{grid-template-columns:1fr;padding:14px;gap:11px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active #owner-driver-create-form{grid-template-columns:1fr}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px;gap:8px!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m{padding:9px 10px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-summary .m b{font-size:16px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-mod-list{grid-template-columns:1fr}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-form.owner-driver-fuel-period{grid-template-columns:1fr 1fr}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-form.owner-driver-fuel-period > button{grid-column:1/-1;width:100%}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-table-wrap{display:none}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-only-desktop{display:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-only-mobile{display:block!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view > button.primary{width:100%!important;height:44px;min-height:44px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-form > button.primary{width:100%!important;justify-self:stretch;height:44px;min-height:44px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-list-row{padding:12px 14px}
+
+  /* нижнее меню 6 пунктов */
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav{
+    position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:60!important;
+    display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:2px!important;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;margin:0!important;
+    background:#fff!important;border-top:1px solid #E2E2DE!important;box-shadow:0 -6px 16px rgba(17,24,39,.07)!important;
+    overflow:visible!important;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button{
+    flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;min-height:52px!important;height:52px!important;padding:4px 2px!important;border:0!important;border-radius:10px!important;
+    background:transparent!important;color:#5F6168!important;font:600 10.5px/1.1 'Onest',system-ui,sans-serif!important;position:relative!important;
+    white-space:nowrap!important;text-align:center!important;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button .od-nav-ico{display:inline-flex!important;width:21px!important;height:21px!important;color:#5F6168!important;flex:none}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button .od-nav-ico svg{width:21px!important;height:21px!important;display:block}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button.on{background:transparent!important;color:#E01F26!important;font-weight:700!important;box-shadow:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button.on .od-nav-ico{color:#E01F26!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav button.on::before{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:30px;height:3px;border-radius:0 0 3px 3px;background:#E01F26;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav .owner-driver-nav-in-more{display:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav #od-nav-more.owner-driver-only-mobile{display:flex!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu{
+    position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:55!important;
+    display:flex!important;flex-direction:column;gap:0!important;padding:8px!important;border-radius:16px!important;border:1px solid #E7E7E3!important;
+    background:#fff!important;overflow:hidden;box-shadow:0 0 0 100vmax rgba(15,18,16,.45),0 18px 48px rgba(15,20,17,.28)!important;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu[hidden]{display:none!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-cap{
+    font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#85887F;padding:6px 10px 4px;line-height:1.2;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu button{
+    display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:54px!important;height:auto!important;
+    padding:8px 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#17181B!important;
+    font:500 13px/1.2 'Onest',system-ui,sans-serif!important;text-align:left!important;justify-content:flex-start!important;flex-direction:row!important;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu button:hover{background:#FAFAF8!important}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-ico{
+    width:34px;height:34px;border-radius:10px;background:#F5F5F3;border:1px solid #EFEFEC;display:inline-flex;align-items:center;justify-content:center;color:#3C3F42;flex:none;
+  }
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-ico svg{width:18px;height:18px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-tx b{font-weight:600;font-size:13px;color:#17181B;line-height:1.2}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-tx i{font-style:normal;font-size:10.5px;color:#7A7D77;line-height:1.3}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-nav-more-menu .od-more-chev{margin-left:auto;color:#B9B9B2;font-size:19px;line-height:1;font-weight:500}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-trip-row .od-trip-continue{height:36px;min-height:36px}
+}
+/* STAGING-метка не должна перекрывать правую часть топбара /o */
+html[data-armada-entry="owner-login"] body:has(#armada-staging-chip) .od-topbar{padding-right:104px}
+@media (max-width:1023px){
+  html[data-armada-entry="owner-login"] body:has(#armada-staging-chip) .od-mhead{padding-right:60px}}
+
+/* Кабинеты staff: короткие подписи нижнего меню на телефоне + иерархия кнопок в списке смен */
+#staff-medical .staff-lbl-short,#staff-mechanic .staff-lbl-short{display:none}

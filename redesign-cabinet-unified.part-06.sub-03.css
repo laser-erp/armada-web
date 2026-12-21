@@ -1,0 +1,72 @@
+
+
+/* ---------- Общий каркас супер-экранов (десктоп) ---------- */
+@media (min-width:800px){
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form>.form-section,
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .form-section{
+    display:block;margin:0 0 12px!important;padding:15px 18px 16px!important;border:1px solid #E2E2DE!important;border-radius:14px!important;
+    background:#fff!important;box-shadow:0 1px 2px rgba(23,24,27,.03);
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .form-section-title,
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .form-section-title{margin:0 0 6px!important;font-size:15px!important}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .form-section>.cat-panel-hint,
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .form-section>.hint{margin:0 0 8px!important;font-size:11px}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .cat-list,
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .cat-list{display:flex;flex-direction:column;gap:7px}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .item-card,
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .item-card{
+    margin:0;padding:10px 11px;border:1px solid #EFEFEC;border-radius:11px;background:#FCFCFB;box-shadow:none;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .item-card .item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .item-card .item-name{font:700 12.5px/1.3 'Onest',system-ui,sans-serif;color:#17181B}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .item-card .hint{font-size:10.5px;line-height:1.45;margin:2px 0 0}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-fold,
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-test-spaces-fold{
+    margin:0 0 10px!important;padding:10px 14px!important;border:1px solid #E2E2DE!important;border-radius:12px!important;background:#fff!important;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-summary{
+    padding:4px 0;font:700 12px/1.35 'Onest',system-ui,sans-serif;color:#2C2E32;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-line{
+    display:flex;gap:8px;padding:5px 0;border-top:1px solid #F4F4F1;font-size:11px;color:#3C3F42;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-when{color:#82857E;flex:0 0 110px;white-space:nowrap}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-act.is-in{color:#0E7A43;font-weight:700}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .activity-log-act.is-out{color:#82857E}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .cat-compact{display:flex;flex-direction:column;gap:0;margin:8px 0 0;padding:12px 14px;border:1px solid #E2E2DE;border-radius:12px;background:#FCFCFB}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .cat-compact .row{align-items:center}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .cat-add-btn{margin-top:10px}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .epd-space-box-row{align-items:center}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .epd-space-box-input{flex:1}
+  html[data-armada-entry="admin-pin"] .sup-shell #activity-form .toast-ok{color:#0E7A43;font-weight:600;font-size:11.5px}
+
+  /* ---------- Соцсети ---------- */
+  html[data-armada-entry="admin-pin"] .sup-shell .sup-social-intro{margin:0 0 10px!important;font-size:11.5px}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .sup-tabs{
+    display:flex!important;align-items:stretch;gap:1px;height:46px;padding:0 8px;margin:0 0 12px;background:#fff;border:1px solid #E2E2DE;border-radius:14px;
+    box-shadow:0 1px 2px rgba(23,24,27,.03);overflow-x:auto;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .sup-tabs button{
+    position:relative;display:inline-flex;align-items:center;gap:6px;height:100%;min-height:0;padding:0 13px;margin:0;width:auto!important;
+    border:0!important;border-radius:10px;background:transparent!important;color:#5F6168!important;font:600 13px/1 'Onest',system-ui,sans-serif!important;
+    white-space:nowrap;cursor:pointer;box-shadow:none!important;
+  }
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .sup-tabs button.on{color:#E01F26!important;font-weight:700!important}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .sup-tabs button.on::after{content:'';position:absolute;left:13px;right:13px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#E01F26}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .sup-social-body{display:flex;flex-direction:column;gap:12px}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .max-post-queue>div{background:#FAFAF8!important;border:1px solid #EFEFEC!important;border-radius:11px!important;padding:10px 12px!important}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .max-status-banner{margin:0;padding:9px 11px;border-radius:10px;font-size:11.5px}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .max-status-banner.ok{background:#E8F6EE;border:1px solid #C6EAD5;color:#0E7A43}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .max-status-banner.err-hint{background:#FDECEC;border:1px solid #F6D1CE;color:#B92126}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form textarea{font-family:inherit}
+  html[data-armada-entry="admin-pin"] .sup-shell #social-form .form-section h3.form-section-title{font-size:13.5px!important;margin-top:14px!important}
+
+  /* ---------- +Заказ: «Водитель перевозчика» / «ТС перевозчика» в правой колонке не обрезаются ---------- */
+  html[data-armada-entry="admin-pin"] #admin-create .admin-order-wide-aside #create-carrier-people .form-pair,
+  html[data-armada-entry="admin-pin"] #admin-create .admin-order-wide-aside #create-own-box .form-pair{
+    grid-template-columns:1fr!important;gap:8px;
+  }
+  html[data-armada-entry="admin-pin"] #admin-create .admin-order-wide-aside #create-carrier-people select,
+  html[data-armada-entry="admin-pin"] #admin-create .admin-order-wide-aside #create-own-box select{
+    width:100%;min-width:0;max-width:100%;
+  }}

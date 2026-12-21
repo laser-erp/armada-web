@@ -1,0 +1,199 @@
+
+#staff-medical .eto-shift-row.ok .primary,#staff-medical .eto-shift-row.bad .primary,
+#staff-mechanic .eto-shift-row.ok .primary,#staff-mechanic .eto-shift-row.bad .primary,
+#staff-medical .eto-shift-row.ok .eto-adm-actions .primary,#staff-medical .eto-shift-row.bad .eto-adm-actions .primary,
+#staff-mechanic .eto-shift-row.ok .eto-adm-actions .primary,#staff-mechanic .eto-shift-row.bad .eto-adm-actions .primary{
+  background:#fff!important;color:#17181B!important;border:1px solid #D5D5CF!important;box-shadow:none!important;
+}
+#staff-medical .eto-shift-row.ok .primary:hover,#staff-medical .eto-shift-row.bad .primary:hover,
+#staff-mechanic .eto-shift-row.ok .primary:hover,#staff-mechanic .eto-shift-row.bad .primary:hover{background:#FAFAF8!important;border-color:#B9B9B2!important}
+@media (max-width:1023px){
+  #staff-medical .staff-lbl-full,#staff-mechanic .staff-lbl-full{display:none}
+  #staff-medical .staff-lbl-short,#staff-mechanic .staff-lbl-short{display:inline}}
+
+/* /o: вложенные блоки «Машины» из общего каталога (владение, сроки документов, топливо/ТО) */
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .form-section{
+  background:#fff;border:1px solid #E2E2DE;border-radius:14px;padding:16px 22px 18px;margin:0 0 14px;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .form-section-title{
+  margin:0;font-size:15px;font-weight:700;letter-spacing:-.012em;text-transform:none;color:#17181B;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .form-section-hint{margin:0;font-size:12px;line-height:1.45;color:#5F6168}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid label{display:flex;flex-direction:column;gap:6px;margin:0;font-size:11px;font-weight:600;color:#5F6168}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid input,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid select{
+  width:100%;height:42px;min-height:42px;padding:0 12px;border:1px solid #D2D2CC!important;border-radius:10px;background:#fff;
+  font:500 13px/1.35 'Onest',system-ui,sans-serif!important;color:#17181B;outline:none;box-sizing:border-box;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid input:focus,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid select:focus{border-color:#E01F26!important;box-shadow:0 0 0 3px rgba(224,31,38,.12)}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid .fin-full,
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid label.svc-full{grid-column:1/-1}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .doc-expiry-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .doc-expiry-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #EFEFEC;border-radius:10px;
+  background:#FCFCFB;font-size:12px;line-height:1.4;color:#2B2D30;
+}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-fuel-summary{margin:8px 0}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-fuel-summary .m span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#85887F}
+html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .owner-driver-fuel-summary .m .meta{font-size:11px;color:#7A7D77}
+@media (max-width:1023px){
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .form-section{padding:14px}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .fin-grid{grid-template-columns:1fr}
+  html[data-armada-entry="owner-login"] #driver.owner-driver-active .owner-driver-view .doc-expiry-row{flex-direction:column;align-items:flex-start;gap:4px}}
+
+/* ==========================================================================
+   КАРТОЧКА ВОДИТЕЛЯ/СОТРУДНИКА (#admin-driver-card) — единый стиль Варианта 1.
+   Скоуп только #admin-driver-card; поля/ID/обработчики прежние.
+   ПК: оверлей под топбаром (как разделы кабинета), контейнер 1236, шапка-страница,
+       2 колонки (основное/документы + «Для заявок»/оплата), sticky-футер.
+   Мобила: полноэкранная страница, одна колонка, кнопки в столбик.
+   ========================================================================== */
+#admin-driver-card.cab-entity-screen{
+  background:var(--bg0,#F3F3F1);
+  overflow-y:auto!important;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+#admin-driver-card.cab-entity-screen > .admin-form-shell{
+  width:100%!important;max-width:none!important;min-height:100%;margin:0!important;
+  padding:14px 14px 0!important;display:flex!important;flex-direction:column;
+  background:transparent!important;box-shadow:none!important;border:0!important;
+}
+#admin-driver-card .drv-page-head{display:block!important;flex:0 0 auto!important;position:relative;padding:0 0 14px}
+#admin-driver-card .drv-back{
+  display:inline-flex;align-items:center;gap:6px;width:auto!important;min-height:0;height:34px;
+  padding:0 12px;margin:0 0 12px;border:1px solid var(--cab-line,#E2E2DE);border-radius:9px;
+  background:var(--cab-card,#fff);color:var(--cab-ink,#17181B);
+  font:600 12.5px/1 'Onest',system-ui,sans-serif;letter-spacing:-.005em;cursor:pointer;
+  box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+#admin-driver-card .drv-back:hover{border-color:#B9B9B2;color:var(--cab-accent,#E01F26)}
+#admin-driver-card .drv-eyebrow{
+  display:flex;align-items:center;gap:8px;margin:0 0 7px;line-height:1;
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#85887F;
+}
+#admin-driver-card .drv-eyebrow-dot{
+  width:6px;height:6px;border-radius:50%;flex:none;background:var(--cab-accent,#E01F26);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--cab-accent,#E01F26) 12%,transparent);
+}
+#admin-driver-card #drv-card-title{
+  margin:0 0 6px;font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.025em;color:var(--cab-ink,#17181B);
+}
+#admin-driver-card .drv-sub{margin:0;font-size:13px;line-height:1.45;color:var(--cab-muted,#5F6168);max-width:860px;overflow-wrap:anywhere}
+#admin-driver-card #driver-card-form{
+  display:block!important;flex:1 0 auto;max-height:none!important;overflow:visible!important;
+  padding:0!important;margin:0!important;background:transparent!important;
+}
+#admin-driver-card .drv-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:8px}
+#admin-driver-card .drv-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+#admin-driver-card .drv-col > .cab-card{margin:0!important}
+#admin-driver-card .drv-col > .drv-hint{margin:0 4px}
+#admin-driver-card .drv-hint{margin:0;font-size:11.5px;line-height:1.45;color:var(--cab-muted,#5F6168)}
+#admin-driver-card .cab-card-head{padding:16px 22px 12px}
+#admin-driver-card .cab-card-body{padding:0 22px 18px}
+#admin-driver-card .drv-section .cab-card-title{font-size:15.5px;font-weight:700;letter-spacing:-.012em;margin:0}
+#admin-driver-card .drv-section .cab-card-sub{margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+/* Поля: 2 колонки на ПК, полная ширина только у заданных */
+#admin-driver-card .drv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start}
+#admin-driver-card .drv-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.005em;color:var(--cab-muted,#5F6168)}
+#admin-driver-card .drv-field--full{grid-column:1/-1}
+#admin-driver-card .drv-fields > label{margin:0;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.005em;color:var(--cab-muted,#5F6168)}
+#admin-driver-card .drv-field input:not([type="checkbox"]):not([type="radio"]),
+#admin-driver-card .drv-field select,
+#admin-driver-card .drv-fields > label > input:not([type="checkbox"]):not([type="radio"]),
+#admin-driver-card .drv-fields > label > select{
+  width:100%;min-height:42px;height:42px;margin:0;padding:9px 12px;border:1px solid var(--cab-field,#D2D2CC);border-radius:10px;
+  background:var(--cab-card,#fff);color:var(--cab-ink,#17181B);
+  font:500 13px/1.35 'Onest',system-ui,sans-serif;box-shadow:none;outline:none;
+}
+#admin-driver-card .drv-field input:not([type="checkbox"]):not([type="radio"]):focus,
+#admin-driver-card .drv-fields > label > input:not([type="checkbox"]):not([type="radio"]):focus{
+  border-color:var(--cab-accent,#E01F26);box-shadow:0 0 0 3px color-mix(in srgb,var(--cab-accent,#E01F26) 12%,transparent);
+}
+#admin-driver-card .drv-check{
+  display:inline-flex;align-items:center;gap:8px;align-self:end;min-height:42px;margin:0;padding:0;
+  font-size:12.5px;font-weight:600;color:var(--cab-ink,#17181B);white-space:nowrap;cursor:pointer;
+}
+#admin-driver-card .drv-check input[type="checkbox"]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
+/* Сканы: два поля рядом (по колонке каждое), компактные превью */
+#admin-driver-card .drv-photo-pair{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;min-width:0}
+#admin-driver-card .drv-photo-field{grid-column:auto;min-width:0}
+#admin-driver-card .drv-photo-field .drv-card-photo-box{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:74px;padding:8px;margin-top:0;
+  border:1px dashed var(--cab-field,#D2D2CC);border-radius:10px;background:color-mix(in srgb,var(--cab-card,#fff) 96%,var(--cab-sheet,#F3F3F1));
+}
+#admin-driver-card .drv-photo-field .drv-card-photo-box img{max-height:62px;max-width:84px;object-fit:contain;border-radius:6px}
+#admin-driver-card .drv-photo-field .doc-photo-row__box{min-height:0;padding:0;border:0;background:transparent}
+#admin-driver-card .drv-photo-field .file-pick-btn{display:inline-flex;align-items:center;min-height:34px;height:34px;padding:0 10px;border-radius:9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+#admin-driver-card .drv-photo-field .doc-photo-clear{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px}
+/* «Для заявок» — компактный чек-лист в карточке, без бежевой простыни */
+#admin-driver-card .drv-missing-card .cab-card-body{padding-top:0}
+#admin-driver-card .drv-card-warn{
+  padding:10px 12px;border:1px solid #F4D3D0;border-radius:10px;background:#FDF5F4;
+  font-size:12px;line-height:1.45;color:#7C3532;
+}
+#admin-driver-card .drv-card-warn strong{display:block;margin-bottom:5px;font-size:12px;font-weight:700;color:#B92126}
+#admin-driver-card .drv-card-warn ul{margin:0;padding-left:16px;columns:2;column-gap:18px}
+#admin-driver-card .drv-card-warn li{margin:2px 0;break-inside:avoid}
+#admin-driver-card .drv-ready{
+  display:flex;align-items:flex-start;gap:7px;padding:10px 12px;border:1px solid #C6EAD5;border-radius:10px;
+  background:#EDF8F2;color:#0E6B3C;font-size:12px;font-weight:600;line-height:1.45;
+}
+#admin-driver-card .drv-ready > span{font-weight:800;flex:none}
+/* «Оплата водителя» (модуль «ЗП и выплаты») — тоже карточка */
+#admin-driver-card #dc-pay-section{
+  margin:0!important;padding:16px 22px 18px!important;background:var(--cab-card,#fff)!important;
+  border:1px solid var(--cab-line,#E2E2DE)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(23,24,27,.03);
+}
+#admin-driver-card #dc-pay-section .form-section-title{
+  margin:0 0 4px;font-size:15.5px;font-weight:700;letter-spacing:-.012em;text-transform:none;color:var(--cab-ink,#17181B);
+}
+#admin-driver-card #dc-pay-section .form-section-hint{margin:0 0 6px;font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+#admin-driver-card #dc-pay-section .drv-pay-part{padding:10px 0;border-bottom:1px solid var(--cab-line-soft,#EFEFEC)}
+#admin-driver-card #dc-pay-section .drv-pay-part:last-child{border-bottom:0;padding-bottom:0}
+#admin-driver-card #dc-pay-section .drv-pay-part .check{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:12.5px;font-weight:600;color:var(--cab-ink,#17181B)}
+#admin-driver-card #dc-pay-section .drv-pay-part .check input[type="checkbox"]{width:17px;height:17px;min-height:0;margin:0}
+#admin-driver-card #dc-pay-section .drv-pay-row{margin-top:6px}
+#admin-driver-card #dc-pay-section .drv-pay-row input{
+  min-height:38px;height:38px;padding:8px 10px;border:1px solid var(--cab-field,#D2D2CC);border-radius:9px;
+  background:var(--cab-card,#fff);color:var(--cab-ink,#17181B);font:500 13px 'Onest',system-ui,sans-serif;
+}
+#admin-driver-card #dc-pay-section .drv-pay-row span{font-size:11.5px;color:var(--cab-muted)}
+#admin-driver-card #dc-pay-section select{
+  min-height:38px;height:38px;padding:6px 10px;border:1px solid var(--cab-field,#D2D2CC);border-radius:9px;
+  background:var(--cab-card,#fff);color:var(--cab-ink,#17181B);font:500 12.5px 'Onest',system-ui,sans-serif;
+}
+#admin-driver-card #dc-pay-section .hint{font-size:11px;line-height:1.4;color:var(--cab-muted)}
+/* Sticky-футер с действиями */
+#admin-driver-card #driver-card-actions{
+  position:sticky;bottom:0;z-index:6;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:8px;flex-wrap:wrap!important;
+  margin:16px -28px 0;padding:12px 28px;
+  background:var(--cab-card,#fff);border-top:1px solid var(--cab-line,#E2E2DE);
+  box-shadow:0 -6px 18px rgba(23,24,27,.05);
+}
+#admin-driver-card #driver-card-actions #drv-card-ok{
+  margin-right:auto;padding:8px 12px;border-radius:9px;background:#EDF8F2;border:1px solid #C6EAD5;
+  color:#0E6B3C;font-size:12px;font-weight:700;
+}
+#admin-driver-card #driver-card-actions #drv-card-ok.toast-err{background:#FDECEC;border-color:#F6D1CE;color:#B92126}
+#admin-driver-card #driver-card-actions .cab-btn{height:40px;min-height:40px;padding:0 14px;border-radius:10px;font-size:12.5px;font-weight:700;width:auto!important;flex:none}
+#admin-driver-card #driver-card-actions #dc-save{margin-left:auto}
+#admin-driver-card #driver-card-actions .drv-danger{color:#B92126!important;border-color:#F0C9C6!important;background:#fff!important}
+#admin-driver-card #driver-card-actions .drv-danger:hover{background:#FDECEC!important;border-color:#E01F26!important}
+
+@media (min-width:800px){
+  #admin-driver-card.cab-entity-screen{
+    position:absolute!important;top:var(--cab-topbar-h,56px)!important;left:220px!important;right:0!important;bottom:0!important;z-index:130!important;
+    display:none;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--bg0,#F3F3F1) 78%,var(--surface,#fff)) 0%,var(--bg0,#F3F3F1) 180px)!important;
+  }
+  #admin-driver-card.cab-entity-screen.show{display:block!important}
+  #admin-driver-card.cab-entity-screen > .admin-form-shell{
+    max-width:1236px!important;margin:0 auto!important;padding:22px 28px 0!important;
+  }
+  #admin-driver-card .drv-page-head{padding:0 0 16px}}

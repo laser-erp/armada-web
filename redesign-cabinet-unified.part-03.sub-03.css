@@ -1,0 +1,25 @@
+
+
+/* ==========================================================================
+   Кабинет на ПК: оверлеи 3 экранов — под топбаром (топбар и сайдбар остаются),
+   контейнер ~1180 по центру правой части, контент — в единых карточках.
+   На <800px каркас скрыт: остаётся прежняя мобильная шапка .form-topbar и медиа.
+   ========================================================================== */
+@media (min-width:800px){
+  .cab-ui .cab-overload > .hint{margin:10px 0 0;font-size:11.5px;line-height:1.45;color:var(--cab-muted)}
+
+  /* 8. Хаб «Настройки кабинета» и подразделы (оформление, сроки, ЗП) */
+  .cab-ui .cab-hub-list{display:flex;flex-direction:column;gap:8px}
+  .cab-ui .cab-hub-list .cabinet-block{
+    margin:0;border:1px solid var(--cab-line-soft);border-radius:12px;background:var(--cab-card);overflow:hidden;height:auto!important;
+  }
+  .cab-ui .cab-hub-list .cabinet-block-open{
+    display:block;width:100%;height:auto!important;min-height:0;max-height:none;padding:11px 14px;margin:0;text-align:left;
+    background:transparent;border:0;border-radius:12px;color:var(--cab-ink);cursor:pointer;white-space:normal;overflow:visible;
+  }
+  .cab-ui .cab-hub-list .cabinet-block-open:hover{background:color-mix(in srgb,var(--cab-card) 96%,var(--cab-sheet))}
+  .cab-ui .cab-hub-list .cabinet-block-title{margin:0 0 2px;font-size:13.5px;font-weight:700;line-height:1.3}
+  .cab-ui .cab-hub-list .cabinet-block-meta{margin:0;font-size:12px;font-weight:600;color:var(--cab-ink);line-height:1.35}
+  .cab-ui .cab-hub-list .cabinet-block-hint{margin:4px 0 0;font-size:11.5px;line-height:1.4;color:var(--cab-muted)}
+  .cab-ui .cab-hub-list .cabinet-block-cta{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--cab-accent)}
+  .cab-ui .cab-card .toast-ok{margin:10px 0 0}}

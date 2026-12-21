@@ -1,7 +1,7 @@
 /* АРМАДА core/sync — entity persist (фаза 1.2) */
 const adminOrderPushById=new Map();
 
-const DRIVER_TRIP_KEYS_CLIENT=['departAt','departOdometer','arrivedAt','startOdometer','loadedAt','loadedDepartAt','endOdometer','endAt','closedAt','parkingAt','emptyKmBefore','emptyKmAfter','linkEmptyAfterToNext','emptyAfterLinkedFromNext','loadedKm','staysLoadedOvernight','overnightNights','refueled','fuelLiters','fuelPricePerLiter','fuelTotalCost','fuelRemainingLiters','timeToOrderMin','timeToOrderHours','timeLoadedMin','timeLoadedHours','timeToParkingMin','timeToParkingHours','timeTotalMin','timeTotalHours','etrnDriverNep'];
+const DRIVER_TRIP_KEYS_CLIENT=['departAt','departOdometer','arrivedAt','startOdometer','loadedAt','loadedDepartAt','endOdometer','endAt','closedAt','parkingAt','emptyKmBefore','emptyKmAfter','linkEmptyAfterToNext','emptyAfterLinkedFromNext','loadedKm','staysLoadedOvernight','overnightNights','refueled','fuelLiters','fuelPricePerLiter','fuelTotalCost','fuelRemainingLiters','timeToOrderMin','timeToOrderHours','timeLoadedMin','timeLoadedHours','timeToParkingMin','timeToParkingHours','timeTotalMin','timeTotalHours','driverAckAt','driverAckSig','driverAckBy','etrnDriverNep'];
 /** Очередь неотправленного хода рейса — в localStorage: переживает F5 и закрытие вкладки (сверка Пети 01:35 (2)). */
 const DRIVER_TRIP_PENDING_KEY='armada_driver_trip_pending_v1';
 const driverTripPendingIds=(function(){

@@ -26,11 +26,17 @@ function driverOrderPointsHtml(o){
     return `<div class="pt"><span>${esc(kindTitle(p.kind))}</span><b>${esc(p.address||'—')}</b>${phoneLine}</div>`;
   }).join('')}</div>`;
 }
+function driverOrderAckBlock(o){
+  if(typeof orderDriverAckState!=='function'||orderDriverAckState(o)!=='pending') return '';
+  return `<div class="hint">Ожидает подтверждения заказа. Ознакомьтесь с маршрутом и подтвердите.</div>`+
+    `<button type="button" class="primary drv-ack" data-id="${esc(o.id)}">Подтвердить заказ</button>`;
+}
 function driverOrderCardHtml(o, opts){
   opts=opts||{};
   const closed=looksClosedOrder(o)||!!o.cancelledAt;
   const enRoute=typeof orderEnRouteToLoading==='function'?orderEnRouteToLoading(o):(!closed&&o.departOdometer!=null&&o.startOdometer==null);
   const awaiting=typeof orderAwaitingFinalize==='function'?orderAwaitingFinalize(o):false;
+  const ackPending=typeof orderDriverAckState==='function'&&orderDriverAckState(o)==='pending';
   const canDepart=!closed && o.startOdometer==null && !enRoute && o.departOdometer==null && !o.departAt && !o.onExchange;
   const canArrive=!closed && enRoute && o.startOdometer==null;
   const inWork=!closed && !awaiting && typeof orderAfterLoadingArrival==='function'?orderAfterLoadingArrival(o):(!closed&&!awaiting&&o.startOdometer!=null);
@@ -39,7 +45,7 @@ function driverOrderCardHtml(o, opts){
   const canContact=driverMaySeeContact(o)&&!!phone;
   const contact=driverContactLine(o);
   const acts=[];
-  const needContinue=!closed && (canDepart||canArrive||inWork||awaiting);
+  const needContinue=!closed && !ackPending && (canDepart||canArrive||inWork||awaiting);
   if(needContinue) acts.push(`<button type="button" class="secondary drv-act-continue" data-id="${esc(o.id)}">Продолжить на главной</button>`);
   if(typeof orderTransportDocMode==='function'&&orderTransportDocMode(o)==='paper_tn'&&typeof printOrderDoc==='function'){
     const sid=(typeof orderSpaceId==='function'?orderSpaceId(o):null)||o.spaceId||null;
@@ -59,6 +65,7 @@ function driverOrderCardHtml(o, opts){
     ${canDepart&&typeof driverDepartChecklistHtml==='function'?driverDepartChecklistHtml(o):''}
     ${typeof orderOverloadWarningHtml==='function'?orderOverloadWarningHtml(o):''}
     ${driverOrderPointsHtml(o)}
+    ${driverOrderAckBlock(o)}
     <div class="meta">${esc(o.vehiclePlate||'—')}${o.vehicleAt?` · подача ${esc(formatRuDateTimeAt(o.vehicleAt))}`:''}</div>
     ${o.freeAt||o.vehicleAt?`<div class="meta">${o.freeAt?`Освобождение: ${esc(formatRuDateTimeAt(o.freeAt||computeFreeAt(o.vehicleAt,o,financeForOrder(o))))}`:''}</div>`:''}
     ${contact?`<div class="contact">${esc(contact)}</div>`:''}
@@ -84,6 +91,17 @@ function wireDriverOrderCards(root){
   root.querySelectorAll('.drv-print-tn').forEach(b=>{
     b.onclick=()=>{
       if(typeof printOrderDoc==='function') printOrderDoc(b.dataset.id,'paperTn');
+    };
+  });
+  root.querySelectorAll('.drv-ack').forEach(b=>{
+    b.onclick=()=>{
+      const o=orderById(b.dataset.id);
+      if(!o||typeof orderDriverAckKey!=='function') return;
+      o.driverAckAt=new Date().toISOString();
+      o.driverAckSig=orderDriverAckKey(o);
+      if(typeof driverSessionDriverId==='function') o.driverAckBy=driverSessionDriverId()||'';
+      if(typeof upsertOrder==='function') upsertOrder(o);
+      if(typeof showOrders==='function') showOrders();
     };
   });
 }

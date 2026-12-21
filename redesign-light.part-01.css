@@ -1,0 +1,198 @@
+/* Редизайн 17.10 — часть 2: светлый стиль Б (макеты redesign-canvas). Только визуал, id не трогаем. */
+html[data-armada-theme]{
+  --rl-ink:#17181B;
+  --rl-muted:#5F6168;
+  --rl-line:#E2E2DE;
+  --rl-field-border:#C9C9C4;
+  --rl-sheet:#F3F3F1;
+  --rl-header:#1E1F22;
+  --rl-header-text:#F3F3F1;
+}
+
+/* Хаб ролей (#roles) в DOM для совместимости, на экран не выводим */
+#roles.screen{display:none!important;visibility:hidden;pointer-events:none}
+
+/* Main.dc — хаб ролей (светлый верх) */
+html[data-armada-theme] #roles.show{
+  background:var(--rl-sheet);
+}
+html[data-armada-theme] #roles .roles-hub{
+  max-width:420px;padding:20px 16px 24px;gap:16px;
+}
+html[data-armada-theme] #roles .roles-hub-head{
+  text-align:left;margin-bottom:0;padding:0 4px;
+}
+html[data-armada-theme] #roles .roles-hub-brand{
+  display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+}
+html[data-armada-theme] #roles .roles-hub-brand-armada{
+  font-weight:800;font-size:1.35rem;letter-spacing:.1em;color:var(--accent);
+}
+html[data-armada-theme] #roles .roles-hub-brand-sub{
+  font-weight:600;font-size:.72rem;letter-spacing:.2em;color:var(--rl-ink);
+}
+html[data-armada-theme] #roles .roles-hub-head .logo{display:none}
+html[data-armada-theme] #roles .roles-hub-title{
+  color:var(--rl-ink);font-size:clamp(1.35rem,5vw,1.65rem);font-weight:800;letter-spacing:-.01em;line-height:1.2;
+  margin:0 0 8px;padding-top:2px;overflow:visible;
+}
+html[data-armada-theme] #roles .roles-hub-lead{
+  color:var(--rl-muted);max-width:none;text-align:left;font-size:.94rem;line-height:1.45;
+}
+html[data-armada-theme] #roles .role-hub-stack{
+  background:transparent;color:var(--rl-ink);
+  border-radius:0;padding:0;margin:0;gap:10px;
+}
+html[data-armada-theme] #roles.show .center.roles-hub{
+  justify-content:flex-start;min-height:100%;padding-bottom:24px;
+}
+html[data-armada-theme] #roles .role-hub-card{
+  background:#fff;border:1px solid var(--rl-line);border-radius:12px;
+  box-shadow:none;padding:16px;align-items:center;gap:14px;
+}
+html[data-armada-theme] #roles .role-hub-card::before{display:none}
+html[data-armada-theme] #roles .role-hub-icon{
+  width:44px;height:44px;border-radius:10px;background:var(--rl-header);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+html[data-armada-theme] #roles .role-hub-icon svg{display:block}
+html[data-armada-theme] #roles .role-hub-badge{
+  font-size:.68rem;letter-spacing:.08em;color:var(--rl-muted);text-transform:uppercase;
+}
+html[data-armada-theme] #roles .role-hub-name{font-size:1rem;font-weight:700;color:var(--rl-ink)}
+html[data-armada-theme] #roles .role-hub-teaser{font-size:.82rem;color:#45474D;line-height:1.4}
+html[data-armada-theme] #roles .role-hub-cta{
+  display:block;font-size:.82rem;font-weight:700;margin-top:8px;color:var(--accent);
+}
+html[data-armada-theme] #roles .role-hub-logist .role-hub-cta{color:#1e5aa8}
+html[data-armada-theme] #roles .role-hub-carrier .role-hub-cta{color:#dc2626}
+html[data-armada-theme] #roles .role-hub-customer .role-hub-cta{color:#0f766e}
+html[data-armada-theme] #roles .role-hub-owner .role-hub-cta{color:#45474D}
+html[data-armada-theme] #roles .role-hub-chevron{display:none!important}
+html[data-armada-theme] #roles .role-hub-login{
+  background:transparent;border:0;padding:12px 0 0;margin-top:4px;
+}
+html[data-armada-theme] #roles .role-hub-login-label{color:var(--rl-muted);font-size:.82rem;font-weight:600;text-align:center}
+html[data-armada-theme] #roles .role-hub-login-row{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+html[data-armada-theme] #roles .role-hub-login-btn{
+  min-height:48px;border-radius:10px;font-size:.88rem;font-weight:600;
+  border:1px solid var(--rl-field-border);
+}
+html[data-armada-theme] #roles .role-hub-login-admin{
+  background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700;
+}
+html[data-armada-theme] #roles .hint a{color:var(--accent)}
+
+@media (min-width:769px){
+  html[data-armada-theme] #roles .role-hub-login-row{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }}
+@media (min-width:900px){
+  html[data-armada-theme] .phone:has(#roles.show){
+    max-width:min(1200px,96vw);
+  }
+  html[data-armada-theme] #roles.show .center.roles-hub{
+    justify-content:flex-start;max-width:1200px;margin:0 auto;
+    padding:40px 24px calc(36px + env(safe-area-inset-bottom,0));gap:18px;
+  }
+  html[data-armada-theme] #roles.show{
+    overflow-x:hidden;overflow-y:auto;
+  }
+  html[data-armada-theme] #roles .roles-hub{
+    max-width:1200px;width:100%;margin:0 auto;padding:0;gap:18px;
+  }
+  html[data-armada-theme] #roles .roles-hub-head{max-width:720px}
+  html[data-armada-theme] #roles .roles-hub-lead{max-width:640px}
+  html[data-armada-theme] #roles .role-hub-stack{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+    width:100%;align-items:start;
+  }
+  html[data-armada-theme] #roles .role-hub-card{
+    flex-direction:column;align-items:flex-start;gap:10px;
+    min-height:0!important;height:auto;padding:16px;border-radius:12px;
+    align-self:start;
+  }
+  html[data-armada-theme] #roles .role-hub-body{display:flex;flex-direction:column;gap:4px;flex:none;width:100%}
+  html[data-armada-theme] #roles .role-hub-teaser{flex:none!important;margin:0}
+  html[data-armada-theme] #roles .role-hub-cta{margin-top:6px;padding-top:0}
+  html[data-armada-theme] #roles .role-hub-login{max-width:none;width:100%}
+  html[data-armada-theme] #roles #sync-hint{
+    color:#DC2626;font-size:var(--fs-sm,.875rem);font-weight:500;
+  }}
+
+/* AdminLogin.dc — вход логиста (мобильный) */
+@media (max-width:768px){
+  html[data-armada-theme] body.entry-admin.entry-page{
+    --entry-accent:var(--accent,#E01F26);
+    --entry-bg:var(--rl-sheet);
+    background:var(--rl-sheet);
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin.show{
+    align-items:stretch;padding:0;background:var(--rl-sheet);
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin.show::before{display:none}
+  html[data-armada-theme] body.entry-admin #admin-pin.show .center{
+    flex-direction:column;align-items:stretch;padding:0;gap:0;max-width:none;min-height:100dvh;
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-panel{
+    flex:1;border-radius:20px 20px 0 0;margin-top:auto;
+    background:#fff;border:0;box-shadow:none;padding:22px 18px 20px;
+    border-top:0;max-width:none;
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-panel .armada-wordmark{margin-bottom:12px}
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-back{
+    color:var(--rl-muted);margin-bottom:4px;min-height:44px;
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-panel h2{font-size:1.15rem}
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-panel label{color:#45474D;font-weight:600}
+  html[data-armada-theme] body.entry-admin #admin-pin .auth-panel input{
+    min-height:52px;border-radius:10px;border:1px solid var(--rl-field-border);font-size:16px;
+  }
+  html[data-armada-theme] body.entry-admin #admin-pin .primary{
+    min-height:54px;border-radius:10px;font-weight:700;font-size:1rem;
+  }
+}
+
+/* DriverB.dc — светлый водитель */
+html[data-armada-theme] #driver{
+  background:#fff;
+}
+html[data-armada-theme] #driver .driver-topbar{
+  border-bottom:1px solid #E6E6E3;padding:14px 16px 12px;
+}
+html[data-armada-theme] #driver .driver-who{display:flex;align-items:center;gap:10px}
+html[data-armada-theme] #driver .driver-space-logo{
+  width:auto;max-width:140px;height:36px;max-height:40px;min-width:28px;min-height:28px;border-radius:8px;object-fit:contain;
+  object-position:left center;flex-shrink:1;background:#fff;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);
+  padding:2px 4px;box-sizing:border-box;
+}
+html[data-armada-theme] #customer-portal .form-topbar .cust-portal-logo{
+  width:auto;max-width:min(160px,38vw);height:36px;max-height:40px;min-width:28px;min-height:28px;border-radius:8px;object-fit:contain;
+  object-position:left center;margin-right:8px;vertical-align:middle;background:#fff;padding:2px 6px;box-sizing:border-box;
+}
+html[data-armada-theme] #driver .driver-who h1{font-size:1.05rem;font-weight:800}
+html[data-armada-theme] #driver .driver-home{padding:16px 18px 0}
+html[data-armada-theme] #driver .driver-home-summary{
+  border:1px solid #E6E6E3;border-radius:8px;grid-template-columns:repeat(2,1fr);gap:0;padding:0;overflow:hidden;
+}
+html[data-armada-theme] #driver .driver-home-summary .m{
+  padding:14px;border-right:1px solid #E6E6E3;border-bottom:1px solid #E6E6E3;
+}
+html[data-armada-theme] #driver .driver-home-summary .m:nth-child(2n){border-right:0}
+html[data-armada-theme] #driver .driver-home-summary .m:nth-last-child(-n+2){border-bottom:0}
+html[data-armada-theme] #driver .driver-home-summary .m span{font-size:.75rem;color:var(--rl-muted)}
+html[data-armada-theme] #driver .driver-home-summary .m b{font-size:1.15rem}
+html[data-armada-theme] #driver .driver-tabbar{
+  border-top:1px solid #E6E6E3;height:68px;background:#fff;
+}
+html[data-armada-theme] #driver .driver-tabbar button.on{
+  box-shadow:inset 0 3px 0 var(--accent);font-weight:700;color:var(--rl-ink);
+}
+html[data-armada-theme] #driver .driver-tabbar button:not(.on){color:var(--rl-muted)}
+
+/* Кабинет частного перевозчика (/o/) — как светлый водитель + боковое меню на ПК */
+html[data-armada-theme] #driver.owner-driver-active{
+  background:#fff;
+}

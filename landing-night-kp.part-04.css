@@ -1,0 +1,120 @@
+
+
+body.landing--night-kp .landing-lead-form select.owner-reg-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #a9aab2 50%),
+    linear-gradient(135deg, #a9aab2 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 2px), calc(100% - 12px) calc(50% + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+body.landing--night-kp .landing-field-hint {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #7a7d88;
+  margin-top: 4px;
+}
+
+body.landing--night-kp .owner-reg-floor-field--open {
+  border-left: 3px solid #ff6b6b;
+  padding-left: 10px;
+  margin-left: -2px;
+}
+
+body.landing--night-kp .owner-reg-floor-field input[aria-invalid='true'] {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.35);
+}
+
+body.landing--night-kp .landing-lead-status {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+body.landing--night-kp .landing-lead-status.is-ok {
+  color: #2bd46f;
+}
+
+body.landing--night-kp .landing-lead-status.is-err {
+  color: #ff6b6b;
+}
+
+body.landing--night-kp .landing-order-legal {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: #8e9099;
+}
+
+body.landing--night-kp .landing-order-legal a {
+  color: #d5d6dc;
+}
+
+body.landing--night-kp .landing-lead-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 5, 10, 0.78);
+}
+
+body.landing--night-kp .landing-lead-modal[hidden] {
+  display: none !important;
+}
+
+body.landing--night-kp .landing-lead-modal.show {
+  align-items: center;
+}
+
+body.landing--night-kp .landing-lead-dialog {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: min(92vh, 720px);
+  overflow: auto;
+  background: linear-gradient(180deg, #0c0d14, #04050a);
+  border: 1px solid #2a2c35;
+  border-radius: 16px;
+  padding: 22px 20px 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: #f2f2f4;
+}
+
+body.landing--night-kp .landing-lead-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #a9aab2;
+  padding: 4px 8px;
+}
+
+body.landing--night-kp .landing-lead-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-family: 'Unbounded', system-ui, sans-serif;
+}
+
+body.landing--night-kp .landing-lead-intro {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  color: #a9aab2;
+}
+
+body.landing--night-kp .landing-lead-success p {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 719px) {
+  body.landing--night-kp .landing-hero-visual {
+    order: -1;
+  }}

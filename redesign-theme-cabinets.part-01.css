@@ -1,0 +1,199 @@
+/* ==========================================================================
+   АРМАДА — кабинеты следуют выбранной теме компании (тема пространства
+   или ?theme= на staging/localhost). Подключается ПОСЛЕ redesign-cabinet-unified.css
+   и redesign-driver-unified.css.
+
+   Зачем: «Вариант 1» жёстко красит /a, /o, staff и /v в тёмно-зелёный сайдбар +
+   #E01F26 + Onest (см. форс-правила в redesign-cabinet-unified.css и
+   redesign-driver-unified.css). Это правильно по умолчанию: без темы (прод,
+   компания не выбрала оформление) — прежний вид. Но если компания выбрала тему
+   в «Настройки кабинета → Оформление» (или на staging открыт ?theme=<id>),
+   кабинет должен следовать её токенам: сайдбар/меню, акцент, фон, линии,
+   шрифт, логотип.
+
+   Признак активной темы: html[data-armada-theme-source] (ставит themes.js:
+   «space» — тема пространства, «preview» — ?theme=). Без него этот файл
+   не влияет ни на один экран. Значения темы — в --th-* (их кладёт
+   armadaThemeVars, core/themes/thm-th-lum.js), поэтому не конфликтуем с
+   --accent/--menu-bg, которые перебивают форс-правила.
+
+   Тема «Брендбук 2.0»: Golos Text (локальный /fonts/golos), #E5242A, графит
+   #292B2D→#17191A, Warm Paper #F4F4F2, линии #E3E5E5, официальный логотип
+   (/brand/armada-logo-horizontal-white.svg, /brand/armada-symbol-color.svg).
+   ========================================================================== */
+
+/* ==========================================================================
+   1. ОБЩЕЕ: шрифт темы во всех внедрённых кабинетах
+   ========================================================================== */
+html[data-armada-theme-source] #admin,
+html[data-armada-theme-source] #admin *,
+html[data-armada-theme-source] #staff-medical,
+html[data-armada-theme-source] #staff-medical *,
+html[data-armada-theme-source] #staff-mechanic,
+html[data-armada-theme-source] #staff-mechanic *,
+html[data-armada-theme-source][data-armada-entry="owner-login"] #driver.owner-driver-active,
+html[data-armada-theme-source][data-armada-entry="owner-login"] #driver.owner-driver-active *,
+html.drv-ui[data-armada-theme-source] #driver,
+html.drv-ui[data-armada-theme-source] #driver *,
+html[data-armada-theme-source] #shift-tech-review-overlay,
+html[data-armada-theme-source] #shift-tech-review-overlay *,
+html[data-armada-theme-source] #staff-medical-mark-overlay,
+html[data-armada-theme-source] #staff-medical-mark-overlay *,
+html[data-armada-theme-source] #customer-portal,
+html[data-armada-theme-source] #customer-portal * {
+  font-family: var(--th-font, 'Golos Text', system-ui, sans-serif) !important;
+}
+html[data-armada-theme-source] #admin :is(h1, h2, h3, .cab-h1, .cab-card-title, .admin-topbar-cab-home),
+html[data-armada-theme-source] #staff-medical :is(h1, h2, h3),
+html[data-armada-theme-source] #staff-mechanic :is(h1, h2, h3),
+html[data-armada-theme-source][data-armada-entry="owner-login"] #driver.owner-driver-active :is(h1, h2, h3, .od-page-title),
+html.drv-ui[data-armada-theme-source] #driver :is(h1, h2, h3),
+html[data-armada-theme-source] #customer-portal :is(h1, h2, h3, .cust-h1, .cust-top-brand) {
+  font-family: var(--th-font-head, var(--th-font, 'Golos Text', system-ui, sans-serif)) !important;
+}
+
+/* Универсальные подмены «макетных» цветов Варианта 1 внутри .cab-ui:
+   токены .cab-ui уже берут --rl-line/--surface/--bg0/--text из темы,
+   но часть переменных и «белых» подложек зашита — подставляем токены темы. */
+html[data-armada-theme-source] .cab-ui {
+  --cab-ink-2: var(--th-ink2, #1E1F22);
+  --cab-muted-2: var(--th-muted2, #7A7D77);
+  --cab-muted-3: var(--th-muted3, #9A9C96);
+}
+html[data-armada-theme-source] #admin .cab-ui .cab-btn-outline {
+  border-color: var(--th-field-border, #CFD2D2);
+}
+html[data-armada-theme-source] #admin .cab-ui .cab-btn-outline:hover {
+  border-color: color-mix(in srgb, var(--th-text, #17191A) 28%, var(--th-field-border, #CFD2D2));
+}
+html[data-armada-theme-source] #admin .cab-ui .cab-tab:hover {
+  color: var(--th-text, #17191A);
+}
+html[data-armada-theme-source] #admin .cab-ui .cab-card,
+html[data-armada-theme-source] #admin .cab-ui .cab-tabbar {
+  border-color: var(--th-line, #E3E5E5);
+  background: var(--th-surface, #fff);
+}
+
+/* ==========================================================================
+   2. /a — КАБИНЕТ ЛОГИСТА / АДМИНА (единый кабинет)
+   Форс-правила: html[data-armada-entry="admin-pin"] в redesign-cabinet-unified.css.
+   ========================================================================== */
+html[data-armada-theme-source][data-armada-entry="admin-pin"] {
+  --accent: var(--th-accent, #E5242A) !important;
+  --on-accent: var(--th-on-accent, #FFFFFF) !important;
+  --link: var(--th-link, var(--th-accent, #E5242A)) !important;
+  --entry-accent: var(--th-accent, #E5242A) !important;
+}
+
+/* --- сайдбар: градиент темы + красное свечение (для «Брендбука» — графит) --- */
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar {
+  background:
+    radial-gradient(circle at -12% -8%, color-mix(in srgb, var(--th-accent, #E5242A) 16%, transparent), transparent 55%),
+    radial-gradient(circle at -8% 96%, color-mix(in srgb, var(--th-menu-text, #fff) 4.5%, transparent), transparent 55%),
+    linear-gradient(180deg,
+      var(--th-menu-top, var(--th-menu-bg, #17191A)) 0%,
+      color-mix(in srgb, var(--th-menu-top, var(--th-menu-bg, #17191A)) 45%, var(--th-menu-bg, #17191A)) 42%,
+      var(--th-menu-bg, #17191A) 100%) !important;
+  border-right: 1px solid color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--th-menu-text, #fff) 6%, transparent) !important;
+  color: var(--th-menu-text, #DADCDD) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-brand,
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-brand > span {
+  color: var(--th-menu-text, #DADCDD) !important;
+}
+/* логотип: свой логотип компании — широко, без белой плитки */
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-logo {
+  width: 40px; height: 40px; min-width: 40px; min-height: 40px; max-height: 40px;
+  padding: 3px; border-radius: 11px; background: #fff !important;
+  border: 1px solid color-mix(in srgb, var(--th-menu-text, #fff) 14%, transparent) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
+  object-fit: contain; box-sizing: border-box;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-logo.has-space-logo {
+  width: auto !important; max-width: min(160px, 46vw) !important; height: 36px !important;
+  min-width: 28px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; object-fit: contain;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-user {
+  color: var(--th-menu-muted, #A6A9AB) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet {
+  border-bottom-color: color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent);
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-label,
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-hint {
+  color: var(--th-menu-muted, #A6A9AB) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-cabinet-label select {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 10%, transparent) !important;
+  color: var(--th-menu-text, #DADCDD) !important;
+  border-color: color-mix(in srgb, var(--th-menu-text, #fff) 18%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item {
+  color: var(--th-menu-text, #DADCDD) !important;
+  font-weight: 500;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item .admin-nav-ico {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 70%, transparent) !important;
+  opacity: 1;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item:hover {
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item:hover .admin-nav-ico {
+  color: var(--th-menu-text, #fff) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.on {
+  background: var(--th-accent, #E5242A) !important;
+  color: var(--th-on-accent, #fff) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--th-accent, #E5242A) 28%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.on .admin-nav-ico {
+  color: var(--th-on-accent, #fff) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-foot {
+  border-top: 1px solid color-mix(in srgb, var(--th-menu-text, #fff) 12%, transparent);
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 82%, transparent) !important;
+  font-weight: 500;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost:hover {
+  color: var(--th-menu-text, #fff) !important;
+  background: color-mix(in srgb, var(--th-menu-text, #fff) 8%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar .admin-nav-item.ghost .admin-nav-ico {
+  color: color-mix(in srgb, var(--th-menu-text, #DADCDD) 58%, transparent) !important;
+}
+html[data-armada-theme-source][data-armada-entry="admin-pin"] #admin .admin-sidebar-nav {
+  scrollbar-color: color-mix(in srgb, var(--th-menu-text, #fff) 22%, transparent) transparent;
+}
+
+/* --- «Брендбук 2.0»: белый горизонтальный официальный логотип + подпись кабинета --- */
+html[data-armada-theme-source][data-armada-preset="brandbook"][data-armada-entry="admin-pin"] #admin .admin-sidebar-brand {
+  flex-direction: column; align-items: flex-start; gap: 4px; padding: 2px 4px 12px;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"][data-armada-entry="admin-pin"] #admin .admin-sidebar-logo:not(.has-space-logo) {
+  width: auto !important; max-width: 150px !important; height: 28px !important;
+  min-width: 0 !important; min-height: 0 !important; max-height: 28px !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  object-fit: contain; object-position: left center;
+}
+html[data-armada-theme-source][data-armada-preset="brandbook"][data-armada-entry="admin-pin"] #admin .admin-sidebar-brand > span {
+  font-size: 9.5px; font-weight: 500; line-height: 1.3; letter-spacing: .02em;
+  color: var(--th-menu-muted, #A6A9AB) !important;
+  max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* --- контент /a: Warm Paper (bg темы), белый топбар, линии темы --- */
+html[data-armada-theme-source] #admin,
+html[data-armada-theme-source] #admin .admin-main,
+html[data-armada-theme-source] #admin .phone.wide {
+  background: var(--th-bg, #F4F4F2) !important;
+}
