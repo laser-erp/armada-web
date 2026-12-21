@@ -3,7 +3,8 @@ function logistSyncPulledRefresh(ctx){
   const { detailId }=ctx||{};
   if(typeof reconcileAdminSessionAfterSync==='function') reconcileAdminSessionAfterSync();
   else if(typeof restoreAdminSession==='function') restoreAdminSession();
-  if(detailId && (state.orders||[]).some(o=>o.id===detailId)) openDetail(detailId);
+  // Возвращать заявку только если она реально ещё открыта: иначе после ухода в Контрагенты любой sync снова выбрасывает в заявку.
+  if(detailId && document.querySelector('#admin-detail.show') && (state.orders||[]).some(o=>o.id===detailId)) openDetail(detailId);
   else if(document.querySelector('#admin-vehicle-card.show') && state._vehicleCardId) openVehicleCard(state._vehicleCardId);
   else if(document.querySelector('#admin-driver-card.show') && state._driverCardId) openDriverCard(state._driverCardId);
   else if(document.querySelector('#admin-catalogs-screen.show')){ if(!logistCatalogsBusy()) logistReopenCatalogsKeepSearch(); }
