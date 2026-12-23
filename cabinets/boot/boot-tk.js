@@ -55,6 +55,7 @@
     'payment-calendar/09-drawer-save.js',
     'payment-calendar/10-drawer-payments.js',
     'payment-calendar/11-events.js',
+    'payment-calendar/12-client-advance.js',
     'admin-plans-scenarios.js',
     'admin-plans.js',
     'admin-runs.js',

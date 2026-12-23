@@ -16,7 +16,8 @@ const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
 
 const FORM = read('core/admin-cabinet-theme/act-form-wire2.js');
 const WIRE = read('core/admin-cabinet-theme/act-wire1.js');
-const PART = read('core/admin-cabinet-theme/admin-cabine-cabinet-theme-space-id.js');
+const PART = read('core/admin-cabinet-theme/admin-cabine-cabinet-theme-space-id.js')
+  + read('core/admin-cabinet-theme/admin-cabine-cabinet-theme-preview.js');
 const RENDER = read('core/admin-cabinet-theme/admin-cabine-render-cabinet-settings-theme.js');
 const CSS = read('redesign-cabinet-theme.css');
 const INDEX = read('index.html');

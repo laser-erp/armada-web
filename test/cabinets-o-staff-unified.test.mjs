@@ -13,12 +13,14 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
 const INDEX = read('index.html');
 const CSS = read('redesign-cabinet-unified.css');
-const MEDIC = read('cabinets/tk/roles/medic/blocks/compliance/medic-compliance.js');
+const MEDIC = read('cabinets/tk/roles/medic/blocks/compliance/medic-compliance.js')
+  + read('cabinets/tk/roles/medic/blocks/compliance/medic-compliance-dialog.js');
 const MECHANIC = read('cabinets/tk/roles/mechanic/blocks/compliance/mechanic-compliance.js');
 const CORE = read('cabinets/tk/shared/staff/staff-cabinet-core.js');
 const PROFILE = read('cabinets/tk/shared/staff/staff-cabinet-profile.js');
 const BOARD = read('cabinets/tk/shared/admission/shift-admission-board.js');
-const DEFECTS = read('core/shift-eto-review/shift-eto-re-shift-eto-defect-keys.js');
+const DEFECTS = read('core/shift-eto-review/shift-eto-re-shift-eto-defect-keys.js')
+  + read('core/shift-eto-review/shift-eto-re-tech-review.js');
 const WIRE = read('core/shift-eto-review/shift-eto-re-wire-shift-tech-review-overlay.js');
 const P03 = read('cabinets/owner-driver/blocks/owner-driver-cabinet-part03.js');
 const P02 = read('cabinets/owner-driver/blocks/owner-driver-cabinet-part02-views.js');

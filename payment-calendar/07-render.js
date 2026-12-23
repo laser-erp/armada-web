@@ -91,7 +91,7 @@ function paycalRender() {
     sub.innerHTML = `Срок оплаты — <b>от получения документов</b>; по договорам «N б.д. с даты окончания перевозки» (напр., АртДекор) — <b>от выгрузки</b>. Праздники РФ: <b>${hc} дат</b> 2026–2027, рабочие субботы не учитываются. ${_pcAsOf ? `Данные на <b>${esc(paycalDateRu(_pcAsOf))}</b>.` : ''}`;
   }
   const kpi = document.getElementById('paycal-kpi');
-  if (kpi) kpi.innerHTML = `<div class="pc-kpi-grid">${paycalKpiHtml(_pcSummary)}</div>`;
+  if (kpi) kpi.innerHTML = `<div class="pc-kpi-grid">${paycalKpiHtml(_pcSummary)}<div class="pc-kpi kpi-accent" id="paycal-advance-kpi">${typeof paycalAdvanceKpiHtml === 'function' ? paycalAdvanceKpiHtml() : ''}</div></div>`;
   const mini = document.getElementById('paycal-mini');
   if (mini) mini.innerHTML = `<div class="pc-mini-strip">${paycalMiniHtml(_pcSummary, _pcAsOf || paycalTodayIso())}</div>`;
   paycalRenderFilters();

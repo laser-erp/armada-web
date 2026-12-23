@@ -106,6 +106,7 @@ async function paycalLoad() {
   _pcLoading = true;
   _pcError = '';
   paycalRender();
+  if (typeof paycalLoadAdvance === 'function') paycalLoadAdvance();
   try {
     const [list, settings] = await Promise.all([
       paycalApiJson('/payments/calendar'),

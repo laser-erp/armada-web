@@ -45,11 +45,16 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
       order.cityShiftCode=String((($('d-shift-code')||{}).value)||'7+1').trim()||'7+1';
     }
     order.priceForClient=numOrNull(($('d-price-client')||{}).value);
-    order.priceForCarrier=numOrNull(($('d-price-carrier')||{}).value);
+    const carrField=$('d-price-carrier');
+    if(carrField) order.priceForCarrier=numOrNull(carrField.value);
     if(order.priceForClient!=null&&order.priceForClient<=0) order.priceForClient=null;
     if(order.priceForCarrier!=null&&order.priceForCarrier<=0) order.priceForCarrier=null;
     order.price=order.priceForClient;
     order.carrierPrice=order.priceForCarrier;
+    order.discountForClient=numOrNull(($('d-discount-amount')||{}).value);
+    if(order.discountForClient!=null&&order.discountForClient<=0) order.discountForClient=null;
+    order.discountReason=(($('d-discount-reason')||{}).value||'').trim();
+    if(!order.discountReason) order.discountReason=null;
     order.carrierId=(($('d-carrier-company')||{}).value)||order.carrierCompanyId||order.ownCompanyId||null;
     if(typeof syncOrderPricingFields==='function') syncOrderPricingFields(order);
     const drvName=(($('d-driver-name')||{}).value||'').trim();
@@ -172,6 +177,14 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
     if(mcSel) order.contractId=mcSel.value||null;
     if(typeof syncOrderDocsOnAssign==='function') syncOrderDocsOnAssign(order);
     if(typeof stampManualPriceForClient==='function') stampManualPriceForClient(order);
+    // Ручная цена меняет выбранную ставку (иначе день/ЗП считаются по старому rateCash).
+    if(order.priceForClient!=null && order.priceForClientManual){
+      if(order.paymentForm==='cash') order.rateCash=order.priceForClient;
+      else if(order.paymentForm==='withVat') order.rateWithVat=order.priceForClient;
+      else if(order.paymentForm==='withoutVat') order.rateWithoutVat=order.priceForClient;
+      order.freight=typeof selectedRate==='function'?selectedRate(order):order.priceForClient;
+      const payManual=metrics(order).driverPay; order.earnings=payManual!=null?payManual:null;
+    }
     upsertOrder(order);
     if(typeof orderHasDriverVehicleAssigned==='function'&&orderHasDriverVehicleAssigned(order)&&typeof persistOrderAssignmentImmediate==='function'){
       persistOrderAssignmentImmediate();

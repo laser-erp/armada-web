@@ -16,7 +16,8 @@ import { movedFullSource } from './app-core-parts.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const onboarding = readFileSync(path.join(root, 'onboarding.js'), 'utf8');
 const posSrc = readFileSync(path.join(root, 'core/onboarding/onb-position-tooltip.js'), 'utf8');
-const suffixSrc = readFileSync(path.join(root, 'core/onboarding/onb-user-suffix.js'), 'utf8');
+const suffixSrc = readFileSync(path.join(root, 'core/onboarding/onb-user-suffix.js'), 'utf8')
+  + readFileSync(path.join(root, 'core/onboarding/onb-tour-positioning.js'), 'utf8');
 const css = readFileSync(path.join(root, 'styles.css'), 'utf8');
 
 // ---------- статика: шаги и CSS ----------

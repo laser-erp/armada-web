@@ -165,7 +165,7 @@ function logistOrderDetailCardsInit(o,id){
   const strip=document.createElement('div');
   strip.className='metric-strip ota-rich-facts'+(etrnCheck?'':' ota-rich-facts--no-etrn');
   strip.innerHTML=m('Заказчик',o.customer)+m('Груз',cargoLabel)+m('Документы водителя',driverDocs,driverDocs==='неполные')+
-    m('Оплата',fmtMoney(priceClient)+(priceCarrier!=null?' / '+fmtMoney(priceCarrier):''));
+    m('Оплата',fmtMoney(priceClient)+(o.executorType==='own'?'':(priceCarrier!=null?' / '+fmtMoney(priceCarrier):'')));
   if(etrnCheck){
     // original checklist becomes the fifth tile, right of Оплата
     const step=etrnCheck.querySelector('.etrn-check-step');
@@ -306,7 +306,7 @@ function logistOrderDetailCardsInit(o,id){
     card('Рейс','route',m('Подача',vehicleAt)+m('Освобождение',freeAt)+m('Водитель',driverName)+m('ТС',plate),esc(routeTxt))+
     card('Заказчик','customer',m('Заказчик',o.customer)+m('ИНН',inn)+m('Договор',contractTxt)+m('Оплата',paymentTxt),'Основной договор: '+esc(contractTxt))+
     card('Груз и ТС','cargo',m('Груз',cargoText||'—')+m('Мест',cargoPlaces||'—')+m('Вес',o.cargoWeightKg!=null?Number(o.cargoWeightKg).toLocaleString('ru-RU')+' кг':'—')+m('Кузов',bodyTxt||'—'),dims?('Требования: '+esc(dims)):'Требования к ТС')+
-    card('Деньги и документы','money',m('Клиенту',fmtMoney(priceClient))+m('Перевозчику',fmtMoney(priceCarrier))+m('Наценка',priceClient!=null&&priceCarrier!=null?fmt(Math.round((Number(priceClient)-Number(priceCarrier))*100)/100)+' ₽':'—')+m('Документы',docsStatus,docsStatus==='неполные'),'Счёт/акт и документы');
+    card('Деньги и документы','money',(o.executorType==='own'?m('Клиенту',fmtMoney(priceClient))+m('Расходы',fmtMoney((typeof metrics==='function'&&metrics(o)||{}).totalCost))+m('Прибыль',fmtMoney((typeof metrics==='function'&&metrics(o)||{}).netProfit)):m('Клиенту',fmtMoney(priceClient))+m('Перевозчику',fmtMoney(priceCarrier))+m('Наценка',priceClient!=null&&priceCarrier!=null?fmt(Math.round((Number(priceClient)-Number(priceCarrier))*100)/100)+' ₽':'—'))+m('Документы',docsStatus,docsStatus==='неполные'),'Счёт/акт и документы');
   // lock-bar: оставляем возможность «Открыть для исправления», но компактно и в карточном виде
   if(lockBar){
     const note=lockBar.querySelector('p'); if(note) note.textContent='Заявка закрыта — только просмотр.';

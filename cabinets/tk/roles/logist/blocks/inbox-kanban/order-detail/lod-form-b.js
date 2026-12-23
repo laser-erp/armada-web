@@ -110,7 +110,7 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
         </div>
         <p class="hint" id="d-pricing-hourly-hint" style="display:${pricingMode==='hourly'?'':'none'}">Минимум часов (работа+подача) — из тарифа перевозчика по типу ТС.</p>
         ${orderCustomerPriceOnly?`
-        <label for="d-price-client">Итоговая цена, ₽</label>
+        <label for="d-price-client">${o.executorType==='own'?'Заказчику':'Итоговая цена'}, ₽</label>
         <input id="d-price-client" inputmode="decimal" value="${priceClientShow??''}" placeholder="итог" />
         `:`<div class="form-pair">
           <div>
@@ -125,12 +125,23 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
         <label for="d-price-margin">Наценка, ₽</label>
         <input id="d-price-margin" inputmode="decimal" readonly value="${marginShow!=null?marginShow:''}" placeholder="price − carrier" />
         <button type="button" class="secondary" id="d-price-recalc" style="width:auto">Пересчитать из тарифа</button>`}
+        <div class="form-pair">
+          <div>
+            <label for="d-discount-amount">Скидка, ₽</label>
+            <input id="d-discount-amount" inputmode="decimal" value="${o.discountForClient??''}" placeholder="0" />
+          </div>
+          <div>
+            <label for="d-discount-reason">Причина скидки</label>
+            <input id="d-discount-reason" value="${esc(o.discountReason||'')}" placeholder="например, предоплата" />
+          </div>
+        </div>
+        ${o.discountForClient>0?`<p class="hint">Скидка ${fmt(o.discountForClient)} ₽ → к оплате ${fmt(o.priceForClient)} ₽</p>`:''}
         ${(()=>{
           if(!o.priceForClientManual||typeof customerOrderFinalPrice!=='function') return '';
           const fp=customerOrderFinalPrice(o);
           return fp&&fp.total>0&&fp.total!==Math.round(+o.priceForClient||0)?`<p class="hint" id="d-price-tariff-final">по тарифу: ${fmt(fp.total)} ₽</p>`:'';
         })()}
-        ${typeof logistMarginLine==='function'&&logistMarginLine(o)?`<p class="hint">${esc(logistMarginLine(o))}</p>`:''}
+        ${o.executorType!=='own'&&typeof logistMarginLine==='function'&&logistMarginLine(o)?`<p class="hint">${esc(logistMarginLine(o))}</p>`:''}
         ${o.bookedPlate?`<p class="hint">${o.bookStatus==='confirmed'?'Бронь подтверждена':'Запрос брони'}: ${esc(o.bookedPlate)}</p>`:''}
       </div>
     </details>

@@ -99,6 +99,10 @@ function renderAdminDocsBody() {
   if (adminDocsTab === 'constructor') wireAdminDocsConstructor();
   // Платёжный календарь (task-42): блок «Счета и акты из бота (Точка)» в «Бух.доках» (API /payments/calendar/documents).
   if (adminDocsTab === 'buh' && typeof paycalDocsExternalBlock === 'function') paycalDocsExternalBlock();
+  // Клиентский аванс (предоплата) — сводка остатка в «Бух.доках».
+  if (adminDocsTab === 'buh' && typeof adminDocsAdvanceSummary === 'function') adminDocsAdvanceSummary();
+  // «Требует действия» (вариант A, правая панель).
+  if (adminDocsTab === 'buh' && typeof adminDocsActionsSummary === 'function') adminDocsActionsSummary();
 }
 
 function renderAdminDocuments() {

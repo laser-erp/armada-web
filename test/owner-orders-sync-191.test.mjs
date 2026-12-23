@@ -20,6 +20,7 @@ function run(role, sid) {
   };
   vm.createContext(sb);
   vm.runInContext(readFileSync(path.join(WP, 'core/store/store-armada-admin-order-cache-scope-key.js'), 'utf8'), sb);
+  vm.runInContext(readFileSync(path.join(WP, 'core/store/store-sync-admin-orders-shifts.js'), 'utf8'), sb);
   sb.adminOrderNeedsPush = () => true;
   sb.upsertAdminOrderOnServer = async (o) => { sent.push(o.id); return { ok: true }; };
   return sb.syncAdminOrdersAndShiftsFromState().then(() => sent);

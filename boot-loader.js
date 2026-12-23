@@ -432,6 +432,7 @@
   var STAFF_COMPLIANCE = [
     'cabinets/tk/roles/mechanic/blocks/compliance/mechanic-compliance.js',
     'cabinets/tk/roles/medic/blocks/compliance/medic-compliance.js',
+    'cabinets/tk/roles/medic/blocks/compliance/medic-compliance-dialog.js',
     'cabinets/tk/shared/staff/staff-cabinet-core.js',
     'cabinets/tk/shared/staff/staff-cabinet-profile.js',
   ];
@@ -466,6 +467,7 @@
     'core/store/store-snapshot-for-local-storage-b.js',
     'core/store/store-route-templates-for-space.js',
     'core/store/store-ensure-own-company-for-space.js',
+    'core/store/store-driver-invite.js',
     'core/store/store-armada-api-create-driver-invite.js',
     'core/store/store-armada-api-create-driver-invite-b.js',
     'core/store/store-own-company-for-admin-id.js',
@@ -486,12 +488,14 @@
     'core/store/store-armada-customer-must-not-patch-state.js',
     'core/store/store-admin-order-pushable.js',
     'core/store/store-armada-admin-order-cache-scope-key.js',
+    'core/store/store-sync-admin-orders-shifts.js',
     'core/store/store-fleet-vehicle-body-type-for-api.js',
     'core/store/store-fleet-vehicle-body-type-for-api-b.js',
     'core/store/fleet-delete-api.js',
     'core/store/store-sync-admin-fleet-entities-from-state.js',
     'core/store/store-tenant-item-sig.js',
     'core/store/store-documents-item-sig.js',
+    'core/store/store-sync-admin-documents.js',
     'core/sync/core/scor-state-push-dedupe.js',
     'core/store/store-state-push-payload-is-service-meta-only.js',
     'core/store/store-ensure-public-transport-catalog-from-api.js',
@@ -551,8 +555,11 @@
   var ADMIN_DOCS_PARTS = [
     'core/admin-docs/admin-docs-admin-docs-space-id.js',
     'core/admin-docs/admin-docs-admin-docs-constructor-catalog.js',
+    'core/admin-docs/admin-docs-admin-docs-constructor-panel.js',
     'core/admin-docs/admin-docs-refresh-admin-docs-constructor-preview.js',
     'core/admin-docs/admin-docs-wire-admin-docs-panel.js',
+    'core/admin-docs/admin-docs-advance-summary.js',
+    'core/admin-docs/admin-docs-actions-summary.js',
   ];
 
   /* Функции admin-cabinet-settings.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД admin-cabinet-settings.js. */
@@ -564,6 +571,7 @@
     'core/admin-cabinet-settings/cab-cp-debts.js',
     'core/admin-cabinet-settings/admin-cabine-cabinet-submit-staff-member-form.js',
     'core/admin-cabinet-settings/admin-cabine-render-cabinet-settings-fleet.js',
+    'core/admin-cabinet-settings/admin-cabine-open-counterparty-editor.js',
     'core/admin-cabinet-settings/admin-cabine-cabinet-settings-back-target-for-catalog.js',
   ];
 
@@ -592,8 +600,10 @@
   /* Функции admin-cabinet-theme.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД admin-cabinet-theme.js. */
   var ADMIN_CABINET_THEME_PARTS = [
     'core/admin-cabinet-theme/admin-cabine-cabinet-theme-space-id.js',
+    'core/admin-cabinet-theme/admin-cabine-cabinet-theme-preview.js',
     'core/admin-cabinet-theme/admin-cabine-render-cabinet-settings-theme.js',
     'core/admin-cabinet-theme/act-form-wire2.js',
+    'core/admin-cabinet-theme/act-form-wire2-b.js',
     'core/admin-cabinet-theme/act-wire1.js',
     'core/admin-cabinet-theme/admin-cabine-open-cabinet-theme-from-owner.js',
   ];
@@ -628,6 +638,7 @@
   /* Функции contracts.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД contracts.js. */
   var CONTRACTS_PARTS = [
     'core/contracts/contracts-normalize-contract-payment-terms.js',
+    'core/contracts/contracts-normalize-contract-payment-terms-expiry.js',
     'core/contracts/contracts-migrate-contracts-registry.js',
   ];
 
@@ -635,6 +646,7 @@
   var CONTRACTS_UI_PARTS = [
     'core/contracts-ui/contracts-ui-contract-catalog-space-id.js',
     'core/contracts-ui/contracts-ui-open-contract-editor.js',
+    'core/contracts-ui/contracts-ui-order-contracts-detail.js',
   ];
 
   /* Функции fleet-crew-journal.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД fleet-crew-journal.js. */
@@ -671,6 +683,7 @@
   /* Функции shift-eto-review.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД shift-eto-review.js. */
   var SHIFT_ETO_REVIEW_PARTS = [
     'core/shift-eto-review/shift-eto-re-shift-eto-defect-keys.js',
+    'core/shift-eto-review/shift-eto-re-tech-review.js',
     'core/shift-eto-review/shift-eto-re-wire-shift-tech-review-overlay.js',
   ];
 
@@ -737,6 +750,7 @@
   /* Функции onboarding.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД onboarding.js. */
   var ONBOARDING_PARTS = [
     'core/onboarding/onb-user-suffix.js',
+    'core/onboarding/onb-tour-positioning.js',
     'core/onboarding/onb-position-tooltip.js',
     'core/onboarding/onb-show-roles-welcome.js',
   ];
@@ -822,9 +836,12 @@
     'core/themes/thm-data-1.js',
     'core/themes/thm-data-2.js',
     'core/themes/thm-th-lum.js',
+    'core/themes/thm-theme-query.js',
     'core/themes/thm-normalize-space-theme-config.js',
+    'core/themes/thm-paint-brand.js',
     'core/themes/thm-armada-resolve-portal-carrier-space.js',
     'core/themes/thm-armada-paint-admin-entry-carrier.js',
+    'core/themes/thm-contrast-labels.js',
     'core/themes/thm-armada-suggest-readable-accent.js',
   ];
 
@@ -904,6 +921,7 @@
   /* Функции super-state-sync.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД super-state-sync.js. */
   var SUPER_STATE_SYNC_PARTS = [
     'core/super-state-sync/sss-armada-super-session-active.js',
+    'core/super-state-sync/sss-armada-super-load-globals.js',
     'core/super-state-sync/sss-armada-super-fetch-order-full-from-api.js',
   ];
 
@@ -928,6 +946,7 @@
   /* Функции admin-entitlements.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД admin-entitlements.js. */
   var ADMIN_ENTITLEMENTS_PARTS = [
     'core/admin-entitlements/aent-open-admin-entitlements.js',
+    'core/admin-entitlements/aent-entitlements-tables.js',
     'core/admin-entitlements/aent-wire-admin-entitlements-form.js',
     'core/admin-entitlements/aent-compact.js',
   ];

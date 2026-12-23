@@ -140,7 +140,7 @@ function logistOrderDetailFormCtx(o,id,m){
   const priceCarrierShow=o.carrierPrice??o.priceForCarrier??(pricePair?pricePair.carrier:'');
   const marginShow=adminOrderMarginDisplay(o, priceClientShow, priceCarrierShow);
   const orderPricingRole=typeof currentAdminPricingRole==='function'?currentAdminPricingRole():'agent';
-  const orderCustomerPriceOnly=orderPricingRole==='customer';
+  const orderCustomerPriceOnly=orderPricingRole==='customer'||o.executorType==='own';
   const FRpm=typeof window!=='undefined'?window.armadaFleetRates:null;
   const pricingMode=FRpm&&FRpm.orderPricingMode?FRpm.orderPricingMode(o):((o.tripPrice>0)?'trip':'shift');
   const shiftCode=String(o.cityShiftCode||o.shiftPackageCode||'7+1').trim();

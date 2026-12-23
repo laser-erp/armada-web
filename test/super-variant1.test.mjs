@@ -19,7 +19,8 @@ const read = (f) => readFileSync(path.join(root, f), 'utf8');
 const css = read('redesign-cabinet-unified.css');
 const html = read('index.html');
 const compact = read('core/admin-entitlements/aent-compact.js');
-const openEnt = read('core/admin-entitlements/aent-open-admin-entitlements.js');
+const openEnt = read('core/admin-entitlements/aent-open-admin-entitlements.js')
+  + read('core/admin-entitlements/aent-entitlements-tables.js');
 const banner = read('cabinets/tk/admin/admin-paint-admin-super-cabinet-banner.js');
 const leads = read('cabinets/tk/admin/admin-paint-admin-super-cabinet-banner-b.js');
 const billing = read('cabinets/tk/roles/accountant/blocks/invoices-debts/accountant-billing-ui.js');

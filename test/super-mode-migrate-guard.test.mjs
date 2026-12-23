@@ -148,6 +148,7 @@ function setSuperAdmin(sb, filter = 'all') {
 function loadSuperStateSync(sb) {
   for (const rel of [
     'core/super-state-sync/sss-armada-super-session-active.js',
+    'core/super-state-sync/sss-armada-super-load-globals.js',
     'core/super-state-sync/sss-armada-super-fetch-order-full-from-api.js',
     'super-state-sync.js',
   ]) {

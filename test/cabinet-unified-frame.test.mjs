@@ -150,7 +150,8 @@ const run = (sb, code) => vm.runInContext(code, sb);
   assert.match(chrome, /cabinetFrameGoNav\(nav\)/, 'меню: cab:* идёт через тот же диспетчер, что и вкладки');
   assert.match(chrome, /window\.__cabFrameNav/, 'syncAdminNav: учитывает активную вкладку каркаса');
   assert.match(chrome, /cabinetSettingsFromHub=false; openCatalogs\(\)/, 'меню «Справочники»: сбрасывает режим кабинета');
-  const fleetFile = read('core/admin-cabinet-settings/admin-cabine-render-cabinet-settings-fleet.js');
+  const fleetFile = read('core/admin-cabinet-settings/admin-cabine-render-cabinet-settings-fleet.js')
+    + read('core/admin-cabinet-settings/admin-cabine-open-counterparty-editor.js');
   assert.match(fleetFile, /cabinetAutoOpenCompanyEditor\(\)/, 'openCatalogsFromCabinet: авто-открытие карточки компании');
   assert.match(fleetFile, /cabinetOverloadSettingsHtml/, 'перегруз вынесен в общий блок (карточка в «Своём автопарке»)');
   assert.match(read('cabinets/tk/shared/catalogs/company-editor/cce-save.js'), /кабинет: после сохранения в «Компании» карточка остаётся открытой/, 'cce-save: карточка остаётся после сохранения');
