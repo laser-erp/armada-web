@@ -56,6 +56,10 @@ function finalizeClose(refueled,price,liters){
   state.draft.closeOdo=end;
   if(end<order.startOdometer){state.error=`Одометр окончания меньше начала (${order.startOdometer})`;renderInput();return;}
   const loaded=end-order.startOdometer;
+  if(typeof routeDriverCloseAdvance==='function'){ // 23.12 кругорейс: закрываем только последнюю точку
+    const nxt=routeDriverCloseAdvance(order);
+    if(nxt){ state.error=`Точка пройдена. Следующая точка — ${typeof rpdKindLabel==='function'?rpdKindLabel(nxt):''}: ${nxt.address||''}`; renderInput(); return; }
+  }
   const now=new Date().toISOString();
   const parkAt=state.draft.parkingAt||now;
   order.endOdometer=end; order.loadedKm=loaded; order.refueled=refueled; order.closedAt=parkAt;

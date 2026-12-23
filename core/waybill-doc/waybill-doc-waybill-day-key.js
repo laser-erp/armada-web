@@ -8,15 +8,15 @@ function waybillDayKey(iso) {
 
 function nextWaybillNumber(spaceId, dayKey) {
   const list = typeof listWaybillsForSpace === 'function' ? listWaybillsForSpace(spaceId) : [];
-  const prefix = (dayKey || waybillDayKey(new Date())).replace(/-/g, '');
+  const parts = String(dayKey || waybillDayKey(new Date())).split('-');
+  const label = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : '';
   let max = 0;
+  const rx = new RegExp('^ПЛ-' + label.replace(/\./g, '\\.') + '-(\\d+)$');
   list.forEach((w) => {
-    const n = String(w.number || '');
-    const m = n.match(/(\d{1,4})$/);
+    const m = String(w.number || '').match(rx);
     if (m) max = Math.max(max, +m[1]);
   });
-  const seq = String(max + 1).padStart(3, '0');
-  return 'ПЛ-' + prefix + '-' + seq;
+  return 'ПЛ-' + label + '-' + (max + 1);
 }
 
 function ensureWaybillForShift(shift) {

@@ -100,6 +100,8 @@
     'core/order/order-final-price.js',
     'core/order/order-guards.js',
     'core/order/order-portal-api.js',
+    'core/order/route-points-state.js',
+    'core/order/route-points-driver-v.js',
   ];
 
   /* Функции app.js, перенесённые без изменений (фаза 7.4) — сразу перед app.js на всех маршрутах. */
@@ -128,6 +130,11 @@
     'core/payroll/payroll-pay.js',
     'core/payroll/payroll-ledger.js',
     'core/payroll/payroll-screen.js',
+    'core/payroll/payroll-accounting.js',
+    'core/payroll/payroll-advances.js',
+    'core/payroll/payroll-advance-act.js',
+    'core/payroll/payroll-overview.js',
+    'core/payroll/payroll-reports.js',
     'core/app/app-armada-apply-mobile-enter-key-hints.js',
     'core/app/app-armada-localize-chat-visible-text.js',
     'core/app/app-normalize-fleet-vehicle.js',

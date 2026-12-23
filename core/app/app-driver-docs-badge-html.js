@@ -42,7 +42,14 @@ function fleetDriverEligibleForAssign(d, companyId){
   const ownerId=String(d.ownerAdminId||'').trim();
   if(ownerId){
     const adm=(state.admins||[]).find(a=>a&&a.id===ownerId);
-    if(adm) return false;
+    if(adm){
+      // Водитель-собственник (запись привязана к руководителю кабинета) назначается;
+      // «зеркала» прочих админов в список назначения не пускаем (23.12: пустой список у ООО «Армада»).
+      const co=typeof findCompanyById==='function'?findCompanyById(companyId):null;
+      const sid=String(d.spaceId||(co&&co.spaceId)||'');
+      const sp=(state.spaces||[]).find(x=>x&&String(x.id)===sid);
+      if(!sp||String(sp.adminId||'')!==ownerId) return false;
+    }
   }
   const name=String(d.name||'').trim();
   if(/^rp\s+логист\b/i.test(name)) return false;

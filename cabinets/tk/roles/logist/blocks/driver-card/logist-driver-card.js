@@ -101,6 +101,7 @@ function openDriverCard(driverKey){
   const bindPhoto=(inputId, clearId, key)=>{
     const inp=$(inputId);
     if(inp) bindDocPhotoInput(inp, data=>{
+      try{ if(typeof readDriverCardFieldsInto==='function') readDriverCardFieldsInto(d); }catch(_){} // 23.12: refresh() ниже перерисовывает карточку — не терять введённые поля
       d[key]=data;
       bumpDataEpoch('drv-card-photo');
       persist();
@@ -108,6 +109,7 @@ function openDriverCard(driverKey){
     });
     const clr=$(clearId);
     if(clr) clr.onclick=()=>{
+      try{ if(typeof readDriverCardFieldsInto==='function') readDriverCardFieldsInto(d); }catch(_){}
       d[key]=null;
       bumpDataEpoch('drv-card-photo-clear');
       persist();
@@ -128,11 +130,11 @@ function openDriverCard(driverKey){
     saveBtn.disabled=false;
     saveBtn.textContent='Сохранить';
     saveBtn.onclick=async ()=>{
-      const prevPin=String(d.pin||'').trim();
-      if(!readDriverCardFieldsInto(d)) return;
+      const prevPin=String(d.pin||'').trim(); const live=(state.drivers||[]).find(x=>x&&String(x.id)===String(d.id))||d; // 23.12: state.drivers после sync может быть новым объектом
+      if(!readDriverCardFieldsInto(live)) return;
       const dupOk=await guardDriverDuplicateBeforeSave({
-        name:d.name, phone:d.phone, licenseNo:d.licenseNo, birthDate:d.birthDate,
-      }, { companyId:d.companyId, excludeId:d.id });
+        name:live.name, phone:live.phone, licenseNo:live.licenseNo, birthDate:live.birthDate,
+      }, { companyId:live.companyId, excludeId:live.id });
       if(!dupOk) return;
       const prevPlainPins={};
       if(d.id) prevPlainPins['driver:'+d.id]=prevPin;

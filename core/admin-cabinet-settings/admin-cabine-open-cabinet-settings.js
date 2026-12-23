@@ -40,7 +40,7 @@ function openCabinetSettings(view){
   else if(cabinetSettingsView==='theme'&&typeof renderCabinetSettingsTheme==='function') renderCabinetSettingsTheme(form);
   else if(cabinetSettingsView==='doc-expiry'&&typeof renderCabinetDocExpirySettings==='function') renderCabinetDocExpirySettings(form);
   else if(cabinetSettingsView==='billing'&&typeof renderCabinetSettingsBilling==='function') renderCabinetSettingsBilling(form); // макет 16.11
-  else if(cabinetSettingsView==='payroll'&&typeof renderCabinetSettingsPayroll==='function') renderCabinetSettingsPayroll(form); // ЗП водителя (18.11)
+  else if(cabinetSettingsView==='payroll'){ if(typeof renderPayrollAccounting==='function') renderPayrollAccounting(form); else if(typeof renderCabinetSettingsPayroll==='function') renderCabinetSettingsPayroll(form); } // Бухгалтерия: вкладки (23.12)
   const back=$('cabinet-settings-back');
   if(back){
     back.onclick=()=>{

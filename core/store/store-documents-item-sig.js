@@ -39,6 +39,8 @@ async function patchContractPayload(contract, expectedRev){
       body:JSON.stringify(createBody),
     }, PATCH_TIMEOUT_MS, true);
     const data2=await res2.json().catch(()=>({}));
+    if(res2.ok&&data2&&data2.contractId) contract.id=String(data2.contractId);
+    if(res2.ok&&data2&&data2.rev!=null) contract._entityRev=Number(data2.rev);
     return { res:res2, data:data2, createdAfter404:true };
   }
   return { res, data };
@@ -66,6 +68,8 @@ async function patchInvoicePayload(invoice, expectedRev){
       body:JSON.stringify({ invoice:fleetEntityCloneForApi(invoice) }),
     }, PATCH_TIMEOUT_MS, true);
     const data2=await res2.json().catch(()=>({}));
+    if(res2.ok&&data2&&data2.invoiceId) invoice.id=String(data2.invoiceId);
+    if(res2.ok&&data2&&data2.rev!=null) invoice._entityRev=Number(data2.rev);
     return { res:res2, data:data2, createdAfter404:true };
   }
   return { res, data };

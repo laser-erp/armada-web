@@ -51,6 +51,7 @@ function startLeaveLoading(orderId){
     }
   }
   order.loadedDepartAt=new Date().toISOString();
+  try{ if(typeof routeDriverAfterLoaded==='function'){ const nxt=routeDriverAfterLoaded(order); if(nxt) add('bot',`Догруз: следующая точка — загрузка, ${nxt.address||''}. Нажмите «Прибыл на загрузку».`); } }catch(_){}
   upsertOrder(order);
   add('driver',`Выехал с погрузки · заказ №${order.sequentialNumber}`);
   add('bot',`В работе🔔\n№${order.sequentialNumber}\nЕдете с грузом на выгрузку.\nПо прибытии — «Прибыл на выгрузку» и одометр.`);
