@@ -53,6 +53,8 @@ function normalizePoint(p, fallbackKind){
   if(!address) return null;
   const kind=p.kind==='unloading'?'unloading':'loading';
   const out={id:p.id||uuid(),address,kind};
+  // 24.12: состояние точки (пройдена/отменена) — не терять при нормализации (иначе карточка «Сейчас: точка 1 из 4»)
+  for(const k of ['status','doneAt','cancelledAt','cancelledBy']) if(p[k]) out[k]=p[k];
   const cn=String(p.contactName||'').trim();
   const cp=String(p.contactPhone||'').trim();
   if(cn) out.contactName=cn;

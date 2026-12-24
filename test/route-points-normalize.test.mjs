@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const code=fs.readFileSync(new URL('../core/store/store3-vehicle-in-catalog-scope.js', import.meta.url),'utf8');
+const ctx={localStorage:{getItem(){return null;},setItem(){}},uuid:()=> 'u'};
+vm.createContext(ctx); vm.runInContext(code, ctx);
+const done=ctx.normalizePoint({id:'a',kind:'unloading',address:'Addr',status:'done',doneAt:'2026-12-24T12:51:00+03:00'});
+assert.equal(done.status,'done');
+assert.equal(done.doneAt,'2026-12-24T12:51:00+03:00');
+const cancelled=ctx.normalizePoint({id:'b',kind:'loading',address:'B',status:'cancelled',cancelledAt:'2026-12-24T13:00:00+03:00'});
+assert.equal(cancelled.status,'cancelled');
+assert.equal(cancelled.cancelledAt,'2026-12-24T13:00:00+03:00');
+const planned=ctx.normalizePoint({id:'c',kind:'loading',address:'C'});
+assert.equal(planned.status, undefined);
+console.log('✅ route-points-normalize: пройденные/отменённые точки не теряют состояние');
