@@ -103,6 +103,7 @@
     'core/order/route-points-state.js',
     'core/order/route-points-driver-v.js',
     'core/order/order-time-statuses.js',
+    'core/order/order-driver-docs-status.js',
   ];
 
   /* Функции app.js, перенесённые без изменений (фаза 7.4) — сразу перед app.js на всех маршрутах. */

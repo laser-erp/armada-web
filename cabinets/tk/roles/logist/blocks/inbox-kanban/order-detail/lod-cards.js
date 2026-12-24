@@ -142,15 +142,7 @@ function logistOrderDetailCardsInit(o,id){
   const cargoLabel=[cargoText,cargoPlaces&&(cargoPlaces+' мест')].filter(Boolean).join(' · ')||'—';
   const driverName=typeof adminDetailDisplayDriver==='function'?adminDetailDisplayDriver(o):(o.driverName||'');
   const plate=typeof adminDetailDisplayPlate==='function'?adminDetailDisplayPlate(o):(o.vehiclePlate||'');
-  let driverDocs='—';
-  try{
-    const firmId=o.executorType==='partner'?(o.carrierCompanyId||o.ownCompanyId):o.ownCompanyId;
-    const pick=typeof adminDetailDriverPickFromField==='function'?adminDetailDriverPickFromField(firmId):null;
-    if(pick&&pick.rec){
-      const miss=typeof driverDocsMissingItems==='function'?driverDocsMissingItems(pick.rec):[];
-      driverDocs=miss.length?'неполные':'полные';
-    }else driverDocs='неполные';
-  }catch(_){}
+  const driverDocs=typeof orderDriverDocsStatus==='function'?orderDriverDocsStatus(o):'—'; // 24.12: по заказу, а не по DOM-полю (закрытый заказ давал «неполные»)
   let docsStatus='—';
   try{
     if(typeof ensureOrderDocs==='function') ensureOrderDocs(o);
