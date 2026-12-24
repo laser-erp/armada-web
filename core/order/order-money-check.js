@@ -31,9 +31,13 @@ function orderMoneyCheck(o){
   const rate=omcNum(o.priceForClient)!=null?omcNum(o.priceForClient):omcNum(m.rate);
   const perKm=(rate!=null&&total)?omcRound(rate/total,2):null;
   const time=(typeof orderTimeTotals==='function'?orderTimeTotals(o):[]).map(t=>({k:t.label,v:otsDur(t.minutes)}));
+  // 24.12: ГСМ — по полному пробегу чека (подача + заказ + стоянка), а не только «по заказу» (metrics.km = 122)
+  const cons=omcNum(m.cons), price=omcNum(o.fuelPricePerLiter);
+  const fuelL=(total!=null&&cons!=null)?omcRound(total*cons/100,2):omcNum(m.fuelLitersCalc);
+  const fuelCost=(fuelL!=null&&price!=null)?omcRound(fuelL*price,2):(total!=null?null:omcNum(m.fuelCostCalc));
   const money=[
     {k:'Ставка клиенту'+(o.paymentForm==='withVat'?' (с НДС)':(o.paymentForm==='withoutVat'?' (без НДС)':' (наличные)')), v:omcFmt(rate,0,'₽')},
-    {k:'ГСМ по норме'+(m.cons!=null?` (${m.cons} л/100)`:'')+': '+omcFmt(m.fuelLitersCalc,2,'л'), v:omcFmt(m.fuelCostCalc,2,'₽')},
+    {k:'ГСМ по норме'+(cons!=null?` (${cons} л/100)`:'')+': '+omcFmt(fuelL,2,'л'), v:omcFmt(fuelCost,2,'₽')},
     {k:'Подушка', v:omcFmt(m.cushion,2,'₽')},
     {k:'ЗП водителя', v:omcFmt(m.driverPay,2,'₽')},
     {k:'Чистая прибыль', v:omcFmt(m.netProfit,2,'₽'), tot:true},
