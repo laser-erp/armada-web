@@ -116,7 +116,7 @@ function setAdminNav(nav){
   if(nav==='documents'){ openAdminDocuments(); return; }
   if(nav==='customer-debts'){ if(typeof openAdminCustomerDebts==='function') openAdminCustomerDebts(); return; }
   if(nav==='payment-calendar'){ if(typeof openAdminPaymentCalendar==='function') openAdminPaymentCalendar(); return; }
-  if(nav==='day-check'){ if(typeof openAdminDayCheck==='function') openAdminDayCheck(); return; }
+  if(nav==='day-check'){ if(typeof window.openAdminDayCheck==='function') window.openAdminDayCheck(); return; }
   if(nav==='profile'){ openAdminProfile(); return; }
   if(nav==='eto') state.adminFilter='eto';
   else if(nav==='exchange') state.adminFilter='exchange';
