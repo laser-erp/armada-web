@@ -1,0 +1,12 @@
+/* 24.12: мобильная раскладка кругорейса — вкладка «Рейс»: строки точек не влезали и обрезались справа,
+   двухколоночная сетка модалки не сжималась (1fr = min-content). */
+@media (max-width: 699px){
+  .ota-grid.cols-2,.ota-grid.cols-3,.ota-grid.cols-4{grid-template-columns:minmax(0,1fr)}
+  #admin-detail #route-editor .route-point{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;min-width:0}
+  #admin-detail #route-editor .route-point-num{flex:0 0 auto;width:1.1rem;font-size:.72rem;font-weight:700;color:var(--muted);text-align:center}
+  #admin-detail #route-editor .route-point-kind{flex:1 1 auto;min-width:96px}
+  #admin-detail #route-editor .route-point-addr{flex:1 1 100%;width:100%;min-width:0;order:5}
+  #admin-detail #route-editor .route-saved-menu{order:6}
+  #admin-detail #route-editor .route-point-actions{display:flex;flex:0 0 auto;align-items:center;gap:4px;order:7}
+  #admin-detail #route-editor .route-add-actions{display:flex;flex-wrap:wrap;gap:8px}
+}
