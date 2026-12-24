@@ -1,7 +1,8 @@
 /* №193 (Евгений 10.11): закрытая заявка — только для чтения. Маршрут, груз, контакты, грузоотправитель, тариф — без правки;
  * документы, ЭТрН, счёт и оплаты (правая колонка) — как были (просмотр/печать, оплаты после закрытия — можно).
  * «Открыть для исправления» — только ставки и оплата (вне ЭТрН), каждое исправление — в журнал заявки (order.fixLog). */
-var CLOSED_ORDER_FIX_FIELDS = ['d-price-client', 'd-price-carrier', 'd-payment-terms', 'd-bonus', 'd-cash', 'd-novat', 'd-vat'];
+var CLOSED_ORDER_FIX_FIELDS = ['d-price-client', 'd-price-carrier', 'd-payment-terms', 'd-bonus', 'd-cash', 'd-novat', 'd-vat',
+  'd-form', 'd-perkm', 'd-perhour', 'd-estimate-km', 'd-estimate-hours', 'd-work-hours', 'd-overnight-rate', 'd-overnight-nights', 'd-rent']; // 25.12: тариф клиенту и форма оплаты тоже правятся после «Открыть для исправления»
 
 function closedOrderIsLocked(o) {
   if (!o || o.cancelledAt) return false;
