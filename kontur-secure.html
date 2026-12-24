@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ключи Контура — защищённый ввод</title>
+<style>
+body{margin:0;background:#f4f3ef;font-family:Inter,-apple-system,"Segoe UI",Arial,sans-serif;color:#1b1f1d}
+.box{max-width:560px;margin:40px auto;background:#fff;border:1px solid #e6e5e0;border-radius:16px;padding:22px 24px}
+h1{font-size:22px;margin:0 0 6px}p{font-size:13px;color:#6b726d;line-height:1.45;margin:0 0 14px}
+label{display:block;font-size:12px;font-weight:700;color:#4f5753;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;font-size:15px;padding:10px 12px;border:1px solid #d8d7d2;border-radius:10px;font-family:inherit}
+.btn{display:inline-block;margin-top:16px;padding:11px 18px;border-radius:10px;background:#e5242a;color:#fff;font-weight:700;font-size:14px;border:0;cursor:pointer}
+.btn.g{background:#fff;color:#20231f;border:1px solid #d8d7d2}
+textarea{width:100%;box-sizing:border-box;height:150px;font-size:12px;padding:10px;border:1px solid #d8d7d2;border-radius:10px;margin-top:8px;font-family:ui-monospace,Consolas,monospace}
+.ok{color:#1e7552;font-weight:700;font-size:13px;margin-top:10px}
+.err{color:#b3261e;font-weight:700;font-size:13px;margin-top:10px}
+</style>
+<body><div class="box">
+<h1>Ключи Контура</h1>
+<p>Значения шифруются здесь, в браузере. На сервер и в чат уходит только шифротекст — расшифрую я на сервере. Пока сам не вставишь шифротекст в чат, ничего не отправится.</p>
+<label>Client ID (Диадок, OIDC)</label><input id="f-cid" type="password" autocomplete="off" spellcheck="false">
+<label>Client Secret (если выдали)</label><input id="f-csec" type="password" autocomplete="off" spellcheck="false">
+<label>API-ключ Контур.Логистики (ЭТрН)</label><input id="f-key" type="password" autocomplete="off" spellcheck="false">
+<button class="btn" id="go">Зашифровать</button>
+<div id="msg"></div>
+<label>Шифротекст — скопируй и пришли мне в чат</label>
+<textarea id="out" readonly></textarea>
+<button class="btn g" id="copy">Скопировать</button>
+<script>
+const PUB = `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsO2LEFNdFeUWY1RE6X0d
+o+hCT3yEdGoNuQDtwtmsy9Bkp/y4wTj+mmcoUCWSH9fnPn0YFydo4ollr+WjXhn7
+C9cTfwsIpOKbSGXYCAQx7koXucxt0C50WcQBYMzPxh0MtY+XM+5ucFJO6XRT7IgC
++bFaMU6EPWaGhnORbEawi6G7h+BjAJnwCDzIW+ZOOaEo+xR2kzTCvgxPm203Qq5f
+LuB9p/Dw3fymNK4R5fX1U4u5+q1SqBkLWG8p5Mn4fzOy+rd2270AfPjq3tn2ujzV
+1A6ko5r7FczgJfQ5vfgHGGQkox/c0MAYnaUdWgCPQENnU+W18UPlaGGa+sPif6SY
+jwIDAQAB
+-----END PUBLIC KEY-----
+`;
+const b64=(buf)=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+document.getElementById('go').onclick=async()=>{
+  const msg=document.getElementById('msg'); msg.textContent='';
+  try{
+    const cid=document.getElementById('f-cid').value.trim();
+    const csec=document.getElementById('f-csec').value.trim();
+    const key=document.getElementById('f-key').value.trim();
+    if(!cid&&!csec&&!key){ msg.innerHTML='<div class="err">Заполни хотя бы одно поле</div>'; return; }
+    const payload=JSON.stringify({clientId:cid,clientSecret:csec,apiKey:key});
+    const aesKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,new TextEncoder().encode(payload));
+    const der=Uint8Array.from(atob(PUB.replace(/-----[^-]+-----/g,'').replace(/\s+/g,'')),c=>c.charCodeAt(0));
+    const rsa=await crypto.subtle.importKey('spki',der,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+    const raw=await crypto.subtle.exportKey('raw',aesKey);
+    const ek=await crypto.subtle.encrypt({name:'RSA-OAEP'},rsa,raw);
+    document.getElementById('out').value=btoa(JSON.stringify({v:1,k:b64(ek),iv:b64(iv),d:b64(ct)}));
+    msg.innerHTML='<div class="ok">Готово: шифротекст ниже.</div>';
+  }catch(e){ msg.innerHTML='<div class="err">Ошибка: '+String(e.message||e)+'</div>'; }
+};
+document.getElementById('copy').onclick=async()=>{ const t=document.getElementById('out'); t.select(); try{ await navigator.clipboard.writeText(t.value); }catch(_){ document.execCommand('copy'); } };
+</script>
+</div></body></html>
