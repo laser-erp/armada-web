@@ -208,12 +208,12 @@ function logistOrderDetailCardsInit(o,id){
     {cls:'admin-order-wide-main',nodes:[money,invoiceBlock,invoicePayments]},
     {cls:'admin-order-wide-aside',nodes:[docs]}
   ]);
-  if(tariff||rates||totals) addTab('money','Тариф и итоги',[
+  if(tariff||rates||totals) addTab('money','Тариф и ставки',[
     {cls:'admin-order-wide-main',nodes:[tariff]},
     {cls:'admin-order-wide-main',nodes:[rates]},
     {cls:'admin-order-wide-main',nodes:[totals]}
   ]);
-  if(typeof logistOrderMoneyCheckNode==='function') addTab('money','Чек',[{cls:'admin-order-wide-main',nodes:[logistOrderMoneyCheckNode(o)]}]);
+  if(typeof logistOrderMoneyCheckNode==='function') addTab('money','Итоги',[{cls:'admin-order-wide-main',nodes:[logistOrderMoneyCheckNode(o)]}]);
   if(typeof logistOrderTimeStatusesNode==='function') addTab('money','Время по статусам',[{cls:'admin-order-wide-main',nodes:[logistOrderTimeStatusesNode(o)]}]);
   if(extra.length) addTab('money','Дополнительно',[{cls:'admin-order-wide-main',nodes:extra}]);
   addTab('etrn','Титулы',[{cls:'admin-order-wide-main',nodes:[etrn]}]);

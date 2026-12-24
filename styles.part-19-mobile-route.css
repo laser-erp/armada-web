@@ -49,3 +49,7 @@
 .ota-chk-row span{color:#4f5753;min-width:0}
 .ota-chk-row b{white-space:nowrap}
 .ota-chk-row.tot span,.ota-chk-row.tot b{font-weight:800;color:#17181B}
+
+/* 25.12: шапка модалки карточки заказа — «←» как назад (клик по шапке закрывает) */
+.ota-modal-head{cursor:pointer}
+.ota-modal-head::before{content:'←';font-size:18px;color:#5F6168;line-height:1.2;flex:none;margin-right:2px}

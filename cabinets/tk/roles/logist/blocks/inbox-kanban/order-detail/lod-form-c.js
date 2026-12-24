@@ -89,34 +89,6 @@ function logistOrderDetailFormHtmlC(o,id,ctx){
         </div>
       </div>
     </section>
-    <section class="form-section">
-      <h2 class="form-section-title">5. Итоги</h2>
-      <div class="calc">
-        <div class="calc-row"><span>Нулевой</span><span>${fmt(o.emptyKmBefore)} км</span></div>
-        <div class="calc-row"><span>С грузом</span><span>${fmt(o.loadedKm)} км</span></div>
-        <div class="calc-row"><span>От стоянки до конца</span><span>${fmt(m.km)} км</span></div>
-        <div class="hint" style="margin-top:8px">Время</div>
-        <div class="calc-row"><span>До заказа</span><span>${esc(formatDurationMin(o.timeToOrderMin))}${o.departAt?` · ${esc(dateTime(o.departAt))}`:''}</span></div>
-        <div class="calc-row"><span>С грузом</span><span>${esc(formatDurationMin(o.timeLoadedMin))}${o.arrivedAt?` · с ${esc(dateTime(o.arrivedAt))}`:''}</span></div>
-        <div class="calc-row"><span>До стоянки</span><span>${esc(formatDurationMin(o.timeToParkingMin))}${o.parkingAt?` · ${esc(dateTime(o.parkingAt))}`:''}</span></div>
-        <div class="calc-row"><span>Всего на заказ</span><span>${esc(formatDurationMin(o.timeTotalMin))}</span></div>
-        <div class="calc-row"><span>Норма авто</span><span>${fmt(m.cons)} л/100</span></div>
-        <div class="calc-row"><span>ГСМ по заказу</span><span>${fmt(m.fuelLitersCalc)} л</span></div>
-        <div class="calc-row"><span>Заправка</span><span>${o.refueled?`${fmt(o.fuelLiters)} л`:'нет'}</span></div>
-        <div class="calc-row"><span>Остаток топлива</span><span>${fmt(o.fuelRemainingLiters)} л</span></div>
-        <div class="calc-row"><span>руб/л (факт)</span><span>${fmt(o.fuelPricePerLiter)}</span></div>
-        <div class="calc-row"><span>Стоимость ГСМ</span><span>${fmt(m.fuelCostCalc)} руб</span></div>
-        <div class="calc-row"><span>руб/км без НДС</span><span>${fmt(m.costPerKmNoVat)}</span></div>
-        <div class="calc-row"><span>Подушка 10%</span><span>${fmt(m.cushion)} руб</span></div>
-        <div class="calc-row"><span>ЗП водителя</span><span>${fmt(m.driverPay)} руб</span></div>
-        <div class="calc-row"><span>Чистая прибыль</span><span>${fmt(m.netProfit)} руб</span></div>
-        <div class="hint" style="margin-top:8px">Себестоимость / ставка</div>
-        <div class="calc-row"><span>Себестоимость (фикс)</span><span>${fmt(m.fixedCosts)} руб</span></div>
-        <div class="calc-row"><span>Полная себестоимость</span><span>${fmt(m.totalCost)} руб</span></div>
-        <div class="calc-row"><span>Безубыток</span><span>${fmt(m.breakEvenRate)} руб</span></div>
-        <div class="calc-row"><span>Рекомендация +${Math.round(m.markupPercent)}%</span><span>${fmt(m.recommendedRate)} руб</span></div>
-      </div>
-    </section>
     ${tariffWrapClose}
     </div>
     <div class="admin-order-wide-aside">${detailAsideHtml}</div>

@@ -9,6 +9,7 @@ function paycalKpiHtml(summary) {
     card('kpi-danger', 'Просрочено', rub(s.overdueKop), s.overdueCount ? `${s.overdueCount} строк(и) — срок прошёл` : 'просроченных нет'),
     card('kpi-ok', 'Оплачено за месяц', rub(s.paidMonthKop), `${s.paidMonthCount || 0} строк · ${esc(paycalMonthLabel(s.month))}`),
     card('kpi-blue', 'Всего открытых', rub(s.openKop), `${s.openCount || 0} строк · всего в календаре ${s.totalCount || 0}`),
+    card('kpi-warn', 'Без срока', rub(s.noTermKop), `${s.noTermCount || 0} строк · срок не задан`), // 24.12: без срока — отдельно от «ожидается»
   ].join('');
 }
 

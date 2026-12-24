@@ -105,6 +105,7 @@
     'core/order/order-time-statuses.js',
     'core/order/order-driver-docs-status.js',
     'core/order/order-money-check.js',
+    'core/order/order-modal-back.js',
   ];
 
   /* Функции app.js, перенесённые без изменений (фаза 7.4) — сразу перед app.js на всех маршрутах. */

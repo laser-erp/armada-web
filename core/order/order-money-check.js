@@ -1,4 +1,4 @@
-/* Чек заказа (макет 24.12): все расчёты по заказу в одном месте — пробег, время, деньги, себестоимость.
+/* «Итоги заказа» (бывш. «Чек», макет 24.12): все расчёты по заказу в одном месте — пробег, время, деньги, себестоимость.
    Данные: заказ (Armada) + смена (ЕТО/стоянка) + metrics()/orderTimeTotals(). Чистые функции. */
 function omcNum(v){ const n=Number(v); return (v===null||v===undefined||v===''||Number.isNaN(n))?null:n; }
 function omcRound(v,d){ if(v==null||Number.isNaN(Number(v))) return null; const p=Math.pow(10,d||2); return Math.round(Number(v)*p)/p; }
@@ -50,7 +50,7 @@ function orderMoneyCheck(o){
     {k:'Рекомендация +'+Math.round(Number(m.markupPercent)||0)+'%', v:omcFmt(m.recommendedRate,2,'₽')}
   ];
   return {
-    title:'🧾 Чек заказа'+(o.sequentialNumber!=null?' №'+o.sequentialNumber:''),
+    title:'Итоги заказа'+(o.sequentialNumber!=null?' №'+o.sequentialNumber:''),
     sub:[o.date||'', o.customer||'', o.vehiclePlate||'', (typeof adminDetailDisplayDriver==='function'?adminDetailDisplayDriver(o):o.driverName)||''].filter(Boolean).join(' · '),
     km:{pickup,order:orderKm,park:parkKm,total,chain,ok},
     time, money, cost
