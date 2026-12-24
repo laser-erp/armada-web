@@ -1,6 +1,7 @@
 /* Экран «Топливо» (/a, макет 24.12): список заправок из фактов заказов и смен Армады.
    Новая сущность не нужна: у заказа (fuelLiters/fuelPricePerLiter/fuelTotalCost/fuelType) и у смены (ЕТО). */
-function fuelDateKey(s){ const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/); return m?`${m[2]}.${m[3]}.${m[1]}`:'' }
+function fuelDateKey(s){ const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/); return m?`${m[3]}.${m[2]}.${m[1]}`:'' }
+function fuelPlateKey(p){ return String(p||'').replace(/\s+/g,'').toUpperCase(); }
 function fuelScreenRecords(){
   const out=[];
   const orders=(typeof state!=='undefined'&&Array.isArray(state.orders))?state.orders:[];
@@ -40,13 +41,14 @@ function fuelScreen(){
 function fuelRender(){
   const body=document.getElementById('fuel-body'); if(!body) return;
   const recs=fuelScreenRecords();
-  const plates=[...new Set(recs.map(r=>r.plate).filter(Boolean))];
+  const plates=[...new Set(recs.map(r=>fuelPlateKey(r.plate)).filter(Boolean))];
   const today=(typeof fuelTodayKey==='function')?fuelTodayKey():new Date().toLocaleDateString('ru-RU');
   const cur=(typeof window!=='undefined'&&window.__fuelFilter)||'';
-  const list=recs.filter(r=>!cur||cur==='today'?(!cur||r.date===today):r.plate===cur);
+  const list=recs.filter(r=>(!cur||cur==='today')?(!cur||r.date===today):fuelPlateKey(r.plate)===cur);
   const liters=list.reduce((a,r)=>a+(r.liters||0),0);
-  const sum=list.reduce((a,r)=>a+(r.sum||0),0);
-  const price=liters?sum/liters:null;
+  const sums=list.filter(r=>r.sum!=null);
+  const sum=sums.length?sums.reduce((a,r)=>a+r.sum,0):null;
+  const price=(sum!=null&&liters)?sum/liters:null;
   const fmtN=(v,d,suf)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:d==null?2:d})+(suf?' '+suf:'');
   const chips=[{k:'',t:'Все'},...plates.map(p=>({k:p,t:p})),{k:'today',t:'Сегодня'}]
     .map(c=>`<button type="button" class="dc-chip${cur===c.k?' on':''}" data-fuel-filter="${esc(c.k)}">${esc(c.t)}</button>`).join('');
