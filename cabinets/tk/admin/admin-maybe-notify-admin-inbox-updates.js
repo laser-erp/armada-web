@@ -42,6 +42,7 @@ function syncAdminNav(){
   const cabNavRaw=typeof window!=='undefined'?window.__cabFrameNav:null;
   const cabOverlay=cabBaseOverlay||(onEntityCard&&!!cabNavRaw);
   const onPaycal=!!document.querySelector('#admin-pay-calendar-screen.show');
+  const onDayCheck=!!document.querySelector('#admin-day-check-screen.show');
   const onCabinet=!!document.querySelector('#admin-cabinet-settings-screen.show');
   const onProfile=!!document.querySelector('#admin-profile-screen.show');
   const onAdminMain=!!document.querySelector('#admin.show');
@@ -54,7 +55,7 @@ function syncAdminNav(){
       if(cs&&cs.classList){ cs.classList.remove('cab-mode','cab-single-company','cab-counterparty-edit'); const sh=cs.querySelector('.admin-form-shell'); if(sh&&sh.classList) sh.classList.remove('cab-ui'); }
     }catch(_){}
   }
-  const nav=onPaycal?'payment-calendar':(cabOverlay?'orders':(onProfile?'profile':((f==='eto'||f==='exchange')?f:'orders')));
+  const nav=onDayCheck?'day-check':(onPaycal?'payment-calendar':(cabOverlay?'orders':(onProfile?'profile':((f==='eto'||f==='exchange')?f:'orders'))));
   document.querySelectorAll('.admin-nav-item[data-nav]').forEach(b=>{
     const active=cabOverlay
       ?(!!cabNav&&b.dataset.nav===cabNav)
@@ -115,6 +116,7 @@ function setAdminNav(nav){
   if(nav==='documents'){ openAdminDocuments(); return; }
   if(nav==='customer-debts'){ if(typeof openAdminCustomerDebts==='function') openAdminCustomerDebts(); return; }
   if(nav==='payment-calendar'){ if(typeof openAdminPaymentCalendar==='function') openAdminPaymentCalendar(); return; }
+  if(nav==='day-check'){ if(typeof openAdminDayCheck==='function') openAdminDayCheck(); return; }
   if(nav==='profile'){ openAdminProfile(); return; }
   if(nav==='eto') state.adminFilter='eto';
   else if(nav==='exchange') state.adminFilter='exchange';

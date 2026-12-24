@@ -104,6 +104,7 @@
     'core/order/route-points-driver-v.js',
     'core/order/order-time-statuses.js',
     'core/order/order-driver-docs-status.js',
+    'core/order/order-money-check.js',
   ];
 
   /* Функции app.js, перенесённые без изменений (фаза 7.4) — сразу перед app.js на всех маршрутах. */
@@ -732,6 +733,8 @@
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-form-c.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-wire-1.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-wire-2.js',
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-order-check.js',
+    'day-check/day-check.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-time-statuses.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-cards.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-closed-lock.js',
