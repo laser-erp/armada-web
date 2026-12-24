@@ -1,5 +1,24 @@
-/* 24.12: мобильная раскладка кругорейса — вкладка «Рейс»: строки точек не влезали и обрезались справа,
-   двухколоночная сетка модалки не сжималась (1fr = min-content). */
+/* 24.12: мобильная раскладка карточки заказа (/a): «Рейс» не обрезается; вкладки «Деньги и документы»
+   — сегменты в один ряд с короткими подписями, активная красная (вариант 2 макета, цвет из варианта 1);
+   «Время по статусам» — в одну колонку, итоги плитками 2×3. */
+.ota-tab-short{display:none}
+.ota-time-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.ota-time-card{border:1px solid var(--border,#e6e5e0);border-radius:12px;padding:10px 14px;background:#fff;min-width:0}
+.ota-time-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.ota-time-head b{font-size:14px}
+.ota-time-legend{font-size:11px;color:#6b726d}
+.ota-time-row{display:flex;gap:8px;padding:4px 0;align-items:flex-start;border-top:1px solid #f0efeb}
+.ota-time-dot{font-size:11px;line-height:18px;flex:none}
+.ota-time-main{flex:1;min-width:0}
+.ota-time-label{font-weight:700;font-size:13px;line-height:1.25}
+.ota-time-sub{font-size:11.5px;color:#6b726d;line-height:1.3}
+.ota-time-clock{font-size:13px;font-weight:700;white-space:nowrap}
+.ota-time-next{font-size:10px;font-weight:700;color:#b3261e;background:#fdeceb;border-radius:6px;padding:1px 6px}
+.ota-time-tiles{display:flex;flex-direction:column}
+.ota-time-tile{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #f0efeb;font-size:13px}
+.ota-time-tile span{color:#4f5753}
+.ota-time-tile b{white-space:nowrap}
+
 @media (max-width: 699px){
   .ota-grid.cols-2,.ota-grid.cols-3,.ota-grid.cols-4{grid-template-columns:minmax(0,1fr)}
   #admin-detail #route-editor .route-point{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;min-width:0}
@@ -9,4 +28,14 @@
   #admin-detail #route-editor .route-saved-menu{order:6}
   #admin-detail #route-editor .route-point-actions{display:flex;flex:0 0 auto;align-items:center;gap:4px;order:7}
   #admin-detail #route-editor .route-add-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .ota-tabs{display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box;background:#f1f0ec;border-radius:12px;padding:3px;gap:0;margin:0 0 10px}
+  .ota-tabs .ota-tab{flex:1 1 0;min-width:0;border:0;background:transparent;color:#6b726d;border-radius:9px;padding:7px 4px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ota-tabs .ota-tab.on{background:#E5242A;color:#fff;box-shadow:none}
+  .ota-tab-full{display:none}
+  .ota-tab-short{display:inline}
+  .ota-time-grid{grid-template-columns:minmax(0,1fr)}
+  .ota-time-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ota-time-tile{border:1px solid #f0efeb;border-radius:10px;padding:6px 8px;flex-direction:column;gap:2px}
+  .ota-time-tile span{font-size:11px}
+  .ota-time-tile b{font-size:13px}
 }

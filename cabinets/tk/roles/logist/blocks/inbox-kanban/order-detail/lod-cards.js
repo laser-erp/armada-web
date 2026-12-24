@@ -230,7 +230,8 @@ function logistOrderDetailCardsInit(o,id){
     if(g.tabs.length>1){
       const tabs=document.createElement('div'); tabs.className='ota-tabs';
       g.tabs.forEach((t,ti)=>{
-        const b=document.createElement('button'); b.type='button'; b.className='ota-tab'+(ti===0?' on':''); b.textContent=t.label; b.dataset.otaTab=String(ti);
+        const b=document.createElement('button'); b.type='button'; b.className='ota-tab'+(ti===0?' on':''); b.dataset.otaTab=String(ti);
+        b.innerHTML=`<span class="ota-tab-full">${esc(t.label)}</span><span class="ota-tab-short">${esc(String(t.label).split(' ')[0])}</span>`; // 24.12: на телефоне — сегменты в ряд, короткая подпись
         tabs.appendChild(b);
       });
       pane.appendChild(tabs);
