@@ -35,7 +35,7 @@ function dcScreen(){
     </header>
     <main class="dc-body" id="daycheck-body"></main>
   </div>`;
-  document.body.appendChild(el);
+  (document.getElementById('shell')||document.body).appendChild(el); // 24.12: экран в #shell (поз. absolute, z 130) — иначе на mobile «← Назад» перекрывал admin-topbar
   const back=el.querySelector('#daycheck-back');
   if(back) back.onclick=()=>{ try{ if(typeof show==='function') show('admin'); if(typeof renderAdmin==='function') renderAdmin(); }catch(_){} };
   return el;

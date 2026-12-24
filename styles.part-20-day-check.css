@@ -19,3 +19,9 @@
 .dc-baditem{font-size:12px;color:#92400e;padding:2px 0}
 .dc-chkrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #f0efeb;font-size:12.5px}
 .dc-chkrow span{color:#4f5753}
+
+/* 24.12: экран «Топливо» (/a) — чипсы-фильтры и марка */
+.dc-chips{display:flex;gap:6px;padding:0 2px 2px;white-space:nowrap;overflow-x:auto;margin:6px 0}
+.dc-chip{border:1px solid #d8d7d2;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:#4f5753;background:#fff;flex:none;cursor:pointer}
+.dc-chip.on{background:#E5242A;color:#fff;border-color:#E5242A}
+.dc-brand{font-size:11px;font-weight:800;background:#eef2ee;border-radius:6px;padding:2px 7px;color:#1B6B3F;margin-left:4px}
