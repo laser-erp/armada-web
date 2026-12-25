@@ -65,7 +65,7 @@ function dcRender(){
     const label={odo:'Одометр выгрузки меньше выезда',park:'Пробег «до стоянки» отрицательный',sum:'Сумма пробегов ≠ итог',load:'«Загрузился» без одометров'}[key];
     let bad=0, unknown=0;
     list.forEach(o=>{ const c=dcOrderChecks(o).find(x=>x.key===key); if(c&&c.ok===false) bad++; if(!c||c.ok===null) unknown++; });
-    return `<div class="dc-chkrow"><span>${esc(label)}</span><b style="color:${bad?'#b3261e':'#1B6B3F'}">${bad?('⚠ '+bad):'✓'}</b></div>`;
+    return `<div class="dc-chkrow"><span>${esc(label)}</span><b class="${bad?'dc-chk-bad':'dc-chk-ok'}">${bad?('⚠ '+bad):'✓'}</b></div>`;
   }).join('');
   const perKm=kmSum?Math.round(rev/kmSum):0;
   body.innerHTML=`
@@ -92,6 +92,7 @@ function dcRender(){
 function openAdminDayCheck(){
   dcScreen();
   document.querySelectorAll('.admin-nav-item[data-nav]').forEach(b=>{ b.classList.toggle('on', b.dataset.nav==='day-check'); });
+  if(typeof closeAdminSidebar==='function') closeAdminSidebar();
   if(typeof show==='function') show('admin-day-check-screen');
   dcRender();
 }

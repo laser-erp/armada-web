@@ -1,0 +1,64 @@
+/* «Профиль логиста»: только тёмная тема. Светлые #fff/#FAFAF9 из redesign-profile.css
+   перебиваем токенами темы. Импортируется из redesign-profile.css (в начале файла),
+   поэтому селекторы усилены префиксом body, чтобы выиграть по каскаду.
+   Светлая тема не затрагивается — все правила под html[data-armada-theme-dark="1"]. */
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2{
+  --prof-ink: var(--text, #ECECEE);
+  --prof-muted: var(--muted, #B8BAC4);
+  --prof-line: var(--border, #7A7D87);
+  --prof-sheet: var(--bg0, #121214);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .form-topbar{
+  background: var(--surface, #1C1D20);
+  border-bottom-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .form-back{
+  color: var(--text, #ECECEE);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .adm-profile-section{
+  background: var(--surface, #1C1D20);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .cat-panel-hint,
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .hint{
+  color: var(--muted, #B8BAC4);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .admin-profile-alert{
+  background: color-mix(in srgb, var(--warning, #F59E0B) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warning, #F59E0B) 38%, transparent);
+  color: var(--text, #ECECEE);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .admin-profile-fields input{
+  background: var(--field, var(--surface, #1C1D20));
+  color: var(--text, #ECECEE);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .toast-ok{
+  background: color-mix(in srgb, var(--success, #10B981) 14%, transparent);
+  color: var(--success, #10B981);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .epd-sign-card{
+  background: var(--surface, #1C1D20);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .epd-sign-plaque{
+  background: var(--surface, #1C1D20);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .doc-photo-row{
+  background: var(--surface2, var(--surface, #1C1D20));
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .file-pick-btn{
+  background: var(--surface, #1C1D20);
+  color: var(--text, #ECECEE);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .admin-profile-preview{
+  background: var(--surface2, var(--surface, #1C1D20));
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .admin-profile-sample{
+  background: var(--surface, #1C1D20);
+  border-color: var(--border, #7A7D87);
+}

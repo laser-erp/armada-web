@@ -1,4 +1,5 @@
-/* CSS split into 3 parts (<=200 lines each); loaded in order. */
+/* CSS split into 4 parts (<=200 lines each); loaded in order. */
 @import url('./redesign-paycal.part-01.css');
 @import url('./redesign-paycal.part-02.css');
 @import url('./redesign-paycal.part-03.css');
+@import url('./redesign-paycal.part-04.css');

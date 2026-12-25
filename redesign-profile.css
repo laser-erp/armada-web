@@ -1,4 +1,5 @@
 /* Профиль логиста/администратора — редизайн v2 (светлая тема Б). Только визуал, id не трогаем. */
+@import url('./redesign-profile.part-02.css');
 html[data-armada-theme] #admin-profile-screen.adm-profile-ui-v2{
   --prof-ink:#17181B;
   --prof-muted:#5F6168;

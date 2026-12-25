@@ -1,0 +1,55 @@
+/* 25.12.2026: Платёжный календарь в тёмной теме — токены таблицы/карточек/фильтров из темы.
+   Правила только под html[data-armada-theme-dark="1"], светлая тема остаётся прежней. */
+
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui :is(#paycal-table, .pc-chips, .pc-m-tabs, .pc-m-viewrow) {
+  --pc-ink: var(--text, #ECECEE);
+  --pc-ink2: var(--text, #ECECEE);
+  --pc-muted: var(--muted, #B8BAC4);
+  --pc-muted2: var(--muted, #B8BAC4);
+  --pc-line: var(--border, #7A7D87);
+  --pc-line-soft: var(--th-line-soft, var(--border, #2A2C30));
+  --pc-card: var(--surface, #1C1D20);
+  --pc-sheet: var(--bg0, #121214);
+  --pc-field: var(--border, #7A7D87);
+  --pc-ok: var(--success, #10B981);
+  --pc-warn: var(--warning, #F59E0B);
+  --pc-blue: var(--info, #3B82F6);
+  --pc-danger: var(--danger, #EF4444);
+  --pc-ok-soft: color-mix(in srgb, var(--pc-ok) 16%, var(--pc-card));
+  --pc-danger-soft: color-mix(in srgb, var(--pc-danger) 16%, var(--pc-card));
+  --pc-warn-soft: color-mix(in srgb, var(--pc-warn) 16%, var(--pc-card));
+  --pc-blue-soft: color-mix(in srgb, var(--pc-blue) 16%, var(--pc-card));
+}
+
+/* заголовки таблиц и подсветка строк — поверхности темы, не белые */
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table th,
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-mtable th {
+  background: var(--surface2, var(--th-surface2, var(--pc-card)));
+  color: var(--pc-muted);
+  border-bottom-color: var(--pc-line);
+}
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr:hover { background: var(--surface-hover, var(--th-surface-hover, var(--pc-card))); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-overdue { background: color-mix(in srgb, var(--pc-danger) 13%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-overdue:hover { background: color-mix(in srgb, var(--pc-danger) 20%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-today { background: color-mix(in srgb, var(--pc-warn) 12%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-today:hover { background: color-mix(in srgb, var(--pc-warn) 18%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-tomorrow { background: color-mix(in srgb, var(--pc-blue) 12%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-table tbody tr.is-tomorrow:hover { background: color-mix(in srgb, var(--pc-blue) 18%, var(--pc-card)); }
+
+/* кнопки/бейджи в таблице и карточках — без светлых подложек */
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table .pc-pay-btn { border-color: color-mix(in srgb, var(--pc-ok) 45%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table .pc-pay-btn:hover { background: color-mix(in srgb, var(--pc-ok) 28%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table .pc-due-manual { border-color: color-mix(in srgb, var(--pc-accent) 55%, var(--pc-card)); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table .pc-tone-progress { background: var(--pc-blue-soft); color: var(--pc-blue); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table .pc-tone-muted { background: var(--surface2, var(--pc-card)); color: var(--pc-muted); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui #paycal-table :is(.pc-term-badge b, .pc-due-manual) { color: color-mix(in srgb, var(--pc-accent) 70%, var(--text, #ECECEE)); }
+
+/* чипсы-фильтры и переключатели мобильного вида */
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-chip-btn:hover {
+  background: var(--surface-hover, var(--th-surface-hover, var(--pc-card)));
+  border-color: var(--pc-line);
+}
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-m-tab { border-color: var(--pc-line); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-m-tab.on { background: var(--surface2, var(--pc-card)); border-color: var(--pc-ink); color: var(--pc-ink); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-m-viewtoggle { border-color: var(--pc-line); }
+html[data-armada-theme-dark="1"] #admin-pay-calendar-screen.pc-ui .pc-m-viewtoggle button.on { color: var(--pc-card); }

@@ -69,8 +69,9 @@ function fuelRender(){
 }
 function openAdminFuelScreen(){
   fuelScreen();
-  if(typeof show==='function') show('admin-fuel-screen');
   document.querySelectorAll('.admin-nav-item[data-nav]').forEach(b=>{ b.classList.toggle('on', b.dataset.nav==='fuel'); });
+  if(typeof closeAdminSidebar==='function') closeAdminSidebar();
+  if(typeof show==='function') show('admin-fuel-screen');
   fuelRender();
 }
 (function(){
