@@ -16,9 +16,8 @@ function vccParkSectionHtml(v,d){
         <h4>Доступность</h4>
         <p class="hint">Статус: <b>${esc(avail.label)}</b>. Машина считается занятой, пока по ней есть открытый заказ или бронь на это время.</p>
       </div>
-      <div class="vcc-sub">
-        <h4>График работы</h4>
-        ${typeof scheduleTabHtml==='function'?scheduleTabHtml(v):''}
+      <div class="vcc-sub vcc-sched-sub">
+        ${typeof vccScheduleHtml==='function'?vccScheduleHtml(v):(typeof scheduleTabHtml==='function'?scheduleTabHtml(v):'')}
       </div>
     ${vccSecClose()}`;
 }

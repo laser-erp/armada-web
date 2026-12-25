@@ -1,0 +1,81 @@
+/* Карточка ТС: компактная секция «Тариф / ГСМ норма» (вариант A). */
+
+#admin-vehicle-card .vcc-rates { display: flex; flex-direction: column; gap: 4px; }
+#admin-vehicle-card .vcc-rates-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#admin-vehicle-card .vcc-rates-head .chip {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  background: transparent; color: var(--muted);
+  font: 600 10.5px/1.2 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap;
+}
+#admin-vehicle-card .vcc-rates-head .chip.hot { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+#admin-vehicle-card .vcc-rates-help {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 18px;
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  color: var(--muted); font: 700 11px/1 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: help;
+}
+#admin-vehicle-card .vcc-body .vcc-rates-head .vcc-rates-link {
+  margin: 0 !important; min-height: 24px; height: 24px; padding: 0 8px !important;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent); border-radius: 7px;
+  background: transparent; color: var(--accent); font-size: 10.5px; font-weight: 600;
+}
+
+#admin-vehicle-card #vehicle-card-form .vcc-rates-grid {
+  display: grid; grid-template-columns: 1fr; gap: 4px 10px; align-items: start; margin: 0;
+}
+#admin-vehicle-card .vcc-body .vcc-rates-grid > label:not(.check):not(.role-tog) {
+  margin: 0 0 3px; font-size: 10.5px; line-height: 1.15;
+}
+#admin-vehicle-card .vcc-body .vcc-rates-grid input:not([type="checkbox"]):not([type="radio"]),
+#admin-vehicle-card .vcc-body .vcc-rates-grid select {
+  min-height: 30px; padding: 5px 8px; font-size: 12px; line-height: 1.2;
+}
+
+#admin-vehicle-card .vcc-rates .vcc-shifts {
+  display: grid; grid-template-columns: 1fr; gap: 6px 12px; margin-top: 2px;
+}
+#admin-vehicle-card .vcc-shift-block { min-width: 0; }
+#admin-vehicle-card .vcc-shift-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+#admin-vehicle-card .vcc-shift-head b { font-size: 11px; font-weight: 700; line-height: 1.2; }
+#admin-vehicle-card .vcc-body .vcc-shift-head .vc-shift-add {
+  margin: 0 !important; min-height: 24px; height: 24px; padding: 0 6px !important;
+  font-size: 10px; border-radius: 7px; line-height: 1; white-space: nowrap;
+}
+
+#admin-vehicle-card .vcc-rates table.vcc-shift-table {
+  display: table; width: 100%; margin: 0; border-collapse: collapse; table-layout: auto;
+  font-size: 10.5px; line-height: 1.15; color: var(--text);
+}
+#admin-vehicle-card .vcc-rates .vcc-shift-table th {
+  padding: 1px 3px; border-bottom: 1px solid color-mix(in srgb, var(--border) 35%, transparent);
+  text-align: left; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
+}
+#admin-vehicle-card .vcc-rates .vcc-shift-table td {
+  padding: 1px 3px; border-bottom: 1px solid color-mix(in srgb, var(--border) 22%, transparent);
+  vertical-align: middle;
+}
+#admin-vehicle-card .vcc-rates .vcc-shift-table tbody tr:last-child td { border-bottom: 0; }
+#admin-vehicle-card .vcc-rates .vcc-shift-table input:not([type="checkbox"]) {
+  width: 2.7rem !important; min-width: 0 !important; min-height: 24px; height: 24px;
+  padding: 1px 5px; margin: 0; font-size: 11px; text-align: center; border-radius: 6px;
+}
+#admin-vehicle-card .vcc-rates .vcc-shift-table .vc-shift-price { width: 4.2rem !important; }
+#admin-vehicle-card .vcc-rates .vcc-shift-table .vc-shift-min { width: 14px; height: 14px; min-height: 14px; padding: 0; margin: 0; }
+#admin-vehicle-card .vcc-rates .vcc-shift-table .vc-shift-del {
+  width: 22px; min-width: 22px; height: 22px; min-height: 22px; padding: 0; line-height: 1; font-size: 14px;
+}
+
+#admin-vehicle-card .vcc-rates-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+#admin-vehicle-card .vcc-body .vcc-rates-actions button { margin: 0; min-height: 30px; height: 30px; width: auto; padding: 0 10px; font-size: 11.5px; }
+#admin-vehicle-card .vcc-body .vcc-rates-actions .vcc-rates-save { padding: 0 12px; border-radius: 8px; }
+
+@media (min-width: 641px) {
+  #admin-vehicle-card #vehicle-card-form .vcc-rates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  #admin-vehicle-card #vehicle-card-form .vcc-rates-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  #admin-vehicle-card .vcc-rates .vcc-shifts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

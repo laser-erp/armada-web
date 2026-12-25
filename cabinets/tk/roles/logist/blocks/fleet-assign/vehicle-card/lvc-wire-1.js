@@ -8,6 +8,7 @@ function logistVehicleCardWire1(v,vi,box,titleEl){
   if(vcat&&vcat.wireVehicleCatalogPicker) vcat.wireVehicleCatalogPicker(v, box);
   const frUi=typeof window!=='undefined'?window.armadaFleetRatesUi:null;
   if(frUi&&frUi.wireVehicleCard) frUi.wireVehicleCard(v, box);
+  if(typeof wireVehicleCardSchedule==='function') wireVehicleCardSchedule(v, box);
   wireFleetTrailerToggles(box);
   wireVehicleCardHeightFields(v, box);
   if(typeof vehicleFleetParamsIncomplete==='function'&&vehicleFleetParamsIncomplete(v)&&typeof highlightFleetVehicleMissing==='function'){
