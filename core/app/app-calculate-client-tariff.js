@@ -82,6 +82,13 @@ function calculateClientTariff(o, fin){
   };
 }
 function applyClientTariff(o){
+  // 25.12 (БАГ 250): закрытый заказ без режима оплаты — не пересчитываем ставку по дефолтному тарифу
+  // (иначе правка только скидки меняла rateCash: 10000 → 9200); сохраняем ставки как есть.
+  if(typeof looksClosedOrder==='function' && looksClosedOrder(o) && !String((o&&(o.orderPricingMode||o.pricingMode))||'').trim()){
+    if(!o.paymentForm) o.paymentForm='cash';
+    o.freight=selectedRate(o);
+    return true;
+  }
   if(orderHasExplicitShiftPricing(o)&&orderPricingModeLocal(o)==='shift'){
     const cash=+(o.rateCash??0);
     if(cash>0){
