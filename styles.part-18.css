@@ -198,3 +198,17 @@ button.depart-assigned[disabled]{opacity:.5;cursor:not-allowed}
 
 /* ЭЗЗ: чек-лист в шапке-сводке — 6-я плитка рядом с ЭТрН */
 #detail-form .ota-rich-facts:has(.ezz-facts){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(190px,.75fr) minmax(240px,.9fr)}
+
+/* ЭЗЗ: компактное окно (контента мало — незачем разворачивать на весь экран) */
+.ota-modal.ota-modal--ezz{width:min(720px,calc(100vw - 28px))}
+.ota-modal.ota-modal--ezz .ota-modal-body{padding:12px 16px 6px}
+.ota-modal.ota-modal--ezz .ota-grid{grid-template-columns:1fr}
+.ota-modal--ezz #ezz-section .etrn-section-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.ota-modal--ezz #ezz-section .etrn-section-actions button{width:auto;flex:0 0 auto;min-width:170px;padding:9px 18px;min-height:38px}
+.ota-modal--ezz #ezz-section .etrn-section-actions .hint{flex:1 1 200px;min-width:140px}
+.ota-modal--ezz #ezz-section .etrn-tituls-panel .calc-row{padding:9px 12px}
+@media (max-width:640px){
+  .ota-modal.ota-modal--ezz{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
+  .ota-modal--ezz #ezz-section .etrn-section-actions button{flex:1 1 100%;width:100%}
+  .ota-modal--ezz #ezz-section .etrn-section-actions .hint{flex:1 1 100%}
+}

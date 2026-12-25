@@ -270,6 +270,7 @@ function logistOrderDetailCardsInit(o,id){
   const openGroup=kind=>{
     const pane=groupEls[kind]; if(!pane) return;
     const g=groups[kind];
+    modal.classList.toggle('ota-modal--ezz', kind==='ezz');
     const titleEl=modal.querySelector('#ota-modal-title'); if(titleEl) titleEl.textContent=g.title;
     const subEl=modal.querySelector('#ota-modal-sub'); if(subEl) subEl.textContent=g.sub;
     panes.querySelectorAll('.ota-pane').forEach(p=>{ p.hidden=p!==pane; });
