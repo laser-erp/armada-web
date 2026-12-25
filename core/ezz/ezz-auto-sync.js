@@ -52,4 +52,12 @@ function armadaEzzAutoSyncInit(){
   __ezzAutoSyncTimer=armadaEzzUnrefTimer(setInterval(armadaEzzAutoSyncTick, 30000));
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) armadaEzzUnrefTimer(setTimeout(armadaEzzAutoSyncTick, 2000)); });
 }
-if(typeof window!=='undefined') armadaEzzAutoSyncInit();
+/* В node/jsdom-тестах (userAgent = 'node' / jsdom) таймеры не запускаем — иначе процесс тестов не завершается. */
+function armadaEzzAutoSyncEnvOk(){
+  if(typeof window==='undefined'||typeof document==='undefined'||typeof navigator==='undefined') return false;
+  const ua=String((navigator&&navigator.userAgent)||'');
+  if(/jsdom|node/i.test(ua)) return false;
+  if(window.__ARMADA_EZZ_AUTO_SYNC_DISABLED__) return false;
+  return true;
+}
+if(armadaEzzAutoSyncEnvOk()) armadaEzzAutoSyncInit();
