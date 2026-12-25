@@ -25,7 +25,6 @@ function vccDocsSectionHtml(v,d){
         ${typeof docExpiryVehicleFieldsHtml==='function'?`<div class="form-section-hint" style="grid-column:1/-1">Сроки действия — для напоминаний логисту и водителю.</div>${docExpiryVehicleFieldsHtml(v)}`:''}
         <button type="button" class="primary cat-add-btn fin-full" id="vc-save-docs">Сохранить документы</button>
       </div>
-      ${typeof vehicleOwnershipFieldsHtml==='function'?vehicleOwnershipFieldsHtml(v):''}
       <div class="vcc-sub">
         <h4>Сервисные интервалы</h4>
         <div class="card" style="padding:8px 12px">${ivHtml}</div>

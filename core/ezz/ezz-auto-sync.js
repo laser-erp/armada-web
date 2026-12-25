@@ -5,6 +5,7 @@
 let __ezzAutoSyncBusy=false;
 let __ezzAutoSyncLast=0;
 let __ezzAutoSyncTimer=null;
+function armadaEzzUnrefTimer(t){ try{ if(t&&typeof t.unref==='function') t.unref(); }catch(_){} return t; }
 
 function armadaEzzAutoSyncAllowed(){
   if(typeof API_BASE==='undefined'||!API_BASE) return false;
@@ -46,9 +47,9 @@ function armadaEzzAutoSyncTick(){
 function armadaEzzAutoSyncInit(){
   if(typeof window==='undefined'||window.__ezzAutoSyncInited) return;
   window.__ezzAutoSyncInited=true;
-  setTimeout(armadaEzzAutoSyncTick, 6000);
+  armadaEzzUnrefTimer(setTimeout(armadaEzzAutoSyncTick, 6000));
   if(__ezzAutoSyncTimer) clearInterval(__ezzAutoSyncTimer);
-  __ezzAutoSyncTimer=setInterval(armadaEzzAutoSyncTick, 30000);
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(armadaEzzAutoSyncTick, 2000); });
+  __ezzAutoSyncTimer=armadaEzzUnrefTimer(setInterval(armadaEzzAutoSyncTick, 30000));
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) armadaEzzUnrefTimer(setTimeout(armadaEzzAutoSyncTick, 2000)); });
 }
 if(typeof window!=='undefined') armadaEzzAutoSyncInit();

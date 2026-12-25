@@ -834,6 +834,7 @@
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-card-head.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-html.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-docs.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-own.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-park.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-rates.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-wire-1.js',

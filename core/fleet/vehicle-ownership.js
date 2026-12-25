@@ -58,17 +58,19 @@ function vehOwnOrgCompose(form, name){
   return `${form} «${n.replace(/^[«"]|[»"]$/g,'')}»`;
 }
 /** Раздел карточки машины «Владение». */
-function vehicleOwnershipFieldsHtml(v){
+/** Поля владения без внешней секции — для аккордеона новой карточки ТС. */
+function vehicleOwnershipBodyHtml(v){
   const warn=vehicleOwnershipWarning(v, new Date().toISOString());
+  return `${warn?`<p class="veh-assign-block-hint warn">${esc(warn)}</p>`:''}
+        ${vehOwnBlockHtml('vc-own', 'Тип владения машиной', v.ownership)}
+        ${v.hasTrailer?vehOwnBlockHtml('vc-town', 'Тип владения прицепом', v.trailerOwnership):''}
+        <button type="button" class="primary cat-add-btn fin-full" id="vc-save-own">Сохранить владение</button>`;
+}
+function vehicleOwnershipFieldsHtml(v){
   return `<section class="form-section">
       <h2 class="form-section-title">Владение (для ТН и путевого листа)</h2>
       <p class="form-section-hint">Печатается в разделе 7 транспортной накладной. Для аренды, лизинга и безвозмездного пользования нужен договор-основание.</p>
-      ${warn?`<p class="veh-assign-block-hint warn">${esc(warn)}</p>`:''}
-      <div class="fin-grid">
-        ${vehOwnBlockHtml('vc-own', 'Тип владения машиной', v.ownership)}
-        ${v.hasTrailer?vehOwnBlockHtml('vc-town', 'Тип владения прицепом', v.trailerOwnership):''}
-        <button type="button" class="primary cat-add-btn fin-full" id="vc-save-own">Сохранить владение</button>
-      </div>
+      <div class="fin-grid">${vehicleOwnershipBodyHtml(v)}</div>
     </section>`;
 }
 function vehOwnRead(prefix){

@@ -42,6 +42,7 @@ function logistVehicleCardFormHtml(v,d){
       </div>
     ${vccSecClose()}
     ${typeof vccDocsSectionHtml==='function'?vccDocsSectionHtml(v,d):''}
+    ${typeof vccOwnSectionHtml==='function'?vccOwnSectionHtml(v):''}
     ${typeof vccTariffSectionHtml==='function'?vccTariffSectionHtml(v,d):''}
     ${typeof vccParkSectionHtml==='function'?vccParkSectionHtml(v,d):''}
   `;
