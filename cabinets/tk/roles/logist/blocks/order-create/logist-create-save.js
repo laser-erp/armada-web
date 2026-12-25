@@ -113,7 +113,7 @@ async function saveDispatcherOrderAfterBillingGuard(seqNo, ownCo, orderSpaceId, 
   const draft=typeof buildCreateDraftFromForm==='function'?buildCreateDraftFromForm():null;
   const quote=typeof suggestDispatcherOrderPrice==='function'&&draft?suggestDispatcherOrderPrice(draft):null;
   const carrier=typeof createCarrierForPrice==='function'&&draft?createCarrierForPrice(draft):ownCo;
-  const payForm=typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrier):'withoutVat';
+  const payForm=(typeof customerDefaultPaymentForm==='function'&&customerDefaultPaymentForm(customer,customerInn))||(typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrier):'withoutVat');
   const offered=priceForClient!=null&&priceForClient>0?priceForClient:(quote&&quote.minimumCash>0?Math.round(quote.minimumCash):null);
   const company=upsertCompany({name:customer, inn:customerInn, roles:['customer'], spaceId:orderSpaceId});
   const order={

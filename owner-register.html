@@ -66,6 +66,26 @@
             <label>ИНН (необязательно)
               <input type="text" id="owner-reg-inn" inputmode="numeric" />
             </label>
+            <label>Система налогообложения <span class="req">*</span>
+              <select id="owner-reg-tax-system" class="owner-reg-select" required>
+                <option value="">Выберите систему</option>
+                <option value="osno">ОСНО (налог на прибыль)</option>
+                <option value="usn_income">УСН «доходы» (6%)</option>
+                <option value="usn_profit">УСН «доходы − расходы» (15%)</option>
+                <option value="ausn_income">АУСН «доходы» (8%)</option>
+                <option value="ausn_profit">АУСН «доходы − расходы» (20%)</option>
+                <option value="npd">НПД (4–6%)</option>
+              </select>
+            </label>
+            <label>Ставка налога, %
+              <input type="text" id="owner-reg-tax-rate" inputmode="decimal" placeholder="подставится по системе" />
+            </label>
+            <label>НДС
+              <select id="owner-reg-vat" class="owner-reg-select">
+                <option value="none">Не плательщик НДС</option>
+                <option value="vat">Плательщик НДС (22%)</option>
+              </select>
+            </label>
             <p class="landing-field-hint">Параметры машины (госномер, кузов, габариты) — в кабинете, шаг «Добавьте машину».</p>
             <p class="landing-lead-status" id="owner-reg-status" hidden></p>
             <button type="submit" class="landing-btn landing-btn-primary" id="owner-reg-submit">Создать кабинет</button>
@@ -89,6 +109,7 @@
     </footer>
   </div>
 
+  <script src="/company-tax-picker.js?v=2026-12-25-tax"></script>
   <script src="/owner-register.js?v=2026-10-22-no-veh-reg"></script>
 </body>
 </html>

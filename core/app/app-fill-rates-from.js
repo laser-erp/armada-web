@@ -10,6 +10,15 @@ function fillRatesFrom(form, amount){
     cash: round2(without*(1-CASH_DISCOUNT))
   };
 }
+/** «4. Ставки и ЗП» от цены заказчику и формы: «наличные» не трогаем — оно справочное. */
+function orderClientRatePair(price, form){
+  const p=round2(+price||0);
+  if(!(p>0)) return null;
+  if(form==='cash') return fillRatesFrom('cash', p);
+  if(form==='withoutVat') return {withoutVat:p, withVat:round2(p*(1+VAT_MARKUP))};
+  if(form==='withVat') return {withVat:p, withoutVat:round2(p/(1+VAT_MARKUP))};
+  return null;
+}
 /** База перевозчика без ставки логиста (из расчёта заказчика). */
 function customerCarrierBaseCash(quote){
   if(!quote||!(quote.minimumCash>0)) return null;

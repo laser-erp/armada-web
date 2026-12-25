@@ -128,3 +128,49 @@ function adminOrderCancelInfoHtml(o){
     <p class="form-section-hint admin-order-cancel-info-line">${esc(line)}</p>
   </section>`;
 }
+/** Деньги в подсказках — с разрядами (как в «Итогах»). */
+function adminOrderMoneyText(v){ return Number(v||0).toLocaleString('ru-RU'); }
+/** «Скидка 10% = 1 500 ₽ · К оплате: 13 500 ₽» по данным заказа. */
+function adminOrderDiscountSummaryText(o){
+  const base=+((o&&(o.priceForClient!=null?o.priceForClient:o.price))||0);
+  if(!(base>0)) return '';
+  const amount=typeof orderClientDiscountAmount==='function'?orderClientDiscountAmount(o):0;
+  const kind=typeof orderClientDiscountKind==='function'?orderClientDiscountKind(o):'rub';
+  const pct=Math.max(0,Math.min(100,+((o&&o.discountPercent)||0)));
+  return (amount>0?`Скидка ${kind==='pct'?fmt(pct)+'% = ':''}${adminOrderMoneyText(amount)} ₽ · `:'')+
+    `К оплате: ${adminOrderMoneyText(Math.max(0,Math.round(base-amount)))} ₽`;
+}
+/** Расчёт по тарифу показываем только когда есть правило тарифа, режим оплаты или заданные ₽/час, ₽/км. */
+function adminOrderTariffCalcReady(o){
+  if(!o||typeof o!=='object') return false;
+  if(typeof findTariffRuleForOrder==='function'){
+    const fin=typeof financeForOrder==='function'?financeForOrder(o):null;
+    const pick=findTariffRuleForOrder(o, fin||{});
+    if(pick&&!pick.missingRate) return true;
+  }
+  if(typeof adminOrderHasExplicitPricing==='function'&&adminOrderHasExplicitPricing(o)) return true;
+  return !!(+o.ratePerKmCash>0||+o.ratePerHourWork>0);
+}
+/** Живая строка скидки: переключатель ₽/% и «К оплате». */
+function wireAdminOrderDiscountUi(){
+  const kindSel=$('d-discount-kind');
+  const amountEl=$('d-discount-amount');
+  const pctEl=$('d-discount-percent');
+  const priceEl=$('d-price-client');
+  const summary=$('d-discount-summary');
+  if(!kindSel&&!pctEl) return;
+  const sync=()=>{
+    const kind=(kindSel&&kindSel.value)==='pct'?'pct':'rub';
+    if(amountEl) amountEl.hidden=kind==='pct';
+    if(pctEl) pctEl.hidden=kind!=='pct';
+    const base=numOrNull(priceEl&&priceEl.value)||0;
+    const pct=Math.max(0,Math.min(100,numOrNull(pctEl&&pctEl.value)||0));
+    const amount=kind==='pct'?Math.round(base*pct/100):Math.max(0,numOrNull(amountEl&&amountEl.value)||0);
+    if(!summary) return;
+    if(!(base>0)){ summary.textContent=''; return; }
+    summary.textContent=(amount>0?`Скидка ${kind==='pct'?fmt(pct)+'% = ':''}${adminOrderMoneyText(amount)} ₽ · `:'')+
+      `К оплате: ${adminOrderMoneyText(Math.max(0,Math.round(base-amount)))} ₽`;
+  };
+  [kindSel,pctEl,amountEl,priceEl].forEach(el=>{ if(!el) return; el.addEventListener('input',sync); el.addEventListener('change',sync); });
+  sync();
+}

@@ -15,7 +15,7 @@ html[data-armada-theme] body.logist-register-page{
 .logist-reg-card h1{margin:0 0 8px;font-size:1.35rem;font-weight:800;line-height:1.2}
 .logist-reg-lead{margin:0 0 16px;color:var(--rl-muted,#5F6168);font-size:.92rem;line-height:1.45}
 .logist-reg-form label{display:block;margin:0 0 12px;font-size:.82rem;font-weight:600;color:var(--rl-muted)}
-.logist-reg-form input{
+.logist-reg-form input,.logist-reg-form select{
   display:block;width:100%;margin-top:4px;padding:12px 14px;border-radius:10px;border:1px solid var(--rl-field-border,#C9C9C4);
   font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;
 }

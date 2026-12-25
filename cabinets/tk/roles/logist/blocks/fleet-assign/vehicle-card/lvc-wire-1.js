@@ -85,6 +85,8 @@ function logistVehicleCardWire1(v,vi,box,titleEl){
     v.hasTrailer=trailer.hasTrailer;
     v.trailerPlate=trailer.trailerPlate;
     v.currentOdometer=numOrNull(($('vc-odo')||{}).value);
+    const cons=numOrNull(($('vc-cons')||{}).value);
+    if(cons) v.consumptionPer100Km=cons;
     const draft=normalizeFleetVehicle(Object.assign({}, v));
     if(!assertFleetVehicleRequired(draft, fleetVehicleFieldIdsCard(), box)) return;
     const vehDupOk=await guardVehicleDuplicateBeforeSave(draft, { companyId:draft.companyId, excludeId:draft.id });

@@ -146,7 +146,7 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
         phones:c.phones||[],
         spaceId:c.spaceId||catalogSid||currentSpaceId(),
         logistKind:roles.includes('own')?(($('co-dispatcher')||{}).checked?'broker':'staff'):null,
-        vatPayer:roles.includes('own')?(($('co-vat-payer')||{}).value==='vat'?'vat':'none'):null,
+        vatPayer:roles.includes('own')?(($('co-vat-payer')||{}).value==='vat'?'vat':'none'):null, clientPaymentForm:roles.includes('customer')?(['cash','withoutVat','withVat'].includes((($('co-client-payment-form')||{}).value||''))?(($('co-client-payment-form')||{}).value||''):''):null,
         portalEnabled:roles.includes('customer')&&!!($('co-portal-enabled')&&$('co-portal-enabled').checked),
         portalPhone:formatPhone((($('co-portal-phone')||{}).value||'').trim()),
         portalPin:(($('co-portal-pin')||{}).value||'').trim(),

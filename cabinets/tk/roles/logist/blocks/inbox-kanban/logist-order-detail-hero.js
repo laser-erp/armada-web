@@ -21,6 +21,7 @@ function adminOrderDetailHeroHtml(o){
       <span class="admin-order-head-fleet">${esc(drv)} · <span class="admin-order-hero-plate">${esc(plate)}</span></span>
     </div>
     ${!assigned?`<p class="admin-order-head-warn">Водитель и авто не назначены</p>`:''}
+    ${assigned&&!o.acceptedAt&&!looksClosedOrder(o)&&!o.cancelledAt&&(String(o.source||'')==='ezz'||String(o.source||'')==='bot'||String(o.id||'').startsWith('ezz-')||String(o.id||'').startsWith('bot-'))?`<p class="admin-order-head-hint">Водитель ещё не принял заказ</p>`:''}
     ${typeof logistMarginLine==='function'&&logistMarginLine(o)?`<p class="admin-order-head-hint">${esc(logistMarginLine(o))}</p>`:''}
   </header>`;
 }

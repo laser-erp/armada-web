@@ -125,11 +125,11 @@ async function submitCustomerOrderAfterGuard(co, carrier, spaceId, load, unload,
     priceTariffCarrierId:carrierResolved&&carrierResolved.id||null,
     priceTariffCarrierName:carrierResolved&&carrierResolved.name||null,
     rateCash:offered||null,
-    paymentForm:typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrierResolved):'withoutVat',
+    paymentForm:typeof orderDefaultPaymentForm==='function'?orderDefaultPaymentForm(customerCo,carrierResolved):(typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrierResolved):'withoutVat'),
     transportApp:null
   };
   if(offered){
-    const payForm=typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrierResolved):'withoutVat';
+    const payForm=typeof orderDefaultPaymentForm==='function'?orderDefaultPaymentForm(customerCo,carrierResolved):(typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrierResolved):'withoutVat');
     const t=fillRatesFrom(payForm, offered);
     order.paymentForm=payForm;
     order.rateWithoutVat=t.withoutVat;

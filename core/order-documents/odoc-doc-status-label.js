@@ -71,7 +71,7 @@ function partyLinesHtml(p){
 /** Сумма для заказчика на бланке (не цена перевозчику). */
 function orderDocCustomerAmount(o){
   if(!o) return null;
-  if(+o.priceForClient>0) return Math.round(+o.priceForClient);
+  if(+o.priceForClient>0) return Math.round(typeof orderClientPayable==='function'?orderClientPayable(o):+o.priceForClient);
   if(o.pricePending) return null;
   const legacy=typeof clientRate==='function'?clientRate(o):null;
   if(legacy!=null&&+legacy>0) return Math.round(+legacy);

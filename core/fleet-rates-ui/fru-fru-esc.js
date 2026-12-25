@@ -106,8 +106,7 @@ function ratesTabHtml(v, company) {
       <button type="button" class="secondary" id="vr-inherit-reset" style="width:auto;margin-bottom:8px">Переопределить</button>`
     : `<p class="hint">${inheritBadge}</p><button type="button" class="secondary" id="vr-inherit-company" style="width:auto;margin-bottom:8px">Снова наследовать от компании</button>`;
   return `
-    <section class="form-section vc-panel-rates" data-vc-panel="rates" hidden>
-      <h2 class="form-section-title">Тарифы</h2>
+    <div class="vcc-rates">
       ${inheritHint}
       <p class="form-section-hint">Город, межгород и спецтехника. ◎ — эталон из справочника; если поменять значение вручную, оно сохранится как ваше.</p>
       <div class="fin-grid">
@@ -131,7 +130,7 @@ function ratesTabHtml(v, company) {
         <button type="button" class="secondary" id="vr-reset-market" style="width:auto">Сбросить к эталону</button>
         <button type="button" class="primary cat-add-btn fin-full" id="vr-save" ${inherited ? 'disabled' : ''}>Сохранить тарифы</button>
       </div>
-    </section>`;
+    </div>`;
 }
 
 function scheduleTabHtml(v) {
@@ -153,12 +152,11 @@ function scheduleTabHtml(v) {
     )
     .join('');
   return `
-    <section class="form-section vc-panel-schedule" data-vc-panel="schedule" hidden>
-      <h2 class="form-section-title">График работы</h2>
+    <div class="vcc-sched">
       <div class="vc-sched-grid">${dayRows}</div>
       <h3 style="font-size:.85rem;margin:8px 0 4px">Исключения</h3>
       <div id="vr-ex-list">${ex || '<div class="hint">Нет исключений</div>'}</div>
       <button type="button" class="secondary" id="vr-sched-save" style="width:auto;margin-top:8px">Сохранить график</button>
       <button type="button" class="secondary" id="vr-sched-apply" style="width:auto;margin-top:8px">Применить к другим машинам фирмы</button>
-    </section>`;
+    </div>`;
 }

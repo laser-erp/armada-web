@@ -52,6 +52,7 @@ function readDriverCardFieldsInto(d){
   d.exchangeEnabled=!!(($('dc-ex')||{}).checked);
   d.licenseNo=String((($('dc-lic-num')||{}).value||'').trim());
   d.licenseIssuedAt=String((($('dc-lic-at')||{}).value||'').trim());
+  d.inn=String((($('dc-inn')||{}).value||'').trim()).replace(/\D/g,'');
   if(typeof readDriverDocExpiryFromDom==='function'&&typeof applyDocExpiryFieldsToDriver==='function'){
     applyDocExpiryFieldsToDriver(d, readDriverDocExpiryFromDom($('driver-card-form')));
   }

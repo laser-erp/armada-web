@@ -121,11 +121,14 @@
       phone: (qs('logist-reg-phone') && qs('logist-reg-phone').value || '').trim(),
       pin: (qs('logist-reg-pin') && qs('logist-reg-pin').value || '').trim(),
       contactName: (qs('logist-reg-name') && qs('logist-reg-name').value || '').trim(),
+      taxSystem: (qs('logist-reg-tax-system') && qs('logist-reg-tax-system').value || ''),
+      taxRate: (qs('logist-reg-tax-rate') && qs('logist-reg-tax-rate').value || ''),
+      vatPayer: (qs('logist-reg-vat') && qs('logist-reg-vat').value || 'none'),
       captchaToken: captchaState.token,
       captchaAnswer: (qs('logist-reg-captcha-answer') && qs('logist-reg-captcha-answer').value || '').trim(),
     };
-    if (!body.company || !body.phone || body.pin.length < 4) {
-      showStatus('Заполните компанию, телефон и PIN', false);
+    if (!body.company || !body.phone || body.pin.length < 4 || !body.taxSystem) {
+      showStatus('Заполните компанию, телефон, PIN и систему налогообложения', false);
       return;
     }
     var btn = qs('logist-reg-submit');

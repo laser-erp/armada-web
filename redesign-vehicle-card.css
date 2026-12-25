@@ -1,0 +1,125 @@
+/* Карточка авто — вариант 1 макета: шапка-сводка + секции-аккордеон (как у карточки компании).
+   Все цвета — из темы (surface/text/border/muted/accent), поэтому светлая и тёмная совпадают. */
+
+#admin-vehicle-card #vehicle-card-form {
+  display: flex !important; flex-direction: column; align-items: stretch; gap: 10px;
+  max-width: 100%;
+}
+/* #vehicle-card-form — сам скролл-контейнер (.admin-form-scroll) с фиксированной высотой:
+   без этого flex-секции сжимаются и открытая секция обрезается по высоте. */
+#admin-vehicle-card #vehicle-card-form > * { flex: 0 0 auto; }
+#admin-vehicle-card .vcc-head {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 22px 20px; border-radius: 14px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+#admin-vehicle-card .vcc-head-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+#admin-vehicle-card .vcc-head-main { flex: 1 1 260px; min-width: 0; }
+#admin-vehicle-card .vcc-title {
+  margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -.005em; color: var(--text); overflow-wrap: anywhere;
+}
+#admin-vehicle-card .vcc-sub {
+  margin-top: 4px; font-size: 11.5px; line-height: 1.35;
+  color: var(--muted); overflow-wrap: anywhere;
+}
+#admin-vehicle-card .vcc-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#admin-vehicle-card .vcc-save-btn {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: auto; min-height: 38px; margin: 0; padding: 0 14px;
+  border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font: 600 12px/1 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; white-space: nowrap;
+}
+#admin-vehicle-card .vcc-save-btn:hover { filter: brightness(.94); }
+#admin-vehicle-card .vcc-save-btn:disabled { opacity: .6; cursor: default; }
+
+#admin-vehicle-card .vcc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#admin-vehicle-card .vcc-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  background: transparent; color: var(--muted);
+  font: 600 11.5px/1.2 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap;
+}
+#admin-vehicle-card .vcc-chip.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+#admin-vehicle-card .vcc-chip.warn {
+  color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+#admin-vehicle-card .vcc-sec {
+  border: 1px solid color-mix(in srgb, var(--border) 42%, transparent); border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 96%, var(--text) 4%); overflow: hidden;
+}
+#admin-vehicle-card .vcc-sec > summary {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 8px; align-items: center;
+  padding: 11px 14px; color: var(--text); cursor: pointer; list-style: none; user-select: none;
+}
+#admin-vehicle-card .vcc-sec > summary::-webkit-details-marker { display: none; }
+#admin-vehicle-card .vcc-sec > summary::before {
+  content: ''; grid-column: 1; grid-row: 1; width: 0; height: 0;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid var(--muted);
+  transition: transform .15s ease; transform-origin: 30% 50%;
+}
+#admin-vehicle-card .vcc-sec[open] > summary::before { transform: rotate(90deg); }
+#admin-vehicle-card .vcc-sec-t { grid-column: 2; grid-row: 1; font-size: 13px; font-weight: 700; line-height: 1.25; }
+#admin-vehicle-card .vcc-sec-s {
+  grid-column: 2; grid-row: 2; display: none; margin-top: 3px;
+  font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#admin-vehicle-card .vcc-sec:not([open]) > summary .vcc-sec-s { display: block; }
+#admin-vehicle-card .vcc-sec[open] > summary { padding-bottom: 4px; }
+#admin-vehicle-card .vcc-body { display: flex; flex-direction: column; gap: 0; padding: 2px 14px 14px; min-width: 0; }
+#admin-vehicle-card .vcc-body .form-section {
+  margin: 10px 0 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+  border-radius: 12px; background: color-mix(in srgb, var(--surface) 96%, var(--text) 4%);
+}
+#admin-vehicle-card .vcc-body .form-section-title { margin: 0 0 6px; font-size: 13px; }
+#admin-vehicle-card .vcc-body label:not(.check):not(.role-tog) {
+  display: block; margin: 10px 0 5px; font-size: 11px; font-weight: 600; line-height: 1.2;
+  letter-spacing: .005em; color: var(--muted);
+}
+#admin-vehicle-card .vcc-body h4 { margin: 14px 0 3px; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--text); }
+#admin-vehicle-card .vcc-body .hint { margin: 7px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+#admin-vehicle-card .vcc-body .vcc-sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--border) 35%, transparent); }
+#admin-vehicle-card .vcc-body .vcc-sub > h4:first-child { margin-top: 0; }
+#admin-vehicle-card .vcc-body input:not([type="checkbox"]):not([type="radio"]),
+#admin-vehicle-card .vcc-body select,
+#admin-vehicle-card .vcc-body textarea {
+  width: 100%; min-height: 40px; margin: 0; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: var(--surface); color: var(--text);
+  font: 500 13px/1.35 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; box-shadow: none;
+}
+#admin-vehicle-card .vcc-body textarea { min-height: 84px; resize: vertical; }
+#admin-vehicle-card .vcc-body select option { background: var(--surface); color: var(--text); }
+#admin-vehicle-card .vcc-body input:focus,
+#admin-vehicle-card .vcc-body select:focus,
+#admin-vehicle-card .vcc-body textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+#admin-vehicle-card .vcc-body .card {
+  margin: 8px 0 !important; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 38%, transparent);
+  background: var(--surface); color: var(--text);
+}
+#admin-vehicle-card .vcc-body button.secondary {
+  width: auto !important; min-height: 34px; height: auto; margin: 8px 0 0; padding: 0 12px !important;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent); border-radius: 9px;
+  background: transparent; color: var(--text); font: 600 12px/1 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+#admin-vehicle-card .vcc-body button.secondary:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+#admin-vehicle-card .vcc-body .veh-assign-block-hint { margin: 10px 0 0; }
+#admin-vehicle-card .vcc-body .vc-crew-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+#admin-vehicle-card .vcc-body .vcc-rates .fin-grid { margin-top: 4px; }
+
+@media (max-width: 640px) {
+  #admin-vehicle-card .vcc-head { padding: 14px; gap: 8px; }
+  #admin-vehicle-card .vcc-head-actions { width: 100%; }
+  #admin-vehicle-card .vcc-save-btn { flex: 1 1 auto; min-width: 0; padding: 0 10px; }
+  #admin-vehicle-card .vcc-title { font-size: 18px; }
+  #admin-vehicle-card .vcc-body { padding: 2px 12px 12px; }
+  #admin-vehicle-card .vcc-sec > summary { padding: 10px 12px; }
+}

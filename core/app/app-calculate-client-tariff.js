@@ -97,6 +97,17 @@ function applyClientTariff(o){
       return true;
     }
   }
+  // 25.12: есть цена заказчику и форма оплаты — ставки производные от них, а не от дефолтного тарифа.
+  if(+o.priceForClient>0 && o.paymentForm && typeof orderClientRatePair==='function'){
+    const t=orderClientRatePair(+o.priceForClient, o.paymentForm);
+    if(t){
+      if(t.cash!=null) o.rateCash=t.cash;
+      if(t.withoutVat!=null) o.rateWithoutVat=t.withoutVat;
+      if(t.withVat!=null) o.rateWithVat=t.withVat;
+      o.freight=selectedRate(o);
+      return true;
+    }
+  }
   const b=calculateClientTariff(o, financeForOrder(o));
   if(!b) return applyPerKmCash(o);
   const t=fillRatesFrom('cash', b.totalCash);

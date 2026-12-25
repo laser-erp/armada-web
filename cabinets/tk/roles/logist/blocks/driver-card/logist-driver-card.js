@@ -57,6 +57,7 @@ function openDriverCard(driverKey){
             <div class="drv-fields">
               <label class="drv-field drv-field--full">Номер ВУ<input id="dc-lic-num" inputmode="numeric" value="${esc(d.licenseNo||'')}" placeholder="Серия и номер" /></label>
               <label class="drv-field">Дата выдачи<input id="dc-lic-at" placeholder="ДД.ММ.ГГГГ" value="${esc(d.licenseIssuedAt||'')}" /></label>
+              <label class="drv-field drv-field--full">ИНН водителя <span class="hint">(для ЭТрН/ЭЗЗ, 12 цифр)</span><input id="dc-inn" inputmode="numeric" maxlength="12" placeholder="12 цифр" value="${esc(d.inn||'')}" /></label>
               ${typeof docExpiryDriverFieldsHtml==='function'?docExpiryDriverFieldsHtml(d):''}
               <div class="drv-photo-pair">
                 ${driverCardPhotoField('Скан · лицевая сторона', d.licensePhotoFront, 'dc-lic-front', 'dc-lic-front-clear')}

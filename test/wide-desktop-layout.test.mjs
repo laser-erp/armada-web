@@ -19,7 +19,7 @@ assert.match(css, /\.kanban-col[\s\S]*flex:1 1 0/, 'kanban columns grow on deskt
 assert.match(css, /@media \(min-width:1280px\)[\s\S]*grid-template-columns:minmax\(0,2fr\) minmax\(0,1fr\)/, 'order grid 2/3 + 1/3 at 1280');
 assert.match(theme, /#admin-detail \.admin-form-scroll[\s\S]*1400px/, 'theme: order card up to 1400px');
 assert.match(html, /admin-order-wide-cols/, 'create order wide columns in index.html');
-assert.match(html, /admin-order-wide-aside/, 'create aside column');
+assert.match(html, /admin-order-wide-main/, 'create main column (single column after 25.12)');
 assert.match(admin, /admin-order-wide-aside/, 'detail order aside column');
 assert.match(admin, /detailAsideHtml/, 'detail bundles assign/docs aside');
 assert.match(catalogCss, /adm-catalog-editor-open/, 'catalog split editor layout');

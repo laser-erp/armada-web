@@ -138,7 +138,7 @@
     'core/payroll/payroll-advances.js',
     'core/payroll/payroll-advance-act.js',
     'core/payroll/payroll-overview.js',
-    'core/payroll/payroll-reports.js',
+    'core/payroll/payroll-reports.js', 'core/payroll/payroll-expense-model.js', 'core/payroll/payroll-tax-calc.js', 'core/payroll/payroll-expense-docs.js',
     'core/app/app-armada-apply-mobile-enter-key-hints.js',
     'core/app/app-armada-localize-chat-visible-text.js',
     'core/app/app-normalize-fleet-vehicle.js',
@@ -535,6 +535,8 @@
     'core/etrn/etrn-etrn-persist-order-b.js',
     'core/etrn/etrn-order-lifecycle-status-issues.js',
     'core/etrn/etrn-order-etrn-section-html.js',
+    'core/ezz/ezz-order-html.js',
+    'core/ezz/ezz-auto-sync.js',
     'core/etrn/etrn-driver-active-etrn-orders.js',
     'core/etrn/etrn-customer-can-sign-etrn-t1.js',
     'core/etrn/etrn-customer-etrn-t1-banner-html.js',
@@ -829,6 +831,11 @@
   /* Функции openVehicleCard (cabinets/tk/roles/logist/blocks/fleet-assign/logist-fleet-vehicle-card.js), разнесённые по частям (пачка 27) — сразу ПЕРЕД cabinets/tk/roles/logist/blocks/fleet-assign/logist-fleet-vehicle-card.js. */
   var LOGIST_VEHICLE_CARD_PARTS = [
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-data-form.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-card-head.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-html.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-docs.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-park.js',
+    'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-form-rates.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-wire-1.js',
     'cabinets/tk/roles/logist/blocks/fleet-assign/vehicle-card/lvc-wire-2.js',
   ];

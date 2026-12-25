@@ -17,7 +17,7 @@ function mergeOrderFields(cur, lo){
     'timeToOrderHours','timeLoadedHours','timeToParkingHours','timeTotalHours',
     'fuelPricePerLiter','fuelLiters','fuelTotalCost','fuelRemainingLiters','fuelType','refuelFull',
     'rateCash','rateWithVat','rateWithoutVat','freight','paymentForm','workHours',
-    'discountForClient','discountReason',
+    'discountForClient','discountReason','discountKind','discountPercent',
     'loading','unloading','loadingAddress','unloadingAddress','customer'
   ];
   const closeKeys=new Set(['departOdometer','startOdometer','endOdometer','previousOdometer','emptyKmBefore','loadedKm','emptyKmAfter','departAt','arrivedAt','endAt','parkingAt','closedAt']);

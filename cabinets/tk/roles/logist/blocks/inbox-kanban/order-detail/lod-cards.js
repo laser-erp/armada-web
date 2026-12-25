@@ -108,9 +108,9 @@ function logistOrderDetailCardsInit(o,id){
   const routeL=take(routeLeft), routeR=take(routeRight);
   const custL=take(customerLeft), custM=take(customerMid);
   const contracts=takeId('order-contracts-section')||takeTitle('Договоры');
-  const cargo=takeTitle('3. Груз');
+  const cargo=takeTitle('Груз');
   const carrier=takeTitle('Перевозчик / водитель / авто');
-  const money=takeTitle('5. Деньги');
+  const money=takeTitle('Деньги');
   const drvText=takeId('order-drv-docs-text');
   const drvFiles=takeId('order-drv-docs-files');
   const tariff=takeTitle('Тариф клиенту');
@@ -125,6 +125,8 @@ function logistOrderDetailCardsInit(o,id){
   }catch(_){}
   const invoiceBlock=takeTitle('Счёт заказчику');
   const etrn=takeId('etrn-section');
+  let ezzNode=null;
+  if(o.ezz){ ezzNode=document.createElement('section'); ezzNode.className='form-section'; ezzNode.id='ezz-section'; ezzNode.innerHTML=typeof orderEzzBlockHtml==='function'?orderEzzBlockHtml(o):''; }
   const crew=takeTitle('Замены водителя и машины');
 
   // Всё, что не попало в известные группы, не теряем: уйдёт в «Дополнительно».
@@ -133,7 +135,7 @@ function logistOrderDetailCardsInit(o,id){
 
   // --- Верхняя полоса фактов ---
   const pricePair=typeof adminOrderLogistPricePair==='function'?adminOrderLogistPricePair(o):null;
-  const priceClient=o.priceForClient??o.price??(pricePair?pricePair.client:null);
+  const priceClient=(typeof orderClientPayable==='function'&&(o.priceForClient!=null||o.price!=null))?orderClientPayable(o):(o.priceForClient??o.price??(pricePair?pricePair.client:null));
   const priceCarrier=o.priceForCarrier??o.carrierPrice??(pricePair?pricePair.carrier:null);
   const inn=o.customerInn||((findCompanyById(o.customerId)||{}).inn)||'';
   const cargoRaw=String(o.cargoDescription||(typeof orderCargoPlain==='function'?orderCargoPlain(o):'')||'');
@@ -166,6 +168,10 @@ function logistOrderDetailCardsInit(o,id){
     etrnCheck.setAttribute('role','button'); etrnCheck.tabIndex=0; etrnCheck.title='Открыть ЭТрН';
     strip.appendChild(etrnCheck);
   }
+  if(o.ezz&&typeof orderEzzChecklistHtml==='function'){
+    const ezzTmp=document.createElement('div'); ezzTmp.innerHTML=orderEzzChecklistHtml(o);
+    const ezzStripEl=ezzTmp.firstElementChild; if(ezzStripEl) strip.appendChild(ezzStripEl);
+  }
   const hint=head.querySelector('.admin-order-head-warn, .admin-order-head-hint');
   head.insertBefore(strip,hint||null);
 
@@ -177,6 +183,7 @@ function logistOrderDetailCardsInit(o,id){
     customer:{title:'Заказчик',sub:subBase+' · заказчик и договор',tabs:[]},
     cargo:{title:'Груз и ТС',sub:subBase+' · груз и требования к ТС',tabs:[]},
     money:{title:'Деньги и документы',sub:subBase+' · оплата и документы',tabs:[]},
+    ezz:{title:'ЭЗЗ',sub:subBase+' · заказ-заявка и подписи',tabs:[]},
     etrn:{title:'ЭТрН',sub:subBase+' · титулы и подписание',tabs:[]}
   };
   const addTab=(g,label,cols)=>{ const clean=cols.map(c=>({cls:c.cls,nodes:c.nodes.filter(Boolean)})).filter(c=>c.nodes.length); if(clean.length) groups[g].tabs.push({label,cols:clean}); };
@@ -216,6 +223,7 @@ function logistOrderDetailCardsInit(o,id){
   if(typeof logistOrderMoneyCheckNode==='function') addTab('money','Итоги',[{cls:'admin-order-wide-main',nodes:[logistOrderMoneyCheckNode(o)]}]);
   if(typeof logistOrderTimeStatusesNode==='function') addTab('money','Время по статусам',[{cls:'admin-order-wide-main',nodes:[logistOrderTimeStatusesNode(o)]}]);
   if(extra.length) addTab('money','Дополнительно',[{cls:'admin-order-wide-main',nodes:extra}]);
+  addTab('ezz','ЭЗЗ',[{cls:'admin-order-wide-main',nodes:[ezzNode]}]);
   addTab('etrn','Титулы',[{cls:'admin-order-wide-main',nodes:[etrn]}]);
 
   // --- Собираем модалку ---
@@ -284,6 +292,13 @@ function logistOrderDetailCardsInit(o,id){
     etrnCheck.addEventListener('click',openEtrn);
     etrnCheck.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openEtrn(); } });
   }
+  const ezzCheckEl=root.querySelector('.ezz-facts');
+  if(ezzCheckEl){
+    const openEzz=()=>openGroup('ezz');
+    ezzCheckEl.addEventListener('click',openEzz);
+    ezzCheckEl.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openEzz(); } });
+  }
+  if(ezzNode&&typeof orderEzzWire==='function') orderEzzWire(ezzNode, o, { reload: ()=>{ if(typeof openDetail==='function') openDetail(o.id); } });
 
   // --- Карточки ---
   const cards=document.createElement('div'); cards.className='ota-cards-grid admin-order-wide-main';

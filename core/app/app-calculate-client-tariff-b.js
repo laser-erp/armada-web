@@ -31,6 +31,9 @@ function draftTariffFromDom(order){
 function updatePerKmPreview(order){
   const box=$('perkm-preview'); if(!box) return;
   const d=draftTariffFromDom(order||{});
+  const ready=typeof adminOrderTariffCalcReady!=='function'||adminOrderTariffCalcReady(d);
+  if(!ready){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false;
   const b=calculateClientTariff(d, financeForOrder(d));
   const total=totalOrderKm(d);
   const pkg=packageKmOf(d);

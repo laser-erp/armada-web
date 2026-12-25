@@ -123,5 +123,32 @@ function logistOrderDetailWire2(o,id,renderRouteEditor,w1){
   $('d-estimate-hours')&&($('d-estimate-hours').oninput=refreshFreeHint);
   $('d-work-hours')&&($('d-work-hours').oninput=refreshFreeHint);
   if(typeof wireAdminOrderPricingModeUi==='function') wireAdminOrderPricingModeUi();
+  if(typeof wireAdminOrderDiscountUi==='function') wireAdminOrderDiscountUi();
+  if(typeof wireAdminOrderRatesFromPrice==='function') wireAdminOrderRatesFromPrice();
   $('detail-back').onclick=()=>{ if(detailActions) detailActions.style.display='none'; show('admin'); renderAdmin(); };
+}
+/** «4. Ставки и ЗП» — производные от «Заказчику» и формы оплаты, без дефолтного тарифа. */
+function syncOrderRatesFromClientPrice(){
+  const priceEl=$('d-price-client');
+  const formEl=$('d-form');
+  if(!priceEl||!formEl) return;
+  const price=numOrNull(priceEl.value);
+  const form=String(formEl.value||'');
+  if(!(price>0)||!['cash','withVat','withoutVat'].includes(form)||typeof orderClientRatePair!=='function') return;
+  const t=orderClientRatePair(price, form);
+  if(!t) return;
+  const cashEl=$('d-cash'), novatEl=$('d-novat'), vatEl=$('d-vat');
+  if(cashEl&&t.cash!=null) cashEl.value=String(t.cash);
+  if(novatEl&&t.withoutVat!=null) novatEl.value=String(t.withoutVat);
+  if(vatEl&&t.withVat!=null) vatEl.value=String(t.withVat);
+}
+function wireAdminOrderRatesFromPrice(){
+  const priceEl=$('d-price-client');
+  const formEl=$('d-form');
+  if(!priceEl||!formEl) return;
+  const sync=()=>{ try{ syncOrderRatesFromClientPrice(); }catch(_){} };
+  priceEl.addEventListener('input',sync);
+  priceEl.addEventListener('change',sync);
+  formEl.addEventListener('change',sync);
+  sync();
 }

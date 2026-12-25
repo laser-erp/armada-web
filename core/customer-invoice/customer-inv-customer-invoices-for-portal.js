@@ -112,7 +112,7 @@ function invoiceForm1cHtml(invoice, order, carrier, customer, amount, sup){
     title:sup?'Счёт на доплату':'Счёт на оплату', number:invoice.number, date,
     supplier, buyer, basis:`Договор‑заявка на перевозку № ${seq}`,
     rows:[{ name, qty:1, unit:'усл.', price:amount }],
-    vatPayer:typeof companyVatPayer==='function'?companyVatPayer(carrier):'none',
+    vatPayer:typeof orderVatPayerForDocs==='function'?orderVatPayerForDocs(order, carrier):(typeof companyVatPayer==='function'?companyVatPayer(carrier):'none'),
   });
 }
 function customerInvoiceHtml(invoice){

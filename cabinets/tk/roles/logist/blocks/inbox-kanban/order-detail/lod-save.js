@@ -53,7 +53,9 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
     if(order.priceForCarrier!=null&&order.priceForCarrier<=0) order.priceForCarrier=null;
     order.price=order.priceForClient;
     order.carrierPrice=order.priceForCarrier;
-    order.discountForClient=numOrNull(($('d-discount-amount')||{}).value);
+    order.discountKind=(($('d-discount-kind')||{}).value||'rub')==='pct'?'pct':'rub';
+    order.discountPercent=order.discountKind==='pct'?Math.max(0,Math.min(100,numOrNull(($('d-discount-percent')||{}).value)||0)):null;
+    order.discountForClient=order.discountKind==='rub'?numOrNull(($('d-discount-amount')||{}).value):null;
     if(order.discountForClient!=null&&order.discountForClient<=0) order.discountForClient=null;
     order.discountReason=(($('d-discount-reason')||{}).value||'').trim();
     if(!order.discountReason) order.discountReason=null;

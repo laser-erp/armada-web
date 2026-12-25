@@ -89,7 +89,9 @@ function orderMoneyCheck(o){
   for(let i=1;i<chain.length;i++) if(chain[i]<chain[i-1]) ok=false;
   if(total!=null&&eto!=null&&park!=null&&Math.abs((park-eto)-total)>0.5) ok=false;
   const m=(typeof metrics==='function'?metrics(o):null)||{};
-  const rate=omcNum(o.priceForClient)!=null?omcNum(o.priceForClient):omcNum(m.rate);
+  const clientBase=omcNum(o.priceForClient)!=null?omcNum(o.priceForClient):omcNum(m.rate);
+  const discountAmt=typeof orderClientDiscountAmount==='function'?orderClientDiscountAmount(o):0;
+  const rate=clientBase!=null?Math.max(0,Math.round(clientBase-discountAmt)):omcNum(m.rate);
   const perKm=(rate!=null&&total)?omcRound(rate/total,2):null;
   const time=(typeof orderTimeTotals==='function'?orderTimeTotals(o):[]).map(t=>({k:t.label,v:otsDur(t.minutes)}));
   // 24.12: ГСМ — по полному пробегу чека (подача + заказ + стоянка), а не только «по заказу» (metrics.km = 122)
@@ -113,7 +115,9 @@ function orderMoneyCheck(o){
         ?{k:'Налог — не задана ставка (задайте в карточке компании)', v:'—'}
         :{k:'Налог — не рассчитан (нет данных для базы)', v:'—'}));
   const money=[
-    {k:'Ставка клиенту'+(o.paymentForm==='withVat'?' (с НДС)':(o.paymentForm==='withoutVat'?' (без НДС)':' (наличные)')), v:omcFmt(rate,0,'₽')},
+    {k:'Ставка клиенту'+(o.paymentForm==='withVat'?' (с НДС)':(o.paymentForm==='withoutVat'?' (без НДС)':' (наличные)')), v:omcFmt(clientBase!=null?clientBase:rate,0,'₽')},
+    ...(discountAmt>0?[{k:'Скидка'+(orderClientDiscountKind(o)==='pct'?' '+Math.max(0,Math.min(100,+o.discountPercent||0))+'%':''), v:'− '+omcFmt(discountAmt,0,'₽')}]:[]),
+    ...(discountAmt>0?[{k:'К оплате', v:omcFmt(rate,0,'₽')}]:[]),
     ...(tax.vatEnabled?[
       {k:'в т.ч. НДС 22%', v:omcFmt(tax.vatAmount,2,'₽')},
       {k:'Ставка без НДС', v:omcFmt(tax.revenueNet,2,'₽')}

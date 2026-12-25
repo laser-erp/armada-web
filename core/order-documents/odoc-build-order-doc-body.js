@@ -119,7 +119,7 @@ function buildOrderDocBody(kind, o, opts){
     const missing=[executor, actCustomer].map(p=>{ const m=typeof partyMissingRequisites==='function'?partyMissingRequisites(p):[]; return m.length?`${p.name}: нет ${m.join(', ')}`:''; }).filter(Boolean);
     return `${missing.length?`<div class="print-toolbar" style="color:#b45309;font-size:12px;display:block">Нет в карточке фирмы — ${esc(missing.join('; '))}. Заполните перед подписанием.</div>`:''}
       ${form1cActBody({ number:num, date:actDate, executor, customer:actCustomer, basis:`Договор‑заявка на перевозку № ${num}`, rows,
-        vatPayer:typeof companyVatPayer==='function'?companyVatPayer(execCo):'none', execSigner:o.ownerAdminName||'', custSigner:'' })}`;
+        vatPayer:typeof orderVatPayerForDocs==='function'?orderVatPayerForDocs(o, execCo):(typeof companyVatPayer==='function'?companyVatPayer(execCo):'none'), execSigner:o.ownerAdminName||'', custSigner:'' })}`;
   }
   return `${commonHead}
     <p class="muted">${looksClosedOrder(o)?`Заказ закрыт ${esc(dateTime(o.closedAt))}`:'Заказ ещё не закрыт — акт по текущим данным'}</p>

@@ -100,7 +100,8 @@ function wireRateAutoFill(order){
 function wirePerKmInputs(order){
   const apply=()=>{
     const d=draftTariffFromDom(order||{});
-    const b=calculateClientTariff(d, financeForOrder(d));
+    const ready=typeof adminOrderTariffCalcReady!=='function'||adminOrderTariffCalcReady(d);
+    const b=ready?calculateClientTariff(d, financeForOrder(d)):null;
     updatePerKmPreview(order);
     if(!b) return;
     const t=fillRatesFrom('cash', b.totalCash);

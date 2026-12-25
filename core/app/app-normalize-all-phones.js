@@ -105,6 +105,8 @@ function normalizeCompany(c){
     out.frameworkContract={status:'signed', signedAt:null, signedBy:''};
   }
   out.vatPayer=(c.vatPayer==='vat')?'vat':'none';
+  const cpf=String(c.clientPaymentForm||'').trim();
+  out.clientPaymentForm=['cash','withoutVat','withVat'].includes(cpf)?cpf:'';
   const taxSystemRaw=String(c.taxSystem||'').trim();
   out.taxSystem=['osno','usn_income','usn_profit','ausn_income','ausn_profit','npd'].includes(taxSystemRaw)?taxSystemRaw:'';
   const taxRateNum=(c.taxRate===''||c.taxRate==null)?null:Number(String(c.taxRate).replace(',','.'));
@@ -150,4 +152,17 @@ function companyVatPayerLabel(co){
 /** Форма оплаты перевозчику для заявки заказчика */
 function customerCarrierPaymentForm(carrier){
   return companyVatPayer(carrier)==='vat'?'withVat':'withoutVat';
+}
+/** Форма оплаты по умолчанию у заказчика (для новых заказов); пусто — как раньше, по фирме. */
+function customerDefaultPaymentForm(name, inn){
+  const co=(typeof findCompanyByName==='function'&&name&&findCompanyByName(name))||
+    (typeof findCompanyByInn==='function'&&inn&&findCompanyByInn(inn))||null;
+  const v=co&&co.clientPaymentForm;
+  return (v==='cash'||v==='withoutVat'||v==='withVat')?v:'';
+}
+/** Форма оплаты нового заказа: приоритет — «по умолчанию» у заказчика, потом по перевозчику. */
+function orderDefaultPaymentForm(customerCo, carrier){
+  const v=customerCo&&customerCo.clientPaymentForm;
+  if(v==='cash'||v==='withoutVat'||v==='withVat') return v;
+  return typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrier):'withoutVat';
 }

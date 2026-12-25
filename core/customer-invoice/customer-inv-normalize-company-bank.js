@@ -18,7 +18,9 @@ function companyHasBankForQr(bank){
   return !!(b.bankAccount && b.bankBik);
 }
 function invoiceAmountForOrder(order){
-  const n=+(order&&(order.priceForClient||order.freight||order.rateCash||order.rateWithoutVat||order.rateWithVat)||0);
+  const base=+(order&&(order.priceForClient||order.freight||order.rateCash||order.rateWithoutVat||order.rateWithVat)||0);
+  if(!(base>0)) return 0;
+  const n=(+order.priceForClient>0&&typeof orderClientPayable==='function')?orderClientPayable(order):base;
   return n>0?Math.round(n):0;
 }
 /** Счёт «готов» для заказчика только при известной сумме (не pricePending). */

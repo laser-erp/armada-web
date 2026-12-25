@@ -73,7 +73,7 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
     </details>`}
     <details class="form-section admin-order-fold" open>
       <summary class="form-section-title">${portalOpen?'Деньги':'5. Деньги'}</summary>
-      <p class="form-section-hint">${esc(adminOrderPriceHintLine(o))}</p>
+      <p class="form-section-hint order-money-kind">${esc(adminOrderPriceHintLine(o))}</p>
       ${pricePair&&pricePair.hint?`<p class="hint" id="d-price-tariff-hint">${esc(pricePair.hint)}</p>`:''}
       <div class="form-fields">
         <label for="d-pricing-mode">Вид оплаты</label>
@@ -129,15 +129,22 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
         <button type="button" class="secondary" id="d-price-recalc" style="width:auto">Пересчитать из тарифа</button>`}
         <div class="form-pair">
           <div>
-            <label for="d-discount-amount">Скидка, ₽</label>
-            <input id="d-discount-amount" inputmode="decimal" value="${o.discountForClient??''}" placeholder="0" />
+            <label for="d-discount-amount">Скидка</label>
+            <div class="discount-field">
+              <input id="d-discount-amount" inputmode="decimal" value="${String(o.discountKind||'').toLowerCase()==='pct'?'':(o.discountForClient??'')}" placeholder="0" ${String(o.discountKind||'').toLowerCase()==='pct'?'hidden':''} />
+              <input id="d-discount-percent" inputmode="decimal" value="${String(o.discountKind||'').toLowerCase()==='pct'?(o.discountPercent??''):''}" placeholder="0" ${String(o.discountKind||'').toLowerCase()==='pct'?'':'hidden'} />
+              <select id="d-discount-kind" aria-label="Единица скидки — рубли или проценты">
+                <option value="rub" ${String(o.discountKind||'').toLowerCase()==='pct'?'':'selected'}>₽</option>
+                <option value="pct" ${String(o.discountKind||'').toLowerCase()==='pct'?'selected':''}>%</option>
+              </select>
+            </div>
           </div>
           <div>
             <label for="d-discount-reason">Причина скидки</label>
             <input id="d-discount-reason" value="${esc(o.discountReason||'')}" placeholder="например, предоплата" />
           </div>
         </div>
-        ${o.discountForClient>0?`<p class="hint">Скидка ${fmt(o.discountForClient)} ₽ → к оплате ${fmt(o.priceForClient)} ₽</p>`:''}
+        <p class="hint" id="d-discount-summary">${esc(adminOrderDiscountSummaryText(o))}</p>
         ${(()=>{
           if(!o.priceForClientManual||typeof customerOrderFinalPrice!=='function') return '';
           const fp=customerOrderFinalPrice(o);

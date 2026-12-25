@@ -38,6 +38,7 @@ function upsertCompany(raw){
     if(!c.finance && prev.finance) c.finance=normalizeFinance(prev.finance);
     if(!c.bank && prev.bank) c.bank=normalizeCompanyBank(prev.bank);
     if(!('logistKind' in (raw||{})) && prev.logistKind) c.logistKind=prev.logistKind;
+    if(!('clientPaymentForm' in (raw||{})) && prev.clientPaymentForm) c.clientPaymentForm=prev.clientPaymentForm;
     if(!('taxSystem' in (raw||{})) && prev.taxSystem) c.taxSystem=prev.taxSystem;
     if(!('taxRate' in (raw||{})) && prev.taxRate!=null) c.taxRate=prev.taxRate;
     if(!('portalEnabled' in raw)){

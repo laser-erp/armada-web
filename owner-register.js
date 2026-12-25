@@ -41,9 +41,12 @@
       pin: (qs('owner-reg-pin') && qs('owner-reg-pin').value || '').trim(),
       firmName: (qs('owner-reg-firm') && qs('owner-reg-firm').value || '').trim(),
       inn: (qs('owner-reg-inn') && qs('owner-reg-inn').value || '').trim(),
+      taxSystem: (qs('owner-reg-tax-system') && qs('owner-reg-tax-system').value || ''),
+      taxRate: (qs('owner-reg-tax-rate') && qs('owner-reg-tax-rate').value || ''),
+      vatPayer: (qs('owner-reg-vat') && qs('owner-reg-vat').value || 'none'),
     };
-    if (!body.name || !body.phone || body.pin.length < 4) {
-      showStatus('Заполните ФИО, телефон и PIN (от 4 цифр)', false);
+    if (!body.name || !body.phone || body.pin.length < 4 || !body.taxSystem) {
+      showStatus('Заполните ФИО, телефон, PIN и систему налогообложения', false);
       return;
     }
     var btn = qs('owner-reg-submit');

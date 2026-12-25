@@ -2,36 +2,9 @@
 
 function wireVehicleCard(v, root) {
   if (!root || !v) return;
-  const tabBar = document.createElement('div');
-  tabBar.className = 'vc-tab-bar row';
-  tabBar.style.gap = '6px';
-  tabBar.innerHTML = `
-      <button type="button" class="secondary on" data-vc-tab="main" style="width:auto;padding:6px 10px">Основное</button>
-      <button type="button" class="secondary" data-vc-tab="rates" style="width:auto;padding:6px 10px">Тарифы</button>
-      <button type="button" class="secondary" data-vc-tab="schedule" style="width:auto;padding:6px 10px">График</button>`;
-  root.insertBefore(tabBar, root.firstChild);
+  // Карточка ТС теперь без вкладок: «Тарифы» и «График» — секции-аккордеон в форме.
+  // Здесь только обработчики полей; разметку рисуют ratesTabHtml / scheduleTabHtml.
   const co = typeof findCompanyById === 'function' ? findCompanyById(v.companyId) : null;
-  root.insertAdjacentHTML('beforeend', ratesTabHtml(v, co) + scheduleTabHtml(v));
-
-  const panels = {
-    main: () => root.querySelectorAll('.form-section:not([data-vc-panel])'),
-    rates: () => [root.querySelector('[data-vc-panel="rates"]')],
-    schedule: () => [root.querySelector('[data-vc-panel="schedule"]')],
-  };
-  function showTab(name) {
-    tabBar.querySelectorAll('[data-vc-tab]').forEach((b) => b.classList.toggle('on', b.dataset.vcTab === name));
-    root.querySelectorAll('[data-vc-panel]').forEach((p) => {
-      p.hidden = p.dataset.vcPanel !== name;
-    });
-    panels.main().forEach((el) => {
-      if (el && el.dataset && el.dataset.vcPanel) return;
-      if (el) el.hidden = name !== 'main';
-    });
-  }
-  tabBar.querySelectorAll('[data-vc-tab]').forEach((b) => {
-    b.onclick = () => showTab(b.dataset.vcTab);
-  });
-  showTab('main');
 
   const num = (id) => {
     const n = +String((root.querySelector(id) || {}).value || '').replace(',', '.');
@@ -80,6 +53,8 @@ function wireVehicleCard(v, root) {
       r.special.shiftOptions = readShiftRowsFromVehicleForm(root, 'special');
       r.minSurcharge = num('#vr-min-sur') || 3000;
       r.correctedByOwner = true;
+      const cons = num('#vc-cons');
+      if (cons) veh.consumptionPer100Km = cons;
       bumpDataEpoch('veh-rates');
       persist();
       if (typeof flashCatOk === 'function') flashCatOk('Тарифы сохранены');

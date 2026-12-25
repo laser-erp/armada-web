@@ -82,15 +82,20 @@ function customerOrderCardMetaLine(o){
   const parts=[];
   if(o.vehicleAt) parts.push(`Подача: ${formatCustomerPortalShortAt(o.vehicleAt)}`);
   if(o.pricePending) parts.push('Цена: уточнит диспетчер');
-  else if(+o.priceForClient>0) parts.push(`Цена: ${fmt(o.priceForClient)} ₽`);
+  else if(+o.priceForClient>0) parts.push(`Цена: ${fmt(typeof orderClientPayable==='function'?orderClientPayable(o):o.priceForClient)} ₽`);
   if(o.createdAt) parts.push(`создана ${formatCustomerPortalShortAt(o.createdAt)}`);
   return parts.join(' · ');
 }
 /** Разбивка цены под суммой в карточке заказчика: База, Поздняя заявка, Выходной… (только если сумма совпадает с итогом по тарифу). */
 function customerOrderPriceBreakdownHtml(o){
   const lines=typeof customerOrderPriceBreakdownLines==='function'?customerOrderPriceBreakdownLines(o):[];
-  if(!lines.length) return '';
-  return lines.map(l=>`<p class="meta hint cust-price-line">${esc(l.label)}: ${fmt(l.amount)} ₽${l.tariffTotal!=null?` (по тарифу ${fmt(l.tariffTotal)} ₽)`:''}</p>`).join('');
+  const d=typeof orderClientDiscountAmount==='function'?orderClientDiscountAmount(o):0;
+  if(!lines.length&&!(d>0)) return '';
+  const kind=typeof orderClientDiscountKind==='function'?orderClientDiscountKind(o):'rub';
+  const pct=Math.max(0,Math.min(100,+((o&&o.discountPercent)||0)));
+  const disc=d>0?`<p class="meta hint cust-price-line">${esc((kind==='pct'?`Скидка ${pct}%`:'Скидка')+`: − ${fmt(d)} ₽`)}</p>`:'';
+  const pay=d>0&&typeof orderClientPayable==='function'?`<p class="meta hint cust-price-line">${esc('К оплате: '+fmt(orderClientPayable(o))+' ₽')}</p>`:'';
+  return disc+lines.map(l=>`<p class="meta hint cust-price-line">${esc(l.label)}: ${fmt(l.amount)} ₽${l.tariffTotal!=null?` (по тарифу ${fmt(l.tariffTotal)} ₽)`:''}</p>`).join('')+pay;
 }
 
 let customerRouteKm=null;

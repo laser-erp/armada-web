@@ -12,6 +12,9 @@ function superNewOrgFormHtml() {
     <p class="ent-create-sub">Кабинет и его руководитель (как при саморегистрации). Руководитель войдёт на /a/ по телефону и PIN.</p>
     ${f('sno-company', 'Название (ООО «…» или ИП …)', 'placeholder="ООО «СеверЛог»"')}
     ${f('sno-inn', 'ИНН', 'inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр"')}
+    <label class="fld"><span>Система налогообложения</span><select id="sno-tax-system"><option value="">Выберите систему</option><option value="osno">ОСНО (налог на прибыль)</option><option value="usn_income">УСН «доходы» (6%)</option><option value="usn_profit">УСН «доходы − расходы» (15%)</option><option value="ausn_income">АУСН «доходы» (8%)</option><option value="ausn_profit">АУСН «доходы − расходы» (20%)</option><option value="npd">НПД (4–6%)</option></select></label>
+    ${f('sno-tax-rate', 'Ставка налога, %', 'inputmode="decimal" placeholder="подставится по системе"')}
+    <label class="fld"><span>НДС</span><select id="sno-vat"><option value="none">Не плательщик НДС</option><option value="vat">Плательщик НДС (22%)</option></select></label>
     ${f('sno-contact', 'Руководитель — ФИО', 'placeholder="Иванов Иван Иванович"')}
     ${f('sno-director', 'Должность (Генеральный директор / ИП)', 'value="Генеральный директор"')}
     ${f('sno-phone', 'Телефон руководителя', 'inputmode="tel" placeholder="+7 900 000-00-00"')}
@@ -26,6 +29,9 @@ function superNewOrgFormHtml() {
 function wireSuperNewOrgForm() {
   const btn = typeof $ === 'function' ? $('sno-save') : null;
   if (!btn) return;
+  const ts = $('sno-tax-system'), tr = $('sno-tax-rate');
+  const rates = { osno: 25, usn_income: 6, usn_profit: 15, ausn_income: 8, ausn_profit: 20, npd: 6 };
+  if (ts && tr) ts.onchange = () => { if (rates[ts.value] != null) tr.value = rates[ts.value]; };
   btn.onclick = async () => {
     const v = (id) => (($(id) || {}).value || '').trim();
     const err = $('sno-err');
@@ -33,9 +39,10 @@ function wireSuperNewOrgForm() {
     if (err) err.hidden = true;
     if (ok) ok.hidden = true;
     const body = { company: v('sno-company'), inn: v('sno-inn').replace(/\D/g, ''), contactName: v('sno-contact'), director: v('sno-director'),
-      phone: typeof formatPhone === 'function' ? formatPhone(v('sno-phone')) : v('sno-phone'), pin: v('sno-pin') };
-    if (!body.company || !body.contactName || !body.phone || !/^\d{10}(\d{2})?$/.test(body.inn) || !/^\d{4,8}$/.test(body.pin)) {
-      if (err) { err.textContent = 'Заполните название, ИНН (10 или 12 цифр), ФИО и телефон руководителя, PIN 4–8 цифр.'; err.hidden = false; }
+      phone: typeof formatPhone === 'function' ? formatPhone(v('sno-phone')) : v('sno-phone'), pin: v('sno-pin'),
+      taxSystem: v('sno-tax-system'), taxRate: v('sno-tax-rate'), vatPayer: v('sno-vat') || 'none' };
+    if (!body.company || !body.contactName || !body.phone || !/^\d{10}(\d{2})?$/.test(body.inn) || !/^\d{4,8}$/.test(body.pin) || !body.taxSystem) {
+      if (err) { err.textContent = 'Заполните название, ИНН (10 или 12 цифр), систему налогообложения, ФИО и телефон руководителя, PIN 4–8 цифр.'; err.hidden = false; }
       return;
     }
     btn.disabled = true;

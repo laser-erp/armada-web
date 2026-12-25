@@ -19,6 +19,9 @@ function adminKanbanCardHtml(o){
   }
   if(rp.length){ badges.push('<span class="kanban-badge">кругорейс</span>'); badges.push(`<span class="kanban-badge">${rp.length} точки</span>`); }
   const etrn=typeof orderEtrnBadgeHtml==='function'?orderEtrnBadgeHtml(o):'';
+  if(o.ezz){const es=String(o.ezz.status||'');if(es==='waiting_t2')badges.push('<span class="order-etrn-badge pending">ЭЗЗ · ждёт Т2</span>');else if(es==='confirmed')badges.push('<span class="order-etrn-badge ok">ЭЗЗ · подтверждена</span>');else if(es==='declined')badges.push('<span class="order-etrn-badge warn">ЭЗЗ · отказ</span>');}
+  const ezzOrBotSrc=(String(o.source||'')==='ezz'||String(o.source||'')==='bot'||String(o.id||'').startsWith('ezz-')||String(o.id||'').startsWith('bot-'));
+  if(ezzOrBotSrc&&typeof orderHasDriverVehicleAssigned==='function'&&orderHasDriverVehicleAssigned(o)&&!o.acceptedAt&&o.startOdometer==null&&!looksClosedOrder(o)&&!o.cancelledAt)badges.push('<span class="kanban-badge kanban-badge--warn">водитель не принял</span>');
   const etrnCheck=typeof orderEtrnChecklistHtml==='function'?orderEtrnChecklistHtml(o,{compact:true}):'';
   const price=o.priceForClient?`${fmt(o.priceForClient)} ₽`:o.pricePending?'цена уточняется':'';
   const when=typeof orderListWhenLabel==='function'?orderListWhenLabel(o):'без даты';

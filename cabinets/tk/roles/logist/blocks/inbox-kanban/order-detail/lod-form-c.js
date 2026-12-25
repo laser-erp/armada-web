@@ -55,14 +55,15 @@ function logistOrderDetailFormHtmlC(o,id,ctx){
     </section>
     <section class="form-section">
       <h2 class="form-section-title">4. Ставки и ЗП</h2>
-      <p class="form-section-hint">ЗП, подушка и прибыль — от ставки «наличные». С НДС = без НДС +22%.</p>
+      <p class="form-section-hint">Ставки — от «Заказчику» и формы оплаты; «Наличные» — справочно. С НДС = без НДС +22%.</p>
       <div class="form-fields">
-        <label for="d-form">Форма для клиента (документы)</label>
+        <label for="d-form">Форма оплаты для клиента (влияет на счёт, акт и НДС)</label>
         <select id="d-form">
           <option value="cash" ${o.paymentForm==='cash'||o.ratePerKmCash||!o.paymentForm?'selected':''}>Наличные</option>
           <option value="withVat" ${o.paymentForm==='withVat'?'selected':''}>С НДС</option>
           <option value="withoutVat" ${o.paymentForm==='withoutVat'?'selected':''}>Без НДС</option>
         </select>
+        <p class="hint" id="d-form-hint">Без НДС — оплата на расчётный счёт без НДС; С НДС — на счёт с НДС (НДС 22%), если фирма — плательщик НДС. Наличные — без НДС.</p>
         <label for="d-payment-terms">Порядок расчётов (для документов)</label>
         <input id="d-payment-terms" value="${esc(o.paymentTerms||'')}" placeholder="если пусто — стандартная формулировка по форме оплаты" />
         <div class="form-pair">

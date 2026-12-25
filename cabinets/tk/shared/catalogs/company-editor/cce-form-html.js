@@ -60,6 +60,15 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
         </div>
         ${typeof cceTaxFieldsHtml==='function'?cceTaxFieldsHtml(c):''}
         <div id="co-customer-terms" style="display:${isCust?'block':'none'}">
+          <h4>Форма оплаты по умолчанию</h4>
+          <label for="co-client-payment-form">Форма оплаты по умолчанию для заказов</label>
+          <select id="co-client-payment-form">
+            <option value="" ${!c.clientPaymentForm?'selected':''}>— по фирме / перевозчику —</option>
+            <option value="cash" ${c.clientPaymentForm==='cash'?'selected':''}>Наличные</option>
+            <option value="withoutVat" ${c.clientPaymentForm==='withoutVat'?'selected':''}>Без НДС</option>
+            <option value="withVat" ${c.clientPaymentForm==='withVat'?'selected':''}>С НДС</option>
+          </select>
+          <p class="hint">Подставляется в новые заказы этого заказчика; в карточке заказа можно изменить.</p>
           <h4>Рамочный договор</h4>
           <div id="co-framework-contract">${typeof frameworkContractPanelHtml==='function'?frameworkContractPanelHtml(c):''}</div>
           <h4>Адреса заказчика</h4>
@@ -133,7 +142,7 @@ function cceTaxFieldsHtml(c){
     <select id="co-tax-system">${cceTaxSystemOptions().map(([v,t])=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('')}</select>
     <label for="co-tax-rate">Ставка налога, %</label>
     <input id="co-tax-rate" inputmode="decimal" placeholder="например, 25" value="${esc(rate)}" />
-    <p class="hint">Налог считается в «Итогах» заказа по компании-исполнителю.</p>
+    <p class="hint">Налог считается в «Итогах» заказа и в «Бухгалтерии»; в базу идут только расходы с первичкой (вид, номер, дата).</p>
   </div>`;
 }
 /** Значения налоговых полей из формы; пустой объект — поля не отрисованы (не затирать сохранённое). */

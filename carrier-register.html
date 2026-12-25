@@ -33,6 +33,26 @@
         <label>Название компании <span class="req">*</span>
           <input type="text" id="logist-reg-company" required autocomplete="organization" />
         </label>
+        <label>Система налогообложения <span class="req">*</span>
+          <select id="logist-reg-tax-system" required>
+            <option value="">Выберите систему</option>
+            <option value="osno">ОСНО (налог на прибыль)</option>
+            <option value="usn_income">УСН «доходы» (6%)</option>
+            <option value="usn_profit">УСН «доходы − расходы» (15%)</option>
+            <option value="ausn_income">АУСН «доходы» (8%)</option>
+            <option value="ausn_profit">АУСН «доходы − расходы» (20%)</option>
+            <option value="npd">НПД (4–6%)</option>
+          </select>
+        </label>
+        <label>Ставка налога, %
+          <input type="text" id="logist-reg-tax-rate" inputmode="decimal" placeholder="подставится по системе" />
+        </label>
+        <label>НДС
+          <select id="logist-reg-vat">
+            <option value="none">Не плательщик НДС</option>
+            <option value="vat">Плательщик НДС (22%)</option>
+          </select>
+        </label>
         <label>Телефон для входа <span class="req">*</span>
           <input type="tel" id="logist-reg-phone" required autocomplete="tel" placeholder="+7 …" />
         </label>
@@ -65,6 +85,7 @@
   <script src="/core/themes/thm-armada-paint-admin-entry-carrier.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
   <script src="/core/themes/thm-armada-suggest-readable-accent.js?v=2026-10-20-ux1"></script><!-- 7.4: часть themes.js; при склейке убирается -->
   <script src="/themes.js?v=2026-10-20-ux1"></script>
+  <script src="/company-tax-picker.js?v=2026-12-25-tax"></script>
   <script src="/logist-register.js?v=2026-10-20-ux1"></script>
 </body>
 </html>

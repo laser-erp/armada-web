@@ -32,6 +32,33 @@ function orderPricingView(o){
   return Object.assign({}, o, {placedAt:placed});
 }
 
+/** Скидка заказчику: 'pct' — discountPercent, иначе рубли (старые заказы — рубли). */
+function orderClientDiscountKind(o){
+  return String(o&&o.discountKind||'').toLowerCase()==='pct'?'pct':'rub';
+}
+function orderClientDiscountAmount(o){
+  if(!o) return 0;
+  const price=Math.max(0, Math.round(+((o.priceForClient!=null?o.priceForClient:o.price)||0)));
+  if(!(price>0)) return 0;
+  if(orderClientDiscountKind(o)==='pct'){
+    const pct=Math.max(0, Math.min(100, +o.discountPercent||0));
+    return Math.round(price*pct/100);
+  }
+  return Math.min(price, Math.max(0, Math.round(+o.discountForClient||0)));
+}
+function orderClientPayable(o){
+  if(!o) return 0;
+  const price=Math.max(0, Math.round(+((o.priceForClient!=null?o.priceForClient:o.price)||0)));
+  return Math.max(0, price - orderClientDiscountAmount(o));
+}
+/** НДС в счёте/акте: «С НДС» + фирма-плательщик НДС; без формы — как раньше, по фирме. */
+function orderVatPayerForDocs(o, co){
+  const company=typeof companyVatPayer==='function'?companyVatPayer(co):((co&&co.vatPayer==='vat')?'vat':'none');
+  if(company!=='vat') return 'none';
+  if(!o||!o.paymentForm) return company;
+  return o.paymentForm==='withVat'?'vat':'none';
+}
+
 /**
  * Итоговая цена заказчику: {total, lines, tags, summary} или null, если тариф не посчитать.
  * lines — строки fq.lines (База, Поздняя заявка +30 % …); в total входит ночное хранение.

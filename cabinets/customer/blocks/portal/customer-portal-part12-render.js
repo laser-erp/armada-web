@@ -11,7 +11,7 @@ function custOrderCardHtml(o){
   const closed=typeof looksClosedOrder==='function'&&looksClosedOrder(o);
   const stChip=isCancelled?'red':closed?'green':(o.bookStatus==='confirmed'?'green':(o.bookStatus==='requested'?'amber':'blue'));
   const stPre=closed&&!isCancelled?'✓ ':(isCancelled?'× ':'');
-  const price=isCancelled?'':(o.pricePending?'Уточнит диспетчер':(+o.priceForClient>0?`${fmt(o.priceForClient)} ₽`:'—'));
+  const price=isCancelled?'':(o.pricePending?'Уточнит диспетчер':(+o.priceForClient>0?`${fmt(typeof orderClientPayable==='function'?orderClientPayable(o):o.priceForClient)} ₽`:'—'));
   const created=o.createdAt&&typeof formatCustomerPortalShortAt==='function'?formatCustomerPortalShortAt(o.createdAt):'';
   const pickup=o.vehicleAt&&typeof formatCustomerPortalShortAt==='function'?formatCustomerPortalShortAt(o.vehicleAt):'';
   const own=String(o.ownCompanyName||'').trim();

@@ -1,0 +1,60 @@
+/* Карточка заказа и «Новый заказ»: ровная вёрстка секций (25.12.2026).
+   Только раскладка/отступы/визуал; id, поля, обработчики не меняются. */
+
+/* Модалка «Деньги и документы»: поля идут сверху вниз, пары — в 2 колонки. */
+html[data-armada-theme] #admin-detail .ota-modal-body .form-fields{
+  display:flex!important;flex-direction:column;gap:8px!important
+}
+html[data-armada-theme] #admin-detail .ota-modal-body .form-fields > .calc{margin:0!important}
+html[data-armada-theme] #admin-detail .ota-modal-body .form-fields > h3{
+  margin:8px 0 0;font-size:.8rem;font-weight:700;color:var(--text);letter-spacing:0
+}
+html[data-armada-theme] #admin-detail .ota-modal-body .form-section > .form-section-hint{
+  padding:10px 14px 0;font-size:.8rem;color:var(--muted)
+}
+html[data-armada-theme] #admin-detail .ota-modal-body .form-section > .hint{
+  margin:10px 14px 0;font-size:.78rem
+}
+html[data-armada-theme] #admin-detail .ota-modal-body .form-fields > .hint{margin:0}
+
+/* «5. Деньги»: «Своя машина» — компактная плашка, а не висящая строка. */
+html[data-armada-theme] #admin-detail .ota-modal-body #d-price-tariff-hint{margin-top:4px}
+
+
+/* «Своя машина» / «Агент +15%» — компактная плашка вместо висящей строки. */
+html[data-armada-theme] #admin-detail .ota-modal-body .form-section > .order-money-kind{
+  display:inline-block;align-self:flex-start;width:auto;max-width:calc(100% - 28px);margin:10px 14px 0;padding:3px 10px;
+  border:1px solid var(--border);border-radius:999px;background:var(--surface2);font-size:.72rem;
+  font-weight:700;color:var(--muted);line-height:1.35
+}
+
+/* Скидка: поле + единица ₽/% в одну строку. */
+html[data-armada-theme] #admin-detail .discount-field{display:flex;align-items:center;gap:6px;min-width:0}
+html[data-armada-theme] #admin-detail .discount-field input{flex:1 1 auto;min-width:0}
+html[data-armada-theme] #admin-detail .discount-field input[hidden]{display:none!important}
+html[data-armada-theme] #admin-detail .discount-field select{
+  flex:0 0 auto;width:64px;min-width:64px;padding:6px;text-align:center
+}
+
+/* «Новый заказ»: одна колонка, секции по порядку, широкая читаемая форма. */
+html[data-armada-theme] #admin-create .admin-form-scroll{
+  max-width:1120px;margin-left:auto;margin-right:auto
+}
+html[data-armada-theme] #admin-create .admin-order-wide-cols{display:block!important}
+html[data-armada-theme] #admin-create .admin-order-wide-main{
+  display:flex!important;flex-direction:column;gap:12px;min-width:0
+}
+/* Вторичные кнопки внутри .row не красные: базовая `.row button` красила их как primary. */
+html[data-armada-theme] #admin-create .row button.secondary{
+  background:var(--field);color:var(--text);border:1px solid var(--border)
+}
+html[data-armada-theme] #admin-create .row button.secondary:hover{
+  border-color:var(--muted);background:var(--surface)
+}
+/* Нижняя панель: кнопка по ширине текста, а не на весь экран. */
+html[data-armada-theme] #admin-create .admin-form-actions{
+  max-width:1120px;margin:0 auto;width:100%;
+  flex-direction:row;align-items:center;justify-content:flex-end;gap:12px
+}
+html[data-armada-theme] #admin-create .admin-form-actions .primary{width:auto;min-width:220px}
+html[data-armada-theme] #admin-create .admin-form-actions .error{flex:1;margin:0}

@@ -195,3 +195,6 @@ button.depart-assigned[disabled]{opacity:.5;cursor:not-allowed}
 }
 #detail-form .ota-lock-note p{margin:0;font-size:.75rem}
 #detail-form .ota-lock-note .secondary{width:auto;min-height:30px;padding:4px 10px;font-size:.72rem}
+
+/* ЭЗЗ: чек-лист в шапке-сводке — 6-я плитка рядом с ЭТрН */
+#detail-form .ota-rich-facts:has(.ezz-facts){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(190px,.75fr) minmax(240px,.9fr)}

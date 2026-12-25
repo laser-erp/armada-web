@@ -1363,6 +1363,52 @@
               </fieldset>
             </div>
           </div>
+          <div class="cust-form-block" data-admin-step="exec">
+            <div class="cust-form-block-head">6. Исполнение</div>
+            <div class="cust-form-block-body">
+              <p class="form-section-hint" id="create-exec-hint">Сначала свой водитель. Остаток — биржа, там вы заказчик перевозки</p>
+              <span class="create-exec-label" id="create-exec-mode-label">Кто везёт</span>
+              <div class="park-ex-switch create-exec-switch" id="create-exec-switch" role="group" aria-labelledby="create-exec-mode-label">
+                <button type="button" data-exec="own" class="on">Парк</button>
+                <button type="button" data-exec="exchange">Биржа</button>
+              </div>
+              <select id="create-exec-mode" hidden aria-hidden="true">
+                <option value="own">Наш водитель</option>
+                <option value="carrier">Водитель перевозчика</option>
+                <option value="exchange">На биржу</option>
+              </select>
+              <p class="hint" id="create-exec-carrier-wrap"><button type="button" class="text-link" id="create-exec-carrier">Перевозчик из справочника</button></p>
+              <div id="create-own-box">
+                <div class="hint" id="create-fleet-hint" style="margin:0">Авто и водитель — только парк выбранной фирмы</div>
+                <div class="form-pair">
+                  <div>
+                    <label for="create-plate">Автомобиль</label>
+                    <select id="create-plate"></select>
+                  </div>
+                  <div>
+                    <label for="create-driver">Водитель</label>
+                    <select id="create-driver"></select>
+                  </div>
+                </div>
+              </div>
+              <label for="create-carrier-company">Перевозчик (компания)</label>
+              <select id="create-carrier-company"></select>
+              <div id="create-carrier-people">
+                <div class="form-pair">
+                  <div>
+                    <label for="create-carrier-driver">Водитель перевозчика</label>
+                    <select id="create-carrier-driver"></select>
+                  </div>
+                  <div>
+                    <label for="create-carrier-vehicle">ТС перевозчика</label>
+                    <select id="create-carrier-vehicle"></select>
+                  </div>
+                </div>
+              </div>
+              <div id="create-exchange-hint" class="hint" style="display:none">Штатный логист сначала закрывает свои машины. Остаток — на биржу: там вы заказчик перевозки, партнёр везёт. Для грузоотправителя исполнителем остаётесь вы. Маржа — цена заказчику минус цена перевозчику.</div>
+            </div>
+          </div>
+          </div>
           <div class="cust-form-block" data-admin-step="price">
             <div class="cust-form-block-head">7. Цены</div>
             <div class="cust-form-block-body">
@@ -1413,54 +1459,6 @@
                 </div>
               </div>
             </div>
-          </div>
-          </div>
-          <div class="admin-order-wide-aside">
-          <div class="cust-form-block" data-admin-step="exec">
-            <div class="cust-form-block-head">6. Исполнение</div>
-            <div class="cust-form-block-body">
-              <p class="form-section-hint" id="create-exec-hint">Сначала свой водитель. Остаток — биржа, там вы заказчик перевозки</p>
-              <span class="create-exec-label" id="create-exec-mode-label">Кто везёт</span>
-              <div class="park-ex-switch create-exec-switch" id="create-exec-switch" role="group" aria-labelledby="create-exec-mode-label">
-                <button type="button" data-exec="own" class="on">Парк</button>
-                <button type="button" data-exec="exchange">Биржа</button>
-              </div>
-              <select id="create-exec-mode" hidden aria-hidden="true">
-                <option value="own">Наш водитель</option>
-                <option value="carrier">Водитель перевозчика</option>
-                <option value="exchange">На биржу</option>
-              </select>
-              <p class="hint" id="create-exec-carrier-wrap"><button type="button" class="text-link" id="create-exec-carrier">Перевозчик из справочника</button></p>
-              <div id="create-own-box">
-                <div class="hint" id="create-fleet-hint" style="margin:0">Авто и водитель — только парк выбранной фирмы</div>
-                <div class="form-pair">
-                  <div>
-                    <label for="create-plate">Автомобиль</label>
-                    <select id="create-plate"></select>
-                  </div>
-                  <div>
-                    <label for="create-driver">Водитель</label>
-                    <select id="create-driver"></select>
-                  </div>
-                </div>
-              </div>
-              <label for="create-carrier-company">Перевозчик (компания)</label>
-              <select id="create-carrier-company"></select>
-              <div id="create-carrier-people">
-                <div class="form-pair">
-                  <div>
-                    <label for="create-carrier-driver">Водитель перевозчика</label>
-                    <select id="create-carrier-driver"></select>
-                  </div>
-                  <div>
-                    <label for="create-carrier-vehicle">ТС перевозчика</label>
-                    <select id="create-carrier-vehicle"></select>
-                  </div>
-                </div>
-              </div>
-              <div id="create-exchange-hint" class="hint" style="display:none">Штатный логист сначала закрывает свои машины. Остаток — на биржу: там вы заказчик перевозки, партнёр везёт. Для грузоотправителя исполнителем остаётесь вы. Маржа — цена заказчику минус цена перевозчику.</div>
-            </div>
-          </div>
           </div>
           </div>
         </div>
