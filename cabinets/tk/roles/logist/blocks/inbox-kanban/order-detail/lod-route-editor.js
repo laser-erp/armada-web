@@ -179,8 +179,9 @@ function logistOrderDetailFormCtx(o,id,m){
   const orderPricingRole=typeof currentAdminPricingRole==='function'?currentAdminPricingRole():'agent';
   const orderCustomerPriceOnly=orderPricingRole==='customer'||o.executorType==='own';
   const FRpm=typeof window!=='undefined'?window.armadaFleetRates:null;
-  const pricingMode=FRpm&&FRpm.orderPricingMode?FRpm.orderPricingMode(o):((o.tripPrice>0)?'trip':'shift');
-  const shiftCode=String(o.cityShiftCode||o.shiftPackageCode||'7+1').trim();
+  const rawPricingMode=String(o.orderPricingMode||o.pricingMode||'').trim().toLowerCase();
+  const shiftCode=String(o.cityShiftCode||o.carrierShiftCode||o.shiftPackageCode||o.shiftOptionCode||'').trim();
+  const pricingMode=(rawPricingMode==='trip'||rawPricingMode==='hourly'||rawPricingMode==='shift')?rawPricingMode:((+o.tripPrice>0)?'trip':(shiftCode?'shift':''));
   const tripLimitsWarn=FRpm&&FRpm.tripLimitWarnings?FRpm.tripLimitWarnings(o):[];
   const tripLimitWarnHtml=tripLimitsWarn.length
     ?`<p class="hint" style="color:var(--accent)">${tripLimitsWarn.map(w=>esc(w.label)).join(' · ')}</p>`:'';

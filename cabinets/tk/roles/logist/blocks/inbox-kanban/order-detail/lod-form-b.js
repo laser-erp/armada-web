@@ -73,11 +73,12 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
     </details>`}
     <details class="form-section admin-order-fold" open>
       <summary class="form-section-title">${portalOpen?'Деньги':'5. Деньги'}</summary>
-      <p class="form-section-hint">${esc(adminOrderPriceHintLine())}</p>
+      <p class="form-section-hint">${esc(adminOrderPriceHintLine(o))}</p>
       ${pricePair&&pricePair.hint?`<p class="hint" id="d-price-tariff-hint">${esc(pricePair.hint)}</p>`:''}
       <div class="form-fields">
         <label for="d-pricing-mode">Вид оплаты</label>
         <select id="d-pricing-mode">
+          ${pricingMode?'':'<option value="" selected>не задан</option>'}
           <option value="trip" ${pricingMode==='trip'?'selected':''}>Рейс — фикс в заявке</option>
           <option value="hourly" ${pricingMode==='hourly'?'selected':''}>Почасовая — по факту, не ниже минималки</option>
           <option value="shift" ${pricingMode==='shift'?'selected':''}>Смена — пакет из тарифа</option>
@@ -105,6 +106,7 @@ function logistOrderDetailFormHtmlB(o,id,ctx){
         <div id="d-pricing-shift-fields" style="display:${pricingMode==='shift'?'':'none'}">
           <label for="d-shift-code">Пакет смены</label>
           <select id="d-shift-code">
+            ${shiftCode?'':'<option value="" selected>не задан</option>'}
             ${['3+1','4+1','5+1','7+1','8+1'].map(code=>`<option value="${esc(code)}" ${shiftCode===code?'selected':''}>${esc(code)}</option>`).join('')}
           </select>
         </div>

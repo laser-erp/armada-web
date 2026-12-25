@@ -20,7 +20,8 @@ function adminDetailDisplayPlate(o){
   return p;
 }
 const ADMIN_LOGIST_CLIENT_MARKUP=1.35;
-function adminOrderPriceHintLine(){
+function adminOrderPriceHintLine(o){
+  if(o&&o.executorType==='own') return 'Своя машина';
   const role=typeof currentAdminPricingRole==='function'?currentAdminPricingRole():'agent';
   if(role==='dispatcher') return 'Диспетчер: цена заказчику = цена перевозчику (без наценки).';
   if(role==='customer') return 'Заказчик платит итоговую сумму price.';

@@ -5,7 +5,7 @@ function wireAdminOrderPricingModeUi(){
   const shift=$('d-pricing-shift-fields');
   const hourly=$('d-pricing-hourly-hint');
   const sync=()=>{
-    const m=(sel&&sel.value)||'shift';
+    const m=(sel&&sel.value)||'';
     if(trip) trip.style.display=m==='trip'?'':'none';
     if(shift) shift.style.display=m==='shift'?'':'none';
     if(hourly) hourly.style.display=m==='hourly'?'':'none';
@@ -31,12 +31,27 @@ function wireCreateOrderPricingUi(){
   }
   sync();
 }
+/** Задан ли в заказе режим/пакет/рейс явно (а не дефолтом «shift»/«7+1»). */
+function adminOrderHasExplicitPricing(o){
+  if(!o||typeof o!=='object') return false;
+  if(String(o.orderPricingMode||o.pricingMode||'').trim()) return true;
+  if(+o.tripPrice>0||+o.fixedTripPrice>0||+o.pricePerTrip>0) return true;
+  return !!String(o.cityShiftCode||o.carrierShiftCode||o.shiftPackageCode||o.shiftOptionCode||'').trim();
+}
 function adminOrderLogistPricePair(o){
   const role=typeof currentAdminPricingRole==='function'?currentAdminPricingRole():'agent';
   const co=findCompanyById(o&&o.ownCompanyId)||(typeof currentOwnCompany==='function'?currentOwnCompany():null);
   const FR=typeof window!=='undefined'?window.armadaFleetRates:null;
   let carrier=null;
   let hint='';
+  const rawMode=String(o&&(o.orderPricingMode||o.pricingMode)||'').trim().toLowerCase();
+  const shiftCode=String(o&&(o.cityShiftCode||o.carrierShiftCode||o.shiftPackageCode||o.shiftOptionCode)||'').trim();
+  const tripPrice=+(o&&(o.tripPrice??o.fixedTripPrice??o.pricePerTrip));
+  const inferredMode=rawMode==='trip'||rawMode==='hourly'||rawMode==='shift'?rawMode:(tripPrice>0?'trip':(shiftCode?'shift':''));
+  if(!adminOrderHasExplicitPricing(o))
+    return {carrier:0, client:0, margin:0, hint:'Вид оплаты не задан'};
+  if(inferredMode==='shift'&&!shiftCode)
+    return {carrier:0, client:0, margin:0, hint:'Пакет смены не задан'};
   const mode=FR&&FR.orderPricingMode?FR.orderPricingMode(o):((o.tripPrice>0)?'trip':'shift');
   if(mode==='trip'&&FR&&typeof FR.orderTripPrice==='function'&&FR.orderTripPrice(o)>0){
     carrier=FR.orderTripPrice(o);

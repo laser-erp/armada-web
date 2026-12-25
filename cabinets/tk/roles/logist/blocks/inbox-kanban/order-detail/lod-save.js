@@ -27,9 +27,10 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
       return;
     }
     order.customerInn=custInn;
-    const pm=String((($('d-pricing-mode')||{}).value)||'shift');
-    order.orderPricingMode=pm==='trip'||pm==='hourly'||pm==='shift'?pm:'shift';
-    if(order.orderPricingMode==='trip'){
+    const pmRaw=String((($('d-pricing-mode')||{}).value)||'').trim();
+    const pm=['trip','hourly','shift'].includes(pmRaw)?pmRaw:String(order.orderPricingMode||'').trim();
+    if(pm) order.orderPricingMode=pm; else delete order.orderPricingMode;
+    if(pm==='trip'){
       order.tripPrice=numOrNull(($('d-trip-price')||{}).value);
       if(order.tripPrice!=null&&order.tripPrice<=0) order.tripPrice=null;
       order.tripKmLimit=numOrNull(($('d-trip-km-limit')||{}).value);
@@ -41,8 +42,9 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
       order.tripLoadingMinutesLimit=null;
       order.tripUnloadingMinutesLimit=null;
     }
-    if(order.orderPricingMode==='shift'){
-      order.cityShiftCode=String((($('d-shift-code')||{}).value)||'7+1').trim()||'7+1';
+    if(pm==='shift'){
+      const sc=String((($('d-shift-code')||{}).value)||'').trim();
+      if(sc) order.cityShiftCode=sc; else delete order.cityShiftCode;
     }
     order.priceForClient=numOrNull(($('d-price-client')||{}).value);
     const carrField=$('d-price-carrier');

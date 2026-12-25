@@ -9,7 +9,13 @@ function mk(id, extra = {}) { return { id, value: '', disabled: false, dataset: 
 function sandbox(order) {
   const els = {}; const add = (e) => (els[e.id] = e);
   const main = { prepend(b) { add(b); main.kids.unshift(b); }, kids: [], querySelectorAll: () => main.ctrls };
-  main.ctrls = [add(mk('d-customer', { value: 'ООО Клиент' })), add(mk('d-price-client', { value: '12000' })), add(mk('d-vat'))];
+  main.ctrls = [add(mk('d-customer', { value: 'ООО Клиент' })), add(mk('d-price-client', { value: '12000' })), add(mk('d-vat')),
+    add(mk('d-pricing-mode', { value: 'shift' })), add(mk('d-shift-code', { value: '7+1' })),
+    add(mk('d-discount-amount', { value: '' })), add(mk('d-discount-reason', { value: '' })),
+    add(mk('d-trip-mode', { value: 'city' })), add(mk('d-route-km', { value: '' })),
+    add(mk('d-trip-price', { value: '' })), add(mk('d-trip-km-limit', { value: '' })),
+    add(mk('d-trip-load-min', { value: '' })), add(mk('d-trip-unload-min', { value: '' })),
+    add(mk('d-price-recalc', { tag: 'button' }))];
   const save = add(mk('detail-save')); let saved = 0; save.onclick = () => { saved++; };
   const sb = {
     console, state: { orders: [order] }, currentAdmin: { name: 'Логист Тест' },
@@ -32,6 +38,15 @@ test('закрытая — поля и «Сохранить» заперты', (
   assert.equal(els['d-customer'].disabled, true);
   assert.equal(els['d-price-client'].disabled, true);
   assert.equal(save.style.display, 'none');
+});
+test('«Открыть для исправления»: вид оплаты, пакет смены, скидка, причина, рейс и пересчёт открываются', () => {
+  const o = { id: 'o1', closedAt: '2026-11-09' }; const { sb, els } = sandbox(o);
+  sb.logistOrderDetailApplyClosedLock(o, 'o1');
+  els['closed-order-unlock'].onclick();
+  ['d-pricing-mode', 'd-shift-code', 'd-discount-amount', 'd-discount-reason', 'd-trip-mode', 'd-route-km',
+    'd-trip-price', 'd-trip-km-limit', 'd-trip-load-min', 'd-trip-unload-min', 'd-price-recalc']
+    .forEach((id) => assert.equal(els[id].disabled, false, id + ' должен открыться'));
+  assert.equal(els['d-customer'].disabled, true);
 });
 test('«Открыть для исправления»: открыты только ставки, изменение — в журнал', () => {
   const o = { id: 'o1', closedAt: '2026-11-09' }; const { sb, els, save, saved } = sandbox(o);

@@ -38,6 +38,8 @@ function sumOrderMoney(list, shift){
     fuelLiters:0, fuelCost:0, rent:0, cushion:0, profit:0, pay:0,
     ratePerKmCash:0, costPerKmNoVat:0, fuelPrice:0, fuelPriceN:0, perKmN:0, costPerKmN:0
   };
+  let fuelInMetrics=0;
+  const shiftLiters=shift&&+(shift.fuelLiters)>0?+shift.fuelLiters:0;
   (list||[]).forEach(o=>{
     z.count++;
     const m=metrics(o);
@@ -50,8 +52,18 @@ function sumOrderMoney(list, shift){
     z.rateWithoutVat+=(o.rateWithoutVat||0);
     z.rateCash+=(o.rateCash!=null?o.rateCash:(m.rate||0));
     z.bonus+=(o.salaryBonus||0);
-    z.fuelLiters+=(m.fuelLitersCalc||0);
-    z.fuelCost+=(m.fuelCostCalc||0);
+    fuelInMetrics+=(m.fuelCostCalc||0);
+    const ownFuel=+(o.fuelLiters);
+    if(ownFuel>0){
+      const total=+(o.fuelTotalCost);
+      z.fuelLiters+=ownFuel;
+      z.fuelCost+=total>0?total:round2(ownFuel*dayTotalFuelPrice(o));
+    }else if(!shiftLiters){
+      const ml=m.fuelLitersCalc;
+      if(m.fuelCostCalc!=null) z.fuelCost+=+m.fuelCostCalc;
+      else if(ml!=null) z.fuelCost+=round2(+ml*dayTotalFuelPrice(o));
+      z.fuelLiters+=(ml||0);
+    }
     z.rent+=(o.vehicleRent||0);
     z.cushion+=(m.cushion||0);
     z.profit+=(m.netProfit||0);
@@ -60,6 +72,13 @@ function sumOrderMoney(list, shift){
     if(o.ratePerKmCash!=null){ z.ratePerKmCash+=+o.ratePerKmCash; z.perKmN++; }
     if(m.costPerKmNoVat!=null){ z.costPerKmNoVat+=+m.costPerKmNoVat; z.costPerKmN++; }
   });
+  if(shiftLiters){
+    const first=(list||[])[0]||{};
+    const total=+(shift&&shift.fuelTotalCost);
+    z.fuelLiters+=shiftLiters;
+    z.fuelCost+=total>0?total:round2(shiftLiters*dayTotalFuelPrice(first));
+  }
+  z.profit-=z.fuelCost-fuelInMetrics;
   const avg=(sum,n)=>n>0?round2(sum/n):null;
   const kmTotal=typeof sumOrdersKmMoney==='function'?sumOrdersKmMoney(list, shift):round2(z.km);
   return {
@@ -83,6 +102,18 @@ function sumOrderMoney(list, shift){
     pay:round2(z.pay),
     expenses:round2(z.pay+z.fuelCost+z.rent+z.cushion)
   };
+}
+/** Цена литра для плитки «ГСМ» как в «Итогах»: своя → последняя заправка машины → 80 ₽/л. */
+function dayTotalFuelPrice(o){
+  if(typeof omcFuelPrice==='function'){
+    try{ const p=+omcFuelPrice(o); if(p>0) return p; }catch(_){}
+  }
+  const own=+(o&&o.fuelPricePerLiter);
+  if(own>0) return own;
+  if(typeof lastFuelPricePerLiter==='function'){
+    try{ const p=+lastFuelPricePerLiter(o&&o.vehiclePlate, o&&o.id); if(p>0) return p; }catch(_){}
+  }
+  return 80;
 }
 /** Смена в PB по дню/водителю/ТС, если в shift.orders нет ссылок на заказы. */
 function adminOrderSameDriverAsShift(order, shift){
