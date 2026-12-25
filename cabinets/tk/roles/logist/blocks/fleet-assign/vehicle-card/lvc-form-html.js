@@ -7,16 +7,32 @@ function logistVehicleCardFormHtml(v,d){
   return `
     ${vccHeadHtml(v,d)}
     ${vccSecOpen('basic','Основное',true,basicSummary)}
-      <div class="fin-grid">
-        <label>Модель из справочника<select id="vc-catalog-model"><option value="">Загрузка…</option></select></label>
-        <label class="check"><input type="checkbox" id="vc-catalog-manual" ${v.catalogCorrectedByOwner||(v.crane&&v.crane.correctedByOwner)?'checked':''}/> Скорректировать вручную</label>
-        <button type="button" class="secondary" id="vc-catalog-reset" style="width:auto;padding:6px 12px">Сбросить к эталону</button>
-        <label>Модель (текст)<input id="vc-model" value="${esc(v.makeModel||'')}" placeholder="ГАЗ Валдай" /></label>
-        <label class="svc-full" for="vc-body-search">Поиск типа кузова<input id="vc-body-search" placeholder="Начните вводить: тент, реф…" autocomplete="off" /></label>
-        <label class="required" for="vc-body-type">Тип кузова</label><select id="vc-body-type">${fleetBodyTypeOptionsHtml(v.bodyTypeId)}</select>
-        <label class="required" for="vc-payload">Грузоподъёмность, т</label><input id="vc-payload" inputmode="decimal" value="${v.payloadTons??''}" placeholder="5" />
-        <label>Одометр сейчас<input id="vc-odo" inputmode="numeric" value="${v.currentOdometer??''}" placeholder="км" /></label>
-        <p class="hint svc-full">Изменения в «Основное» и «Параметры / габариты» сохраняет кнопка «Сохранить» в шапке.</p>
+      <div class="fin-grid vcc-basic-grid">
+        <div class="vcc-field">
+          <label for="vc-catalog-model">Модель из справочника</label>
+          <select id="vc-catalog-model"><option value="">Загрузка…</option></select>
+          <div class="vcc-inline-actions">
+            <label class="check"><input type="checkbox" id="vc-catalog-manual" ${v.catalogCorrectedByOwner||(v.crane&&v.crane.correctedByOwner)?'checked':''}/> Скорректировать вручную</label>
+            <button type="button" class="secondary" id="vc-catalog-reset" title="Сбросить модель к эталону">Сбросить к эталону</button>
+          </div>
+        </div>
+        <div class="vcc-field">
+          <label for="vc-model">Модель (текст)</label>
+          <input id="vc-model" value="${esc(v.makeModel||'')}" placeholder="ГАЗ Валдай" />
+        </div>
+        <div class="vcc-field">
+          <label class="required" for="vc-body-type">Тип кузова</label>
+          <select id="vc-body-type">${fleetBodyTypeOptionsHtml(v.bodyTypeId)}</select>
+          <input id="vc-body-search" class="vcc-body-search" placeholder="Поиск типа кузова…" autocomplete="off" title="Поиск типа кузова" aria-label="Поиск типа кузова" />
+        </div>
+        <div class="vcc-field">
+          <label class="required" for="vc-payload">Грузоподъёмность, т</label>
+          <input id="vc-payload" inputmode="decimal" value="${v.payloadTons??''}" placeholder="5" />
+        </div>
+        <div class="vcc-field">
+          <label for="vc-odo">Одометр сейчас</label>
+          <input id="vc-odo" inputmode="numeric" value="${v.currentOdometer??''}" placeholder="км" />
+        </div>
       </div>
     ${vccSecClose()}
     ${vccSecOpen('params','Параметры / габариты',false,paramsSummary)}

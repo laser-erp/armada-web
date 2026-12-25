@@ -44,7 +44,7 @@ function vccHeadHtml(v,d){
         <div class="vcc-sub" data-vcc-sub>${esc([firm,v.makeModel].filter(Boolean).join(' · ')||'Карточка автомобиля')}</div>
       </div>
       <div class="vcc-head-actions">
-        <button type="button" class="vcc-save-btn" id="vc-save-head">Сохранить</button>
+        <button type="button" class="vcc-save-btn" id="vc-save-head" title="Сохраняет «Основное» и «Параметры / габариты»">Сохранить</button>
       </div>
     </div>
     <div class="vcc-chips">${chips}</div>
