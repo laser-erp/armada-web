@@ -33,6 +33,9 @@ describe('Профиль логиста: тёмная тема', () => {
     assert.match(DARK, /\.admin-profile-fields input\{[^}]*color:\s*var\(--text/);
     assert.match(DARK, /\.hint\{[^}]*color:\s*var\(--muted/);
     assert.match(DARK, /\.file-pick-btn\{[^}]*background:\s*var\(--surface/);
+    assert.match(DARK, /\.file-pick-btn__label\{[^}]*background:\s*var\(--surface/);
+    assert.match(DARK, /\.adm-profile-section--kontur \.epd-sign-card[\s\S]*?background:\s*var\(--surface/);
+    assert.match(DARK, /\.adm-profile-section--sign \.epd-sign-card[\s\S]*?background:\s*var\(--surface/);
     assert.match(DARK, /\.admin-profile-sample\{[^}]*background:\s*var\(--surface/);
   });
 

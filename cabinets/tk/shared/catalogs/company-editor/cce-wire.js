@@ -11,17 +11,24 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
     }
     if(isCust&&typeof wireFrameworkContractPanel==='function') wireFrameworkContractPanel(c, box);
     const syncRoleVisibility=()=>{
-      $('co-customer-fields').style.display=$('co-role-c').checked?'block':'none';
-      $('co-carrier-fields').style.display=$('co-role-r').checked?'block':'none';
+      const customer=!!($('co-role-c')&&$('co-role-c').checked);
+      const carrier=!!($('co-role-r')&&$('co-role-r').checked);
+      const on=!!($('co-role-o')&&$('co-role-o').checked);
+      $('co-customer-fields').style.display=customer?'block':'none';
+      $('co-carrier-fields').style.display=carrier?'block':'none';
       const ownBox=$('co-own-fleet');
       const ownKind=$('co-own-kind');
-      const on=!!($('co-role-o')&&$('co-role-o').checked);
       if(ownBox) ownBox.style.display=on?'block':'none';
       if(ownKind) ownKind.style.display=on?'block':'none';
+      const setSec=(id,show)=>{ const el=$(id); if(el) el.style.display=show?'block':'none'; };
+      setSec('cce-sec-portal',customer);
+      setSec('cce-sec-park',on||carrier);
+      setSec('co-customer-terms',customer);
     };
     $('co-role-c').onchange=syncRoleVisibility;
     $('co-role-r').onchange=syncRoleVisibility;
     $('co-role-o')&&($('co-role-o').onchange=syncRoleVisibility);
+    if(typeof cceWireHeadSync==='function') cceWireHeadSync(c,ed);
     $('co-add-contact').onclick=()=>{ ed.contacts.push({id:uuid(),name:'',title:'',phones:[],isPrimary:!ed.contacts.length}); paintContacts(); };
     $('co-add-veh').onclick=()=>{ ed.vehicles.push({id:uuid(),plate:'',makeModel:'',bodyTypeId:null,payloadTons:null,hasTrailer:false,trailerPlate:'',bodyLengthM:null,bodyWidthM:null,bodyHeightM:null,loadingFloorHeightM:null}); paintVehicles(); };
     $('co-add-drv').onclick=()=>{ ed.drivers.push({id:uuid(),name:'',phone:'',vehicleId:null}); paintDrivers(); };
@@ -66,6 +73,7 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
         if(st) st.textContent=keptFullAddress
           ? 'Реквизиты загружены; введённый полный адрес сохранён'
           : (freshRegionOnly?('Реквизиты загружены; адрес — только регион, впишите улицу и дом'):'Реквизиты загружены');
+        if(typeof Event==='function') ['co-name','co-inn','co-ogrn','co-kpp'].forEach(id=>{ const el=$(id); if(el&&typeof el.dispatchEvent==='function') el.dispatchEvent(new Event('input',{bubbles:true})); });
       }catch(err){
         if(st) st.textContent=String(err.message||err);
       }

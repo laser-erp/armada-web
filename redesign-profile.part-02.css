@@ -37,7 +37,9 @@ html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .t
   background: color-mix(in srgb, var(--success, #10B981) 14%, transparent);
   color: var(--success, #10B981);
 }
-html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .epd-sign-card{
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .epd-sign-card,
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .adm-profile-section--kontur .epd-sign-card,
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .adm-profile-section--sign .epd-sign-card{
   background: var(--surface, #1C1D20);
   border-color: var(--border, #7A7D87);
 }
@@ -50,6 +52,11 @@ html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .d
   border-color: var(--border, #7A7D87);
 }
 html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .file-pick-btn{
+  background: var(--surface, #1C1D20);
+  color: var(--text, #ECECEE);
+  border-color: var(--border, #7A7D87);
+}
+html[data-armada-theme-dark="1"] body #admin-profile-screen.adm-profile-ui-v2 .file-pick-btn__label{
   background: var(--surface, #1C1D20);
   color: var(--text, #ECECEE);
   border-color: var(--border, #7A7D87);

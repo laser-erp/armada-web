@@ -1,0 +1,10 @@
+/* 25.12: длинный маршрут (4+ точки, длинные адреса) в шапке и карточке «Рейс» не выходит
+   за правую границу и не даёт горизонтальный скролл страницы. Шапка на десктопе остаётся
+   одной строкой с многоточием, карточка «Рейс» переносит текст. */
+#detail-form .admin-order-head-bar{min-width:0;max-width:100%}
+#detail-form .admin-order-head-row{min-width:0;max-width:100%}
+#detail-form .admin-order-head-route{min-width:0;overflow-wrap:anywhere}
+#detail-form .ota-cards-grid{min-width:0}
+#detail-form .ota-card{min-width:0}
+#detail-form .ota-card .metric-strip{min-width:0}
+#detail-form .ota-card .form-section-hint{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}

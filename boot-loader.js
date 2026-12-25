@@ -740,6 +740,7 @@
     'tasks/tasks-screen.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-time-statuses.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-cards.js',
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-docs-tile.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-closed-lock.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-save.js',
   ];
@@ -834,6 +835,7 @@
 
   /* Функции catalogCompanyEditorOpen (cabinets/tk/shared/catalogs/catalog-company-editor.js), разнесённые по частям (пачка 28) — сразу ПЕРЕД cabinets/tk/shared/catalogs/catalog-company-editor.js. */
   var CATALOG_COMPANY_EDITOR_PARTS = [
+    'cabinets/tk/shared/catalogs/company-editor/cce-card-head.js',
     'cabinets/tk/shared/catalogs/company-editor/cce-form-html.js',
     'cabinets/tk/shared/catalogs/company-editor/cce-paints.js',
     'cabinets/tk/shared/catalogs/company-editor/cce-wire.js',

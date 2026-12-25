@@ -2,9 +2,6 @@
 /* Профиль своей фирмы (Евгений 17.11: «зачем в профиле снова тарифы, водители…», «бесконечный скролл»): только реквизиты, банк, контакты.
    Блоки скрыты стилем, не удалены — сохранение карточки не теряет роли и данные. */
 .co-profile-own .role-toggles,
-.co-profile-own #co-own-fleet,
-.co-profile-own #co-customer-fields,
-.co-profile-own #co-carrier-fields,
 .co-profile-own #co-contracts-tab,
 .co-profile-own #co-contract-editor,
 .co-profile-own .co-rates-by-type-box,

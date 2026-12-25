@@ -36,6 +36,7 @@ function catalogCompanyEditorOpen(company, allCabinets){
     const catalogSid=typeof catalogViewSpaceId==='function'?catalogViewSpaceId():currentSpaceId();
     const f={isOwn,isCust,isCarr,canonicalOwn,foreignOwn,foreignSpace,lockOwnRole,catalogSid}; // фаза 7.4 (пачка 28): флаги — части редактора в company-editor/
     box.innerHTML=catalogCompanyEditorFormHtml(company,allCabinets,c,f);
+    box.classList.add('cce-card');
     box.classList.toggle('co-profile-own', !!isOwn); /* Евгений 17.11: в профиле своей фирмы только реквизиты, банк, контакты — остальное в своих разделах */
     if(c.id&&(isCust||isCarr)&&typeof wireCounterpartyContractsTab==='function') wireCounterpartyContractsTab(c.id);
     const ed={}; // фаза 7.4 (пачка 28): contacts/vehicles/drivers — общий объект для частей редактора

@@ -45,6 +45,7 @@ function openPrintHtml(title, bodyHtml){
 function refreshOrderDocRow(orderId, kind){
   const o=state.orders.find(x=>x.id===orderId); if(!o) return;
   ensureOrderDocs(o);
+  if(typeof refreshOrderDocsTile==='function') refreshOrderDocsTile(orderId);
   const st=o.docs[kind].status||'draft';
   const row=document.querySelector(`#detail-form .doc-row[data-doc-kind="${kind}"]`);
   if(!row) return;

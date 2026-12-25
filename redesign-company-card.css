@@ -1,0 +1,135 @@
+/* Карточка компании — вариант 1 макета (25.12.2026): шапка-сводка + секции-аккордеон.
+   Все цвета — из темы (surface/text/border/muted/accent), чтобы тёмная и светлая совпадали. */
+
+#admin-catalogs-screen #co-editor.cce-card.show {
+  display: flex !important; flex-direction: column; align-items: stretch; gap: 10px;
+  padding: 18px 22px 20px; border-radius: 14px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-head { display: flex; flex-direction: column; gap: 8px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-head-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+#admin-catalogs-screen #co-editor.cce-card .cce-head-main { flex: 1 1 260px; min-width: 0; }
+#admin-catalogs-screen #co-editor.cce-card .cce-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.005em; color: var(--text); overflow-wrap: anywhere; }
+#admin-catalogs-screen #co-editor.cce-card .cce-sub { margin-top: 4px; font-size: 11.5px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+#admin-catalogs-screen #co-editor.cce-card .cce-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+#admin-catalogs-screen #co-editor.cce-card #co-save,
+#admin-catalogs-screen #co-editor.cce-card #co-inn-lookup {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: auto; min-height: 38px; margin: 0; padding: 0 14px;
+  border-radius: 10px; font: 600 12px/1 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer; white-space: nowrap;
+}
+#admin-catalogs-screen #co-editor.cce-card #co-save { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+#admin-catalogs-screen #co-editor.cce-card #co-save:hover { filter: brightness(.94); }
+#admin-catalogs-screen #co-editor.cce-card #co-inn-lookup { background: transparent; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); color: var(--text); }
+#admin-catalogs-screen #co-editor.cce-card #co-inn-lookup:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+#admin-catalogs-screen #co-editor.cce-card #co-cancel {
+  width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent); border-radius: 10px;
+  background: transparent; color: var(--muted); font-size: 18px; line-height: 1;
+}
+#admin-catalogs-screen #co-editor.cce-card #co-save:disabled,
+#admin-catalogs-screen #co-editor.cce-card #co-inn-lookup:disabled { opacity: .6; cursor: default; }
+
+#admin-catalogs-screen #co-editor.cce-card .cce-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-roles { display: flex; flex-wrap: wrap; gap: 6px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-chips .cce-role {
+  position: relative; display: inline-flex; align-items: center; width: auto; min-height: 26px;
+  margin: 0; padding: 3px 11px; border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  border-radius: 999px; background: transparent; color: var(--muted);
+  font: 600 11.5px/1.2 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; user-select: none;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-chips .cce-role input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#admin-catalogs-screen #co-editor.cce-card .cce-chips .cce-role:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+#admin-catalogs-screen #co-editor.cce-card .cce-chips .cce-role:has(input:disabled) { cursor: default; }
+#admin-catalogs-screen #co-editor.cce-card .cce-chips .cce-role:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  background: transparent; color: var(--muted);
+  font: 600 11.5px/1.2 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap;
+}
+
+#admin-catalogs-screen #co-editor.cce-card .cce-sec {
+  border: 1px solid color-mix(in srgb, var(--border) 42%, transparent); border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 96%, var(--text) 4%); overflow: hidden;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec > summary {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 8px; align-items: center;
+  padding: 11px 14px; color: var(--text); cursor: pointer; list-style: none; user-select: none;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec > summary::-webkit-details-marker { display: none; }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec > summary::before {
+  content: ''; grid-column: 1; grid-row: 1; width: 0; height: 0;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid var(--muted);
+  transition: transform .15s ease; transform-origin: 30% 50%;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec[open] > summary::before { transform: rotate(90deg); }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec-t { grid-column: 2; grid-row: 1; font-size: 13px; font-weight: 700; line-height: 1.25; }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec-s {
+  grid-column: 2; grid-row: 2; display: none; margin-top: 3px;
+  font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec:not([open]) > summary .cce-sec-s { display: block; }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec[open] > summary { padding-bottom: 4px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-body { display: flex; flex-direction: column; gap: 0; padding: 2px 14px 14px; }
+#admin-catalogs-screen #co-editor.cce-card .cce-body .form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+#admin-catalogs-screen #co-editor.cce-card .cce-body .form-pair > div { min-width: 0; }
+#admin-catalogs-screen #co-editor.cce-card .cce-body label:not(.check):not(.role-tog) {
+  display: block; margin: 10px 0 5px; font-size: 11px; font-weight: 600; line-height: 1.2;
+  letter-spacing: .005em; color: var(--muted);
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-body h4 { margin: 14px 0 3px; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--text); }
+#admin-catalogs-screen #co-editor.cce-card .hint { margin: 7px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec input:not([type="checkbox"]):not([type="radio"]),
+#admin-catalogs-screen #co-editor.cce-card .cce-sec select,
+#admin-catalogs-screen #co-editor.cce-card .cce-sec textarea {
+  width: 100%; min-height: 40px; margin: 0; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: var(--surface); color: var(--text);
+  font: 500 13px/1.35 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; box-shadow: none;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec textarea { min-height: 84px; resize: vertical; }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec select option { background: var(--surface); color: var(--text); }
+#admin-catalogs-screen #co-editor.cce-card .cce-sec input:focus,
+#admin-catalogs-screen #co-editor.cce-card .cce-sec select:focus,
+#admin-catalogs-screen #co-editor.cce-card .cce-sec textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec .card {
+  margin: 8px 0 !important; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 38%, transparent);
+  background: var(--surface); color: var(--text);
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec button.secondary {
+  width: auto !important; min-height: 34px; height: 34px; margin: 8px 0 0; padding: 0 12px !important;
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent); border-radius: 9px;
+  background: transparent; color: var(--text); font: 600 12px/1 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+#admin-catalogs-screen #co-editor.cce-card .cce-sec button.secondary:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+
+#admin-catalogs-screen #co-editor.cce-card .co-email-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+#admin-catalogs-screen #co-editor.cce-card .co-email-item {
+  padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--border) 38%, transparent);
+  border-radius: 10px; background: color-mix(in srgb, var(--surface) 96%, var(--text) 4%);
+}
+#admin-catalogs-screen #co-editor.cce-card .co-email-item label.check { margin: 0; }
+#admin-catalogs-screen #co-editor.cce-card .co-email-text { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); white-space: pre-line; }
+
+/* На ПК действия «Заполнить по ИНН» / «Сохранить изменения» теперь в шапке карточки — прячем дубли в шапке каркаса. */
+#admin-catalogs-screen.cab-mode:has(#co-editor.cce-card.show) .cab-head-actions { display: none !important; }
+
+@media (max-width: 640px) {
+  #admin-catalogs-screen #co-editor.cce-card.show { padding: 14px; gap: 8px; }
+  #admin-catalogs-screen #co-editor.cce-card .cce-head-actions { width: 100%; }
+  #admin-catalogs-screen #co-editor.cce-card #co-save,
+  #admin-catalogs-screen #co-editor.cce-card #co-inn-lookup { flex: 1 1 auto; min-width: 0; padding: 0 10px; }
+  #admin-catalogs-screen #co-editor.cce-card .cce-title { font-size: 18px; }
+  #admin-catalogs-screen #co-editor.cce-card .cce-body { padding: 2px 12px 12px; }
+  #admin-catalogs-screen #co-editor.cce-card .cce-body .form-pair { grid-template-columns: 1fr; gap: 0; }
+  #admin-catalogs-screen #co-editor.cce-card .cce-sec > summary { padding: 10px 12px; }
+}
