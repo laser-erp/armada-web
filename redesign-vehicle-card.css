@@ -158,3 +158,11 @@
   #admin-vehicle-card .vcc-sec > summary { padding: 6px 10px; }
   #admin-vehicle-card .vcc-body { padding: 2px 10px 10px; }
 }
+
+/* 25.12: график работы в карточке ТС — компактно: дни в 2 колонки, время в одну строку */
+#vehicle-card-form .vc-sched-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+#vehicle-card-form label.vc-sched-row { display: grid; grid-template-columns: 2.2rem minmax(0, 66px) 8px minmax(0, 66px); align-items: center; gap: 6px; margin: 0; min-height: 30px; }
+#vehicle-card-form label.vc-sched-row input { width: 100% !important; margin: 0; padding: 3px 6px; min-height: 28px; }
+@media (max-width: 720px) {
+  #vehicle-card-form .vc-sched-grid { grid-template-columns: 1fr; }
+}
