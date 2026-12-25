@@ -38,12 +38,17 @@ function submitNumber(){
   }
   if(state.orderStep==='fuelPrice'){
     const price=+raw; if(!(price>0)){state.error='Введите стоимость литра, например 56.5';renderInput();return;}
-    state.draft.fuelPrice=price; add('driver',`${price} ₽/л`); add('bot','Укажите количество литров.');
+    state.draft=state.draft||{};
+    state.draft.fuelPrice=price;
+    state.draft.orderFuelType=driverFuelTypeResolved(state.draft.orderFuelType);
+    add('driver',`${price} ₽/л`); add('bot','Укажите количество литров.');
     state.orderStep='fuelAmount'; state.error=''; upsertShift(); renderInput(); return;
   }
   if(state.orderStep==='fuelAmount'){
     const liters=+raw; if(!(liters>0)){state.error='Введите количество литров, например 40';renderInput();return;}
-    add('driver',`${liters} л`); askClosingEmptyAfter(true, state.draft.fuelPrice, liters); return;
+    add('driver',`${liters} л`);
+    askClosingEmptyAfter(true, state.draft.fuelPrice, liters, state.draft.orderFuelType, state.draft.orderFuelFull);
+    return;
   }
   if(state.orderStep==='postCloseEmptyAfter'||state.orderStep==='postCloseWhere'){
     // Старый шаг с ручным одометром больше не нужен — спросим куда едут
@@ -105,7 +110,7 @@ function submitNumber(){
       const price=state.draft&&state.draft.etoFuelPrice;
       if(!(price>0)){state.error='Сначала укажите цену литра';state.etoFuelSub='price';renderInput();return;}
       add('driver',`${liters} л`);
-      finishEtoFuelStep(true, price, liters); return;
+      finishEtoFuelStep(true, price, liters, state.draft&&state.draft.etoFuelType, state.draft&&state.draft.etoFuelFull); return;
     }
     state.error='Выберите «Заправлялся» или «Не заправлялся»'; renderInput(); return;
   }

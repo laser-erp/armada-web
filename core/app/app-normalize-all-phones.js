@@ -105,6 +105,10 @@ function normalizeCompany(c){
     out.frameworkContract={status:'signed', signedAt:null, signedBy:''};
   }
   out.vatPayer=(c.vatPayer==='vat')?'vat':'none';
+  const taxSystemRaw=String(c.taxSystem||'').trim();
+  out.taxSystem=['osno','usn_income','usn_profit','ausn_income','ausn_profit','npd'].includes(taxSystemRaw)?taxSystemRaw:'';
+  const taxRateNum=(c.taxRate===''||c.taxRate==null)?null:Number(String(c.taxRate).replace(',','.'));
+  out.taxRate=(taxRateNum!=null&&Number.isFinite(taxRateNum)&&taxRateNum>=0)?Math.round(taxRateNum*100)/100:null;
   // №171: банк приходит с сервера уже вложенным (c.bank) — без плоских полей он терялся при каждой нормализации
   const flatBank=!!(c.bankName||c.bankBik||c.bankAccount||c.bankCorrAccount);
   const bank=normalizeCompanyBank(flatBank?c:(c.bank||{}));

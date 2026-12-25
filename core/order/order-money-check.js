@@ -12,6 +12,67 @@ function omcFmt(v,dec,suf){
   if(v==null||v===''||Number.isNaN(Number(v))) return '—';
   return Number(v).toLocaleString('ru-RU',{maximumFractionDigits:dec==null?2:dec})+(suf?' '+suf:'');
 }
+/** Цена литра: своя → последняя по машине (/v: lastFuelPricePerLiter) → ручной скан для /a → 80 ₽/л. */
+function omcFuelPriceFromHistory(plate, exceptId){
+  if(typeof lastFuelPricePerLiter==='function'){
+    try{ const p=omcNum(lastFuelPricePerLiter(plate, exceptId)); return (p!=null&&p>0)?p:null; }catch(_){}
+  }
+  const st=(typeof state!=='undefined'&&state)?state:null;
+  if(!st) return null;
+  const scored=[];
+  (Array.isArray(st.orders)?st.orders:[]).forEach(x=>{
+    if(!x||x.id===exceptId) return;
+    const p=omcNum(x.fuelPricePerLiter);
+    if(p==null||!(p>0)) return;
+    scored.push({price:p, samePlate:plate&&x.vehiclePlate===plate?1:0, t:new Date(x.closedAt||x.createdAt).getTime()||0});
+  });
+  (Array.isArray(st.shifts)?st.shifts:[]).forEach(s=>{
+    if(!s||s.id===exceptId) return;
+    if(plate&&s.vehiclePlate!==plate) return;
+    const p=omcNum(s.fuelPricePerLiter);
+    if(p==null||!(p>0)) return;
+    scored.push({price:p, samePlate:plate&&s.vehiclePlate===plate?1:0, t:new Date(s.endedAt||s.startedAt||0).getTime()||0});
+  });
+  scored.sort((a,b)=>(b.samePlate-a.samePlate)||(b.t-a.t));
+  return scored.length?scored[0].price:null;
+}
+function omcFuelPrice(o){
+  const own=omcNum(o&&o.fuelPricePerLiter);
+  if(own!=null&&own>0) return own;
+  const last=omcFuelPriceFromHistory(o&&o.vehiclePlate, o&&o.id);
+  if(last!=null) return last;
+  const def=omcNum(typeof DEFAULT_FUEL_PRICE_PER_LITER!=='undefined'?DEFAULT_FUEL_PRICE_PER_LITER:80);
+  return (def!=null&&def>0)?def:80;
+}
+const OMC_TAX_LABEL={osno:'ОСНО',usn_income:'УСН доходы',usn_profit:'УСН доходы-расходы',ausn_income:'АУСН доходы',ausn_profit:'АУСН доходы-расходы',npd:'НПД'};
+const OMC_TAX_INCOME={usn_income:1,ausn_income:1,npd:1};
+const OMC_TAX_PROFIT={osno:1,usn_profit:1,ausn_profit:1};
+/** Компания-исполнитель заказа: своя фирма; у партнёрского — перевозчик. */
+function omcTaxCompany(o){
+  try{
+    const id=o&&(o.executorType==='partner'?(o.carrierCompanyId||o.ownCompanyId):o.ownCompanyId);
+    const list=(typeof state!=='undefined'&&state&&Array.isArray(state.companies))?state.companies:[];
+    return id?(list.find(c=>c&&c.id===id)||null):null;
+  }catch(_){ return null; }
+}
+/** НДС и налог по компании-исполнителю (ставка НДС 22%). */
+function omcTaxCalc(o,rate,fuelRub,cushion,driverPay,rent){
+  const co=omcTaxCompany(o);
+  const vatEnabled=!!(co&&co.vatPayer==='vat'&&o.paymentForm==='withVat');
+  const revenueNet=(vatEnabled&&rate!=null)?omcRound(rate/1.22,2):rate;
+  const vatAmount=(vatEnabled&&rate!=null)?omcRound(rate-revenueNet,2):null;
+  const taxSystem=co&&typeof co.taxSystem==='string'?co.taxSystem.trim():'';
+  const taxRate=co?omcNum(co.taxRate):null;
+  let taxAmount=null;
+  if(OMC_TAX_LABEL[taxSystem]&&taxRate!=null){
+    let base=null;
+    if(OMC_TAX_INCOME[taxSystem]) base=revenueNet;
+    else if(OMC_TAX_PROFIT[taxSystem]&&revenueNet!=null&&cushion!=null&&driverPay!=null)
+      base=omcRound(revenueNet-fuelRub-cushion-driverPay-rent,2);
+    if(base!=null) taxAmount=omcRound(base*taxRate/100,2);
+  }
+  return {vatEnabled,vatAmount,revenueNet,taxSystem,taxRate,taxAmount};
+}
 /** Итоги чека: {km:{pickup,order,park,total,odometers,ok}, time:[...], money:[...], cost:[...]} */
 function orderMoneyCheck(o){
   if(!o) return null;
@@ -32,15 +93,36 @@ function orderMoneyCheck(o){
   const perKm=(rate!=null&&total)?omcRound(rate/total,2):null;
   const time=(typeof orderTimeTotals==='function'?orderTimeTotals(o):[]).map(t=>({k:t.label,v:otsDur(t.minutes)}));
   // 24.12: ГСМ — по полному пробегу чека (подача + заказ + стоянка), а не только «по заказу» (metrics.km = 122)
-  const cons=omcNum(m.cons), price=omcNum(o.fuelPricePerLiter);
+  const cons=omcNum(m.cons), price=omcFuelPrice(o);
   const fuelL=(total!=null&&cons!=null)?omcRound(total*cons/100,2):omcNum(m.fuelLitersCalc);
   const fuelCost=(fuelL!=null&&price!=null)?omcRound(fuelL*price,2):(total!=null?null:omcNum(m.fuelCostCalc));
+  const rent=omcNum(o.vehicleRent)||0;
+  const fuelRub=fuelCost!=null?fuelCost:(omcNum(m.fuelCostCalc)||0);
+  const tax=omcTaxCalc(o,rate,fuelRub,m.cushion,m.driverPay,rent);
+  const profitBase=(tax.revenueNet!=null&&m.driverPay!=null&&m.cushion!=null)
+    ?omcRound(tax.revenueNet-fuelRub-m.cushion-m.driverPay-rent,2):null;
+  const netProfit=profitBase!=null
+    ?(tax.taxAmount!=null?omcRound(profitBase-tax.taxAmount,2):profitBase)
+    :omcNum(m.netProfit);
+  const taxKnown=!!(tax.taxSystem&&OMC_TAX_LABEL[tax.taxSystem]);
+  const taxRow=tax.taxAmount!=null
+    ?{k:'Налог ('+OMC_TAX_LABEL[tax.taxSystem]+', '+tax.taxRate+'%)', v:omcFmt(tax.taxAmount,2,'₽')}
+    :(!taxKnown
+      ?{k:'Налог — не задана система (задайте в карточке компании)', v:'—'}
+      :(tax.taxRate==null
+        ?{k:'Налог — не задана ставка (задайте в карточке компании)', v:'—'}
+        :{k:'Налог — не рассчитан (нет данных для базы)', v:'—'}));
   const money=[
     {k:'Ставка клиенту'+(o.paymentForm==='withVat'?' (с НДС)':(o.paymentForm==='withoutVat'?' (без НДС)':' (наличные)')), v:omcFmt(rate,0,'₽')},
+    ...(tax.vatEnabled?[
+      {k:'в т.ч. НДС 22%', v:omcFmt(tax.vatAmount,2,'₽')},
+      {k:'Ставка без НДС', v:omcFmt(tax.revenueNet,2,'₽')}
+    ]:[]),
     {k:'ГСМ по норме'+(cons!=null?` (${cons} л/100)`:'')+': '+omcFmt(fuelL,2,'л'), v:omcFmt(fuelCost,2,'₽')},
     {k:'Подушка', v:omcFmt(m.cushion,2,'₽')},
     {k:'ЗП водителя', v:omcFmt(m.driverPay,2,'₽')},
-    {k:'Чистая прибыль', v:omcFmt(m.netProfit,2,'₽'), tot:true},
+    taxRow,
+    {k:'Чистая прибыль', v:omcFmt(netProfit,2,'₽'), tot:true},
     {k:'₽ за км', v:omcFmt(perKm,2)}
   ];
   const cost=[

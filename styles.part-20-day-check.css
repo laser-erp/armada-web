@@ -25,3 +25,29 @@
 .dc-chip{border:1px solid #d8d7d2;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:#4f5753;background:#fff;flex:none;cursor:pointer}
 .dc-chip.on{background:#E5242A;color:#fff;border-color:#E5242A}
 .dc-brand{font-size:11px;font-weight:800;background:#eef2ee;border-radius:6px;padding:2px 7px;color:#1B6B3F;margin-left:4px}
+
+/* 25.12: экран «Задачи» (/a) — карточки, теги, счётчики */
+.admin-sidebar-nav .admin-nav-badge{display:inline-block;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E5242A;color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center;vertical-align:middle}
+.dc-badge{display:inline-block;margin-left:6px;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#E5242A;color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center;vertical-align:middle}
+.dc-task-item{padding:10px 4px;border-top:1px solid #f0efeb;cursor:pointer}
+.dc-task-item:first-child{border-top:0}
+.dc-task-overdue{border-left:3px solid #E5242A;padding-left:8px;margin-left:-4px}
+.dc-task-top{display:flex;align-items:center;gap:8px}
+.dc-task-top b{font-size:14px}
+.dc-tag{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px}
+.dc-tag-calc{background:#fde8e8;color:#b3261e}
+.dc-tag-doc{background:#e7f1e9;color:#1B6B3F}
+.dc-tag-pay{background:#e7f1e9;color:#1B6B3F}
+.dc-tag-driver{background:#fff4e5;color:#92400e}
+.dc-task-title{font-weight:800;font-size:14px;margin:3px 0 0}
+.dc-task-note{color:#6b726d;font-size:11.5px;margin-top:1px}
+.dc-task-open{color:#E5242A;font-weight:700;font-size:12px;margin-top:4px}
+
+/* 25.12: «Задачи» в тёмной/светлой теме — те же dc-* элементы, цвета из темы */
+#admin-tasks-screen{background:var(--bg0,#f3f3f1)}
+#admin-tasks-screen .dc-card{background:var(--surface,#fff);border-color:var(--border,#e6e5e0);color:var(--text,#1c1d20)}
+#admin-tasks-screen .dc-kpis>div{border-color:var(--border,#f0efeb)}
+#admin-tasks-screen .dc-kpis span,#admin-tasks-screen .dc-sub,#admin-tasks-screen .dc-task-note,#admin-tasks-screen .dc-eyebrow{color:var(--muted,#6b726d)}
+#admin-tasks-screen .dc-chip{background:var(--surface,#fff);border-color:var(--border,#d8d7d2);color:var(--text,#4f5753)}
+#admin-tasks-screen .dc-chip.on{background:var(--accent,#E5242A);border-color:var(--accent,#E5242A);color:var(--on-accent,#fff)}
+#admin-tasks-screen .dc-task-item{border-color:var(--border,#f0efeb)}

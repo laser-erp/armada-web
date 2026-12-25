@@ -1,6 +1,10 @@
 /* АРМАДА driver-cabinet — закрытие заказа: после выгрузки, подпись Т4, финализация. Фаза 7.4: деление driver-cabinet-part13.js, перенос без изменений. */
-function proceedCloseAfterUnloading(refueled, price, liters){
+function proceedCloseAfterUnloading(refueled, price, liters, fuelType, fuelFull){
   const order=orderBeingClosed();
+  if(state.draft){
+    if(fuelType!=null) state.draft.closeFuelType=driverFuelTypeResolved(fuelType);
+    if(fuelFull!=null) state.draft.closeFuelFull=!!fuelFull;
+  }
   if(!order){ state.error='Нет открытого заказа'; renderInput(); return; }
   if(typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(order, {silent:true});
   const etrnGate=typeof canCloseOrderEtrnMessage==='function'?canCloseOrderEtrnMessage(order):null;
@@ -13,7 +17,7 @@ function proceedCloseAfterUnloading(refueled, price, liters){
     return;
   }
   if(etrnGate){ state.error=etrnGate; renderInput(); return; }
-  finalizeClose(refueled, price, liters);
+  finalizeClose(refueled, price, liters, fuelType, fuelFull);
 }
 function acceptClosingSignT4(){
   const order=orderBeingClosed();
@@ -40,7 +44,7 @@ function retryFinalizeAfterT4Sign(){
   const ref=!!state.draft.closeRefueled;
   finalizeClose(ref, state.draft.fuelPrice||null, state.draft.closeLiters||null);
 }
-function finalizeClose(refueled,price,liters){
+function finalizeClose(refueled,price,liters,fuelType,fuelFull){
   const order=orderBeingClosed(); if(!order){state.error='Нет открытого заказа';renderInput();return;}
   const tripGate=typeof canCloseOrderMessage==='function'?canCloseOrderMessage(order):null;
   if(tripGate){ state.error=tripGate; renderInput(); return; }
@@ -67,6 +71,8 @@ function finalizeClose(refueled,price,liters){
   order.staysLoadedOvernight=null;
   if(refueled){
     order.fuelPricePerLiter=price; order.fuelLiters=liters; order.fuelTotalCost=round2(price*liters);
+    order.fuelType=driverFuelTypeResolved(fuelType||(state.draft&&state.draft.closeFuelType)||order.fuelType);
+    order.refuelFull=!!(fuelFull!=null?fuelFull:(state.draft&&state.draft.closeFuelFull));
   } else {
     // Без заправки: ₽/л с прошлой заправки, иначе 80 ₽/л (для расчёта ГСМ)
     order.fuelLiters=null;

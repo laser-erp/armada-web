@@ -97,11 +97,16 @@ function renderEtoStepHtml(){
       if(typeof driverOdometerMinHintHtml==='function') html+=driverOdometerMinHintHtml(sug);
       html+=driverNumInputRow(`inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="${esc(ph||'Только цифры')}" ${ph?`value="${esc(ph)}"`:''}`);
       if(sug!=null) html+=`<button class="secondary" id="eto-odo-keep">Как вчера: ${esc(String(sug))}</button>`;
-    } else if(state.etoFuelSub==='price'||state.etoFuelSub==='liters'){
-      const hint=state.etoFuelSub==='price'?'Укажите стоимость литра (₽/л).':'Укажите количество литров.';
-      const ph=state.etoFuelSub==='price'?'Например, 56.5':'Например, 40';
-      html+=`<div class="hint">${esc(hint)}</div>`;
-      html+=driverNumInputRow(`inputmode="decimal" placeholder="${esc(ph)}"`);
+    } else if(state.etoFuelSub==='price'){
+      html+=`<div class="hint">Марка топлива</div>`;
+      html+=driverFuelBrandButtonsHtml((state.draft&&state.draft.etoFuelType)||DRIVER_FUEL_TYPE_DEFAULT);
+      html+=`<div class="hint">Укажите стоимость литра (₽/л).</div>`;
+      html+=driverNumInputRow(`inputmode="decimal" placeholder="Например, 56.5"`);
+    } else if(state.etoFuelSub==='liters'){
+      html+=`<div class="hint">Укажите количество литров.</div>`;
+      html+=driverNumInputRow(`inputmode="decimal" placeholder="Например, 40"`);
+      html+=`<div class="hint">До полного бака?</div>`;
+      html+=driverFuelFullButtonsHtml(!!(state.draft&&state.draft.etoFuelFull));
     } else {
       html+=`<div class="hint driver-step-hint">Заправлялись перед сменой?</div>`;
       html+=`<div class="yesno driver-eto-fuel-yesno"><button type="button" class="primary" id="eto-fuel-yes">Заправлялся</button><button type="button" class="secondary" id="eto-fuel-no">Не заправлялся</button></div>`;
@@ -132,6 +137,7 @@ function wireEtoPanelInput(){
   $('eto-restart-panel')&&($('eto-restart-panel').onclick=restartEtoInspection);
   $('eto-fuel-yes')&&($('eto-fuel-yes').onclick=()=>answerEtoRefuel(true));
   $('eto-fuel-no')&&($('eto-fuel-no').onclick=()=>answerEtoRefuel(false));
+  wireDriverFuelTypeControls('#eto-body','eto');
   document.querySelectorAll('#eto-body .yesno button[data-key]').forEach(b=>b.onclick=()=>{state.light[b.dataset.key]=b.dataset.val;state.error='';renderEtoPanel();});
   $('lights-ok')&&($('lights-ok').onclick=submitLights);
   wireDriverChatInputs();

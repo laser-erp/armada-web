@@ -50,7 +50,7 @@ function mergeLocalShifts(localShifts){
     // Поля ЕТО с более полной стороны (без слепого Object.assign — он сносил orders/messages)
     if(!localWeakerEto && !localWeakerFields){
       if(etoProgressScore(ls)>etoProgressScore(cur) || (!!ls.completedAt && !cur.completedAt)){
-        ['vehiclePlate','odometer','fuelLiters','fuelPricePerLiter','etoRefueled','gur','coolant','oil','light','completedAt',
+        ['vehiclePlate','odometer','fuelLiters','fuelPricePerLiter','fuelType','refuelFull','etoRefueled','gur','coolant','oil','light','completedAt',
           'powerSteeringLevel','coolantLevel','engineOilLevel','fuelRemainingLiters',
           'lastOdometerPoint','parkingOdometer','driverName','ownCompanyId','ownCompanyName',
           'ownerAdminId','ownerAdminName','spaceId','lockEto'].forEach(k=>{

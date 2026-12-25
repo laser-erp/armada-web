@@ -117,7 +117,7 @@ function findClosedShiftTodaySamePlate(plate){
 function copyEtoFieldsToShift(target, from){
   if(!target||!from) return;
   ['vehiclePlate','odometer','lastOdometerPoint','fuelLiters','fuelRemainingLiters','fuelPricePerLiter',
-    'etoRefueled','gur','powerSteeringLevel','coolant','coolantLevel','oil','engineOilLevel','light',
+    'fuelType','refuelFull','etoRefueled','gur','powerSteeringLevel','coolant','coolantLevel','oil','engineOilLevel','light',
     'completedAt','etoOdometerSuggest'].forEach(k=>{
     if(from[k]!=null&&from[k]!=='') target[k]=from[k];
   });

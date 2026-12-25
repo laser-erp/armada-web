@@ -15,7 +15,7 @@ function mergeOrderFields(cur, lo){
     'etrnDriverNep',
     'timeToOrderMin','timeLoadedMin','timeToParkingMin','timeTotalMin',
     'timeToOrderHours','timeLoadedHours','timeToParkingHours','timeTotalHours',
-    'fuelPricePerLiter','fuelLiters','fuelTotalCost','fuelRemainingLiters',
+    'fuelPricePerLiter','fuelLiters','fuelTotalCost','fuelRemainingLiters','fuelType','refuelFull',
     'rateCash','rateWithVat','rateWithoutVat','freight','paymentForm','workHours',
     'discountForClient','discountReason',
     'loading','unloading','loadingAddress','unloadingAddress','customer'

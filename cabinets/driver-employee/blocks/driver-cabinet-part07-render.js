@@ -39,11 +39,16 @@ function renderInput(){
     html+=driverNumInputRow(`inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="${esc(ph||'Только цифры')}" ${ph?`value="${esc(ph)}"`:''}`);
   } else if(os==='departAssignedOdometer'||os==='arriveAssignedOdometer'||os==='closingOdometer'){
     html+=driverOdometerStepHtml(os);
-  } else if(os==='fuelPrice'||os==='fuelAmount'){
-    const hint=os==='fuelPrice'?'Укажите стоимость литра (₽/л).':'Укажите количество литров.';
-    html+=`<div class="hint driver-step-hint">${hint}</div>`;
-    const ph=os==='fuelPrice'?'Например, 56.5':'Например, 40';
-    html+=driverNumInputRow(`inputmode="decimal" placeholder="${ph}"`);
+  } else if(os==='fuelPrice'){
+    html+=`<div class="hint driver-step-hint">Марка топлива</div>`;
+    html+=driverFuelBrandButtonsHtml((state.draft&&state.draft.orderFuelType)||DRIVER_FUEL_TYPE_DEFAULT);
+    html+=`<div class="hint driver-step-hint">Укажите стоимость литра (₽/л).</div>`;
+    html+=driverNumInputRow(`inputmode="decimal" placeholder="Например, 56.5"`);
+  } else if(os==='fuelAmount'){
+    html+=`<div class="hint driver-step-hint">Укажите количество литров.</div>`;
+    html+=driverNumInputRow(`inputmode="decimal" placeholder="Например, 40"`);
+    html+=`<div class="hint driver-step-hint">До полного бака?</div>`;
+    html+=driverFuelFullButtonsHtml(!!(state.draft&&state.draft.orderFuelFull));
   } else if(os==='arrivalOdometer'||os==='startAssignedOdometer'){
     const ph='Например, 277690';
     html+=driverNumInputRow(`inputmode="decimal" placeholder="${ph}"`);

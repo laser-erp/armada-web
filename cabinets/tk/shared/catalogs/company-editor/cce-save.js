@@ -130,7 +130,7 @@ function catalogCompanyEditorSaveHandler(c,box,f,ed,allCabinets){
         // pending-защита до PATCH + отдельный push после сохранения компании (см. persist() ниже).
         if(typeof markLocalVehiclePending==='function') syncedVehicleIds.forEach(id=>markLocalVehiclePending(id));
       }
-      upsertCompany({
+      upsertCompany({...(typeof cceTaxFieldsFromForm==='function'?cceTaxFieldsFromForm():{}),
         id:c.id, name, roles, note:($('co-note').value||'').trim(),
         inn:innRaw, ogrn:(($('co-ogrn')||{}).value||'').trim(),
         kpp:(($('co-kpp')||{}).value||'').trim(),

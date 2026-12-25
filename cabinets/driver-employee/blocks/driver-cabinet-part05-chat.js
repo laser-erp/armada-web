@@ -125,3 +125,48 @@ function lightsUI(){
       </div></div>`;
   }).join('')+`<button type="button" class="primary" id="lights-ok">Далее</button>`;
 }
+
+/* Марка топлива и «до полного» в шаге заправки (/v): без выбора — по умолчанию ДТ, сценарий не блокируется. */
+const DRIVER_FUEL_TYPES=['ДТ','АИ-92','АИ-95','Газ'];
+const DRIVER_FUEL_TYPE_DEFAULT='ДТ';
+function driverFuelTypeResolved(v){
+  return DRIVER_FUEL_TYPES.indexOf(v)>=0?v:DRIVER_FUEL_TYPE_DEFAULT;
+}
+function driverFuelBrandButtonsHtml(selected){
+  const cur=driverFuelTypeResolved(selected);
+  return `<div class="yesno driver-fuel-brand" role="group" aria-label="Марка топлива">`+
+    DRIVER_FUEL_TYPES.map(t=>{ const on=t===cur; return `<button type="button" class="${on?'on':''}" data-fuel-type="${esc(t)}" aria-pressed="${on?'true':'false'}">${esc(t)}</button>`; }).join('')+
+    `</div>`;
+}
+function driverFuelFullButtonsHtml(full){
+  const yes=!!full;
+  return `<div class="yesno driver-fuel-full" role="group" aria-label="До полного бака">`+
+    `<button type="button" class="${yes?'on':''}" data-fuel-full="1" aria-pressed="${yes?'true':'false'}">Да, до полного</button>`+
+    `<button type="button" class="${!yes?'on':''}" data-fuel-full="0" aria-pressed="${!yes?'true':'false'}">Нет</button>`+
+    `</div>`;
+}
+function driverSelectFuelType(rootSel, scope, type){
+  const value=driverFuelTypeResolved(type), d=state.draft=state.draft||{};
+  if(scope==='eto') d.etoFuelType=value; else d.orderFuelType=value;
+  const root=document.querySelector(rootSel);
+  if(root) root.querySelectorAll('[data-fuel-type]').forEach(b=>{
+    const on=b.dataset.fuelType===value;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  state.error='';
+}
+function driverSelectFuelFull(rootSel, scope, full){
+  const value=!!full, d=state.draft=state.draft||{};
+  if(scope==='eto') d.etoFuelFull=value; else d.orderFuelFull=value;
+  const root=document.querySelector(rootSel);
+  if(root) root.querySelectorAll('[data-fuel-full]').forEach(b=>{
+    const on=(b.dataset.fuelFull==='1')===value;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  state.error='';
+}
+function wireDriverFuelTypeControls(rootSel, scope){
+  const root=document.querySelector(rootSel); if(!root) return;
+  root.querySelectorAll('[data-fuel-type]').forEach(b=>{ b.onclick=()=>driverSelectFuelType(rootSel,scope,b.dataset.fuelType); });
+  root.querySelectorAll('[data-fuel-full]').forEach(b=>{ b.onclick=()=>driverSelectFuelFull(rootSel,scope,b.dataset.fuelFull==='1'); });
+}

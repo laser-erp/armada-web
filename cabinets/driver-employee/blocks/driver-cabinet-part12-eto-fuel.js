@@ -68,7 +68,7 @@ async function driverFlushPersistAndPushServer(logLabel, flushOpts){
     return { ok:false, message:err&&err.message?String(err.message):'Ошибка сохранения' };
   }
 }
-function finishEtoFuelStep(refueled, price, liters){
+function finishEtoFuelStep(refueled, price, liters, fuelType, fuelFull){
   const shift=state.shift;
   if(!shift) return;
   const p=price!=null && +price>0?+price:resolveFuelPriceWithoutRefuel(shift.vehiclePlate, null);
@@ -78,9 +78,13 @@ function finishEtoFuelStep(refueled, price, liters){
   if(refueled){
     const l=+liters;
     shift.fuelLiters=l;
+    shift.fuelType=driverFuelTypeResolved(fuelType||(state.draft&&state.draft.etoFuelType));
+    shift.refuelFull=!!fuelFull;
     shift.fuelRemainingLiters=remBase!=null?remBase+l:l;
   } else {
     shift.fuelLiters=0;
+    shift.fuelType=null;
+    shift.refuelFull=null;
     shift.fuelRemainingLiters=remBase!=null?remBase:0;
   }
   state.etoFuelSub=null;
@@ -95,9 +99,11 @@ function answerEtoRefuel(yes){
   if(state.step!=='fuel') return;
   if(yes){
     add('driver','Заправлялся');
-    add('bot','Укажите стоимость литра (₽/л).');
+    add('bot','Укажите марку топлива и стоимость литра (₽/л).');
     state.etoFuelSub='price';
     state.draft=state.draft||{};
+    state.draft.etoFuelType=driverFuelTypeResolved(state.draft.etoFuelType);
+    state.draft.etoFuelFull=!!state.draft.etoFuelFull;
   } else {
     add('driver','Не заправлялся');
     const plate=state.shift&&state.shift.vehiclePlate;
@@ -115,7 +121,13 @@ function resolveFuelPriceWithoutRefuel(plate, exceptId){
 }
 function answerRefuel(yes){
   add('driver', yes?'Да':'Нет');
-  if(yes){ state.orderStep='fuelPrice'; state.error=''; upsertShift(); renderInput(); return; }
+  if(yes){
+    state.orderStep='fuelPrice'; state.error='';
+    state.draft=state.draft||{};
+    state.draft.orderFuelType=driverFuelTypeResolved(state.draft.orderFuelType);
+    state.draft.orderFuelFull=!!state.draft.orderFuelFull;
+    upsertShift(); renderInput(); return;
+  }
   const order=openOrder();
   const prev=lastFuelPricePerLiter(order&&order.vehiclePlate, order&&order.id);
   const price=prev ?? DEFAULT_FUEL_PRICE_PER_LITER;
@@ -126,13 +138,15 @@ function answerRefuel(yes){
   }
   askClosingEmptyAfter(false, price, null);
 }
-function askClosingEmptyAfter(refueled, price, liters){
+function askClosingEmptyAfter(refueled, price, liters, fuelType, fuelFull){
   // Статус «Закрыт» сразу после заправки — не ждём одометр стоянки (из‑за него зависали).
   const order=orderBeingClosed();
   if(order && !state.draft.closingOrderId) state.draft.closingOrderId=order.id;
   state.draft.closeRefueled=refueled; state.draft.fuelPrice=price; state.draft.closeLiters=liters;
+  state.draft.closeFuelType = refueled?driverFuelTypeResolved(fuelType||(state.draft.orderFuelType)):null;
+  state.draft.closeFuelFull = refueled?!!fuelFull:false;
   const end=state.draft.closeOdo;
   state.draft.parkingAfterOdo=(end!=null)?end:state.draft.parkingAfterOdo;
   state.draft.parkingAt=state.draft.endAt||new Date().toISOString();
-  proceedCloseAfterUnloading(refueled, price, liters);
+  proceedCloseAfterUnloading(refueled, price, liters, state.draft.closeFuelType, state.draft.closeFuelFull);
 }

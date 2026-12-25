@@ -62,6 +62,7 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
         </select>
         <p class="hint">Если перевозчик на УСН, заказчик с НДС не передаёт НДС перевозчику — в портале одна сумма без НДС.</p>
       </div>
+      ${typeof cceTaxFieldsHtml==='function'?cceTaxFieldsHtml(c):''}
       <h4>Банковские реквизиты (для счетов, актов и QR СБП)</h4>
       <label>Банк</label><input id="co-bank-name" placeholder="Сбербанк" value="${esc((c.bank&&c.bank.bankName)||c.bankName||'')}" />
       <div class="form-pair">
@@ -124,4 +125,30 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
       ${(c.id&&(isCust||isCarr))?((typeof counterpartyContractsTabHtml==='function'?counterpartyContractsTabHtml(c.id):'')+'<div id="co-contract-editor" class="co-editor-box"></div>'):''}
       <button class="primary cat-add-btn co-editor-span-full" id="co-save" style="margin-top:8px">Сохранить</button>
     `;
+}
+
+/** Налоговый блок карточки компании: система налогообложения и ставка (для «Итогов» заказа). */
+function cceTaxSystemOptions(){
+  return [['','Не задана'],['osno','ОСНО (налог с прибыли, 25%)'],['usn_income','УСН доходы (6%)'],['usn_profit','УСН доходы-расходы (15%)'],['ausn_income','АУСН доходы (8%)'],['ausn_profit','АУСН доходы-расходы (20%)'],['npd','НПД (4–6%)']];
+}
+function cceTaxFieldsHtml(c){
+  const cur=String((c&&c.taxSystem)||'');
+  const rate=(c&&c.taxRate!=null)?String(c.taxRate):'';
+  return `<div id="co-tax-fields" class="co-editor-span-full">
+    <label for="co-tax-system">Система налогообложения</label>
+    <select id="co-tax-system">${cceTaxSystemOptions().map(([v,t])=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('')}</select>
+    <label for="co-tax-rate">Ставка налога, %</label>
+    <input id="co-tax-rate" inputmode="decimal" placeholder="например, 25" value="${esc(rate)}" />
+    <p class="hint">Налог считается в «Итогах» заказа по компании-исполнителю.</p>
+  </div>`;
+}
+/** Значения налоговых полей из формы; пустой объект — поля не отрисованы (не затирать сохранённое). */
+function cceTaxFieldsFromForm(){
+  const sysEl=document.getElementById('co-tax-system');
+  const rateEl=document.getElementById('co-tax-rate');
+  if(!sysEl&&!rateEl) return {};
+  const taxSystem=sysEl?String(sysEl.value||''):'';
+  const raw=rateEl?String(rateEl.value||'').replace(',','.').trim():'';
+  const n=raw===''?null:Number(raw);
+  return {taxSystem, taxRate:(n!=null&&Number.isFinite(n)&&n>=0)?Math.round(n*100)/100:null};
 }

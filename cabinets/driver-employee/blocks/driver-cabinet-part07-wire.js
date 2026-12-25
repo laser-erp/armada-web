@@ -40,6 +40,7 @@ function wireInput(){
   $('text-ok')&&($('text-ok').onclick=submitText);
   $('refuel-yes')&&($('refuel-yes').onclick=()=>answerYesNo(true));
   $('refuel-no')&&($('refuel-no').onclick=()=>answerYesNo(false));
+  wireDriverFuelTypeControls('#input-bar','order');
   $('closing-sign-t4')&&($('closing-sign-t4').onclick=()=>acceptClosingSignT4());
   $('closing-etrn-operator')&&($('closing-etrn-operator').onclick=()=>{
     const o=orderBeingClosed();
@@ -65,6 +66,8 @@ async function restartEtoInspection(){
   shift.fuelLiters=null;
   shift.fuelRemainingLiters=null;
   shift.fuelPricePerLiter=null;
+  shift.fuelType=null;
+  shift.refuelFull=null;
   shift.etoRefueled=null;
   shift.gur=null; shift.powerSteeringLevel=null;
   shift.coolant=null; shift.coolantLevel=null;
