@@ -6,6 +6,7 @@
 function orderLifecycleStatusIssues(o){
   const issues=[];
   if(!o||o.cancelledAt) return issues;
+  if(typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof orderEtrnLegsLifecycleIssues==='function') return orderEtrnLegsLifecycleIssues(o);
   const usesEtrn=typeof orderTransportDocUsesEtrn==='function'?orderTransportDocUsesEtrn(o):true;
   if(!usesEtrn){
     if(o.etrn) issues.push('Режим бумажной ТН, но в заказе есть ЭТрН');
@@ -66,6 +67,7 @@ function orderLifecycleStatusIssues(o){
 }
 /** Какой титул ждут от перевозчика (логист УКЭП): T2 на погрузке или T4 на выгрузке. */
 function orderEtrnCarrierPendingTitul(o){
+  if(typeof orderEtrnLegsPendingTitul==='function'){ const multi=orderEtrnLegsPendingTitul(o); if(multi) return multi; }
   if(!orderEtrnVisible(o)||!o.etrn||!orderEtrnWeAreCarrier(o)) return null;
   if(orderEtrnTitulPending(o,'t2')&&etrnTitulSignAllowed(o,'t2').ok) return 't2';
   if(orderEtrnTitulPending(o,'t4')&&etrnTitulSignAllowed(o,'t4').ok) return 't4';
@@ -75,6 +77,7 @@ function orderEtrnNeedsMySignature(o){
   return !!orderEtrnCarrierPendingTitul(o);
 }
 function orderEtrnSummary(o){
+  if(typeof orderEtrnLegsSummary==='function'){ const multi=orderEtrnLegsSummary(o); if(multi) return multi; }
   if(!orderEtrnVisible(o)){
     if(orderEtrnEligible(o) && !looksClosedOrder(o)) return { label:'ЭТрН: T1 до выезда · T2 на погрузке', cls:'muted', urgent:false };
     return null;
@@ -108,6 +111,7 @@ function orderEtrnBadgeHtml(o){
 }
 /** Кнопка T2/T4 на карточке заказа (канбан / список). */
 function adminOrderEtrnActionHtml(o){
+  if(typeof orderEtrnLegsActionHtml==='function'){ const multi=orderEtrnLegsActionHtml(o); if(multi) return multi; }
   if(!orderEtrnVisible(o)||!o.etrn||!orderEtrnWeAreCarrier(o)) return '';
   const t=o.etrn.tituls||{};
   const mine=orderEtrnCarrierPendingTitul(o);
@@ -133,15 +137,16 @@ function wireAdminOrderEtrnCardButtons(root){
       e.stopPropagation();
       const oid=b.dataset.etrnSignOrder;
       const titul=b.dataset.etrnTitul||'t2';
+      const ext=b.dataset.etrnExt||'';
       const done=()=>{
         if(typeof renderAdminDebounced==='function') renderAdminDebounced();
         else if(typeof renderAdmin==='function') renderAdmin();
       };
       if(typeof openEpdTitulSign==='function'){
-        Promise.resolve(openEpdTitulSign(oid, titul, typeof epdRoleForTitul==='function'?epdRoleForTitul(titul):'carrier')).then(done).catch(()=>{});
+        Promise.resolve(openEpdTitulSign(oid, titul, typeof epdRoleForTitul==='function'?epdRoleForTitul(titul):'carrier', {etrnExternalId:ext})).then(done).catch(()=>{});
         return;
       }
-      if(typeof signEtrnTitul==='function'&&signEtrnTitul(oid, titul, 'admin')) done();
+      if(typeof signEtrnTitul==='function'&&signEtrnTitul(oid, titul, 'admin', ext)) done();
     };
   });
 }

@@ -5,7 +5,7 @@ async function createEtrnForOrder(orderId){
   const o=(state.orders||[]).find(x=>x.id===orderId);
   if(!o){ if(statusEl) statusEl.textContent='Заказ не найден'; return; }
   if(!orderEtrnEligible(o)){ if(statusEl) statusEl.textContent='Нужны водитель и ТС'; return; }
-  if(o.etrn){ if(statusEl) statusEl.textContent='Уже создан'; return; }
+  if(typeof orderEtrnLegsAllCreated==='function'?orderEtrnLegsAllCreated(o):!!o.etrn){ if(statusEl) statusEl.textContent='Уже создан'; return; }
   const sid=o.spaceId||currentSpaceId();
   if(typeof billingGuardWithServer==='function'){
     const g=await billingGuardWithServer(sid,'create_etrn');
@@ -41,11 +41,12 @@ function wireOrderEtrn(orderId){
     b.onclick=()=>{
       const titul=b.dataset.titul;
       const oid=b.dataset.orderId;
+      const ext=b.dataset.etrnExt||'';
       if(typeof openEpdTitulSign==='function'){
-        openEpdTitulSign(oid, titul, typeof epdRoleForTitul==='function'?epdRoleForTitul(titul):'carrier');
+        openEpdTitulSign(oid, titul, typeof epdRoleForTitul==='function'?epdRoleForTitul(titul):'carrier', {etrnExternalId:ext});
         return;
       }
-      if(signEtrnTitul(oid, titul, 'admin')){
+      if(signEtrnTitul(oid, titul, 'admin', ext)){
         if(typeof openDetail==='function') openDetail(orderId);
       }
     };

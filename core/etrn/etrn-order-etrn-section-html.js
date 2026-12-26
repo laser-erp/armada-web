@@ -1,6 +1,7 @@
 /* Функции из etrn.js (orderEtrnSectionHtml, etrnFleetContext, applyEtrnToOrder, refreshEtrnAfterDriverReassign …) — перенесено без изменений, фаза 7.4. Грузится ДО etrn.js. */
 function orderEtrnSectionHtml(o){
   if(!orderEtrnVisible(o)) return '';
+  const multi=typeof orderEtrnLegsSectionHtml==='function'?orderEtrnLegsSectionHtml(o):''; if(multi) return multi;
   const et=o.etrn;
   const mineKey=orderEtrnCarrierPendingTitul(o);
   // №129: перевозчик подписывает T2 (погрузка) и T4 (выгрузка)
@@ -50,6 +51,7 @@ function etrnFleetContext(){
 }
 function applyEtrnToOrder(order, etrn){
   if(!order||!etrn) return;
+  if(Array.isArray(etrn.etrns)&&typeof etrnApplyList==='function'){ etrnApplyList(order, etrn.etrns); return; }
   order.etrn={
     operatorId:etrn.operatorId||'stub',
     externalId:etrn.externalId||'',
@@ -66,6 +68,7 @@ function applyEtrnToOrder(order, etrn){
 function refreshEtrnAfterDriverReassign(order){
   if(!order||!orderEtrnEligible(order)) return false;
   if(typeof orderTransportDocUsesEtrn==='function'&&!orderTransportDocUsesEtrn(order)) return false;
+  if(typeof refreshEtrnLegsAfterDriverReassign==='function'&&refreshEtrnLegsAfterDriverReassign(order)) return true;
   if(!order.etrn){
     if(typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(order, {silent:true});
     return !!order.etrn;
@@ -92,7 +95,7 @@ function refreshEtrnAfterDriverReassign(order){
 }
 function ensureEtrnForOrder(order, opts){
   if(!order||!orderEtrnEligible(order)) return null;
-  if(order.etrn) return order.etrn;
+  if(typeof orderEtrnLegsAllCreated==='function'?orderEtrnLegsAllCreated(order):!!order.etrn) return order.etrn;
   const silent=opts&&opts.silent;
   const etrn=sandboxCreateEtrnLocal(order);
   if(typeof logOpsEvent==='function') logOpsEvent('etrn','Авто ЭТрН заказ '+order.sequentialNumber,{ orderId:order.id, externalId:etrn.externalId });

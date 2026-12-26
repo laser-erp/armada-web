@@ -140,7 +140,7 @@ async function fetchEtrnFromApi(orderId){
   const res=await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/etrn`, { headers });
   if(!res.ok) return null;
   const data=await res.json().catch(()=>({}));
-  return data.etrn||null;
+  return data.etrn?(data.etrns?{...data.etrn,etrns:data.etrns}:data.etrn):null;
 }
 function etrnApiOrderNotClosed(data){
   const code=String(data&&data.error||'').trim();
@@ -182,7 +182,7 @@ async function requestCreateEtrn(order){
       }
       throw new Error(etrnApiErrorHint(data, res.status));
     }
-    return data.etrn;
+    return data.etrn?(data.etrns?{...data.etrn,etrns:data.etrns}:data.etrn):null;
   }
   return sandboxCreateEtrnLocal(order);
 }

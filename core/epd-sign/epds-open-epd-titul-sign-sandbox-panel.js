@@ -31,14 +31,15 @@ function openEpdTitulSignSandboxPanel(orderId, titul, role, o, opts){
     if(typeof signEtrnTitul==='function'){
       const by=role==='customer'?(typeof orderShipperInfo==='function'?(orderShipperInfo(o).name||'грузоотправитель'):'грузоотправитель')
         :role==='carrier'?'перевозчик':(typeof DRIVER!=='undefined'&&DRIVER?DRIVER:'водитель');
-      signEtrnTitul(orderId, titul, by);
+      signEtrnTitul(orderId, titul, by, opts&&opts.etrnExternalId);
     }
     closeEpdOperatorShell({ refresh:true });
   };
   return true;
 }
 
-async function openEpdTitulSign(orderId, titul, role){
+async function openEpdTitulSign(orderId, titul, role, opts){
+  opts=opts||{};
   titul=String(titul||'').toLowerCase();
   role=role||epdRoleForTitul(titul);
   const o=(state&&state.orders||[]).find(x=>x.id===orderId);
@@ -46,7 +47,7 @@ async function openEpdTitulSign(orderId, titul, role){
   if(!o.etrn&&typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, { silent:true });
   if(role==='customer'&&titul==='t1'){
     if(typeof showCustomerEtrnT1SignDialog==='function') return showCustomerEtrnT1SignDialog(orderId);
-    return openEpdTitulSignSandboxPanel(orderId, titul, role, o);
+    return openEpdTitulSignSandboxPanel(orderId, titul, role, o, opts);
   }
   const titLabel=typeof etrnTitulLabel==='function'?etrnTitulLabel(titul):titul.toUpperCase();
   const ctx=epdSignContextForRole(role);
@@ -64,7 +65,7 @@ async function openEpdTitulSign(orderId, titul, role){
       }
     });
   }
-  return openEpdTitulSignSandboxPanel(orderId, titul, role, o);
+  return openEpdTitulSignSandboxPanel(orderId, titul, role, o, opts);
 }
 
 function applyEpdSignReturnFromUrl(){

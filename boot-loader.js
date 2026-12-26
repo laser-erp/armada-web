@@ -531,6 +531,8 @@
 
   /* Функции etrn.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД etrn.js. */
   var ETRN_PARTS = [
+    'core/etrn/etrn-order-legs-model.js',
+    'core/etrn/etrn-order-legs-ui.js',
     'core/etrn/etrn-etrn-persist-order.js',
     'core/etrn/etrn-etrn-persist-order-b.js',
     'core/etrn/etrn-order-lifecycle-status-issues.js',

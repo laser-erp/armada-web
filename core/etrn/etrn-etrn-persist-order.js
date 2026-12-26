@@ -91,7 +91,7 @@ function orderEtrnVisible(o){
     const g=billingCanUseEtrn(sid);
     if(!g.ok) return false;
   }
-  if(o.etrn) return true;
+  if(o.etrn || (Array.isArray(o.etrns) && o.etrns.length)) return true;
   return orderEtrnEligible(o) && !looksClosedOrder(o);
 }
 function orderEtrnWeAreCarrier(o){

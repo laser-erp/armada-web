@@ -33,29 +33,35 @@ function refreshEtrnOrderStatus(o){
   const tripClosed=typeof looksClosedOrder==='function'&&looksClosedOrder(o);
   o.etrn.status=(all&&tripClosed)?'signed':'draft';
 }
-function signEtrnTitul(orderId, titulKey, signedBy){
+function signEtrnTitul(orderId, titulKey, signedBy, etrnExternalId){
   const o=(state.orders||[]).find(x=>x.id===orderId);
-  if(!o||!o.etrn||!o.etrn.tituls) return false;
-  if(!['t1','t2','t3','t4'].includes(titulKey)) return false;
-  const allowed=etrnTitulSignAllowed(o, titulKey);
+  if(!o||!['t1','t2','t3','t4'].includes(titulKey)) return false;
+  const list=typeof etrnListOf==='function'?etrnListOf(o):[];
+  const ext=String(etrnExternalId||'');
+  const target=(ext&&list.find(e=>String(e&&e.externalId||'')===ext))||(ext?null:(o.etrn||list[0]));
+  if(!target||!target.tituls) return false;
+  const view=target===o.etrn?o:{...o, etrn:target};
+  const allowed=etrnTitulSignAllowed(view, titulKey);
   if(!allowed.ok){
     if(allowed.message) alert(allowed.message);
     return false;
   }
-  if(titulKey==='t1'&&!customerCanSignEtrnT1(o)){
+  if(titulKey==='t1'&&!customerCanSignEtrnT1(view)){
     alert('T1 подписывает только грузоотправитель этой заявки.');
     return false;
   }
-  o.etrn.tituls[titulKey]='signed';
-  o.etrn.titulsSignedAt=o.etrn.titulsSignedAt||{};
-  o.etrn.titulsSignedAt[titulKey]=new Date().toISOString();
-  if(signedBy) o.etrn.titulsSignedBy=o.etrn.titulsSignedBy||{}, o.etrn.titulsSignedBy[titulKey]=signedBy;
-  refreshEtrnOrderStatus(o);
+  target.tituls[titulKey]='signed';
+  target.titulsSignedAt=target.titulsSignedAt||{};
+  target.titulsSignedAt[titulKey]=new Date().toISOString();
+  if(signedBy) target.titulsSignedBy=target.titulsSignedBy||{}, target.titulsSignedBy[titulKey]=signedBy;
+  const multi=Array.isArray(o.etrns)||list.length>1||!!ext;
+  if(multi&&typeof etrnApplyList==='function'){ list[list.indexOf(target)]=target; etrnApplyList(o,list); } else o.etrn=target;
+  refreshEtrnOrderStatus(view);
   upsertOrder(o);
   if(typeof bumpDataEpoch==='function') bumpDataEpoch(`etrn-${titulKey}-sign`);
   etrnPersistOrder(o);
   etrnTitulPersistAfterSign(o, titulKey);
-  if(typeof logOpsEvent==='function') logOpsEvent('etrn',`Подписан ${titulKey} заказ ${o.sequentialNumber}`,{ orderId, titulKey });
+  if(typeof logOpsEvent==='function') logOpsEvent('etrn',`Подписан ${titulKey} заказ ${o.sequentialNumber}`,{ orderId, titulKey, externalId:target.externalId||null });
   return true;
 }
 function orderShipperSameAsCustomer(o){

@@ -77,6 +77,7 @@ function orderLifecycleStepLabel(step){
 function orderEtrnChecklistHtml(o, opts){
   opts=opts||{};
   if(!o) return '';
+  if(typeof orderEtrnLegsChecklistHtml==='function'){ const multi=orderEtrnLegsChecklistHtml(o,opts); if(multi) return multi; }
   const usesEtrn=typeof orderTransportDocUsesEtrn==='function'?orderTransportDocUsesEtrn(o):!!(o.etrn);
   if(!usesEtrn&&!o.etrn) return '';
   const t=o.etrn&&o.etrn.tituls||{};
