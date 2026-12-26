@@ -80,7 +80,7 @@ function adminParkListRowHtml(o){
     <span class="park-list-num" title="${esc(numLabel)}">${esc(numLabel)}</span>
     <span class="order-status park-list-st ${stCls}" title="${esc(st)}">${esc(st)}</span>
     <span class="park-list-route" title="${esc(route)}">${esc(route)}</span>
-    <span class="park-list-cust" title="${esc(o.customer||'')}${ezzNum?' · '+esc(ezzNum):''}">${esc(o.customer||'—')}${ezzNum?' · '+esc(ezzNum):''}</span>
+    <span class="park-list-cust" title="${esc(o.customer||'')}${ezzNum?' · '+esc(ezzNum):''}">${ezzNum?esc(ezzNum)+' · ':''}${esc(o.customer||'—')}</span>
     <span class="park-list-crew" title="${esc(crew)}">${esc(crew)}</span>
     <span class="park-list-when" title="${esc(whenLine)}">${esc(when)}${price?` · ${esc(price)}`:''}</span>
     <button type="button" class="secondary park-list-open open-rates" data-id="${esc(o.id)}">Карточка</button>
