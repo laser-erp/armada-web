@@ -58,6 +58,7 @@ function adminKanbanCardHtml(o){
       <div class="kanban-card-title-wrap">
         <strong class="kanban-card-title" title="${esc(cardTitle)}">${esc(cardTitle)}</strong>
         <p class="kanban-card-customer" title="${esc(cardCust)}">${esc(cardCust)}</p>
+        ${typeof orderEzzCustomerNumberLineHtml==='function'?orderEzzCustomerNumberLineHtml(o):''}
       </div>
       ${dimWarn||''}
       <span class="order-status ${stCls} kanban-card-status" title="${esc(st)}">${esc(st)}</span>

@@ -14,7 +14,7 @@ function adminOrdersForDocs(opts){
     if(roleFilter==='carrier' && role!=='carrier') return false;
     if(roleFilter==='customer' && role!=='customer') return false;
     if(search){
-      const hay=[o.customer,o.ownCompanyName,o.carrierCompanyName,String(o.sequentialNumber),routeText(o)].join(' ').toLowerCase();
+      const hay=[o.customer,o.ownCompanyName,o.carrierCompanyName,String(o.sequentialNumber),(o.ezz&&o.ezz.number)?String(o.ezz.number):'',routeText(o)].join(' ').toLowerCase();
       if(!hay.includes(search)) return false;
     }
     return true;

@@ -7,6 +7,17 @@ function orderEzzStatusLabel(e){
   if(st==='sent_t1') return 'отправлена грузоотправителю';
   return '—';
 }
+/** Подпись номера заявки заказчика (наш номер заказа показывается отдельно). */
+function orderEzzCustomerNumberText(o){
+  const n=o&&o.ezz&&o.ezz.number;
+  if(n==null||String(n).trim()==='') return '';
+  const escFn=typeof esc==='function'?esc:(s=>String(s==null?'':s));
+  return `Заявка заказчика №${escFn(String(n).trim())}`;
+}
+function orderEzzCustomerNumberLineHtml(o){
+  const t=orderEzzCustomerNumberText(o);
+  return t?`<p class="hint ezz-customer-number">${t}</p>`:'';
+}
 function orderEzzChecklistHtml(o){
   const e=o&&o.ezz; if(!e) return '';
   const escFn=typeof esc==='function'?esc:(s=>String(s==null?'':s));
@@ -20,7 +31,7 @@ function orderEzzBlockHtml(o){
   const st=String(e.status||'');
   const t1ok=!!(e.tituls&&e.tituls.t1==='signed');
   const t2ok=!!(e.tituls&&e.tituls.t2==='signed');
-  const num=[e.number?('№'+e.number):'', e.date||''].filter(Boolean).join(' от ')||'—';
+  const num=[e.number?('Заявка заказчика №'+e.number):'', e.date||''].filter(Boolean).join(' от ')||'—';
   const banner=st==='waiting_t2'?`<div class="etrn-sign-banner" role="status"><strong>Нужна ваша подпись перевозчика (Т2)</strong><span class="hint">Проверьте водителя, ТС и стоимость — они уйдут в Т2, затем подтвердите в приложении «Госключ».</span></div>`:'';
   const actions=st==='waiting_t2'
     ?`<div class="row etrn-section-actions"><button type="button" class="primary" id="ezz-t2-sign">Подписать Т2 (Госключ)</button><button type="button" class="secondary" id="ezz-t2-decline" style="background:#fff;color:var(--ink,#17191A);border:1px solid var(--border,#CFD2D2)">Отказать</button><span class="hint" id="ezz-status"></span></div>`

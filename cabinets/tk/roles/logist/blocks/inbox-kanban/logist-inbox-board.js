@@ -69,6 +69,7 @@ function renderAdminInboxBoard(orders){
       </div>
       <p>${esc(dateTime(o.createdAt))}</p>
       <p>Заказчик: <strong style="color:var(--text)">${esc(o.customer||'—')}</strong></p>
+      ${typeof orderEzzCustomerNumberLineHtml==='function'?orderEzzCustomerNumberLineHtml(o):''}
       <span class="ex-badge">${o.fulfillment==='direct'?'свой парк':'срочно · ставка логиста'}</span>
       <p class="ex-route">${esc(routeText(o))}</p>
       ${orderScheduleLines(o, false)}
