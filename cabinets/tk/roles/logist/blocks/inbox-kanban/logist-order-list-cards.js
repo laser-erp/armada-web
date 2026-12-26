@@ -73,13 +73,14 @@ function adminParkListRowHtml(o){
   const crew=(drv&&drv!=='Диспетчер'&&drv!=='—')?`${drv}${plate?` · ${plate}`:''}`:'не назначен';
   const price=o.priceForClient?`${fmt(o.priceForClient)} ₽`:o.pricePending?'уточняется':'';
   const numLabel=adminParkListNumLabel(o);
+  const ezzNum=typeof orderEzzCustomerNumberText==='function'?orderEzzCustomerNumberText(o):'';
   const whenLine=`${when}${price?` · ${price}`:''}`;
   return `<div class="park-list-row" data-order-card="${esc(o.id)}" data-id="${esc(o.id)}" role="button" tabindex="0">
     ${adminOrderPickHtml(o)}
     <span class="park-list-num" title="${esc(numLabel)}">${esc(numLabel)}</span>
     <span class="order-status park-list-st ${stCls}" title="${esc(st)}">${esc(st)}</span>
     <span class="park-list-route" title="${esc(route)}">${esc(route)}</span>
-    <span class="park-list-cust" title="${esc(o.customer||'')}">${esc(o.customer||'—')}</span>
+    <span class="park-list-cust" title="${esc(o.customer||'')}${ezzNum?' · '+esc(ezzNum):''}">${esc(o.customer||'—')}${ezzNum?' · '+esc(ezzNum):''}</span>
     <span class="park-list-crew" title="${esc(crew)}">${esc(crew)}</span>
     <span class="park-list-when" title="${esc(whenLine)}">${esc(when)}${price?` · ${esc(price)}`:''}</span>
     <button type="button" class="secondary park-list-open open-rates" data-id="${esc(o.id)}">Карточка</button>

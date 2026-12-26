@@ -123,7 +123,7 @@ function logistOrderDetailWire2(o,id,renderRouteEditor,w1){
   $('d-estimate-hours')&&($('d-estimate-hours').oninput=refreshFreeHint);
   $('d-work-hours')&&($('d-work-hours').oninput=refreshFreeHint);
   if(typeof wireAdminOrderPricingModeUi==='function') wireAdminOrderPricingModeUi();
-  if(typeof wireAdminOrderDiscountUi==='function') wireAdminOrderDiscountUi();
+  if(typeof wireAdminOrderDiscountUi==='function') wireAdminOrderDiscountUi(o);
   if(typeof wireAdminOrderRatesFromPrice==='function') wireAdminOrderRatesFromPrice();
   $('detail-back').onclick=()=>{ if(detailActions) detailActions.style.display='none'; show('admin'); renderAdmin(); };
 }

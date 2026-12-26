@@ -130,15 +130,24 @@ function adminOrderCancelInfoHtml(o){
 }
 /** Деньги в подсказках — с разрядами (как в «Итогах»). */
 function adminOrderMoneyText(v){ return Number(v||0).toLocaleString('ru-RU'); }
-/** «Скидка 10% = 1 500 ₽ · К оплате: 13 500 ₽» по данным заказа. */
+/** Сумма, уже зачтённая с аванса по заказу (руб.), из кэша /payments/advances. */
+function adminOrderAdvancePaidRub(o){
+  return typeof orderAdvancePaidKop==='function'?Math.max(0,Math.round(orderAdvancePaidKop(o)||0))/100:0;
+}
+function adminOrderDueSummaryText(base,amount,advance){
+  return (advance>0?`Оплачено авансом: ${adminOrderMoneyText(advance)} ₽ · `:'')+
+    `К оплате: ${adminOrderMoneyText(Math.max(0,Math.round(base-amount-advance)))} ₽`;
+}
+/** «Скидка 10% = 1 500 ₽ · Оплачено авансом: 10 000 ₽ · К оплате: 0 ₽» по данным заказа. */
 function adminOrderDiscountSummaryText(o){
   const base=+((o&&(o.priceForClient!=null?o.priceForClient:o.price))||0);
   if(!(base>0)) return '';
   const amount=typeof orderClientDiscountAmount==='function'?orderClientDiscountAmount(o):0;
   const kind=typeof orderClientDiscountKind==='function'?orderClientDiscountKind(o):'rub';
   const pct=Math.max(0,Math.min(100,+((o&&o.discountPercent)||0)));
+  const advance=adminOrderAdvancePaidRub(o);
   return (amount>0?`Скидка ${kind==='pct'?fmt(pct)+'% = ':''}${adminOrderMoneyText(amount)} ₽ · `:'')+
-    `К оплате: ${adminOrderMoneyText(Math.max(0,Math.round(base-amount)))} ₽`;
+    adminOrderDueSummaryText(base,amount,advance);
 }
 /** Расчёт по тарифу показываем только когда есть правило тарифа, режим оплаты или заданные ₽/час, ₽/км. */
 function adminOrderTariffCalcReady(o){
@@ -152,7 +161,7 @@ function adminOrderTariffCalcReady(o){
   return !!(+o.ratePerKmCash>0||+o.ratePerHourWork>0);
 }
 /** Живая строка скидки: переключатель ₽/% и «К оплате». */
-function wireAdminOrderDiscountUi(){
+function wireAdminOrderDiscountUi(o){
   const kindSel=$('d-discount-kind');
   const amountEl=$('d-discount-amount');
   const pctEl=$('d-discount-percent');
@@ -168,8 +177,9 @@ function wireAdminOrderDiscountUi(){
     const amount=kind==='pct'?Math.round(base*pct/100):Math.max(0,numOrNull(amountEl&&amountEl.value)||0);
     if(!summary) return;
     if(!(base>0)){ summary.textContent=''; return; }
+    const advance=adminOrderAdvancePaidRub(o);
     summary.textContent=(amount>0?`Скидка ${kind==='pct'?fmt(pct)+'% = ':''}${adminOrderMoneyText(amount)} ₽ · `:'')+
-      `К оплате: ${adminOrderMoneyText(Math.max(0,Math.round(base-amount)))} ₽`;
+      adminOrderDueSummaryText(base,amount,advance);
   };
   [kindSel,pctEl,amountEl,priceEl].forEach(el=>{ if(!el) return; el.addEventListener('input',sync); el.addEventListener('change',sync); });
   sync();

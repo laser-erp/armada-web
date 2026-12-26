@@ -32,6 +32,7 @@
     'catalog-duplicates.js',
     'super-state-sync.js',
     'admin-super-cabinet-picker.js',
+    'core/order/order-advance-paid.js',
     'admin.js',
     'admin-docs.js',
     'admin-plans-scenarios.js',

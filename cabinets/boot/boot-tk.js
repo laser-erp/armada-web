@@ -41,6 +41,7 @@
     'platform/role-preview-audit.js',
     'admin-super-cabinet-picker.js',
     'admin-super-elevate.js',
+    'core/order/order-advance-paid.js',
     'admin.js',
     'admin-docs.js',
     'payment-calendar/00-state-utils.js',

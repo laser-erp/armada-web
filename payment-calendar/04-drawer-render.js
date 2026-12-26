@@ -55,7 +55,7 @@ function paycalExtDocHtml(row) {
 function paycalPaymentsHtml(row, canEdit) {
   const pays = row.payments || [];
   const list = pays.length
-    ? `<div class="pc-pay-list">${pays.map((p) => `<div class="pc-pay-item"><span><b>${esc(paycalRub(p.amountKop))}</b> <span class="pc-pay-meta">${esc(paycalDateRu(p.paidAt) || p.paidAt || '')}${p.comment ? ' · ' + esc(p.comment) : ''}</span></span>${canEdit ? `<button type="button" class="pc-pay-del" data-pc-del-payment="${esc(p.id || p.paymentId)}" title="Удалить оплату" aria-label="Удалить оплату">×</button>` : ''}</div>`).join('')}</div>`
+    ? `<div class="pc-pay-list">${pays.map((p) => `<div class="pc-pay-item"><span><b>${esc(paycalRub(p.amountKop))}</b> <span class="pc-pay-meta">${esc(paycalDateRu(p.paidAt) || p.paidAt || '')}${p.comment ? ' · ' + esc(p.comment) : ''}</span></span>${canEdit && p.source !== 'advance' ? `<button type="button" class="pc-pay-del" data-pc-del-payment="${esc(p.id || p.paymentId)}" title="Удалить оплату" aria-label="Удалить оплату">×</button>` : ''}</div>`).join('')}</div>`
     : '<p class="pc-pay-hint" style="margin-bottom:8px">Оплат пока нет.</p>';
   const totalsLine = `<p class="pc-pay-hint" style="margin:0 0 8px">Сумма ${esc(paycalRub(row.amountKop))} · оплачено ${esc(paycalRub(row.paidKop || 0))} · остаток ${esc(paycalRub(row.remainingKop != null ? row.remainingKop : row.amountKop))}</p>`;
   if (!canEdit) return totalsLine + list;

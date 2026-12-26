@@ -14,6 +14,7 @@ function openDetail(id){
   if(!canAdminSeeOrder(o)){ alert('Чужой заказ — нет доступа'); show('admin'); renderAdmin(); return; }
   recomputeOrderTimes(ensureOrderTimeStamps(o));
   adminHydrateOrderReqsForDisplay(o);
+  if(typeof orderAdvancePrefetch==='function') await orderAdvancePrefetch(o.spaceId);
   const m=metrics(o);
   const {readPointsFromDom,renderRouteEditor}=logistOrderDetailRouteEditor(o);
   const ctx=logistOrderDetailFormCtx(o,id,m);
