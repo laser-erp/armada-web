@@ -21,10 +21,14 @@ function adminOrderInvoiceBlockHtml(o){
   }else if(closed&&inv){
     actions+=` <span class="hint">Доплата появится, если факт рейса больше суммы счёта</span>`;
   }
-  if(closed&&inv&&!inv.tochkaActId){
-    const actLabel=inv.tochkaBillId?'Выставить акт':'Выставить счёт и акт';
-    actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">${actLabel}</button>`;
+  if(inv&&!inv.tochkaBillId&&canIssue){
+    actions+=` <button type="button" class="secondary admin-invoice-tochka-bill" data-order-id="${esc(o.id)}" data-tochka-kind="bill">Выставить счёт (Точка)</button>`;
   }
+  if(closed&&inv&&!inv.tochkaActId){
+    actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}" data-tochka-kind="act">Выставить акт</button>`;
+  }
+  if(inv&&inv.tochkaBillId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="bill">Печать счёта (Точка)</button>`;
+  if(inv&&inv.tochkaActId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="act">Печать акта (Точка)</button>`;
   const tochka=typeof customerInvoiceTochkaStatusText==='function'?customerInvoiceTochkaStatusText(inv):'';
   return `<section class="form-section admin-order-invoice">
     <h2 class="form-section-title">Счёт заказчику</h2>
@@ -45,14 +49,18 @@ function wireAdminOrderInvoice(orderId){
       else if(typeof openCustomerInvoice==='function') openCustomerInvoice(inv.id, orderId);
       return;
     }
-    customerInvoiceIssueFlow(orderId).then(res=>{
+    const kind=btn&&btn.getAttribute('data-tochka-kind')||'';
+    customerInvoiceIssueFlow(orderId, kind||undefined).then(res=>{
       if(res.error){ restore(); alert('Не удалось выставить счёт: '+res.error); return; }
       if(res.tochkaError) alert('В Армаде сохранено. Точка: '+res.tochkaError);
       if(typeof openDetail==='function') openDetail(orderId);
     }).catch(e=>{ restore(); alert('Не удалось выставить счёт: '+String(e&&e.message||e)); });
   };
-  document.querySelectorAll('#detail-form .admin-invoice-issue,#detail-form .admin-invoice-issue-act').forEach(btn=>{
+  document.querySelectorAll('#detail-form .admin-invoice-issue,#detail-form .admin-invoice-issue-act,#detail-form .admin-invoice-tochka-bill').forEach(btn=>{
     btn.onclick=()=>issue(btn);
+  });
+  document.querySelectorAll('#detail-form .admin-invoice-tochka').forEach(btn=>{
+    btn.onclick=()=>openCustomerInvoiceTochkaPdf(findInvoiceById(btn.getAttribute('data-invoice-id')), btn.getAttribute('data-kind')==='act'?'act':'bill');
   });
   document.querySelectorAll('#detail-form .admin-invoice-open').forEach(btn=>{
     btn.onclick=()=>{
@@ -114,8 +122,8 @@ function customerInvoiceDocBody(invoice){
     <p>${esc(invoiceVatText(carrier||{}, amount))}</p>
     ${bankLines?`<p>${bankLines}</p>`:''}`;
 }
-function openCustomerInvoiceHtmlTab(html, title){
-  const w=window.open('', '_blank');
+function openCustomerInvoiceHtmlTab(html, title, win){
+  const w=win||window.open('', '_blank');
   if(!w){
     alert('Разрешите всплывающие окна в браузере, чтобы открыть счёт.');
     return false;
@@ -133,18 +141,31 @@ function openCustomerInvoiceHtmlTab(html, title){
   try{ if(title) w.document.title=title; }catch(_){}
   return true;
 }
+function openCustomerInvoiceLocal(inv, order, win){
+  const html=customerInvoiceHtml(inv);
+  if(!html){ alert('Не удалось сформировать счёт'); return false; }
+  const title=`Счёт №${inv.number||inv.id}`;
+  if(!openCustomerInvoiceHtmlTab(html, title, win)) downloadCustomerInvoice(inv.id);
+  return true;
+}
 function openCustomerInvoice(invoiceId, orderId){
   let inv=invoiceId?findInvoiceById(invoiceId):null;
   if(!inv&&orderId) inv=findInvoiceByOrderId(orderId);
   if(!inv){ alert('Счёт не найден — обновите страницу или нажмите «Обновить» в шапке портала'); return; }
-  if(!invoiceId) invoiceId=inv.id;
   const order=(state.orders||[]).find(o=>o.id===inv.orderId)||{};
   if(typeof invoiceReadyForCustomer==='function'&&!invoiceReadyForCustomer(order, inv)){
     alert('QR для оплаты появится после согласования цены.');
     return;
   }
-  const html=customerInvoiceHtml(inv);
-  if(!html){ alert('Не удалось сформировать счёт'); return; }
-  const title=`Счёт №${inv.number||invoiceId}`;
-  if(!openCustomerInvoiceHtmlTab(html, title)) downloadCustomerInvoice(invoiceId);
+  if(inv.tochkaBillId&&typeof customerInvoiceTochkaPdfBlob==='function'){
+    const w=window.open('', '_blank');
+    if(w){
+      customerInvoiceTochkaPdfBlob(inv,'bill').then(blob=>{
+        if(blob&&customerInvoiceShowBlob(blob, w, `schet-${inv.number||inv.id}.pdf`)) return;
+        openCustomerInvoiceLocal(inv, order, w);
+      });
+      return;
+    }
+  }
+  openCustomerInvoiceLocal(inv, order);
 }

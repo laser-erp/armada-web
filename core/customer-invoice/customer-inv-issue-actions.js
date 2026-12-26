@@ -41,6 +41,10 @@ function ensureCustomerInvoiceForIssue(orderId){
 }
 
 function customerInvoiceTochkaErrorText(d, status){
+  if(d&&d.error==='tochka_customer_requisites_incomplete'){
+    const miss=Array.isArray(d.missing)?d.missing:[];
+    return String(d.detail||('не хватает реквизитов покупателя'+(miss.length?': '+miss.join(', '):'')));
+  }
   const code=String((d&&(d.detail||d.error))||'');
   if(code==='tochka_not_connected') return 'Точка не подключена';
   if(code==='tochka_account_not_found') return 'В Точке не найден счёт';
@@ -87,7 +91,7 @@ async function customerInvoiceTochkaSync(inv, o, kind){
 }
 
 /** Создать локальный счёт (если нужно) и документы Точки. */
-async function customerInvoiceIssueFlow(orderId){
+async function customerInvoiceIssueFlow(orderId, kindOverride){
   const o=(state.orders||[]).find(x=>x&&x.id===orderId)||null;
   if(!o) return {error:'заказ не найден'};
   const before=findInvoiceByOrderId(orderId);
@@ -102,7 +106,8 @@ async function customerInvoiceIssueFlow(orderId){
       try{ await pushServerStateQueued(); }catch(_){}
     }
   }
-  const kind=customerInvoiceTochkaKind(inv,o);
+  const kind=String(kindOverride||customerInvoiceTochkaKind(inv,o)||'').trim();
+  if(!kind) return {inv, tochkaOk:false};
   const tr=await customerInvoiceTochkaSync(inv,o,kind);
   if(tr.error) return {inv, tochkaError:tr.error};
   if(tr.data&&tr.data.invoiceFieldsSaved===false) return {inv, tochkaError:'документ создан, но поля Точки не сохранились в Армаде'};
