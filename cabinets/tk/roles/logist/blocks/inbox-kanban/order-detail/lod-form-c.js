@@ -1,6 +1,7 @@
 /* Карточка заявки логиста (openDetail из logist-order-detail.js): HTML формы, часть 3. Разделение 7.4, пачка 21 — код перенесён без изменений, локальные переменные переданы параметрами. */
 function logistOrderDetailFormHtmlC(o,id,ctx){
   const {portalOpen,tariffWrapOpen,m,tariffWrapClose,detailAsideHtml}=ctx;
+  const pf=typeof orderPaymentFormSelected==='function'?orderPaymentFormSelected(o):(o.paymentForm||'cash');
   return `    ${typeof orderDriverVehicleDocsSectionHtml==='function'?orderDriverVehicleDocsSectionHtml(o):''}
     ${tariffWrapOpen}
     <section class="form-section">
@@ -59,9 +60,10 @@ function logistOrderDetailFormHtmlC(o,id,ctx){
       <div class="form-fields">
         <label for="d-form">Форма оплаты для клиента (влияет на счёт, акт и НДС)</label>
         <select id="d-form">
-          <option value="cash" ${o.paymentForm==='cash'||o.ratePerKmCash||!o.paymentForm?'selected':''}>Наличные</option>
-          <option value="withVat" ${o.paymentForm==='withVat'?'selected':''}>С НДС</option>
-          <option value="withoutVat" ${o.paymentForm==='withoutVat'?'selected':''}>Без НДС</option>
+          <option value="cash" ${pf==='cash'?'selected':''}>Наличные</option>
+          <option value="withVat" ${pf==='withVat'?'selected':''}>С НДС</option>
+          <option value="withoutVat" ${pf==='withoutVat'?'selected':''}>Без НДС</option>
+          ${pf && !['cash','withVat','withoutVat'].includes(pf)?`<option value="${esc(pf)}" selected>— ${esc(pf)} —</option>`:''}
         </select>
         <p class="hint" id="d-form-hint">Без НДС — оплата на расчётный счёт без НДС; С НДС — на счёт с НДС (НДС 22%), если фирма — плательщик НДС. Наличные — без НДС.</p>
         <label for="d-payment-terms">Порядок расчётов (для документов)</label>

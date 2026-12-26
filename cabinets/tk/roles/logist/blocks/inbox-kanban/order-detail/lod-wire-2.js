@@ -149,6 +149,6 @@ function wireAdminOrderRatesFromPrice(){
   const sync=()=>{ try{ syncOrderRatesFromClientPrice(); }catch(_){} };
   priceEl.addEventListener('input',sync);
   priceEl.addEventListener('change',sync);
-  formEl.addEventListener('change',sync);
+  formEl.addEventListener('change',()=>{ formEl.dataset.touched='1'; sync(); });
   sync();
 }

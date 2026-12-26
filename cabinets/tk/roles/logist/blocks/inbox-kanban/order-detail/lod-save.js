@@ -162,7 +162,7 @@ function logistOrderDetailSaveHandler(id,readPointsFromDom){
     const stor=num('d-overnight-rate'); order.overnightStorageRateCash=(stor!=null&&stor>0)?stor:null;
     const nightsRaw=(($('d-overnight-nights')||{}).value||'').replace(/\D/g,'');
     order.overnightNights=nightsRaw?+nightsRaw:null;
-    order.paymentForm=$('d-form').value;
+    order.paymentForm=orderPaymentFormForSave(order,$('d-form'));
     order.paymentTerms=(($('d-payment-terms')||{}).value||'').trim();
     if(!applyClientTariff(order)){
       const form=order.paymentForm;

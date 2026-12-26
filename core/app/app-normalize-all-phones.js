@@ -166,3 +166,33 @@ function orderDefaultPaymentForm(customerCo, carrier){
   if(v==='cash'||v==='withoutVat'||v==='withVat') return v;
   return typeof customerCarrierPaymentForm==='function'?customerCarrierPaymentForm(carrier):'withoutVat';
 }
+
+/** Форма оплаты заказчика для существующего заказа: по customerId, затем имя/ИНН. */
+function orderCustomerPaymentForm(o){
+  const co=(o&&o.customerId&&typeof findCompanyById==='function')?findCompanyById(o.customerId):null;
+  const v=co&&co.clientPaymentForm;
+  if(v==='cash'||v==='withoutVat'||v==='withVat') return v;
+  return (o&&typeof customerDefaultPaymentForm==='function')?customerDefaultPaymentForm(o.customer,o.customerInn):'';
+}
+/** Значение селекта формы заказа: существующее не меняем; пусто — форма заказчика; иначе как было cash. */
+function orderPaymentFormSelected(o){
+  const existing=String((o&&o.paymentForm)||'');
+  if(existing) return existing;
+  return orderCustomerPaymentForm(o)||'cash';
+}
+/** Форма оплаты при сохранении: если селект не трогали — существующее не меняем; пусто — clientPaymentForm; иначе cash. */
+function orderPaymentFormForSave(o,select){
+  const el=select&&typeof select==='object'?select:null;
+  const selected=el?String(el.value||''):String(select||'');
+  const touched=!!(el&&el.dataset&&el.dataset.touched==='1');
+  const valid=v=>v==='cash'||v==='withoutVat'||v==='withVat';
+  const existing=String((o&&o.paymentForm)||'');
+  if(touched&&valid(selected)) return selected;
+  if(existing) return existing;
+  if(!touched){
+    const def=orderCustomerPaymentForm(o);
+    if(def) return def;
+  }
+  if(valid(selected)) return selected;
+  return orderCustomerPaymentForm(o)||'cash';
+}
