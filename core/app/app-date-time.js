@@ -4,6 +4,39 @@ function dayOnly(d){
   if(!d) return '';
   return new Date(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
+
+/** ISO-дата (YYYY-MM-DD) по Москве: строка-дата как есть, метка времени — по МСК. */
+function docDayIso(v){
+  const s=String(v||'').trim();
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)){
+    const d=new Date(s);
+    return Number.isFinite(d.getTime())?new Date(d.getTime()+180*60000).toISOString().slice(0,10):'';
+  }
+  const m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return '';
+}
+/** Дата заявки для счёта: дата заказа/подачи, иначе дата создания заявки. */
+function orderInvoiceDateIso(o){
+  return docDayIso(o&&o.date)||docDayIso(o&&o.vehicleAt)||docDayIso(o&&o.createdAt);
+}
+/** Дата окончания перевозки для акта: закрытие, факт выгрузки, последний факт рейса; createdAt — крайний случай. */
+function orderActDateIso(o){
+  if(!o) return '';
+  const pts=Array.isArray(o.routePoints)?o.routePoints:[];
+  let lastPoint='';
+  pts.forEach(p=>{ if(p&&!p.cancelledAt){ const d=docDayIso(p.doneAt); if(d&&d>lastPoint) lastPoint=d; } });
+  const seq=[o.closedAt,o.unloadedAt,o.unloadAt,o.finishAt,o.endAt,lastPoint,o.loadedAt,o.arrivedAt,o.departAt,o.createdAt];
+  for(const v of seq){ const d=docDayIso(v); if(d) return d; }
+  return '';
+}
+/** ISO-дата → ДД.ММ.ГГГГ для печати. */
+function orderDocDateRu(v){
+  const iso=docDayIso(v);
+  return iso?iso.split('-').reverse().join('.'):'';
+}
 /** Номер рейса за день (Евгений 23.11; 1 — без подписи в UI). Считает программа: core/order-trip-no. */
 function orderDayLabel(n){
   const d=+(n??0);

@@ -608,6 +608,7 @@
     'core/customer-invoice/customer-inv-normalize-company-bank.js',
     'core/customer-invoice/customer-inv-customer-invoices-for-portal.js',
     'core/customer-invoice/customer-inv-admin-order-invoice-block-html.js',
+    'core/customer-invoice/customer-inv-issue-actions.js',
   ];
 
   /* Функции admin-cabinet-theme.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД admin-cabinet-theme.js. */

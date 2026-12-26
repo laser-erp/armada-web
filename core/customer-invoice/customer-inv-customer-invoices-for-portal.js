@@ -5,6 +5,7 @@ function customerInvoicesForPortal(customerId){
   const liveOrderIds=new Set((state.orders||[]).filter(o=>o&&o.customerId===customerId).map(o=>o.id));
   return ensureInvoicesRoot()
     .filter(x=>{
+      if(x.deletedAt) return false;
       if(x.orderId&&dead.has(x.orderId)) return false;
       if(x.orderId&&!liveOrderIds.has(x.orderId)) return false;
       if(x.customerId===customerId) return true;
@@ -20,7 +21,7 @@ function pruneInvoicesForDeletedOrders(){
   const dead=typeof deletedOrderIdSet==='function'?deletedOrderIdSet():new Set();
   if(!Array.isArray(state.invoices)||!state.invoices.length) return false;
   const before=state.invoices.length;
-  state.invoices=state.invoices.filter(inv=>inv && inv.orderId && !dead.has(inv.orderId));
+  state.invoices=state.invoices.filter(inv=>inv && inv.orderId && !inv.deletedAt && !dead.has(inv.orderId));
   return state.invoices.length!==before;
 }
 /** Водитель ещё не выехал (до пути на погрузку / погрузки). */
@@ -83,6 +84,7 @@ function createCustomerInvoiceForOrder(order, customerCo, carrierCo){
     amount,
     pricePending:!!order.pricePending,
     route:typeof routeText==='function'?routeText(order):'',
+    invoiceDate:orderInvoiceDateIso(order),
     createdAt:new Date().toISOString()
   };
   inv.parties=invoicePartiesSnapshot(inv.customerId, inv.customerName, inv.carrierId, inv.carrierName);
@@ -102,7 +104,7 @@ function invoiceForm1cHtml(invoice, order, carrier, customer, amount, sup){
   if(!supplier.bank) supplier.bank=companyBankDetails(carrier);
   const buyer=snap&&snap.buyer?snap.buyer:party(customer, invoice.customerName);
   const seq=invoice.orderSeq||order.sequentialNumber||invoice.number;
-  const date=typeof formatRuDate==='function'?formatRuDate(invoice.createdAt):String(invoice.createdAt||'').slice(0,10).split('-').reverse().join('.');
+  const date=invoice.invoiceDate?orderDocDateRu(invoice.invoiceDate):(typeof formatRuDate==='function'?formatRuDate(invoice.createdAt):String(invoice.createdAt||'').slice(0,10).split('-').reverse().join('.'));
   const route=invoice.route||(typeof routeText==='function'?routeText(order):'');
   const name=sup?`Доплата за транспортные услуги по факту рейса, заявка № ${seq}`:`Транспортные услуги по заявке № ${seq}${route?`: ${route}`:''}`;
   if(typeof form1cInvoiceBody!=='function'){

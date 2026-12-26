@@ -3,7 +3,8 @@ function adminOrderInvoiceBlockHtml(o){
   if(!o) return '';
   const inv=findInvoiceByOrderId(o.id);
   const sup=findSupplementInvoiceByOrderId(o.id);
-  const canIssue=orderReadyForCustomerInvoice(o);
+  const closed=typeof customerInvoiceClosedOrder==='function'?customerInvoiceClosedOrder(o):false;
+  const canIssue=typeof orderInvoiceIssueAllowed==='function'?orderInvoiceIssueAllowed(o):orderReadyForCustomerInvoice(o);
   if(!inv&&!sup&&!canIssue) return '';
   const ready=inv&&typeof invoiceReadyForCustomer==='function'&&invoiceReadyForCustomer(o, inv);
   let actions='';
@@ -17,26 +18,41 @@ function adminOrderInvoiceBlockHtml(o){
   }
   if(sup){
     actions+=` <button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(sup.id)}">Доплата · ${esc(fmt(sup.amount))} ₽</button>`;
-  }else if(typeof looksClosedOrder==='function'&&looksClosedOrder(o)&&inv){
+  }else if(closed&&inv){
     actions+=` <span class="hint">Доплата появится, если факт рейса больше суммы счёта</span>`;
   }
+  if(closed&&inv&&!inv.tochkaActId){
+    const actLabel=inv.tochkaBillId?'Выставить акт':'Выставить счёт и акт';
+    actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">${actLabel}</button>`;
+  }
+  const tochka=typeof customerInvoiceTochkaStatusText==='function'?customerInvoiceTochkaStatusText(inv):'';
   return `<section class="form-section admin-order-invoice">
     <h2 class="form-section-title">Счёт заказчику</h2>
-    <p class="form-section-hint">После назначения водителя и договор‑заявки, до выезда. После закрытия — доплата по факту, если сумма выше.</p>
+    <p class="form-section-hint">После назначения водителя и договор‑заявки, до выезда.${closed?' Для закрытого заказа — счёт/доплата по факту рейса.':' После закрытия — доплата по факту, если сумма выше.'}</p>
     <div class="doc-actions">${actions}</div>
+    ${tochka?`<p class="hint">${esc(tochka)}</p>`:''}
   </section>`;
 }
 function wireAdminOrderInvoice(orderId){
-  document.querySelectorAll('#detail-form .admin-invoice-issue').forEach(btn=>{
-    btn.onclick=()=>{
+  const issue=(btn)=>{
+    const label=btn?btn.textContent:'';
+    if(btn){ btn.disabled=true; btn.textContent='Выставляю…'; }
+    const restore=()=>{ if(btn){ btn.disabled=false; btn.textContent=label; } };
+    if(typeof customerInvoiceIssueFlow!=='function'){
       const inv=ensureCustomerInvoiceForOrder(orderId);
-      if(!inv){
-        alert('Нельзя выставить счёт: нужны перевозчик, водитель, ТС, договор‑заявка и рейс ещё не начат.');
-        return;
-      }
+      if(!inv){ restore(); alert('Нельзя выставить счёт: нужны перевозчик, водитель, ТС, договор‑заявка и рейс ещё не начат.'); return; }
       if(typeof openDetail==='function') openDetail(orderId);
       else if(typeof openCustomerInvoice==='function') openCustomerInvoice(inv.id, orderId);
-    };
+      return;
+    }
+    customerInvoiceIssueFlow(orderId).then(res=>{
+      if(res.error){ restore(); alert('Не удалось выставить счёт: '+res.error); return; }
+      if(res.tochkaError) alert('В Армаде сохранено. Точка: '+res.tochkaError);
+      if(typeof openDetail==='function') openDetail(orderId);
+    }).catch(e=>{ restore(); alert('Не удалось выставить счёт: '+String(e&&e.message||e)); });
+  };
+  document.querySelectorAll('#detail-form .admin-invoice-issue,#detail-form .admin-invoice-issue-act').forEach(btn=>{
+    btn.onclick=()=>issue(btn);
   });
   document.querySelectorAll('#detail-form .admin-invoice-open').forEach(btn=>{
     btn.onclick=()=>{
@@ -87,7 +103,7 @@ function customerInvoiceDocBody(invoice){
     <div class="doc-head">
       <div class="brand">АРМАДА</div>
       <h1>Счёт на оплату №${esc(invoice.number)}</h1>
-      <div class="muted">от ${esc(typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(invoice.createdAt):invoice.createdAt)}</div>
+      <div class="muted">от ${esc(invoice.invoiceDate?orderDocDateRu(invoice.invoiceDate):(typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(invoice.createdAt):invoice.createdAt))}</div>
     </div>
     <table><thead><tr><th>Поле</th><th>Значение</th></tr></thead><tbody>
       <tr><td>Получатель</td><td>${esc(invoice.carrierName||carrier&&carrier.name||'—')}${carrier&&carrier.inn?`<br>ИНН ${esc(carrier.inn)}`:''}</td></tr>

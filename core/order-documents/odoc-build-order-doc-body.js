@@ -16,7 +16,7 @@ function buildOrderDocBody(kind, o, opts){
   const app=o.transportApp||null;
   const title=(DOC_KINDS.find(k=>k.id===kind)||{}).title||'Документ';
   const num=o.sequentialNumber!=null?o.sequentialNumber:'—';
-  const when=dayOnly(o.vehicleAt||o.createdAt)||dayOnly(o.createdAt)||'—';
+  const when=kind==='act'?(orderDocDateRu(orderActDateIso(o))||dayOnly(o.vehicleAt||o.createdAt)||'—'):(dayOnly(o.vehicleAt||o.createdAt)||dayOnly(o.createdAt)||'—');
   const contact=[o.contactName, formatPhone(o.contactPhone||'')].filter(Boolean).join(', ')||'—';
   const kmBits=[
     o.emptyKmBefore!=null?`нулевой ${fmt(o.emptyKmBefore)} км`:'',
@@ -115,7 +115,7 @@ function buildOrderDocBody(kind, o, opts){
     const rows=[{ name:`Транспортные услуги по заявке № ${num}: ${routeText(o)||'—'}; ТС ${plate}, водитель ${driver}`, qty:1, unit:'усл.', price:base||0 }];
     if(sup&&+sup.amount>0) rows.push({ name:`Доплата по факту рейса (заявка № ${num})`, qty:1, unit:'усл.', price:+sup.amount });
     const execCo=findCompanyById(o.executorType==='partner'?o.carrierCompanyId:o.ownCompanyId);
-    const actDate=String(o.closedAt||new Date().toISOString()).slice(0,10).split('-').reverse().join('.');
+    const actDate=orderDocDateRu(orderActDateIso(o))||String(new Date().toISOString()).slice(0,10).split('-').reverse().join('.');
     const missing=[executor, actCustomer].map(p=>{ const m=typeof partyMissingRequisites==='function'?partyMissingRequisites(p):[]; return m.length?`${p.name}: нет ${m.join(', ')}`:''; }).filter(Boolean);
     return `${missing.length?`<div class="print-toolbar" style="color:#b45309;font-size:12px;display:block">Нет в карточке фирмы — ${esc(missing.join('; '))}. Заполните перед подписанием.</div>`:''}
       ${form1cActBody({ number:num, date:actDate, executor, customer:actCustomer, basis:`Договор‑заявка на перевозку № ${num}`, rows,

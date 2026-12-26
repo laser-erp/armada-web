@@ -24,7 +24,7 @@ function tasksOrderPrice(o){
   const c = Number(o && o.rateCash); return c > 0 ? c : null;
 }
 function tasksInvoiceFor(o, invoices, row){
-  const inv = (Array.isArray(invoices) ? invoices : []).find(i => i && i.orderId === o.id && i.invoiceKind !== 'supplement' && i.kind !== 'supplement');
+  const inv = (Array.isArray(invoices) ? invoices : []).find(i => i && !i.deletedAt && i.orderId === o.id && i.invoiceKind !== 'supplement' && i.kind !== 'supplement');
   if (inv) return inv;
   return row && row.invoiceId ? { id: row.invoiceId, number: row.externalInvoiceNo || '' } : null;
 }
@@ -108,13 +108,13 @@ function tasksMatchFilter(t, key, today){
   return true;
 }
 function tasksCardHtml(t){
-  const no = t.seq > 0 ? '№' + esc(String(t.seq)) : 'б/н';
-  const tagCls = t.type === 'calc' ? 'dc-tag-calc' : (t.type === 'driver' ? 'dc-tag-driver' : ((t.type === 'payment' || t.type === 'cash') ? 'dc-tag-pay' : 'dc-tag-doc'));
+  const act = typeof customerInvoiceTaskActionHtml === 'function' ? customerInvoiceTaskActionHtml(t) : '';
+  const no = t.seq > 0 ? '№' + esc(String(t.seq)) : 'б/н', tagCls = t.type === 'calc' ? 'dc-tag-calc' : (t.type === 'driver' ? 'dc-tag-driver' : ((t.type === 'payment' || t.type === 'cash') ? 'dc-tag-pay' : 'dc-tag-doc'));
   return `<div class="dc-task-item${t.overdue ? ' dc-task-overdue' : ''}" data-task-order="${esc(t.orderId)}" role="button" tabindex="0">
     <div class="dc-task-top"><b>${no}</b><span class="dc-tag ${tagCls}">${esc(t.tag)}</span></div>
     <div class="dc-task-title">${esc(t.title)}</div>
     ${t.note ? `<div class="dc-task-note">${esc(t.note)}</div>` : ''}
-    <div class="dc-task-open">Открыть заказ →</div>
+    ${act}<div class="dc-task-open">Открыть заказ →</div>
   </div>`;
 }
 function tasksUpdateBadge(n){

@@ -104,7 +104,7 @@ function ensureInvoicesRoot(){
   return state.invoices;
 }
 function findInvoiceById(id){
-  return ensureInvoicesRoot().find(x=>x.id===id)||null;
+  return ensureInvoicesRoot().find(x=>x&&x.id===id&&!x.deletedAt)||null;
 }
 function isSupplementCustomerInvoice(inv){
   return !!(inv&&(inv.invoiceKind==='supplement'||inv.kind==='supplement'));
@@ -112,18 +112,18 @@ function isSupplementCustomerInvoice(inv){
 function findInvoiceByOrderId(orderId){
   if(!orderId) return null;
   if(typeof deletedOrderIdSet==='function' && deletedOrderIdSet().has(orderId)) return null;
-  return ensureInvoicesRoot().find(x=>x.orderId===orderId&&!isSupplementCustomerInvoice(x))||null;
+  return ensureInvoicesRoot().find(x=>x&&x.orderId===orderId&&!x.deletedAt&&!isSupplementCustomerInvoice(x))||null;
 }
 function findSupplementInvoiceByOrderId(orderId){
   if(!orderId) return null;
   if(typeof deletedOrderIdSet==='function' && deletedOrderIdSet().has(orderId)) return null;
-  return ensureInvoicesRoot().find(x=>x.orderId===orderId&&isSupplementCustomerInvoice(x))||null;
+  return ensureInvoicesRoot().find(x=>x&&x.orderId===orderId&&!x.deletedAt&&isSupplementCustomerInvoice(x))||null;
 }
 function invoicesForOrder(orderId){
   if(!orderId) return [];
   if(typeof deletedOrderIdSet==='function' && deletedOrderIdSet().has(orderId)) return [];
   return ensureInvoicesRoot()
-    .filter(x=>x&&x.orderId===orderId)
+    .filter(x=>x&&x.orderId===orderId&&!x.deletedAt)
     .sort((a,b)=>{
       const sa=isSupplementCustomerInvoice(a)?1:0;
       const sb=isSupplementCustomerInvoice(b)?1:0;
@@ -164,6 +164,7 @@ function createSupplementCustomerInvoice(order, mainInv, amountRub){
     parentInvoiceId:mainInv.id,
     pricePending:false,
     route:mainInv.route||typeof routeText==='function'?routeText(order):'',
+    invoiceDate:orderInvoiceDateIso(order),
     createdAt:new Date().toISOString()
   };
   inv.parties=mainInv.parties||invoicePartiesSnapshot(inv.customerId, inv.customerName, inv.carrierId, inv.carrierName);
