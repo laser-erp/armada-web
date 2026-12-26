@@ -67,3 +67,17 @@ test('сохранение заказа вызывает helper, а измене
   const wire=readFileSync(path.join(WP,'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-wire-2.js'),'utf8');
   assert.ok(wire.includes("formEl.dataset.touched='1'"), 'change селекта должен ставить touched');
 });
+test('wirePerKmInputs не подменяет форму оплаты на cash (причина сброса у 32)', () => {
+  const els={};
+  for(const id of ['d-form','d-perkm','d-perhour','d-estimate-km','d-estimate-hours','d-work-hours','d-empty-after','d-overnight-rate','d-overnight-nights','d-cash','d-novat','d-vat']) els[id]={value:'',oninput:null};
+  els['d-form'].value='withoutVat';
+  const s={console,document:{addEventListener(){},querySelector(){return null;}},window:{},globalThis:{},$:id=>els[id]||null,
+    draftTariffFromDom:()=>({}),adminOrderTariffCalcReady:()=>true,calculateClientTariff:()=>({totalCash:10000}),financeForOrder:()=>({}),updatePerKmPreview:()=>{},
+    fillRatesFrom:(f,t)=>({cash:t,withoutVat:t,withVat:Math.round(t*1.22)}),billableKm:()=>0,round2:v=>v};
+  vm.createContext(s);
+  vm.runInContext(readFileSync(path.join(WP,'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-form-helpers.js'),'utf8'),s,{filename:'logist-order-form-helpers.js'});
+  s.wirePerKmInputs({});
+  assert.equal(els['d-form'].value,'withoutVat','после wire форма не должна становиться cash');
+  els['d-perkm'].oninput&&els['d-perkm'].oninput();
+  assert.equal(els['d-form'].value,'withoutVat','правка ₽/км не должна подменять форму оплаты');
+});

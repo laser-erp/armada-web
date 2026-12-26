@@ -105,7 +105,7 @@ function wirePerKmInputs(order){
     updatePerKmPreview(order);
     if(!b) return;
     const t=fillRatesFrom('cash', b.totalCash);
-    $('d-form').value='cash';
+    // форму оплаты не подменяем: её выбирает заказ/пользователь (см. orderPaymentFormForSave)
     $('d-cash').value=String(t.cash);
     $('d-novat').value=String(t.withoutVat);
     $('d-vat').value=String(t.withVat);
