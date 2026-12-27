@@ -229,7 +229,7 @@
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail-data.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail-pricing.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail-hero.js',
-    'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail.js',
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail.js', 'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-detail-context.js',
     'cabinets/tk/roles/logist/blocks/order-create/logist-create-pickers.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-form-helpers.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-delete-cancel.js',

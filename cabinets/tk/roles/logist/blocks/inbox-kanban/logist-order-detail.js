@@ -6,12 +6,17 @@ function openDetail(id){
   let o=state.orders.find(x=>x.id===id);
   if(!o){
     console.warn('openDetail: заявка не в state после hydrate', id);
+    if(typeof armadaDetailContextClear==='function') armadaDetailContextClear();
     show('admin');
     if(typeof renderAdmin==='function') renderAdmin();
     return;
   }
   if(typeof isLogistInboxOrder==='function' && isLogistInboxOrder(o)) markAdminInboxOrdersSeen([o]);
-  if(!canAdminSeeOrder(o)){ alert('Чужой заказ — нет доступа'); show('admin'); renderAdmin(); return; }
+  if(!canAdminSeeOrder(o)){
+    if(typeof armadaDetailContextClear==='function') armadaDetailContextClear();
+    alert('Чужой заказ — нет доступа'); show('admin'); renderAdmin(); return;
+  }
+  if(typeof armadaDetailContextSave==='function') armadaDetailContextSave(id); // reload/обновление PWA → та же заявка
   recomputeOrderTimes(ensureOrderTimeStamps(o));
   adminHydrateOrderReqsForDisplay(o);
   if(typeof orderAdvancePrefetch==='function') await orderAdvancePrefetch(o.spaceId);

@@ -82,6 +82,7 @@ function clearAdminUiForDeletedOrders(ids){
   if(typeof clearClaimOrderIdIfDeleted==='function') clearClaimOrderIdIfDeleted(delSet);
   if(state.detailId && delSet.has(state.detailId)){
     state.detailId=null;
+    if(typeof armadaDetailContextClear==='function') armadaDetailContextClear();
     if($('admin-detail')&&$('admin-detail').classList.contains('show')) show('admin');
   }
 }

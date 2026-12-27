@@ -133,7 +133,7 @@ function routeAdminAfterLogin(){
   if(sr==='mechanic'){ show('staff-mechanic'); if(typeof armadaCoreEmit==='function') armadaCoreEmit('admin:opened:mechanic', {}); return; }
   if(sr==='medical'){ show('staff-medical'); if(typeof armadaCoreEmit==='function') armadaCoreEmit('admin:opened:medical', {}); return; }
   show('admin');
-  if(typeof renderAdmin==='function') renderAdmin();
+  if(typeof renderAdmin==='function') renderAdmin(); if(typeof armadaDetailContextRestore==='function') armadaDetailContextRestore();
 }
 /** Супер смотрит один кабинет (не «Все кабинеты») — UI как у логиста этого space. */
 function superAdminCabinetViewActive(){

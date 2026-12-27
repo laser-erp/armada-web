@@ -125,7 +125,7 @@ function logistOrderDetailWire2(o,id,renderRouteEditor,w1){
   if(typeof wireAdminOrderPricingModeUi==='function') wireAdminOrderPricingModeUi();
   if(typeof wireAdminOrderDiscountUi==='function') wireAdminOrderDiscountUi(o);
   if(typeof wireAdminOrderRatesFromPrice==='function') wireAdminOrderRatesFromPrice();
-  $('detail-back').onclick=()=>{ if(detailActions) detailActions.style.display='none'; show('admin'); renderAdmin(); };
+  $('detail-back').onclick=()=>{ if(typeof armadaDetailContextClear==='function') armadaDetailContextClear(); if(detailActions) detailActions.style.display='none'; show('admin'); renderAdmin(); };
 }
 /** «4. Ставки и ЗП» — производные от «Заказчику» и формы оплаты, без дефолтного тарифа. */
 function syncOrderRatesFromClientPrice(){

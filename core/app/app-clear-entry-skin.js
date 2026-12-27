@@ -129,6 +129,7 @@ async function tryRestoreRoleHubSession(){
     try{ await initCloudSync(); }catch(_){}
     show('admin');
     if(typeof renderAdmin==='function') renderAdmin();
+    if(typeof armadaDetailContextRestore==='function') armadaDetailContextRestore();
     if(window.ArmadaOnboarding) ArmadaOnboarding.maybeAdmin();
     return true;
   };

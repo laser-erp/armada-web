@@ -31,6 +31,7 @@ function logistOrderDetailWire1(o,id,renderRouteEditor){
       const reason=typeof promptOrderCancelReason==='function'?await promptOrderCancelReason('Отменён из карточки'):'Отменён из карточки';
       if(reason==null) return;
       if(await cancelOrder(id, reason)){
+        if(typeof armadaDetailContextClear==='function') armadaDetailContextClear();
         if(detailActions) detailActions.style.display='none';
         show('admin'); renderAdmin();
       }
