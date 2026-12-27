@@ -104,7 +104,7 @@
     'core/order/route-points-driver-v.js',
     'core/order/order-time-statuses.js',
     'core/order/order-driver-docs-status.js',
-    'core/order/order-money-check.js',
+    'core/order/order-money-check.js', 'core/order/order-phone-links.js',
     'core/order/order-modal-back.js',
   ];
 

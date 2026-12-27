@@ -1,0 +1,20 @@
+/* Телефоны в карточке заказа: кнопка «📞 Позвонить» рядом с полем и tel:-ссылки в тексте.
+   Значения полей не меняются; в печати кнопка скрыта, текст остаётся читаемым. */
+.order-phone-call{
+  display:inline-flex;align-items:center;gap:4px;align-self:flex-start;max-width:100%;
+  margin:0;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#E01F26) 35%,var(--border,#e2e5e9));
+  border-radius:999px;background:color-mix(in srgb,var(--accent,#E01F26) 8%,var(--surface,#fff));
+  color:var(--accent,#E01F26);font-size:.74rem;font-weight:800;line-height:1.2;
+  text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.order-phone-call:hover,.order-phone-call:active{
+  background:var(--accent,#E01F26);border-color:var(--accent,#E01F26);color:var(--on-accent,#fff)
+}
+.order-phone-text-link{
+  color:var(--accent,#E01F26);font-weight:700;text-decoration:none;border-bottom:1px dotted currentColor
+}
+.order-phone-text-link:hover,.order-phone-text-link:active{color:var(--accent,#E01F26);border-bottom-style:solid}
+@media print{
+  .order-phone-call{display:none!important}
+  .order-phone-text-link{color:inherit;border-bottom:none;text-decoration:none}
+}

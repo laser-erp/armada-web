@@ -38,7 +38,7 @@ function custOrderCardHtml(o){
   const driverHtml=assigned
     ?`<div class="cust-drv-banner">
         <span class="cust-drv-ic" aria-hidden="true">✓</span>
-        <div class="cust-drv-main"><div class="cust-drv-t">Водитель и ТС назначены</div><div class="cust-drv-d">${drvPhone?`${esc(drvName)} · ${esc(custOrderPhonePretty(drvPhone))}`:esc(drvName)}</div></div>
+        <div class="cust-drv-main"><div class="cust-drv-t">Водитель и ТС назначены</div><div class="cust-drv-d">${drvPhone?`${esc(drvName)} · ${typeof orderPhoneTextLinkHtml==='function'?orderPhoneTextLinkHtml(drvPhone, custOrderPhonePretty(drvPhone)):esc(custOrderPhonePretty(drvPhone))}`:esc(drvName)}</div></div>
         <span class="cust-plate">${esc(drvPlate)}</span>
       </div>`
     :'';

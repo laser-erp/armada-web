@@ -22,7 +22,8 @@ function driverOrderPointsHtml(o){
   return `<div class="drv-points">${pts.map(p=>{
     const ph=showContact?driverRoutePointPhone(o, p):'';
     const call=ph?`<a class="drv-link" href="tel:${esc(ph)}">Позвонить</a>`:'';
-    const phoneLine=showContact?`<span class="meta">${ph?esc(formatPhone(ph)):'не указан'}${call?' · '+call:''}</span>`:'';
+    const phInner=ph?(typeof orderPhoneTextLinkHtml==='function'?orderPhoneTextLinkHtml(ph, formatPhone(ph)):esc(formatPhone(ph))):'не указан';
+    const phoneLine=showContact?`<span class="meta">${phInner}${call?' · '+call:''}</span>`:'';
     return `<div class="pt"><span>${esc(kindTitle(p.kind))}</span><b>${esc(p.address||'—')}</b>${phoneLine}</div>`;
   }).join('')}</div>`;
 }
@@ -44,6 +45,9 @@ function driverOrderCardHtml(o, opts){
   const phone=formatPhone(o.contactPhone||'');
   const canContact=driverMaySeeContact(o)&&!!phone;
   const contact=driverContactLine(o);
+  const contactHtml=contact&&typeof orderPhoneContactLineHtml==='function'?orderPhoneContactLineHtml(o.contactName, o.contactPhone):esc(contact);
+  const loadPh=driverMaySeeContact(o)&&o.loadingContactPhone?(typeof orderPhoneTextLinkHtml==='function'?orderPhoneTextLinkHtml(o.loadingContactPhone, formatPhone(o.loadingContactPhone)):esc(formatPhone(o.loadingContactPhone))):'';
+  const unloadPh=driverMaySeeContact(o)&&o.unloadingContactPhone?(typeof orderPhoneTextLinkHtml==='function'?orderPhoneTextLinkHtml(o.unloadingContactPhone, formatPhone(o.unloadingContactPhone)):esc(formatPhone(o.unloadingContactPhone))):'';
   const acts=[];
   const needContinue=!closed && !ackPending && (canDepart||canArrive||inWork||awaiting);
   if(needContinue) acts.push(`<button type="button" class="secondary drv-act-continue" data-id="${esc(o.id)}">Продолжить на главной</button>`);
@@ -69,9 +73,9 @@ function driverOrderCardHtml(o, opts){
     ${driverOrderAckBlock(o)}
     <div class="meta">${esc(o.vehiclePlate||'—')}${o.vehicleAt?` · подача ${esc(formatRuDateTimeAt(o.vehicleAt))}`:''}</div>
     ${o.freeAt||o.vehicleAt?`<div class="meta">${o.freeAt?`Освобождение: ${esc(formatRuDateTimeAt(o.freeAt||computeFreeAt(o.vehicleAt,o,financeForOrder(o))))}`:''}</div>`:''}
-    ${contact?`<div class="contact">${esc(contact)}</div>`:''}
-    ${driverMaySeeContact(o)?`<div class="contact">Тел. погрузки: ${o.loadingContactPhone?esc(formatPhone(o.loadingContactPhone)):'не указан'}</div>`:''}
-    ${driverMaySeeContact(o)?`<div class="contact">Тел. выгрузки: ${o.unloadingContactPhone?esc(formatPhone(o.unloadingContactPhone)):'не указан'}</div>`:''}
+    ${contact?`<div class="contact">${contactHtml}</div>`:''}
+    ${driverMaySeeContact(o)?`<div class="contact">Тел. погрузки: ${loadPh||'не указан'}</div>`:''}
+    ${driverMaySeeContact(o)?`<div class="contact">Тел. выгрузки: ${unloadPh||'не указан'}</div>`:''}
     ${o.departOdometer!=null&&o.startOdometer==null?`<div class="meta">Выезд ${esc(String(o.departOdometer))} км — нужен одометр на загрузке (на «Главной»).</div>`:''}
     ${o.startOdometer!=null?`<div class="meta">Погрузка ${esc(String(o.startOdometer))} км${o.endOdometer!=null?` · выгрузка ${esc(String(o.endOdometer))} км`:''}</div>`:''}
     ${typeof driverEtrnOrderCardHtml==='function'?driverEtrnOrderCardHtml(o):''}

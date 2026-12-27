@@ -62,6 +62,17 @@ function customerChatContactLine(name, phone){
   if(n) return n;
   return '—';
 }
+function customerChatContactLineHtml(name, phone){
+  const n=String(name||'').trim();
+  const p=formatPhone(String(phone||'').trim());
+  if(!n&&!p) return '—';
+  if(typeof orderPhoneContactLineHtml==='function'){
+    const html=orderPhoneContactLineHtml(n, p);
+    if(html) return html;
+  }
+  const safe=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  return n&&p?`${safe(n)}, ${safe(p)}`:safe(p||n);
+}
 function customerChatParseContactInput(raw){
   const s=String(raw||'').trim();
   if(!s) return {name:'', phone:''};
