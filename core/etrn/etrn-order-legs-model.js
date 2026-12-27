@@ -3,21 +3,31 @@ function etrnTrim(v){ return String(v==null?'':v).trim(); }
 function etrnLegPointKind(p){ return p&&p.kind==='unloading'?'unloading':'loading'; }
 function etrnLegPointActive(p){ return !!p&&!p.cancelledAt&&p.status!=='cancelled'; }
 /** Плечи: загрузка(и) → выгрузка(и) до следующей загрузки. */
+function etrnLegPointParty(p){
+  return {name:etrnTrim(p&&(p.ownerName||p.organizationName||p.orgName)), inn:String((p&&(p.ownerInn||p.organizationInn||p.orgInn))||'').replace(/\D/g,'')};
+}
 function etrnLegsFromOrder(o){
   const pts=(o&&Array.isArray(o.routePoints)?o.routePoints:[]).filter(etrnLegPointActive);
-  const legs=[]; let cur=null; let unloading=false;
+  const legs=[]; let active=[]; let unloadingPhase=false;
   for(const p of pts){
     if(etrnLegPointKind(p)==='loading'){
-      if(cur&&unloading){ legs.push(cur); cur=null; unloading=false; }
-      if(!cur) cur={from:etrnTrim(p.address),to:'',loadingPointId:p.id||null};
+      if(unloadingPhase){ active=[]; unloadingPhase=false; }
+      active.push(p);
     }else{
-      if(!cur) cur={from:'',to:'',loadingPointId:null};
-      cur.to=etrnTrim(p.address); cur.unloadingPointId=p.id||null; unloading=true;
+      for(const lp of active){
+        const from=etrnLegPointParty(lp), to=etrnLegPointParty(p);
+        legs.push({from:etrnTrim(lp.address),to:etrnTrim(p.address),fromName:from.name,fromInn:from.inn,toName:to.name,toInn:to.inn,loadingPointId:lp.id||null,unloadingPointId:p.id||null});
+      }
+      unloadingPhase=true;
     }
   }
-  if(cur) legs.push(cur);
-  if(!legs.length) legs.push({from:etrnTrim(o&&o.loadingAddress),to:etrnTrim(o&&o.unloadingAddress)});
-  return legs.map((l,i)=>({leg:i+1,from:l.from||'',to:l.to||'',loadingPointId:l.loadingPointId||null,unloadingPointId:l.unloadingPointId||null}));
+  if(!legs.length) legs.push({from:etrnTrim(o&&o.loadingAddress),to:etrnTrim(o&&o.unloadingAddress),fromName:'',fromInn:'',toName:'',toInn:''});
+  const seen=new Set(), unique=[];
+  for(const l of legs){
+    const key=[l.from,l.to,l.fromName,l.fromInn,l.toName,l.toInn].join('|').toLowerCase();
+    if(seen.has(key)) continue; seen.add(key); unique.push(l);
+  }
+  return unique.map((l,i)=>({leg:i+1,from:l.from||'',to:l.to||'',fromName:l.fromName||'',fromInn:l.fromInn||'',toName:l.toName||'',toInn:l.toInn||'',loadingPointId:l.loadingPointId||null,unloadingPointId:l.unloadingPointId||null}));
 }
 function etrnMergeTitulsLocal(a,b){
   const out={t1:'pending',t2:'pending',t3:'pending',t4:'pending',...(a||{})};
@@ -62,12 +72,33 @@ function etrnApplyList(order,list){
 function etrnIsMulti(o){
   const list=etrnListOf(o);
   const legs=etrnLegsFromOrder(o);
-  return list.length>1||legs.length>1;
+  return list.length>1||legs.length>1||list.some(e=>!!(e&&e.legUnassigned));
+}
+function etrnPartyText(fromName,toName){
+  const p=[]; if(etrnTrim(fromName)) p.push('ГО: '+etrnTrim(fromName)); if(etrnTrim(toName)) p.push('ГП: '+etrnTrim(toName));
+  return p.length?' · '+p.join(' · '):'';
 }
 function etrnLegTitle(et,leg,i){
   const from=etrnTrim(leg&&leg.from), to=etrnTrim(leg&&leg.to);
-  if(from||to) return `Плечо ${(leg&&leg.leg)||i+1}: ${from||'—'} → ${to||'—'}`;
-  return `Плечо ${(leg&&leg.leg)||i+1}${et&&et.from||et&&et.to?`: ${etrnTrim(et.from)||'—'} → ${etrnTrim(et.to)||'—'}`:''}`;
+  if(from||to) return `Плечо ${(leg&&leg.leg)||i+1}: ${from||'—'} → ${to||'—'}${etrnPartyText(leg&&leg.fromName,leg&&leg.toName)}`;
+  return `Плечо ${(leg&&leg.leg)||i+1}${et&&et.from||et&&et.to?`: ${etrnTrim(et.from)||'—'} → ${etrnTrim(et.to)||'—'}`:''}${etrnPartyText(et&&et.fromName,et&&et.toName)}`;
+}
+/** Представление заказа для одной ЭТрН: свой НЭП; для старой основной — order.etrnDriverNep. */
+function etrnLegView(o, et){
+  const primary=o&&o.etrn;
+  const same=!!(et&&primary&&((et.externalId&&primary.externalId&&String(et.externalId)===String(primary.externalId))||(!et.externalId&&!primary.externalId)));
+  return {...o, etrn:et, etrnDriverNep:(et&&et.etrnDriverNep)||(same?(o&&o.etrnDriverNep)||null:null)};
+}
+function etrnLegDisplayTitle(o, et, i){
+  const n=Number(et&&et.leg)||0;
+  const legs=etrnLegsFromOrder(o);
+  const leg=n?legs.find(l=>l.leg===n):null;
+  const from=etrnTrim(leg?leg.from:(et&&et.from));
+  const to=etrnTrim(leg?leg.to:(et&&et.to));
+  const route=from||to?`: ${from||'—'} → ${to||'—'}`:'';
+  const party=etrnPartyText(leg?leg.fromName:(et&&et.fromName),leg?leg.toName:(et&&et.toName));
+  if(!n||!leg) return `Плечо не определено${route}${party}`;
+  return `Плечо ${n}${route}${party}`;
 }
 function etrnTitulsAllSignedLocal(et){
   const t=et&&et.tituls||{};
@@ -78,10 +109,15 @@ function orderEtrnLegsLifecycleIssues(o){
   const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
   const step=typeof orderLifecycleStepKey==='function'?orderLifecycleStepKey(o):'';
   const assigned=step!=='inbox'&&step!=='cancelled';
-  if(assigned&&list.length<legs.length) issues.push(`Плеч ${legs.length}, а ЭТрН создано ${list.length}`);
+  const hasShipper=list.some(e=>etrnTrim(e.source)==='shipper');
+  if(assigned&&!hasShipper){
+    for(const leg of legs){ if(!list.some(e=>Number(e.leg)===leg.leg)) issues.push(`Плечо ${leg.leg}: нет ЭТрН`); }
+  }
+  const unassigned=list.filter(e=>!Number(e.leg)||!legs.some(l=>l.leg===Number(e.leg)));
+  if(unassigned.length) issues.push(`Плечо не определено: ${unassigned.length} ЭТрН — выберите плечо`);
   list.forEach((et,i)=>{
     const t=et&&et.tituls||{};
-    const p=`${etrnLegTitle(et,legs[i],i)}: `;
+    const p=`${etrnLegDisplayTitle(o,et,i)}: `;
     if(t.t3==='signed'&&t.t4!=='signed') issues.push(p+'T3 есть, а T4 нет');
     if(t.t4==='signed'&&t.t2!=='signed') issues.push(p+'T4 есть, а T2 нет');
     if(t.t2==='signed'&&t.t1!=='signed') issues.push(p+'T2 есть, а T1 нет');
@@ -98,7 +134,7 @@ function orderEtrnLegsPending(o){
   const list=etrnListOf(o);
   for(const et of list){
     if(!et||!et.tituls) continue;
-    const view={...o,etrn:et};
+    const view=typeof etrnLegView==='function'?etrnLegView(o,et):{...o,etrn:et};
     if(et.tituls.t2==='pending'&&typeof etrnTitulSignAllowed==='function'&&etrnTitulSignAllowed(view,'t2').ok) return {etrn:et,titul:'t2'};
     if(et.tituls.t4==='pending'&&typeof etrnTitulSignAllowed==='function'&&etrnTitulSignAllowed(view,'t4').ok) return {etrn:et,titul:'t4'};
   }
@@ -113,22 +149,32 @@ function orderEtrnLegsSummary(o){
   if(typeof orderEtrnVisible==='function'&&!orderEtrnVisible(o)) return null;
   const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
   if(!list.length) return {label:'ЭТрН: не создан',cls:'muted',urgent:false};
+  const unassigned=list.filter(e=>!Number(e.leg)||!legs.some(l=>l.leg===Number(e.leg)));
+  if(unassigned.length) return {label:`ЭТрН: плечо не определено (${unassigned.length})`,cls:'warn urgent',urgent:true};
   const issues=orderEtrnLegsLifecycleIssues(o);
   if(issues.length) return {label:'ЭТрН: статусы не сходятся',cls:'warn urgent',urgent:true};
-  const allSigned=list.length>=legs.length&&list.every(etrnTitulsAllSignedLocal);
+  const allSigned=list.every(etrnTitulsAllSignedLocal);
   const tripClosed=typeof looksClosedOrder==='function'&&looksClosedOrder(o);
   if(allSigned&&tripClosed) return {label:'ЭТрН: закрыт ✓',cls:'ok',urgent:false};
   const mine=orderEtrnLegsPendingTitul(o);
   if(mine==='t2') return {label:'T2 — ваша подпись (приём)',cls:'warn urgent',urgent:true};
   if(mine==='t4') return {label:'T4 — ваша подпись (подтверждение доставки)',cls:'warn urgent',urgent:true};
   const signed=list.reduce((n,et)=>n+['t1','t2','t3','t4'].filter(k=>et&&et.tituls&&et.tituls[k]==='signed').length,0);
-  return {label:`ЭТрН: плеч ${list.length}/${legs.length} · подписей ${signed}/${legs.length*4}`,cls:'pending',urgent:false};
+  return {label:`ЭТрН: ${list.length} · подписей ${signed}/${list.length*4}`,cls:'pending',urgent:false};
 }
 
 /** Все плечи имеют созданную ЭТрН (для простого заказа — как раньше, одна). */
+function orderEtrnLegsNeedUnloadNep(o){
+  if(!o||typeof etrnIsMulti!=='function'||!etrnIsMulti(o)) return null;
+  return etrnListOf(o).some(et=>{
+    const view=typeof etrnLegView==='function'?etrnLegView(o,et):{...o,etrn:et};
+    return !orderEtrnDriverNepAt(view,'unload');
+  });
+}
 function orderEtrnLegsAllCreated(o){
   const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
-  return list.length>=legs.length&&legs.every((_,i)=>list[i]&&etrnTrim(list[i].externalId));
+  if(list.some(e=>etrnTrim(e.source)==='shipper')) return true;
+  return legs.every(leg=>list.some(e=>Number(e.leg)===leg.leg&&etrnTrim(e.externalId)));
 }
 /** Смена экипажа: сбросить титулы всех ЭТрН кругорейса (по плечам). */
 function refreshEtrnLegsAfterDriverReassign(order){

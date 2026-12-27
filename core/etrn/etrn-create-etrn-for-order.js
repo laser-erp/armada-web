@@ -36,7 +36,7 @@ function wireOrderEtrn(orderId){
   const btn=$('etrn-create');
   if(btn && !btn.disabled) btn.onclick=()=>createEtrnForOrder(orderId);
   const print=$('etrn-print');
-  if(print) print.onclick=()=>openEtrnPrint(orderId);
+  if(print) print.onclick=()=>openEtrnPrint(orderId); if(typeof wireOrderEtrnLegAssign==='function') wireOrderEtrnLegAssign(document);
   document.querySelectorAll('.etrn-titul-sign').forEach(b=>{
     b.onclick=()=>{
       const titul=b.dataset.titul;
@@ -59,9 +59,14 @@ function driverEtrnPendingOrders(){
     // 27.10 23:30: в баннере «подпишите» висели отменённые и закрытые заявки прошлых рейсов — экран водителя тяжелел
     if(o.cancelledAt || (typeof looksClosedOrder==='function' && looksClosedOrder(o))) return false;
     if(typeof orderBelongsToDriver==='function' && !orderBelongsToDriver(o)) return false;
-    const t=o.etrn.tituls||{};
-    if(t.t1==='signed'&&!orderEtrnDriverNepAt(o,'load')&&orderEtrnLoadingPhase(o)) return true;
-    if(orderEtrnDriverNepAt(o,'load')&&!orderEtrnDriverNepAt(o,'unload')&&o.endOdometer!=null) return true;
+    const list=typeof etrnListOf==='function'?etrnListOf(o):[o.etrn];
+    for(const et of list){
+      if(!et||!et.tituls) continue;
+      const view=typeof etrnLegView==='function'?etrnLegView(o,et):{...o, etrn:et};
+      const t=et.tituls;
+      if(t.t1==='signed'&&!orderEtrnDriverNepAt(view,'load')&&orderEtrnLoadingPhase(o)) return true;
+      if(orderEtrnDriverNepAt(view,'load')&&!orderEtrnDriverNepAt(view,'unload')&&o.endOdometer!=null) return true;
+    }
     return false;
   });
 }
@@ -82,6 +87,7 @@ function driverEtrnSignUrl(order){
   return null;
 }
 function driverEtrnOrderCardHtml(o){
+  if(typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof driverEtrnLegsCardHtml==='function') return driverEtrnLegsCardHtml(o);
   if(typeof orderTransportDocUsesEtrn==='function'&&!orderTransportDocUsesEtrn(o)) return '';
   if(!o||!o.etrn||!o.etrn.tituls||typeof orderBelongsToDriver==='function'&&!orderBelongsToDriver(o)) return '';
   const t=o.etrn.tituls;
@@ -103,79 +109,6 @@ function driverEtrnOrderCardHtml(o){
     btn=`<span class="hint">Сначала T1 у грузоотправителя</span>`;
   }
   return `<div class="drv-etrn-row" style="margin-top:6px;font-size:.82rem"><strong>ЭТрН:</strong> ${esc(line)} ${btn}</div>`;
-}
-async function openDriverEtrnSign(orderId){
-  const o=(state.orders||[]).find(x=>x.id===orderId);
-  if(!o) return;
-  if(!o.etrn&&typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, {silent:true});
-  if(API_BASE){
-    const remote=await fetchEtrnFromApi(orderId);
-    if(remote){
-      applyEtrnToOrder(o, remote);
-      upsertOrder(o);
-      etrnPersistOrder(o);
-    }
-  }
-  const t=o.etrn&&o.etrn.tituls||{};
-  if(t.t1==='pending'){
-    renderDriverBanner();
-    alert(`ЭТрН: ждём подпись T1 от грузоотправителя · заказ №${o.sequentialNumber}\n\n${orderShipperSameAsCustomer(o)?'Попросите заказчика подписать в личном кабинете (/z).':'Заказчик отправит ссылку грузоотправителю.'}`);
-    return;
-  }
-  // №129 (Евгений 27.10): водитель титулы перевозчика не подписывает — только НЭП «груз принял» / «груз сдал».
-  const nepKind=!orderEtrnDriverNepAt(o,'load')?'load':(!orderEtrnDriverNepAt(o,'unload')?'unload':null);
-  if(nepKind){
-    if(nepKind==='load'&&!orderEtrnLoadingPhase(o)){
-      alert(`ЭТрН · заказ №${o.sequentialNumber}\n\n«Груз принял» — на погрузке. Сначала «Прибыл на загрузку».`);
-      return;
-    }
-    if(nepKind==='unload'&&o.endOdometer==null){
-      alert(`ЭТрН · заказ №${o.sequentialNumber}\n\n«Груз сдал» — на выгрузке. Сначала «Прибыл на выгрузку».`);
-      return;
-    }
-    const what=nepKind==='load'?'Груз принял (приём груза на погрузке)':'Груз сдал (сдача груза на выгрузке)';
-    const ok=typeof armadaConfirm==='function'
-      ? await armadaConfirm({ title:'Подписать?', message:`${what} · заказ №${o.sequentialNumber}. Подпись водителя (НЭП); титул перевозчика подпишет логист.`, okLabel:'Подписать', cancelLabel:'Отмена' })
-      : confirm(`${what} · заказ №${o.sequentialNumber}?`);
-    if(ok&&driverConfirmEtrnNep(orderId, nepKind)){
-      renderDriverBanner();
-      if(typeof showOrders==='function'&&document.querySelector('#orders-panel.show')) showOrders();
-    }
-    return;
-  }
-  const url=driverEtrnSignUrl(o);
-  if(url&&typeof openEpdOperatorShell==='function'){
-    openEpdOperatorShell(url, { title:`ЭТрН · заказ №${o.sequentialNumber}`, onClose:()=>renderDriverBanner() });
-    return;
-  }
-  if(url){
-    try{ window.open(url, '_blank', 'noopener'); return; }catch(_){}
-  }
-  const pending=driverEtrnTitulsPending(o);
-  alert(`ЭТрН · заказ №${o.sequentialNumber||'—'}\n${pending||'Подписи в порядке'}\n\nQR — «Показать QR ЭТрН» на Главной.`);
-}
-function driverEtrnBannerHtml(){
-  let html='';
-  const active=typeof driverActiveEtrnOrders==='function'?driverActiveEtrnOrders():[];
-  active.forEach(o=>{
-    const et=o.etrn||{};
-    html+=`<div class="driver-etrn-qr-block">
-      <strong>ЭТрН · заказ № ${esc(o.sequentialNumber||'—')}</strong>
-      <p class="hint">Покажите QR инспектору в пути. QR после T1. Выезд со стоянки — без T1. T1 + ваше «Груз принял» — до выезда с грузом. На выгрузке — «Груз сдал»; T2/T4 подписывает перевозчик, T3 — грузополучатель.</p>
-      <button type="button" class="secondary banner-etrn-qr" data-etrn-qr="${esc(o.id)}">Показать QR ЭТрН</button>
-      <span class="hint">ID: ${esc(et.externalId||'—')}</span>
-    </div>`;
-  });
-  const list=driverEtrnPendingOrders();
-  if(list.length){
-    const items=list.map(o=>{
-      const tit=driverEtrnTitulsPending(o);
-      return `<p>Заказ № ${esc(o.sequentialNumber||'—')} — ${esc(tit)}
-        <button type="button" class="secondary banner-etrn-sign" data-etrn-sign="${esc(o.id)}">Подписать ЭТрН</button></p>`;
-    }).join('');
-    html+=`<strong>ЭТрН: подпись водителя</strong>${items}`;
-  }
-  return html;
 }
 async function refreshDriverEtrnFromApi(){
   if(!API_BASE || typeof DRIVER==='undefined' || !DRIVER) return false;

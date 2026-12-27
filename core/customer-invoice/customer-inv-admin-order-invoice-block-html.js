@@ -27,8 +27,8 @@ function adminOrderInvoiceBlockHtml(o){
   if(closed&&inv&&!inv.tochkaActId){
     actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}" data-tochka-kind="act">Выставить акт</button>`;
   }
-  if(inv&&inv.tochkaBillId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="bill">Печать счёта (Точка)</button>`;
-  if(inv&&inv.tochkaActId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="act">Печать акта (Точка)</button>`;
+  if(inv&&inv.tochkaBillId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="bill">Печать счёта (Точка)</button>${typeof invoiceTochkaShareBtnHtml==='function'?invoiceTochkaShareBtnHtml(inv,'bill'):''}`;
+  if(inv&&inv.tochkaActId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="act">Печать акта (Точка)</button>${typeof invoiceTochkaShareBtnHtml==='function'?invoiceTochkaShareBtnHtml(inv,'act'):''}`;
   const tochka=typeof customerInvoiceTochkaStatusText==='function'?customerInvoiceTochkaStatusText(inv):'';
   return `<section class="form-section admin-order-invoice">
     <h2 class="form-section-title">Счёт заказчику</h2>
@@ -61,6 +61,9 @@ function wireAdminOrderInvoice(orderId){
   });
   document.querySelectorAll('#detail-form .admin-invoice-tochka').forEach(btn=>{
     btn.onclick=()=>openCustomerInvoiceTochkaPdf(findInvoiceById(btn.getAttribute('data-invoice-id')), btn.getAttribute('data-kind')==='act'?'act':'bill');
+  });
+  document.querySelectorAll('#detail-form .admin-invoice-share').forEach(btn=>{
+    btn.onclick=()=>{ const kind=btn.getAttribute('data-kind')==='act'?'act':'bill'; if(typeof shareTochkaInvoicePdf==='function') shareTochkaInvoicePdf(findInvoiceById(btn.getAttribute('data-invoice-id')), kind); };
   });
   document.querySelectorAll('#detail-form .admin-invoice-open').forEach(btn=>{
     btn.onclick=()=>{

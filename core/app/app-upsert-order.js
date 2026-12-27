@@ -86,10 +86,9 @@ function orderShipperSameAsConsignee(o){
   if(!si||!ci) return false;
   return si===ci;
 }
-/** Бумажная ТН или ЭТрН. ГО=ГП и физлицо → бумага; иначе по полю или ЭТрН (решение 13.10: ГО=заказчик → ЭТрН). */
+/** Бумажная ТН или ЭТрН. Физлицо → бумага; ГО=ГП (свой груз) допустимо в ЭТрН; иначе по полю или ЭТрН. */
 function orderTransportDocMode(o){
   if(orderCustomerIsIndividual(o)) return 'paper_tn';
-  if(orderShipperSameAsConsignee(o)) return 'paper_tn';
   const m=String(o&&o.transportDocMode||'').trim();
   if(m==='paper_tn'||m==='etrn') return m;
   return 'etrn';

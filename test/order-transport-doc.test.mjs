@@ -39,6 +39,16 @@ assert.equal(
     shipperInn: INN_A,
     consigneeInn: INN_A,
   })),
+  'etrn',
+);
+
+assert.equal(
+  orderTransportDocMode(base({
+    transportDocMode: 'paper_tn',
+    shipperSameAsCustomer: false,
+    shipperInn: INN_A,
+    consigneeInn: INN_A,
+  })),
   'paper_tn',
 );
 

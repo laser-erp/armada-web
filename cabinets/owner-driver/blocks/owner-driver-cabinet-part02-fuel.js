@@ -92,7 +92,8 @@ function ownerDriverTripDocsHtml(o){
   const tn=sid&&typeof billingCanUseTnPrint==='function'?billingCanUseTnPrint(sid):{ok:true};
   let html=`<div class="owner-driver-trip-docs">
     <button type="button" class="secondary od-doc-print" data-id="${id}" data-kind="application">Накладная</button>`;
-  if(tn.ok) html+=`<button type="button" class="secondary od-doc-print" data-id="${id}" data-kind="paperTn">ТН</button>`;
+  if(typeof orderDocShareBtnHtml==='function') html+=orderDocShareBtnHtml('application', o.id);
+  if(tn.ok) html+=`<button type="button" class="secondary od-doc-print" data-id="${id}" data-kind="paperTn">ТН</button>${typeof orderDocShareBtnHtml==='function'?orderDocShareBtnHtml('paperTn', o.id):''}`;
   const et=sid&&typeof billingCanUseEtrn==='function'?billingCanUseEtrn(sid):{ok:false};
   if(et.ok){
     html+=`<button type="button" class="secondary od-doc-etrn" data-id="${id}">ЭТрН</button>`;

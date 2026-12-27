@@ -109,8 +109,8 @@ function orderDocsSectionHtml(o){
     const tnOk=k.id!=='paperTn'||tnPrintOk;
     const printBtns=!tnOk?'':(k.id==='transportApp'
       ?`<button type="button" class="secondary doc-print-btn" data-doc-print="transportApp" data-doc-audience="customer">Заказчик</button>
-            <button type="button" class="secondary doc-print-btn" data-doc-print="transportApp" data-doc-audience="carrier">Перевозчик</button>`
-      :`<button type="button" class="secondary doc-print-btn" data-doc-print="${esc(k.id)}">Печать</button>`);
+            <button type="button" class="secondary doc-print-btn" data-doc-print="transportApp" data-doc-audience="carrier">Перевозчик</button>${typeof orderDocShareBtnHtml==='function'?orderDocShareBtnHtml('transportApp', o.id):''}`
+      :`<button type="button" class="secondary doc-print-btn" data-doc-print="${esc(k.id)}">Печать</button>${typeof orderDocShareBtnHtml==='function'?orderDocShareBtnHtml(k.id, o.id):''}`);
     return `<div class="doc-row doc-row--compact" data-doc-kind="${esc(k.id)}">
       <div class="doc-row-line">
         <span class="doc-name">${esc(k.title)}</span>

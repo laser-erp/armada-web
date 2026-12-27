@@ -50,7 +50,7 @@ function driverOrderCardHtml(o, opts){
   if(typeof orderTransportDocMode==='function'&&orderTransportDocMode(o)==='paper_tn'&&typeof printOrderDoc==='function'){
     const sid=(typeof orderSpaceId==='function'?orderSpaceId(o):null)||o.spaceId||null;
     const tnOk=typeof billingCanUseTnPrint!=='function'||billingCanUseTnPrint(sid).ok;
-    if(tnOk) acts.push(`<button type="button" class="secondary drv-print-tn" data-id="${esc(o.id)}">Печать бланка ТН</button>`);
+    if(tnOk) acts.push(`<button type="button" class="secondary drv-print-tn" data-id="${esc(o.id)}">Печать бланка ТН</button>${typeof orderDocShareBtnHtml==='function'?orderDocShareBtnHtml('paperTn', o.id):''}`);
   }
   if(canContact){
     acts.push(`<a class="drv-link" href="tel:${esc(phone)}">Позвонить</a>`);
@@ -86,7 +86,7 @@ function wireDriverOrderCards(root){
   });
   root.querySelectorAll('.drv-etrn-sign, .drv-etrn-nep').forEach(b=>{
     b.onclick=()=>{
-      if(typeof openDriverEtrnSign==='function') openDriverEtrnSign(b.dataset.id);
+      if(typeof openDriverEtrnSign==='function') openDriverEtrnSign(b.dataset.id, b.dataset.etrnExt||'');
     };
   });
   root.querySelectorAll('.drv-print-tn').forEach(b=>{

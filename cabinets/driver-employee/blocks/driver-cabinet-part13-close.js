@@ -28,7 +28,7 @@ function acceptClosingSignT4(){
   }
   if(typeof orderEtrnNeedsT4BeforeClose==='function' && orderEtrnNeedsT4BeforeClose(order)){
     // №129: НЭП водителя «груз сдал»; T4 подпишет перевозчик (логист), T3 — грузополучатель
-    if(typeof driverConfirmEtrnNep!=='function'||!driverConfirmEtrnNep(order.id,'unload')){
+    if(typeof driverConfirmEtrnNep!=='function'||!(typeof driverConfirmEtrnNepAllLegs==='function'?driverConfirmEtrnNepAllLegs(order.id,'unload'):driverConfirmEtrnNep(order.id,'unload'))){
       state.error='Не удалось сохранить «Груз сдал»'; renderInput(); return;
     }
     add('driver','Груз сдал · подпись водителя');

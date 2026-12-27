@@ -142,10 +142,12 @@ if('serviceWorker' in navigator){
     try{ sessionStorage.setItem('armada_sw_reloaded_'+Date.now(),'1'); }catch(_){}
     location.reload();
   });
-  window.addEventListener('load',()=>{
+  const armadaSwOnLoad=()=>{
     navigator.serviceWorker.register('/sw.js?v='+encodeURIComponent(APP_BUILD), {scope:'/'})
       .then(reg=>{ try{ reg.update(); }catch(_){} })
       .catch(err=>console.warn('SW',err));
     updateDriverNetHint();
-  });
+  };
+  /* app.js грузится после window.load (boot-loader) — иначе регистрация SW терялась и PWA не обновлялась. */
+  if(document.readyState==='complete') armadaSwOnLoad(); else window.addEventListener('load',armadaSwOnLoad);
 }

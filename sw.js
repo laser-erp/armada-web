@@ -1,4 +1,5 @@
 /* АРМАДА PWA — HTML network-first + offline fallback; кэш привязан к APP_BUILD (?v= в URL sw.js) */
+self.importScripts('./sw-extra.js');
 /** Ревизия оболочки SW (поднимать при деплое вместе с APP_BUILD). */
 const SW_SHELL_REV = 'v203';
 const SW_BUILD = (() => {
@@ -194,17 +195,5 @@ self.addEventListener('fetch', (event) => {
         return networkFirstAsset(req);
       })
     )
-  );
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if ('focus' in c) return c.focus();
-      }
-      if (self.clients.openWindow) return self.clients.openWindow('./');
-    })
   );
 });

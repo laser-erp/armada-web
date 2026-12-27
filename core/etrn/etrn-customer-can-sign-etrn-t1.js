@@ -65,22 +65,28 @@ function customerCanSignEtrnT3(o){
   if(namesEqualLoose(o.consigneeName, co.name)) return true;
   return false;
 }
-function customerEtrnT3SignHtml(o){
+function customerEtrnT3SignHtml(o, ext, skipMulti){
+  if(!skipMulti&&typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof customerEtrnLegsSignHtml==='function') return customerEtrnLegsSignHtml(o);
   if(!customerEtrnT3Pending(o)) return '';
   if(!customerCanSignEtrnT3(o)) return '';
   return `<div class="cust-etrn-t1-block">
     <strong>ЭТрН · T3 · грузополучатель</strong>
     <p class="hint">Подтвердите приём груза на выгрузке (T3). После этого перевозчик подпишет T4.</p>
-    <button type="button" class="primary cust-etrn-t3-sign" data-order-id="${esc(o.id)}">Подписать T3</button>
+    <button type="button" class="primary cust-etrn-t3-sign" data-order-id="${esc(o.id)}" data-etrn-ext="${esc(ext||'')}">Подписать T3</button>
   </div>`;
 }
-function customerSignEtrnT3Direct(orderId){
+function customerSignEtrnT3Direct(orderId, etrnExternalId){
   const o=(state.orders||[]).find(x=>x.id===orderId);
   if(!o){ alert('Заказ не найден'); return false; }
-  if(!customerCanSignEtrnT3(o)){ alert('T3 подписывает только грузополучатель этой заявки.'); return false; }
-  if(!customerEtrnT3Pending(o)){ alert('Сейчас подпись T3 недоступна.'); return false; }
+  const list=typeof etrnListOf==='function'?etrnListOf(o):[];
+  const ext=String(etrnExternalId||'');
+  const target=(ext&&list.find(e=>String(e&&e.externalId||'')===ext))||(ext?null:(o.etrn||list[0]));
+  if(!target){ alert('ЭТрН не найдена.'); return false; }
+  const view=typeof etrnLegView==='function'?etrnLegView(o,target):{...o, etrn:target};
+  if(!customerCanSignEtrnT3(view)){ alert('T3 подписывает только грузополучатель этой заявки.'); return false; }
+  if(!customerEtrnT3Pending(view)){ alert('Сейчас подпись T3 недоступна.'); return false; }
   const by=(currentCustomer&&currentCustomer.name)||'грузополучатель';
-  if(!signEtrnTitul(orderId,'t3',by)) return false;
+  if(!signEtrnTitul(orderId,'t3',by,ext)) return false;
   if(typeof renderCustomerPortal==='function') renderCustomerPortal();
   return true;
 }
@@ -88,6 +94,7 @@ function customerEtrnT1WaitingPhase(o){
   return false;
 }
 function customerEtrnT1CardHtml(o){
+  if(typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof customerEtrnLegsCardHtml==='function') return customerEtrnLegsCardHtml(o);
   if(typeof orderTransportDocUsesEtrn==='function'&&!orderTransportDocUsesEtrn(o)){
     return typeof customerPaperTnOrderHintHtml==='function'?customerPaperTnOrderHintHtml(o):'';
   }
@@ -123,7 +130,8 @@ function customerEtrnT1CardHtml(o){
     </div>
   </div>`;
 }
-function customerEtrnT1SignHtml(o){
+function customerEtrnT1SignHtml(o, ext, skipMulti){
+  if(!skipMulti&&typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof customerEtrnLegsSignHtml==='function') return customerEtrnLegsSignHtml(o);
   if(!customerEtrnT1Pending(o)) return '';
   const ship=orderShipperInfo(o);
   const st=etrnTitulStatusLabel('pending');

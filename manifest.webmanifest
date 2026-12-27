@@ -9,6 +9,24 @@
   "background_color": "#F9FAFB",
   "theme_color": "#EF4444",
   "lang": "ru",
+  "share_target": {
+    "action": "/a/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/pdf",
+            "image/*",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ]
+        }
+      ]
+    }
+  },
   "icons": [
     {
       "src": "icons/icon-192.png",

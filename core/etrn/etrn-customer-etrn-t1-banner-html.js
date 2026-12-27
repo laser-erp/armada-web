@@ -59,20 +59,22 @@ function customerEtrnT1BannerHtml(opts){
   if(opts.compact) return parts.join('');
   return `<div class="cust-etrn-banner">${parts.join('')}</div>`;
 }
-function customerSignEtrnT1Direct(orderId){
+function customerSignEtrnT1Direct(orderId, etrnExternalId){
   const o=(state.orders||[]).find(x=>x.id===orderId);
   if(!o){ alert('Заказ не найден'); return false; }
-  if(!customerCanSignEtrnT1(o)){ alert('T1 подписывает только грузоотправитель этой заявки.'); return false; }
   if(!o.etrn&&typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, {silent:true});
-  if(o.etrn&&o.etrn.tituls&&o.etrn.tituls.t1==='signed'){
-    alert('T1 уже подписан по этой заявке.');
-    return true;
-  }
-  if(typeof orderTransportAppSignedForEtrn==='function'&&!orderTransportAppSignedForEtrn(o)){
+  const list=typeof etrnListOf==='function'?etrnListOf(o):[];
+  const ext=String(etrnExternalId||'');
+  const target=(ext&&list.find(e=>String(e&&e.externalId||'')===ext))||(ext?null:(o.etrn||list[0]));
+  if(!target){ alert('ЭТрН не найдена.'); return false; }
+  const view=typeof etrnLegView==='function'?etrnLegView(o,target):{...o, etrn:target};
+  if(!customerCanSignEtrnT1(view)){ alert('T1 подписывает только грузоотправитель этой заявки.'); return false; }
+  if(target.tituls&&target.tituls.t1==='signed'){ alert('T1 уже подписан по этой ЭТрН.'); return true; }
+  if(typeof orderTransportAppSignedForEtrn==='function'&&!orderTransportAppSignedForEtrn(view)){
     alert('Сначала подпишите договор‑заявку в портале заказчика — после этого откроется T1.');
     return false;
   }
-  if(typeof customerEtrnT1Pending==='function'&&!customerEtrnT1Pending(o)){
+  if(typeof customerEtrnT1Pending==='function'&&!customerEtrnT1Pending(view)){
     if(typeof customerEtrnT1WaitingPhase==='function'&&customerEtrnT1WaitingPhase(o)){
       alert('Подпись T1 откроется, когда водитель приедет на погрузку.');
     }else{
@@ -80,9 +82,9 @@ function customerSignEtrnT1Direct(orderId){
     }
     return false;
   }
-  const ship=orderShipperInfo(o);
+  const ship=orderShipperInfo(view);
   const by=ship.name||'грузоотправитель';
-  if(!signEtrnTitul(orderId,'t1',by)) return false;
+  if(!signEtrnTitul(orderId,'t1',by,ext)) return false;
   if(typeof renderCustomerPortal==='function') renderCustomerPortal();
   return true;
 }

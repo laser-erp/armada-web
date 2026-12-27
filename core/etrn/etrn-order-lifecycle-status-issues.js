@@ -175,6 +175,7 @@ function orderEtrnWaitingDriver(o){
 function orderEtrnNeedsT4BeforeClose(o){
   if(typeof orderEtrnRequiredForTrip==='function'&&!orderEtrnRequiredForTrip(o)) return false;
   if(!orderEtrnVisible(o) || !o.etrn || !o.etrn.tituls) return false;
+  if(typeof orderEtrnLegsNeedUnloadNep==='function'){ const multi=orderEtrnLegsNeedUnloadNep(o); if(multi!==null) return multi; }
   // №129: водитель на выгрузке подтверждает НЭП «груз сдал» (T4 — перевозчик, T3 — грузополучатель, после)
   return !orderEtrnDriverNepAt(o,'unload');
 }

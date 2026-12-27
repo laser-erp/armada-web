@@ -39,14 +39,19 @@ function customerEtrnT1DialogInnerHtml(o){
     </div>
   </div>`;
 }
-function showCustomerEtrnT1SignDialog(orderId){
+function showCustomerEtrnT1SignDialog(orderId, etrnExternalId){
   const o=(state.orders||[]).find(x=>x.id===orderId);
   if(!o){ alert('Заказ не найден'); return false; }
   const overlay=$('cust-shipper-etrn-overlay');
   const body=$('cust-shipper-etrn-body');
-  if(!overlay||!body) return customerSignEtrnT1Direct(orderId);
+  if(!overlay||!body) return customerSignEtrnT1Direct(orderId, etrnExternalId);
   if(!o.etrn&&typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, {silent:true});
-  body.innerHTML=customerEtrnT1DialogInnerHtml(o);
+  const list=typeof etrnListOf==='function'?etrnListOf(o):[];
+  const ext=String(etrnExternalId||'');
+  const target=(ext&&list.find(e=>String(e&&e.externalId||'')===ext))||(ext?null:(o.etrn||list[0]));
+  if(!target){ alert('ЭТрН не найдена.'); return false; }
+  const view=typeof etrnLegView==='function'?etrnLegView(o,target):{...o, etrn:target};
+  body.innerHTML=customerEtrnT1DialogInnerHtml(view);
   overlay.hidden=false;
   const close=()=>{ overlay.hidden=true; };
   const closeBtn=$('cust-etrn-t1-close');
@@ -56,7 +61,7 @@ function showCustomerEtrnT1SignDialog(orderId){
   const confirmBtn=$('cust-etrn-t1-confirm');
   if(confirmBtn){
     confirmBtn.onclick=()=>{
-      if(customerSignEtrnT1Direct(orderId)){
+      if(customerSignEtrnT1Direct(orderId, etrnExternalId)){
         close();
         alert('T1 подписан. Спасибо!');
       }
@@ -70,14 +75,14 @@ function wireCustomerEtrnT1(root){
     btn.dataset.etrnWired='1';
     btn.onclick=()=>{
       const oid=btn.dataset.orderId;
-      showCustomerEtrnT1SignDialog(oid);
+      showCustomerEtrnT1SignDialog(oid, btn.dataset.etrnExt||'');
     };
   });
   (root||document).querySelectorAll('.cust-etrn-t3-sign').forEach(btn=>{
     if(btn.dataset.etrnT3Wired) return;
     btn.dataset.etrnT3Wired='1';
     btn.onclick=()=>{
-      if(customerSignEtrnT3Direct(btn.dataset.orderId)) alert('T3 подписан. Спасибо!');
+      if(customerSignEtrnT3Direct(btn.dataset.orderId, btn.dataset.etrnExt||'')) alert('T3 подписан. Спасибо!');
     };
   });
   (root||document).querySelectorAll('.cust-etrn-shipper-copy').forEach(btn=>{

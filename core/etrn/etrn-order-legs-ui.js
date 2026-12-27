@@ -1,7 +1,7 @@
-/* UI ЭТрН по плечам: блок в карточке, чек-лист по всем ЭТрН, кнопка подписи. */
+/* UI ЭТрН по плечам: блок в карточке (/a), чек-лист по всем N, ручное назначение плеча. */
 function etrnLegMineTitul(o, et){
   if(!et||!et.tituls||typeof orderEtrnWeAreCarrier!=='function'||!orderEtrnWeAreCarrier(o)) return null;
-  const view={...o, etrn:et};
+  const view=typeof etrnLegView==='function'?etrnLegView(o,et):{...o, etrn:et};
   if(et.tituls.t2==='pending'&&typeof etrnTitulSignAllowed==='function'&&etrnTitulSignAllowed(view,'t2').ok) return 't2';
   if(et.tituls.t4==='pending'&&typeof etrnTitulSignAllowed==='function'&&etrnTitulSignAllowed(view,'t4').ok) return 't4';
   return null;
@@ -26,26 +26,71 @@ function etrnLegBannerHtml(o, et, mine){
 }
 function etrnLegCardHtml(o, et, leg, i){
   const epd=state.settings&&state.settings.epdOperator?String(state.settings.epdOperator):'';
-  const mine=etrnLegMineTitul(o, et);
   const head=et
     ? `<p class="hint">Оператор: <strong>${esc(et.operatorId||epd||'—')}</strong> · ID: ${esc(et.externalId||'—')}${et.sandbox?' · sandbox':''} · ${esc(et.status||'draft')}</p>${et.createdAt?`<p class="hint">Создан: ${esc(dateTime(et.createdAt))}</p>`:''}`
     : `<p class="hint">Оператор: ${esc(epd||'—')} · ЭТрН на это плечо ещё не создана</p>`;
   return `<article class="etrn-leg-card" data-etrn-leg="${esc(leg.leg)}">
     <h3 class="etrn-leg-title">${esc(etrnLegTitle(et, leg, i))}</h3>
-    ${etrnLegBannerHtml(o, et, mine)}
+    ${etrnLegBannerHtml(o, et, etrnLegMineTitul(o, et))}
     ${head}
     ${etrnLegTitulsHtml(o, et)}
     ${et&&et.lastError?`<p class="error">${esc(et.lastError)}</p>`:''}
+  </article>`;
+}
+function etrnLegAssignSelectHtml(o, et){
+  const cur=Number(et&&et.leg)||0;
+  const legs=etrnLegsFromOrder(o);
+  const opts=['<option value="">Плечо не определено</option>'].concat(legs.map((l,i)=>
+    `<option value="${l.leg}"${cur===l.leg?' selected':''}>${esc(etrnLegTitle(null,l,i))}</option>`
+  )).join('');
+  return `<label class="hint etrn-leg-assign-row">Плечо:
+    <select class="etrn-leg-assign" data-etrn-assign-order="${esc(o.id)}" data-etrn-ext="${esc(et&&et.externalId||'')}">${opts}</select>
+  </label>`;
+}
+function etrnLegEntryHtml(o, et, leg){
+  const mine=etrnLegMineTitul(o, et);
+  const epd=state.settings&&state.settings.epdOperator?String(state.settings.epdOperator):'';
+  const unassigned=!Number(et.leg)||!leg;
+  return `<div class="etrn-leg-entry" data-etrn-ext="${esc(et.externalId||'')}">
+    <p class="hint">Оператор: <strong>${esc(et.operatorId||epd||'—')}</strong> · ID: ${esc(et.externalId||'—')}${et.sandbox?' · sandbox':''} · ${esc(et.status||'draft')}</p>
+    ${et.createdAt?`<p class="hint">Создан: ${esc(dateTime(et.createdAt))}</p>`:''}
+    ${unassigned&&(et.from||et.to)?`<p class="hint">В ЭТрН: ${esc(et.from||'—')} → ${esc(et.to||'—')}</p>`:''}
+    ${etrnLegAssignSelectHtml(o, et)}
+    ${etrnLegBannerHtml(o, et, mine)}
+    ${etrnLegTitulsHtml(o, et)}
+    ${et.lastError?`<p class="error">${esc(et.lastError)}</p>`:''}
+  </div>`;
+}
+function etrnLegGroupHtml(o, leg, entries, idx){
+  const title=etrnLegTitle(null, leg, idx);
+  const body=entries.length
+    ? entries.map(et=>etrnLegEntryHtml(o, et, leg)).join('')
+    : '<p class="hint">ЭТрН на это плечо ещё не создана.</p>';
+  return `<article class="etrn-leg-card" data-etrn-leg="${esc(leg.leg)}">
+    <h3 class="etrn-leg-title">${esc(title)}</h3>
+    ${body}
   </article>`;
 }
 function orderEtrnLegsSectionHtml(o){
   if(!o||typeof orderEtrnVisible==='function'&&!orderEtrnVisible(o)) return '';
   if(typeof etrnIsMulti!=='function'||!etrnIsMulti(o)) return '';
   const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
-  const rows=legs.map((leg,i)=>etrnLegCardHtml(o, list[i]||null, leg, i));
-  for(let i=legs.length;i<list.length;i++) rows.push(etrnLegCardHtml(o, list[i], {leg:i+1,from:etrnTrim(list[i].from),to:etrnTrim(list[i].to)}, i));
-  const needCreate=legs.some((_,i)=>!(list[i]&&list[i].externalId));
-  const createBtn=`<button type="button" class="secondary" id="etrn-create" ${needCreate?'':'disabled'}>${needCreate?'Создать ЭТрН':'ЭТрН созданы'}</button>`;
+  const hasShipper=list.some(e=>etrnTrim(e.source)==='shipper');
+  const rows=[];
+  legs.forEach((leg,i)=>{
+    const entries=list.filter(e=>Number(e.leg)===leg.leg);
+    if(entries.length||!hasShipper) rows.push(etrnLegGroupHtml(o, leg, entries, i));
+  });
+  const unassigned=list.filter(e=>!Number(e.leg)||!legs.some(l=>l.leg===Number(e.leg)));
+  if(unassigned.length){
+    rows.push(`<article class="etrn-leg-card etrn-leg-card--unassigned" data-etrn-leg="none">
+      <h3 class="etrn-leg-title">Плечо не определено</h3>
+      ${unassigned.map(et=>etrnLegEntryHtml(o, et, null)).join('')}
+    </article>`);
+  }
+  const needCreate=!hasShipper&&legs.some(leg=>!list.some(e=>Number(e.leg)===leg.leg&&etrnTrim(e.externalId)));
+  const btnLabel=needCreate?'Создать ЭТрН':(hasShipper?'ЭТрН от заказчика':'ЭТрН созданы');
+  const createBtn=`<button type="button" class="secondary" id="etrn-create" ${needCreate?'':'disabled'}>${btnLabel}</button>`;
   return `
     <section class="form-section etrn-admin-section" id="etrn-section">
       <h2 class="form-section-title">ЭТрН по плечам</h2>
@@ -61,7 +106,7 @@ function orderEtrnLegsSectionHtml(o){
 }
 function etrnLegCheckChips(o, et){
   const t=et&&et.tituls||{};
-  const view={...o, etrn:et};
+  const view=typeof etrnLegView==='function'?etrnLegView(o,et):{...o, etrn:et};
   const qrOk=et&&typeof orderEtrnQrAllowed==='function'?orderEtrnQrAllowed(view):(t.t1==='signed');
   const items=[
     {k:'T1',ok:t.t1==='signed',tip:'Грузоотправитель · до выезда с грузом'},
@@ -75,15 +120,12 @@ function etrnLegCheckChips(o, et){
 function orderEtrnLegsChecklistHtml(o, opts){
   opts=opts||{};
   if(!o||typeof etrnIsMulti!=='function'||!etrnIsMulti(o)) return '';
-  const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
-  const rows=legs.map((leg,i)=>{
-    const et=list[i]||null;
-    const title=opts.compact?`П${leg.leg}`:etrnLegTitle(et,leg,i);
+  const list=etrnListOf(o);
+  if(!list.length) return '';
+  const rows=list.map((et,i)=>{
+    const title=opts.compact?`ЭТрН ${i+1}`:etrnLegDisplayTitle(o,et,i);
     return `<div class="etrn-leg-check"><div class="etrn-leg-check-title">${esc(title)}</div><div class="etrn-check-row">${etrnLegCheckChips(o,et)}</div></div>`;
   });
-  for(let i=legs.length;i<list.length;i++){
-    rows.push(`<div class="etrn-leg-check"><div class="etrn-leg-check-title">${esc(`ЭТрН ${i+1}`)}</div><div class="etrn-check-row">${etrnLegCheckChips(o,list[i])}</div></div>`);
-  }
   return `<div class="etrn-checklist etrn-checklist--multi${opts.compact?' etrn-checklist--compact':''}" role="group" aria-label="ЭТрН по плечам">${rows.join('')}</div>`;
 }
 function orderEtrnLegsActionHtml(o){
@@ -102,4 +144,39 @@ function orderEtrnLegsActionHtml(o){
   const waitT3=list.find(e=>e&&e.tituls&&e.tituls.t3==='pending'&&e.tituls.t2==='signed');
   if(waitT3) return '<button type="button" class="secondary admin-etrn-card-sign admin-etrn-card-sign--wait" disabled title="Ждём подпись грузополучателя (T3)">T3 · ждём ГП</button>';
   return '';
+}
+function applyEtrnLegAssign(orderId, ext, legValue){
+  const o=(state.orders||[]).find(x=>x.id===orderId);
+  if(!o) return false;
+  const list=etrnListOf(o);
+  const target=list.find(e=>String(e&&e.externalId||'')===String(ext||''));
+  if(!target) return false;
+  const n=Number(legValue)||0;
+  if(!n){
+    delete target.leg; delete target.from; delete target.to; target.legUnassigned=true;
+  }else{
+    const leg=etrnLegsFromOrder(o).find(l=>l.leg===n);
+    if(!leg) return false;
+    target.leg=n; target.from=leg.from; target.to=leg.to; target.fromName=leg.fromName||''; target.fromInn=leg.fromInn||''; target.toName=leg.toName||''; target.toInn=leg.toInn||''; delete target.legUnassigned;
+    if(etrnTrim(target.source)==='shipper'){
+      for(let i=list.length-1;i>=0;i--){
+        const e=list[i];
+        if(e!==target&&Number(e.leg)===n&&etrnTrim(e.source)!=='shipper') list.splice(i,1);
+      }
+    }
+  }
+  etrnApplyList(o,list);
+  if(typeof upsertOrder==='function') upsertOrder(o);
+  if(typeof bumpDataEpoch==='function') bumpDataEpoch('etrn-leg-assign');
+  if(typeof etrnPersistOrder==='function') etrnPersistOrder(o);
+  if(typeof openDetail==='function') openDetail(orderId);
+  else if(typeof renderAdmin==='function') renderAdmin();
+  return true;
+}
+function wireOrderEtrnLegAssign(root){
+  (root||document).querySelectorAll('.etrn-leg-assign').forEach(sel=>{
+    if(sel.dataset.etrnAssignWired) return;
+    sel.dataset.etrnAssignWired='1';
+    sel.onchange=()=>applyEtrnLegAssign(sel.dataset.etrnAssignOrder, sel.dataset.etrnExt, sel.value);
+  });
 }

@@ -522,6 +522,7 @@
     'core/order-documents/odoc-paper-tn-form-b.js',
     'core/order-documents/odoc-build-order-doc-body.js',
     'core/order-documents/odoc-order-doc-print-html.js',
+    'core/order-documents/odoc-share-doc.js',
     'core/order-documents/odoc-mark-framework-contract-paper-signed.js',
     'core/order-documents/odoc-order-driver-vehicle-docs-text-data.js',
     'core/order-documents/odoc-sync-order-docs-on-assign.js',
@@ -540,11 +541,14 @@
     'core/ezz/ezz-order-html.js',
     'core/ezz/ezz-auto-sync.js',
     'core/etrn/etrn-driver-active-etrn-orders.js',
+    'core/etrn/etrn-driver-nep.js',
     'core/etrn/etrn-customer-can-sign-etrn-t1.js',
     'core/etrn/etrn-customer-etrn-t1-banner-html.js',
     'core/etrn/etrn-customer-etrn-t1-banner-html-b.js',
     'core/etrn/etrn-ensure-order-loaded-for-shipper-etrn-t1.js',
     'core/etrn/etrn-create-etrn-for-order.js',
+    'core/etrn/etrn-order-legs-portal-customer.js',
+    'core/etrn/etrn-order-legs-portal-driver.js',
   ];
 
   /* Функции admin-runs.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД admin-runs.js. */

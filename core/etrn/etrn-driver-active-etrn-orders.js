@@ -5,8 +5,10 @@ function driverActiveEtrnOrders(){
     if(!o || !orderEtrnTransportActive(o)) return false;
     if(typeof orderBelongsToDriver==='function' && !orderBelongsToDriver(o)) return false;
     if(!o.etrn && typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, {silent:true});
-    if(!o.etrn) return false;
-    return typeof orderEtrnQrAllowed==='function'?orderEtrnQrAllowed(o):true;
+    const list=typeof etrnListOf==='function'?etrnListOf(o):(o.etrn?[o.etrn]:[]);
+    if(!list.length) return false;
+    if(typeof orderEtrnQrAllowed!=='function') return true;
+    return list.some(et=>orderEtrnQrAllowed(typeof etrnLegView==='function'?etrnLegView(o,et):{...o, etrn:et}));
   });
 }
 function sandboxCreateEtrnLocal(o){
@@ -40,7 +42,7 @@ function signEtrnTitul(orderId, titulKey, signedBy, etrnExternalId){
   const ext=String(etrnExternalId||'');
   const target=(ext&&list.find(e=>String(e&&e.externalId||'')===ext))||(ext?null:(o.etrn||list[0]));
   if(!target||!target.tituls) return false;
-  const view=target===o.etrn?o:{...o, etrn:target};
+  const view=typeof etrnLegView==='function'?etrnLegView(o,target):(target===o.etrn?o:{...o, etrn:target});
   const allowed=etrnTitulSignAllowed(view, titulKey);
   if(!allowed.ok){
     if(allowed.message) alert(allowed.message);
@@ -136,6 +138,8 @@ function shipperEtrnT1TokenFromUrl(){
   }catch(_){ return null; }
 }
 function orderEtrnDriverNepAt(o, kind){
+  const per=o&&o.etrn&&o.etrn.etrnDriverNep;
+  if(per&&per[kind+'At']) return per[kind+'At'];
   const n=o&&o.etrnDriverNep;
   return (n&&n[kind+'At'])||null;
 }
@@ -149,18 +153,6 @@ function etrnPrereqLabel(req){
   return 'подпись '+req.toUpperCase();
 }
 /** НЭП водителя: kind = 'load' («груз принял») | 'unload' («груз сдал»). Идёт с ходом рейса (PATCH /driver/orders). */
-function driverConfirmEtrnNep(orderId, kind){
-  const o=(state.orders||[]).find(x=>x.id===orderId);
-  if(!o||!o.etrn||(kind!=='load'&&kind!=='unload')) return false;
-  if(kind==='load'&&!etrnPrereqDone(o,'t1')){ alert('Сначала подпись T1 грузоотправителя.'); return false; }
-  if(orderEtrnDriverNepAt(o, kind)) return true;
-  const by=typeof DRIVER!=='undefined'&&DRIVER?DRIVER:'водитель';
-  o.etrnDriverNep=Object.assign({}, o.etrnDriverNep||{}, { [kind+'At']:new Date().toISOString(), [kind+'By']:by });
-  upsertOrder(o);
-  if(typeof bumpDataEpoch==='function') bumpDataEpoch(`etrn-nep-${kind}`);
-  if(typeof logOpsEvent==='function') logOpsEvent('etrn',`НЭП водителя (${kind==='load'?'принял':'сдал'}) заказ ${o.sequentialNumber}`,{ orderId, kind });
-  return true;
-}
 function etrnTitulSignAllowed(o, titulKey){
   if(!o||!o.etrn||!o.etrn.tituls) return { ok:false, message:'Нет ЭТрН' };
   const t=o.etrn.tituls;

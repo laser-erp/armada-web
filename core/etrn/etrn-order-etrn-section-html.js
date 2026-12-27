@@ -163,38 +163,15 @@ function ensureDriverEtrnQrOverlay(){
   el.addEventListener('click',e=>{ if(e.target===el) close(); });
   return el;
 }
-function driverEtrnShowQr(orderId){
-  const o=(state.orders||[]).find(x=>x.id===orderId);
-  if(!o) return;
-  if(!o.etrn && typeof ensureEtrnForOrder==='function') ensureEtrnForOrder(o, {silent:true});
-  if(typeof orderEtrnQrAllowed==='function'&&!orderEtrnQrAllowed(o)){
-    alert('QR появится после подписи T2 перевозчиком на погрузке.');
-    return;
-  }
-  const canvas=drawEtrnQrCanvas(etrnQrPayload(o), 200);
-  if(!canvas){ alert('QR недоступен — обновите приложение'); return; }
-  const overlay=ensureDriverEtrnQrOverlay();
-  const body=$('driver-etrn-qr-body');
-  const title=$('driver-etrn-qr-title');
-  if(title) title.textContent=`ЭТрН · №${o.sequentialNumber||'—'}`;
-  if(body){
-    body.innerHTML=`<p class="hint" style="text-align:center;margin:0 0 10px">${esc(routeText(o)||'—')}<br>${esc(o.vehiclePlate||'')} · ${esc(o.driverName||'')}</p>
-      <p style="text-align:center;font-weight:700;margin:0 0 12px">Покажите инспектору</p>
-      <div class="driver-etrn-qr-canvas-wrap"></div>`;
-    const wrap=body.querySelector('.driver-etrn-qr-canvas-wrap');
-    if(wrap) wrap.appendChild(canvas);
-  }
-  overlay.hidden=false;
-}
 function wireDriverEtrnBannerButtons(root){
   (root||document).querySelectorAll('.banner-etrn-sign').forEach(b=>{
     if(b.dataset.etrnBtnWired) return;
     b.dataset.etrnBtnWired='1';
-    b.onclick=()=>{ if(typeof openDriverEtrnSign==='function') openDriverEtrnSign(b.dataset.etrnSign); };
+    b.onclick=()=>{ if(typeof openDriverEtrnSign==='function') openDriverEtrnSign(b.dataset.etrnSign, b.dataset.etrnExt||''); };
   });
   (root||document).querySelectorAll('.banner-etrn-qr').forEach(b=>{
     if(b.dataset.etrnBtnWired) return;
     b.dataset.etrnBtnWired='1';
-    b.onclick=()=>{ if(typeof driverEtrnShowQr==='function') driverEtrnShowQr(b.dataset.etrnQr); };
+    b.onclick=()=>{ if(typeof driverEtrnShowQr==='function') driverEtrnShowQr(b.dataset.etrnQr, b.dataset.etrnExt||''); };
   });
 }
