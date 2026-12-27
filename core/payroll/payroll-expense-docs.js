@@ -30,6 +30,7 @@ function payrollExpenseDocEditorHtml(item) {
   const urlLink = e.docUrl ? `<a href="${esc(e.docUrl)}" target="_blank" rel="noopener">открыть ссылку</a>` : '';
   const fileLine = hasFile || e.docUrl ? [hasFile ? esc(fileLabel) : '', [fileLink, urlLink].filter(Boolean).join(' · ')].filter(Boolean).join(' · ') : 'не выбран';
   return `<div class="pr-doc-card" data-pr-doc-card><h4>Документ к расходу: ${esc(String(e.date || '').split('-').reverse().join('.'))} · ${esc(e.category || e.source || '')} · ${esc(payrollFinMoney(e.amount))}</h4>
+    ${typeof payrollExpenseMatchInfoHtml === 'function' ? payrollExpenseMatchInfoHtml(e) : ''}
     <div class="pr-doc-grid">
       <label>Вид документа<select id="pr-doc-type">${options}</select></label>
       <label>Номер<input id="pr-doc-number" value="${esc(e.docNumber || '')}" placeholder="номер документа" /></label>
@@ -60,8 +61,9 @@ function payrollExpenseDocRowHtml(item) {
   const x = item.e;
   const missing = typeof payrollExpenseDocStatus === 'function' ? payrollExpenseDocStatus(x) === 'missing' : true;
   const tag = `<span class="pr-fin-tag">${missing ? 'Без документа' : 'Подтверждён'}</span>`;
+  const badges = typeof payrollExpenseSourceTags === 'function' ? payrollExpenseSourceTags(x) : '';
   const link = x.docUrl ? `<br><a href="${esc(x.docUrl)}" target="_blank" rel="noopener">ссылка</a>` : '';
-  return `<tr><td>${esc(String(x.date || '').split('-').reverse().join('.'))}</td><td>${esc(x.vehiclePlate || 'Общие')}${x.odometer ? '<br><span class="hint">одо ' + esc(String(x.odometer)) + '</span>' : ''}</td><td><span class="pr-fin-tag">${esc(x.category || x.source || '—')}</span><br><span class="hint">${esc(x.supplier || x.item || x.purpose || '')}</span></td><td>${tag}<br><span class="hint">${esc(payrollExpenseDocText(x))}</span>${x.docFile ? '<br><span class="hint">файл прикреплён</span>' : ''}${link}<br><button type="button" class="secondary" data-pr-doc-edit="${esc(item.key)}">${missing ? 'Добавить документ' : 'Изменить'}</button></td><td class="sum">${esc(payrollFinMoney(x.amount))}</td></tr>`;
+  return `<tr><td>${esc(String(x.date || '').split('-').reverse().join('.'))}</td><td>${esc(x.vehiclePlate || 'Общие')}${x.odometer ? '<br><span class="hint">одо ' + esc(String(x.odometer)) + '</span>' : ''}</td><td><span class="pr-fin-tag">${esc(x.category || x.source || '—')}</span><br><span class="hint">${esc(x.supplier || x.item || x.purpose || '')}</span></td><td>${badges}${badges ? '<br>' : ''}${tag}<br><span class="hint">${esc(payrollExpenseDocText(x))}</span>${x.docFile ? '<br><span class="hint">файл прикреплён</span>' : ''}${link}<br><button type="button" class="secondary" data-pr-doc-edit="${esc(item.key)}">${missing ? 'Добавить документ' : 'Изменить'}</button></td><td class="sum">${esc(payrollFinMoney(x.amount))}</td></tr>`;
 }
 
 function payrollExpenseDocsHtml(ledgerArg) {
@@ -88,7 +90,7 @@ function payrollExpenseDocsHtml(ledgerArg) {
   const rows = shown.map(payrollExpenseDocRowHtml).join('');
   const plateRows = plates.map((x) => `<tr><td>${esc(x.plate)}</td><td>${esc(String(x.count))}</td><td class="sum">${esc(payrollFinMoney(x.sum))}</td><td>${x.odo ? esc(String(x.odo)) : '—'}</td></tr>`).join('');
   const fixedRows = fixed.map((x) => `<tr><td>${esc(x.article || '')}</td><td>${esc(x.vehiclePlate || '—')}</td><td class="sum">${x.month ? esc(payrollFinMoney(x.month)) : '—'}</td><td class="sum">${x.year ? esc(payrollFinMoney(x.year)) : '—'}</td></tr>`).join('');
-  const open = payrollExpDocsState.openKey ? all.find((x) => x.key === payrollExpDocsState.openKey) : null;
+  const open = payrollExpDocsState.openKey ? (all.find((x) => x.key === payrollExpDocsState.openKey) || all.find((x) => payrollExpDocsState.openKey === 'id:' + String(x.e.id || ''))) : null;
   const editor = open ? payrollExpenseDocEditorHtml(open) : '';
   return `<section class="pr-finance" data-pr-fin><h2>Расходы и авансы</h2>
     <div class="pr-fin-tot"><div>Расходы всего<b>${esc(payrollFinMoney(total))}</b></div><div>По машинам<b>${esc(payrollFinMoney(sumVehicle))}</b></div><div>Общие<b>${esc(payrollFinMoney(sumGeneral))}</b></div></div>

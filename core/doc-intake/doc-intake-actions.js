@@ -148,7 +148,11 @@ function docIntakeOpenExpenseForm(item) {
         name: (ov.querySelector('#di-exp-name') || {}).value || '',
       });
       const updated = Object.assign({}, item, data.item || {});
-      if (data.item) updated.message = data.fileAttached ? 'Расход создан.' : 'Расход создан, но файл больше 900 КБ и не вложен в расход — он доступен в приёме документа.';
+      if (data.item) {
+        updated.message = data.linked
+          ? (data.item.message || updated.message)
+          : (data.fileAttached ? 'Расход создан.' : 'Расход создан, но файл больше 900 КБ и не вложен в расход — он доступен в приёме документа.');
+      }
       ov.remove();
       docIntakeApplyItem(updated);
       if (typeof docIntakeOpenDraft === 'function') docIntakeOpenDraft(updated);

@@ -53,6 +53,7 @@ function docIntakeDraftHtml(item) {
     <p class="hint">${esc(item.fileName || 'файл')} · ${esc(docIntakeStatusLabel(item.status))}${item.createdByName ? ` · ${esc(item.createdByName)}` : ''} · Распознавание: ${esc(provider)}</p>
     ${notes.length ? `<p class="di-msg">${esc(notes.join(' '))}</p>` : ''}
     ${noteMsg ? `<p class="di-msg">${esc(noteMsg)}</p>` : ''}
+    ${item.expenseId ? `<p class="di-msg"><button type="button" class="secondary" data-di-expense-jump="${esc(item.expenseId)}">Открыть расход</button></p>` : ''}
     ${errMsg ? `<p class="di-msg error">${esc(errMsg)}</p>` : ''}
     <div class="di-kind-row"><label for="di-kind">Тип документа</label>
       <select id="di-kind" data-di-kind>${kinds.map(opt).join('')}</select></div>
@@ -93,7 +94,6 @@ function docIntakeOpenDraft(item) {
   docIntakeDraft = { item, error: '' };
   docIntakeRenderDraft(item);
 }
-
 function docIntakeCloseDraft() {
   const ov = document.getElementById('doc-intake-draft');
   if (ov) ov.remove();

@@ -3,11 +3,13 @@
 function paycalRowMatchesFilter(row, filter, todayIso) {
   if (!row) return false;
   const tomorrow = paycalAddDays(todayIso, 1);
+  // 27.12: оплаченные строки не попадают в «Сегодня»/«Завтра» — оплата уже прошла
+  const notPaid = row.status !== 'paid' && row.paymentState !== 'paid';
   switch (filter || 'all') {
     case 'all': return true;
     case 'overdue': return row.status === 'overdue' || !!row.isOverdue;
-    case 'today': return row.dueDate === todayIso;
-    case 'tomorrow': return row.dueDate === tomorrow;
+    case 'today': return notPaid && row.dueDate === todayIso;
+    case 'tomorrow': return notPaid && row.dueDate === tomorrow;
     case 'in_progress': return row.status === 'in_progress';
     case 'waiting_receipt': return row.status === 'waiting_receipt';
     case 'waiting_docs': return row.status === 'waiting_docs';

@@ -40,7 +40,7 @@ function docIntakeRenderCard(item) {
   const st = docIntakeStatusLabel(item.status);
   const summary = docIntakeSummary(item);
   const who = item.createdByName ? ` · ${item.createdByName}` : '';
-  const linked = item.orderNumber ? ` · заказ №${item.orderNumber}` : (item.expenseId ? ' · расход создан' : '');
+  const linked = item.orderNumber ? ` · заказ №${item.orderNumber}` : (item.expenseId ? (item.expenseLinked ? ' · привязан к расходу' : ' · расход создан') : '');
   const isMail = item.source === 'mail';
   const mailTag = isMail ? '<span class="di-tag di-tag-mail">✉ письмо</span>' : '';
   const mailLine = isMail

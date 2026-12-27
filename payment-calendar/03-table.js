@@ -33,6 +33,8 @@ function paycalDocGotCell(row) {
 
 function paycalDueRel(row, todayIso) {
   if (!row || !row.dueDate) return '';
+  // 27.12: оплачено — не показываем «завтра»/«через N дн.» (срок уже неактуален)
+  if (row.status === 'paid' || row.paymentState === 'paid') return '';
   const diff = paycalDiffDays(todayIso, row.dueDate);
   if (diff == null) return '';
   if (diff === 0) return 'сегодня';

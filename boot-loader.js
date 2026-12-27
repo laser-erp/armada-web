@@ -138,7 +138,7 @@
     'core/payroll/payroll-advances.js',
     'core/payroll/payroll-advance-act.js',
     'core/payroll/payroll-overview.js',
-    'core/payroll/payroll-reports.js', 'core/payroll/payroll-expense-model.js', 'core/payroll/payroll-tax-calc.js', 'core/payroll/payroll-expense-docs.js',
+    'core/payroll/payroll-reports.js', 'core/payroll/payroll-expense-model.js', 'core/payroll/payroll-tax-calc.js', 'core/payroll/payroll-expense-match.js', 'core/payroll/payroll-expense-docs.js',
     'core/app/app-armada-apply-mobile-enter-key-hints.js',
     'core/app/app-armada-localize-chat-visible-text.js',
     'core/app/app-normalize-fleet-vehicle.js',
