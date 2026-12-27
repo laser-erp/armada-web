@@ -15,6 +15,7 @@ function docIntakeProviderLabel(rec) {
   if (provider === 'yandex') return 'Яндекс OCR';
   if (provider === 'deepseek') return 'DeepSeek vision';
   if (provider === 'local') return 'текст из файла';
+  if (provider === 'mail') return 'текст письма';
   return 'не настроено';
 }
 
@@ -40,10 +41,15 @@ function docIntakeRenderCard(item) {
   const summary = docIntakeSummary(item);
   const who = item.createdByName ? ` · ${item.createdByName}` : '';
   const linked = item.orderNumber ? ` · заказ №${item.orderNumber}` : (item.expenseId ? ' · расход создан' : '');
+  const isMail = item.source === 'mail';
+  const mailTag = isMail ? '<span class="di-tag di-tag-mail">✉ письмо</span>' : '';
+  const mailLine = isMail
+    ? `<span class="hint">От: ${esc(item.mailFrom || '—')}${item.mailSubject ? ` · Тема: ${esc(item.mailSubject)}` : ''}</span>`
+    : '';
   return `<article class="di-card" data-di-id="${esc(item.id)}">
-    <div class="di-card-main"><b>${esc(item.kindLabel || 'документ')}</b><span class="di-tag di-tag-${esc(item.status || '')}">${esc(st)}</span>
+    <div class="di-card-main"><b>${esc(item.kindLabel || 'документ')}</b><span class="di-tag di-tag-${esc(item.status || '')}">${esc(st)}</span>${mailTag}
       <span class="hint">${esc(item.fileName || 'файл')} · ${esc(docIntakeWhen(item.createdAt))}${esc(who)}${esc(linked)}</span>
-      ${summary ? `<span class="hint">${esc(summary)}</span>` : ''}
+      ${mailLine}${summary ? `<span class="hint">${esc(summary)}</span>` : ''}
     </div>
     <div class="di-card-actions"><button type="button" class="primary" data-di-open>Открыть</button><button type="button" class="secondary" data-di-file>Файл</button></div>
   </article>`;

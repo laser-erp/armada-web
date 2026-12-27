@@ -9,6 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PRELOAD = readFileSync(path.join(ROOT, 'core/order-documents/odoc-share-preload.js'), 'utf8');
 const SOURCE = readFileSync(path.join(ROOT, 'core/order-documents/odoc-share-doc.js'), 'utf8');
 
 function makeSandbox(overrides = {}) {
@@ -64,6 +65,7 @@ function makeSandbox(overrides = {}) {
     ...(overrides.globals || {}),
   };
   vm.createContext(sandbox);
+  vm.runInContext(PRELOAD, sandbox, { filename: 'odoc-share-preload.js' });
   vm.runInContext(SOURCE, sandbox, { filename: 'odoc-share-doc.js' });
   return { sandbox, shareCalls, downloads, hintEl, calls };
 }
@@ -145,6 +147,19 @@ function makeSandbox(overrides = {}) {
   assert.equal(mode, 'downloaded');
   assert.equal(calls.length, 0, 'чужой PDF не запрашивает API заявки');
   assert.equal(downloads[0].download, 'Счёт №5.pdf');
+}
+
+// 7) Предзагрузка: PDF уже в памяти, клик вызывает share синхронно и не ждёт сеть
+{
+  const { sandbox, shareCalls, calls } = makeSandbox();
+  await sandbox.preloadOrderDocPdf('o1', 'application', 'customer');
+  assert.equal(calls.length, 1, 'предзагрузка скачала PDF один раз');
+  const pending = sandbox.shareOrderDocPdf('o1', 'application', 'customer');
+  assert.equal(shareCalls.length, 1, 'share вызван синхронно, в жесте пользователя');
+  assert.equal(calls.length, 1, 'клик не делает новый запрос');
+  assert.equal(await pending, 'shared');
+  await sandbox.preloadOrderDocPdf('o1', 'application', 'customer');
+  assert.equal(calls.length, 1, 'повторная предзагрузка из кэша');
 }
 
 console.log('odoc-share-doc.test: OK');

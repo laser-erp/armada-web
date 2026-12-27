@@ -90,6 +90,18 @@ describe('приём документов: разметка и подписи', 
     assert.match(card, /заказ №32/);
     assert.match(card, /data-di-open/);
   });
+  it('письмо из почты: пометка mail, отправитель и тема', () => {
+    const sb = sandbox();
+    const card = sb.docIntakeRenderCard({
+      id: 'm1', kindLabel: 'заявка на перевозку', status: 'recognized', fileName: 'zayavka.txt',
+      createdAt: '2026-12-27T12:00:00+03:00', fields: { customer: 'ООО «Ромашка»' },
+      source: 'mail', mailFrom: 'Ромашка <log@romashka.ru>', mailSubject: 'Заявка на 27.12',
+    });
+    assert.match(card, /di-tag-mail/);
+    assert.match(card, /письмо/);
+    assert.match(card, /От: Ромашка &lt;log@romashka\.ru&gt;/);
+    assert.match(card, /Тема: Заявка на 27\.12/);
+  });
   it('дата для формы заказа и виды-деньги', () => {
     const sb = sandbox();
     assert.equal(sb.docIntakeDateRu('2026-12-27'), '27.12.2026');

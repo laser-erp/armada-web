@@ -522,6 +522,7 @@
     'core/order-documents/odoc-paper-tn-form-b.js',
     'core/order-documents/odoc-build-order-doc-body.js',
     'core/order-documents/odoc-order-doc-print-html.js',
+    'core/order-documents/odoc-share-preload.js',
     'core/order-documents/odoc-share-doc.js',
     'core/order-documents/odoc-mark-framework-contract-paper-signed.js',
     'core/order-documents/odoc-order-driver-vehicle-docs-text-data.js',

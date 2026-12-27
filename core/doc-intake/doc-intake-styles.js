@@ -20,6 +20,7 @@ function docIntakeEnsureStyles() {
 .di-card-actions button,.di-foot button,.di-kind-row button{width:auto;min-height:34px;padding:0 10px;font-size:12px}
 .di-tag{display:inline-block;font-size:10px;border-radius:999px;padding:2px 7px;margin-left:4px;background:#e8eefc;color:#23408e;vertical-align:middle}
 .di-tag-linked{background:#e3f5ea;color:#147a3d}
+.di-tag-mail{background:#fff1dc;color:#8a5a00}
 .di-tag-review,.di-tag-error{background:#fdeaea;color:#a51b1b}
 .di-tag-uploaded{background:#f1f1f1;color:#555}
 .di-overlay{position:fixed;inset:0;z-index:9999;background:rgba(20,24,33,.48);display:flex;align-items:center;justify-content:center;padding:16px}
