@@ -1,0 +1,27 @@
+{
+  "id": "/z/",
+  "name": "Армада Заказчик",
+  "short_name": "Армада Заказчик",
+  "description": "Портал заказчика — заявки, документы и перевозки",
+  "lang": "ru",
+  "start_url": "/z/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4A5A68",
+  "icons": [
+    {
+      "src": "/icons/role/armada-customer-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/role/armada-customer-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -27,5 +27,6 @@ c=run({
   findDriverRecord:()=>null,
   driverDocsMissingItems:()=>[],
 });
-assert.equal(c.orderDriverDocsStatus({ownCompanyId:'co1'}),'неполные');
+// 27.12: водитель не назначен вовсе — «неполные» не показываем (пусто → «—» в карточке)
+assert.equal(c.orderDriverDocsStatus({ownCompanyId:'co1'}),'');
 console.log('✅ order-driver-docs-status: статус по заказу (не по DOM-полю)');

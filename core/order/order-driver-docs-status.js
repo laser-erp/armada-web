@@ -18,6 +18,9 @@ function orderDriverDocsRec(o){
 }
 function orderDriverDocsStatus(o){
   const rec=orderDriverDocsRec(o);
+  // 27.12: водитель не назначен — не показываем «неполные» (документов ещё нет вообще)
+  const hasDriver=!!(o&&(o.ownFleetDriverId||o.driverId||String(o.driverName||'').trim()));
+  if(!rec&&!hasDriver) return '';
   if(!rec) return 'неполные';
   const miss=typeof driverDocsMissingItems==='function'?driverDocsMissingItems(rec):[];
   return miss.length?'неполные':'полные';

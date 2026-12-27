@@ -1,0 +1,27 @@
+{
+  "id": "/v/",
+  "name": "Армада Водитель",
+  "short_name": "Армада Водитель",
+  "description": "Приложение водителя — рейсы, задания и документы",
+  "lang": "ru",
+  "start_url": "/v/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2A2F33",
+  "icons": [
+    {
+      "src": "/icons/role/armada-driver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/role/armada-driver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

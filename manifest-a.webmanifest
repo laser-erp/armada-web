@@ -1,0 +1,45 @@
+{
+  "id": "/a/",
+  "name": "Армада Логист",
+  "short_name": "Армада Логист",
+  "description": "Кабинет логиста — заявки, рейсы, водители и документы",
+  "lang": "ru",
+  "start_url": "/a/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E5242A",
+  "share_target": {
+    "action": "/a/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/pdf",
+            "image/*",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ]
+        }
+      ]
+    }
+  },
+  "icons": [
+    {
+      "src": "/icons/role/armada-logist-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/role/armada-logist-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
