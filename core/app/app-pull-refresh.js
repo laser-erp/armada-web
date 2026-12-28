@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  var THRESHOLD = 70, SLOP = 8, REFRESH_TIMEOUT_MS = 1500, MIN_VISIBLE_MS = 150;
+  var THRESHOLD = 70, SLOP = 8, REFRESH_TIMEOUT_MS = 9000, MIN_VISIBLE_MS = 150;
   var SCROLLERS = '.table-wrap,.panel-body,.admin-content,.admin-form-scroll,.adm-docs-scroll,.driver-scroll,.cust-scroll';
   var HEADERS = '.admin-topbar,.cust-topbar,.staff-top,.form-topbar,.driver-topbar,.driver-head';
   var CSS = '#armada-pull-refresh{position:fixed;left:0;right:0;top:64px;z-index:2147483000;display:none;justify-content:center;pointer-events:none;padding:0 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}#armada-pull-refresh.armada-pr-show{display:flex}#armada-pull-refresh .armada-pr-pill{display:flex;align-items:center;gap:9px;height:38px;padding:0 18px 0 13px;border-radius:999px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.10);color:#111827;font-weight:600;font-size:14px;line-height:1;white-space:nowrap;box-sizing:border-box}#armada-pull-refresh .armada-pr-spin{width:20px;height:20px;flex:0 0 20px;box-sizing:border-box;border:2.5px solid rgba(224,31,38,.2);border-top-color:#e01f26;border-right-color:#e01f26;border-radius:50%;animation:armada-pr-spin .8s linear infinite}@keyframes armada-pr-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#armada-pull-refresh .armada-pr-spin{animation-duration:2s}}';
@@ -140,10 +140,18 @@
       el.classList.add('armada-pr-show'); el.style.opacity = '1'; el.style.transform = 'translateY(0)';
     }
     var started = Date.now();
+    var reloaded = false;
+    function reloadNow() { if (reloaded) return; reloaded = true; try { window.location.reload(); } catch (_) {} }
+    // 28.12: новый SW активируется по controllerchange — перезагружаемся сразу, как только он взял управление
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+        navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(reloadNow, 60); }, { once: true });
+      }
+    } catch (_) {}
     var timeout = new Promise(function (resolve) { setTimeout(resolve, REFRESH_TIMEOUT_MS); });
     Promise.race([updateServiceWorker(), timeout]).then(function () {
       var wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - started));
-      setTimeout(function () { try { window.location.reload(); } catch (_) {} }, wait);
+      setTimeout(reloadNow, wait);
     });
   }
   function cancelPull() {
