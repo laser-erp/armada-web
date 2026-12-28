@@ -39,15 +39,16 @@ function localInvoice(over = {}) {
 }
 
 describe('акт отдельно и PDF из Точки', () => {
-  it('закрытый заказ, локальный счёт без документов Точки: видны «Выставить счёт (Точка)» и «Выставить акт»', () => {
+  it('закрытый заказ, локальный счёт без документов Точки: «Счёт и акт» + отдельные «Счёт»/«Акт»', () => {
     const sb = loadSb();
     const o = closedOrder();
     sb.state.orders = [o];
     sb.state.invoices = [localInvoice()];
     const html = sb.adminOrderInvoiceBlockHtml(o);
-    assert.match(html, /admin-invoice-tochka-bill[^>]*data-tochka-kind="bill"/);
-    assert.match(html, /admin-invoice-issue-act[^>]*data-tochka-kind="act"[^>]*>Выставить акт</);
-    assert.equal(html.includes('Выставить счёт и акт'), false);
+    assert.match(html, /admin-invoice-tochka-both[^>]*data-tochka-kind="both"[^>]*>Выставить счёт и акт \(Точка\)</);
+    assert.match(html, /admin-invoice-tochka-bill[^>]*data-tochka-kind="bill"[^>]*>Счёт</);
+    assert.match(html, /admin-invoice-issue-act[^>]*data-tochka-kind="act"[^>]*>Акт</);
+    assert.equal(html.includes('Выставить счёт (Точка)'), false);
     assert.equal(html.includes('admin-invoice-tochka"'), false, 'без документов Точки кнопок печати из Точки нет');
   });
 

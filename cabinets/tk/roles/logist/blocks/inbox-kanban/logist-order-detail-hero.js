@@ -95,5 +95,6 @@ function refreshAdminOrderInvoicePayments(orderId){
     if(!slot||!ord) return;
     slot.innerHTML=adminOrderInvoicePaymentsHtml(ord);
     if(typeof wireAdminInvoicePayments==='function') wireAdminInvoicePayments(orderId);
+    if(typeof logistOrderMoneyCompactRefresh==='function') logistOrderMoneyCompactRefresh(orderId);
   });
 }

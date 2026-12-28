@@ -53,8 +53,7 @@ describe('счёт из закрытого заказа', () => {
     sb.state.orders = [o];
     assert.equal(sb.orderInvoiceIssueAllowed(o), true);
     const html = sb.adminOrderInvoiceBlockHtml(o);
-    assert.match(html, /admin-invoice-issue"/);
-    assert.match(html, /Выставить счёт/);
+    assert.match(html, /admin-invoice-tochka-both[^>]*data-tochka-kind="both"[^>]*>Выставить счёт и акт \(Точка\)</);
     const inv = sb.ensureCustomerInvoiceForIssue(o.id);
     assert.ok(inv);
     assert.equal(inv.orderId, o.id);
@@ -107,7 +106,7 @@ describe('счёт из закрытого заказа', () => {
     assert.equal(sb.findSupplementInvoiceByOrderId(o.id), null);
     assert.equal(sb.invoicesForOrder(o.id).length, 0);
     assert.equal(sb.customerInvoicesForPortal(o.customerId).length, 0);
-    assert.match(sb.adminOrderInvoiceBlockHtml(o), /admin-invoice-issue"/);
+    assert.match(sb.adminOrderInvoiceBlockHtml(o), /admin-invoice-tochka-both/);
     const tasks = sb.tasksBuild([o], sb.state.invoices, [], '2026-12-26');
     const t = tasks.find((x) => x.type === 'invoice');
     assert.ok(t, 'удалённый счёт не скрывает задачу «Выставить счёт»');

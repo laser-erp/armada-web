@@ -1,0 +1,30 @@
+/* Карточка заказа /a, телефон: компактные «Деньги», «Счёт и акт», «Оплаты» (28.12.2026).
+   Только вид: native <details>, подписи-итоги и чипы; поля/суммы/обработчики не меняются. */
+#detail-form details.ota-acc{display:block;margin:0}
+#detail-form details.ota-acc > summary{display:block;list-style:none;cursor:pointer;padding:10px 14px;background:var(--surface2,#f4f6f5);border-bottom:1px solid var(--border);box-sizing:border-box}
+#detail-form details.ota-acc > summary::-webkit-details-marker{display:none}
+#detail-form details.ota-acc > summary::marker{content:''}
+#detail-form details.ota-acc[open] > summary{padding-bottom:8px}
+#detail-form .ota-acc-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+#detail-form .ota-acc-title{font-weight:800;font-size:.82rem;line-height:1.25;color:var(--text,#1a1f1c);white-space:nowrap}
+#detail-form .ota-acc-chip{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface,#fff);color:var(--muted);font-size:.68rem;font-weight:600;line-height:1.5}
+#detail-form .ota-acc-chip[hidden]{display:none!important}
+#detail-form .ota-acc-chev{margin-left:auto;flex:none;color:var(--muted);font-size:1.1rem;line-height:1;transition:transform .15s ease}
+#detail-form details.ota-acc[open] > summary .ota-acc-chev{transform:rotate(-90deg)}
+#detail-form .ota-acc-sub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px;font-size:.8rem;line-height:1.35;color:var(--text,#1a1f1c)}
+#detail-form .ota-acc-sub--money{justify-content:flex-start;font-weight:600}
+#detail-form .ota-acc-sub-left{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#detail-form .ota-acc-sub-right{flex:none;color:var(--muted)}
+#detail-form .ota-acc-hint{display:block;margin-top:6px;font-size:.72rem;line-height:1.35;color:var(--muted)}
+#detail-form details.ota-acc[open] > summary .ota-acc-sub,
+#detail-form details.ota-acc[open] > summary .ota-acc-hint{display:none}
+#detail-form details.ota-acc .admin-invoice-docs-label{display:none}
+
+/* «Счёт и акт»: главная кнопка — первой и на всю ширину, «Счёт»/«Акт» — рядом, ссылка/подсказка — ниже (как на макете). */
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > *{order:5}
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > .admin-invoice-main{order:1;flex:1 1 100%;width:100%}
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > .admin-invoice-tochka-bill:not(.admin-invoice-main),
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > .admin-invoice-issue-act:not(.admin-invoice-main){order:2;flex:1 1 calc(50% - 3px);min-width:0;width:auto}
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > .admin-invoice-open{order:3}
+#detail-form details.ota-acc--invoice.admin-order-invoice--closed .doc-actions > .hint{order:4;flex:1 1 100%}

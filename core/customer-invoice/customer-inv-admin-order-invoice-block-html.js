@@ -7,6 +7,8 @@ function adminOrderInvoiceBlockHtml(o){
   const canIssue=typeof orderInvoiceIssueAllowed==='function'?orderInvoiceIssueAllowed(o):orderReadyForCustomerInvoice(o);
   if(!inv&&!sup&&!canIssue) return '';
   const ready=inv&&typeof invoiceReadyForCustomer==='function'&&invoiceReadyForCustomer(o, inv);
+  const docs=customerInvoiceTochkaDocsState(inv);
+  const mainBtn=customerInvoiceTochkaMainButtonHtml(o,inv,canIssue,closed);
   let actions='';
   if(inv&&ready){
     actions=`<button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">Открыть счёт</button>`;
@@ -14,23 +16,26 @@ function adminOrderInvoiceBlockHtml(o){
     actions=`<span class="hint">Счёт № ${esc(inv.number)} · QR после согласования цены</span>
       <button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}">Просмотр</button>`;
   }else if(canIssue){
-    actions=`<button type="button" class="primary admin-invoice-issue" data-order-id="${esc(o.id)}">Выставить счёт</button>`;
+    actions=mainBtn||`<button type="button" class="primary admin-invoice-issue" data-order-id="${esc(o.id)}">Выставить счёт</button>`;
   }
   if(sup){
     actions+=` <button type="button" class="secondary admin-invoice-open" data-order-id="${esc(o.id)}" data-invoice-id="${esc(sup.id)}">Доплата · ${esc(fmt(sup.amount))} ₽</button>`;
   }else if(closed&&inv){
     actions+=` <span class="hint">Доплата появится, если факт рейса больше суммы счёта</span>`;
   }
-  if(inv&&!inv.tochkaBillId&&canIssue){
-    actions+=` <button type="button" class="secondary admin-invoice-tochka-bill" data-order-id="${esc(o.id)}" data-tochka-kind="bill">Выставить счёт (Точка)</button>`;
+  if(mainBtn&&inv) actions+=` ${mainBtn}`;
+  if(docs.both) actions+=` ${customerInvoiceTochkaDocsLabelHtml(inv)}`;
+  // Отдельные «Счёт»/«Акт» — маленькими, только пока документов Точки нет.
+  if(docs.none&&canIssue&&(inv||closed)){
+    actions+=` <button type="button" class="secondary admin-invoice-tochka-bill" data-order-id="${esc(o.id)}" data-tochka-kind="bill">Счёт</button>`;
   }
-  if(closed&&inv&&!inv.tochkaActId){
-    actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-invoice-id="${esc(inv.id)}" data-tochka-kind="act">Выставить акт</button>`;
+  if(closed&&inv&&docs.none){
+    actions+=` <button type="button" class="secondary admin-invoice-issue-act" data-order-id="${esc(o.id)}" data-tochka-kind="act">Акт</button>`;
   }
   if(inv&&inv.tochkaBillId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="bill">Печать счёта (Точка)</button>${typeof invoiceTochkaShareBtnHtml==='function'?invoiceTochkaShareBtnHtml(inv,'bill'):''}`;
   if(inv&&inv.tochkaActId) actions+=` <button type="button" class="secondary admin-invoice-tochka" data-invoice-id="${esc(inv.id)}" data-kind="act">Печать акта (Точка)</button>${typeof invoiceTochkaShareBtnHtml==='function'?invoiceTochkaShareBtnHtml(inv,'act'):''}`;
   const tochka=typeof customerInvoiceTochkaStatusText==='function'?customerInvoiceTochkaStatusText(inv):'';
-  return `<section class="form-section admin-order-invoice">
+  return `<section class="form-section admin-order-invoice${closed?' admin-order-invoice--closed':''}">
     <h2 class="form-section-title">Счёт заказчику</h2>
     <p class="form-section-hint">После назначения водителя и договор‑заявки, до выезда.${closed?' Для закрытого заказа — счёт/доплата по факту рейса.':' После закрытия — доплата по факту, если сумма выше.'}</p>
     <div class="doc-actions">${actions}</div>
@@ -56,7 +61,7 @@ function wireAdminOrderInvoice(orderId){
       if(typeof openDetail==='function') openDetail(orderId);
     }).catch(e=>{ restore(); alert('Не удалось выставить счёт: '+String(e&&e.message||e)); });
   };
-  document.querySelectorAll('#detail-form .admin-invoice-issue,#detail-form .admin-invoice-issue-act,#detail-form .admin-invoice-tochka-bill').forEach(btn=>{
+  document.querySelectorAll('#detail-form .admin-invoice-issue,#detail-form .admin-invoice-issue-act,#detail-form .admin-invoice-tochka-bill,#detail-form .admin-invoice-tochka-both').forEach(btn=>{
     btn.onclick=()=>issue(btn);
   });
   document.querySelectorAll('#detail-form .admin-invoice-tochka').forEach(btn=>{

@@ -155,7 +155,7 @@ function openDriverCard(driverKey){
         flashDriverCardOk('Водитель сохранён');
         saveBtn.textContent='Сохранено ✓';
       } else {
-        flashDriverCardOk(saveResult.message||'Сервер не принял изменение PIN водителя', true);
+        flashDriverCardOk(saveResult.message||'Не сохранилось: сервер не принял изменение — повторите ещё раз', true);
         saveBtn.textContent='Сохранить';
       }
       saveBtn.disabled=false;

@@ -622,6 +622,7 @@
   var CUSTOMER_INVOICE_PARTS = [
     'core/customer-invoice/customer-inv-normalize-company-bank.js',
     'core/customer-invoice/customer-inv-customer-invoices-for-portal.js',
+    'core/customer-invoice/customer-inv-tochka-both-html.js',
     'core/customer-invoice/customer-inv-admin-order-invoice-block-html.js',
     'core/customer-invoice/customer-inv-issue-actions.js', 'core/customer-invoice/customer-inv-tochka-pdf.js',
   ];
@@ -758,6 +759,7 @@
     'tasks/tasks-invoices.js', 'tasks/tasks-screen.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-time-statuses.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-cards.js',
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-money-compact.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-docs-tile.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-closed-lock.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-save.js',
