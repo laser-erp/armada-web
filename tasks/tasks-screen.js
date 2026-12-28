@@ -1,8 +1,7 @@
 /* Экран «Задачи» (/a): автозадачи по заказам. Данные — state.orders/state.invoices + платёжный календарь (/payments/calendar). */
 let tasksFilter = 'all';
 let tasksCalRows = [];
-let tasksLoading = false;
-let tasksError = '';
+let tasksLoading = false, tasksError = '';
 
 function tasksTodayIso(){ return (typeof paycalTodayIso === 'function') ? paycalTodayIso() : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10); }
 function tasksRu(iso){ const s = String(iso || ''); const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; }
@@ -127,7 +126,7 @@ function tasksUpdateBadge(n){
 function tasksRender(){
   const body = document.getElementById('tasks-body'); if (!body) return;
   const orders = (typeof state !== 'undefined' && Array.isArray(state.orders)) ? state.orders : [];
-  const invoices = (typeof state !== 'undefined' && Array.isArray(state.invoices)) ? state.invoices : [];
+  const invoices = (typeof tasksScreenInvoices === 'function') ? tasksScreenInvoices() : ((typeof state !== 'undefined' && Array.isArray(state.invoices)) ? state.invoices : []);
   const today = tasksTodayIso();
   const all = tasksBuild(orders, invoices, tasksCalRows, today);
   const shown = all.filter(t => tasksMatchFilter(t, tasksFilter, today));
@@ -182,6 +181,7 @@ async function tasksLoad(){
     if (typeof paycalApiJson !== 'function') throw new Error('API календаря недоступен');
     const data = await paycalApiJson('/payments/calendar');
     tasksCalRows = Array.isArray(data && data.rows) ? data.rows : [];
+    if (typeof tasksRefreshInvoices === 'function') await tasksRefreshInvoices();
   } catch (e) {
     tasksError = (e && e.message) || 'не удалось загрузить календарь';
   }

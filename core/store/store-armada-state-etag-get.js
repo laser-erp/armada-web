@@ -36,7 +36,25 @@ function armadaLocalStateHasData(){
     k=>Array.isArray(state[k])&&state[k].length>0
   );
 }
+/** /v: у водителя нет в локальном state его компании (space) — не шлём If-None-Match,
+ * чтобы сервер отдал полный /state со своим space/modules, а не 304 со старым кэшем. */
+function armadaDriverOwnSpaceMissing(){
+  try{
+    if(typeof dedicatedEntryMode==='function'&&dedicatedEntryMode()!=='driver') return false;
+    let sid='';
+    if(typeof state!=='undefined'&&state&&state.shift&&state.shift.spaceId) sid=String(state.shift.spaceId);
+    if(!sid&&typeof decodeArmadaJwtPayload==='function'){
+      const tok=typeof armadaApiToken==='function'?armadaApiToken():'';
+      const p=tok?decodeArmadaJwtPayload(tok):null;
+      if(p&&p.spaceId) sid=String(p.spaceId);
+    }
+    if(!sid) return false;
+    const list=(typeof state!=='undefined'&&state&&Array.isArray(state.spaces))?state.spaces:[];
+    return !list.some(s=>s&&String(s.id)===sid);
+  }catch(_){ return false; }
+}
 function armadaMaySendStateIfNoneMatch(){
+  if(armadaDriverOwnSpaceMissing()) return false;
   if(typeof armadaAdminIsSuperSession==='function'&&armadaAdminIsSuperSession()) return false;
   if(armadaAdminCabinetSessionActive()&&!armadaAdminJwtMatchesSession()) return false;
   return !!(pbRecordId && armadaLocalStateHasData());

@@ -369,6 +369,7 @@
     'cabinets/driver-employee/blocks/driver-km-eto-autoclose.js',
     'cabinets/driver-employee/blocks/driver-sync-refresh.js',
     'cabinets/driver-employee/blocks/driver-unified-ui.js',
+    'cabinets/driver-employee/blocks/driver-company-data-guard.js',
   ];
 
   function injectDriverEmployeeBeforeDriver(files) {
@@ -754,7 +755,7 @@
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-order-check.js',
     'day-check/day-check.js',
     'fuel/fuel-screen.js',
-    'tasks/tasks-screen.js',
+    'tasks/tasks-invoices.js', 'tasks/tasks-screen.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-time-statuses.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-cards.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-docs-tile.js',
