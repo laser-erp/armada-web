@@ -1370,7 +1370,7 @@
   function loadScriptWithRetry(head, f) {
     return loadOneScript(head, f, 0).catch(function () {
       return loadOneScript(head, f, 1);
-    });
+    }).catch(function (err) { console.error('АРМАДА boot-loader', err); });
   }
 
   function loadScriptsSequential(head, list) {

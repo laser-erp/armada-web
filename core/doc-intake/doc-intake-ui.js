@@ -160,15 +160,22 @@ function docIntakeOnDocsRender() {
   }
 }
 
-(function () {
-  if (typeof window === 'undefined' || typeof window.renderAdminDocsBody !== 'function') return;
+function docIntakeWrapRenderAdminDocsBody() {
+  if (typeof window === 'undefined' || typeof window.renderAdminDocsBody !== 'function') return false;
   const orig = window.renderAdminDocsBody;
-  if (orig.__docIntakeWrapped) return;
+  if (orig.__docIntakeWrapped) return true;
   const wrapped = function (...args) {
-    const out = orig.apply(this, args);
-    try { docIntakeOnDocsRender(); } catch (err) { console.warn('docIntake render', err); }
-    return out;
+    try { return orig.apply(this, args); }
+    finally { try { docIntakeOnDocsRender(); } catch (err) { console.warn('docIntake render', err); } }
   };
   wrapped.__docIntakeWrapped = true;
   window.renderAdminDocsBody = wrapped;
-})();
+  const screen = document.getElementById('admin-docs-screen');
+  if (screen && screen.classList.contains('show')) {
+    try { docIntakeOnDocsRender(); } catch (err) { console.warn('docIntake render', err); }
+  }
+  return true;
+}
+
+if (typeof armadaLateWrap === 'function') armadaLateWrap(docIntakeWrapRenderAdminDocsBody);
+else docIntakeWrapRenderAdminDocsBody();

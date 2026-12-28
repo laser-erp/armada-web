@@ -12,7 +12,7 @@ const FILES = ['styles', 'api', 'ui', 'upload', 'draft', 'draft-photo', 'actions
 const ALL = FILES.join('\n');
 const BOOT_TK = read('cabinets/boot/boot-tk.js');
 
-function sandbox() {
+function sandbox(extra = {}) {
   const sb = {
     console, Date, Math, JSON, String, Number, Array, Object, RegExp, Set, Map, URL,
     TextDecoder, TextEncoder, Uint8Array,
@@ -21,6 +21,7 @@ function sandbox() {
     window: {},
     state: { orders: [], vehicles: [] },
     alert: () => {},
+    ...extra,
   };
   vm.runInNewContext(ALL, sb, { filename: 'doc-intake.js' });
   return sb;
@@ -134,6 +135,39 @@ describe('приём документов: фото чека, топливные
     assert.match(PHOTO, /Открыть файл/);
     assert.match(PHOTO, /Открыть фото/);
     assert.match(PHOTO, /Открыть текст/);
+    assert.match(PHOTO, /anchor\.parentNode\.insertBefore\(wrap, anchor\)/);
+    const sb = sandbox();
+    assert.equal(sb.docIntakeOpenFile.__diPhotoTextWrapped, true);
+  });
+  it('блок превью монтируется в .di-dialog, а не в overlay', () => {
+    const calls = [];
+    const makeEl = () => ({
+      className: '', innerHTML: '', textContent: '', id: '', attrs: {},
+      setAttribute(k, v) { this.attrs[k] = v; },
+      querySelector() { return null; },
+      insertBefore(node, anchor) { calls.push({ via: 'parentNode', node, anchor }); return node; },
+      appendChild(node) { calls.push({ via: 'appendChild', node }); return node; },
+    });
+    const anchor = makeEl();
+    const dlg = makeEl();
+    anchor.parentNode = dlg;
+    const overlay = {
+      querySelector(sel) { return sel === '.di-kind-row' ? anchor : null; },
+      insertBefore() { throw new Error('overlay.insertBefore must not be used'); },
+    };
+    const document = {
+      head: { appendChild() {} },
+      getElementById() { return null; },
+      querySelector() { return null; },
+      createElement() { return makeEl(); },
+    };
+    const sb = sandbox({ document });
+    sb.docIntakeFileBlob = () => new Promise(() => {});
+    sb.docIntakeDraftPhotoMount({ id: 'p1', fileName: 'photo.png', mime: 'image/png' }, overlay);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].via, 'parentNode');
+    assert.equal(calls[0].anchor, anchor);
+    assert.equal(calls[0].node.className, 'di-photo');
   });
   it('магазинный чек скрывает ГСМ, чек АЗС — показывает', () => {
     const sb = sandbox();

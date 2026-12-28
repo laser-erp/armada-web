@@ -3,6 +3,7 @@
   var b = g.ARMADA_BOOT_SHELL;
   if (!b) return;
   b.routes.tk = [
+    'core/boot/armada-late-wrap.js',
     'space-modules.js',
     'core/cabinet-module-guard.js',
     'qrcode.min.js',

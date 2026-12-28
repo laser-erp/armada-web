@@ -81,7 +81,7 @@ async function docIntakeDraftPhotoOpen(item) {
     let blob = docIntakeDraftPhoto.itemId === item.id ? docIntakeDraftPhoto.blob : null;
     if (!blob) blob = await docIntakeFileBlob(item);
     const url = URL.createObjectURL(blob);
-    const win = window.open(url, '_blank', 'noopener');
+    const win = window.open(url, '_blank');
     if (!win) {
       const a = document.createElement('a');
       a.href = url;
@@ -94,6 +94,22 @@ async function docIntakeDraftPhotoOpen(item) {
   } catch (err) {
     const box = document.querySelector('[data-di-photo-box]');
     if (box) box.innerHTML = '<span class="hint">Не удалось открыть файл.</span>';
+  }
+}
+
+async function docIntakeDraftPhotoReadText(item) {
+  let blob = docIntakeDraftPhoto.itemId === item.id ? docIntakeDraftPhoto.blob : null;
+  if (!blob) blob = await docIntakeFileBlob(item);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return docIntakeDecodeText(bytes);
+}
+
+async function docIntakeDraftPhotoOpenTextItem(item) {
+  try {
+    const decoded = await docIntakeDraftPhotoReadText(item);
+    docIntakeDraftPhotoOpenText(item, decoded.text, decoded.encoding);
+  } catch (err) {
+    docIntakeDraftPhotoOpenText(item, 'Не удалось открыть файл.', '');
   }
 }
 
@@ -114,7 +130,7 @@ async function docIntakeDraftPhotoMount(item, overlay) {
     <div class="di-photo-box" data-di-photo-box><span class="hint">Загрузка…</span></div>
     <div class="di-photo-actions"><button type="button" class="secondary" data-di-photo-open>${isText ? 'Открыть текст' : (isImage ? 'Открыть фото' : 'Открыть файл')}</button></div>`;
   const anchor = overlay.querySelector('.di-kind-row') || overlay.querySelector('.di-fields');
-  if (anchor) overlay.insertBefore(wrap, anchor);
+  if (anchor) anchor.parentNode.insertBefore(wrap, anchor);
   else { const dlg = overlay.querySelector('.di-dialog'); if (dlg) dlg.appendChild(wrap); }
   const box = wrap.querySelector('[data-di-photo-box]');
   const btn = wrap.querySelector('[data-di-photo-open]');
@@ -150,3 +166,15 @@ async function docIntakeDraftPhotoMount(item, overlay) {
     if (token === docIntakeDraftPhoto.token) box.innerHTML = '<span class="hint">Не удалось загрузить файл.</span>';
   }
 }
+
+// Кнопка «Файл» в списке: текстовые документы показываем читаемым текстом, а не сырым файлом.
+(function docIntakeWrapOpenFileForText() {
+  if (typeof docIntakeOpenFile !== 'function' || docIntakeOpenFile.__diPhotoTextWrapped) return;
+  const prev = docIntakeOpenFile;
+  const wrapped = function (item) {
+    if (item && docIntakeDraftPhotoIsText(item)) return docIntakeDraftPhotoOpenTextItem(item);
+    return prev(item);
+  };
+  wrapped.__diPhotoTextWrapped = true;
+  docIntakeOpenFile = wrapped;
+})();

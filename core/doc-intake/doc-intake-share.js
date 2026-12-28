@@ -61,21 +61,23 @@ async function docIntakeShareProcess() {
 }
 
 /* После логина (и авто-входа) забираем отложенный файл из «Поделиться». */
-(function () {
-  if (typeof window === 'undefined') return;
+function docIntakeShareWrapRouteAdmin() {
+  if (typeof window === 'undefined' || typeof window.routeAdminAfterLogin !== 'function') return false;
   const orig = window.routeAdminAfterLogin;
-  if (typeof orig === 'function' && !orig.__docIntakeShareWrapped) {
-    const wrapped = function (...args) {
-      const out = orig.apply(this, args);
-      try { docIntakeShareProcess(); } catch (err) { console.warn('docIntake share', err); }
-      return out;
-    };
-    wrapped.__docIntakeShareWrapped = true;
-    window.routeAdminAfterLogin = wrapped;
+  if (orig.__docIntakeShareWrapped) return true;
+  const wrapped = function (...args) {
+    try { return orig.apply(this, args); }
+    finally { try { docIntakeShareProcess(); } catch (err) { console.warn('docIntake share', err); } }
+  };
+  wrapped.__docIntakeShareWrapped = true;
+  window.routeAdminAfterLogin = wrapped;
+  return true;
+}
+
+if (typeof armadaLateWrap === 'function') armadaLateWrap(docIntakeShareWrapRouteAdmin);
+else docIntakeShareWrapRouteAdmin();
+window.addEventListener('load', () => {
+  if (typeof currentAdmin !== 'undefined' && currentAdmin) {
+    try { docIntakeShareProcess(); } catch (err) { console.warn('docIntake share', err); }
   }
-  window.addEventListener('load', () => {
-    if (typeof currentAdmin !== 'undefined' && currentAdmin) {
-      try { docIntakeShareProcess(); } catch (err) { console.warn('docIntake share', err); }
-    }
-  });
-})();
+});

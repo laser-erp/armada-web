@@ -1,8 +1,7 @@
 /* АРМАДА — просмотр кабинета роли супером (фаза 5.2) */
 (function (g) {
   const api = g.armadaRolePreviewApi;
-  const WRITE_SEL =
-    'button.primary, button.cabinet-theme-save, #cab-staff-save, #cabinet-theme-save, [data-armada-write]';
+  const WRITE_SEL = 'button.primary, button.cabinet-theme-save, #cab-staff-save, #cabinet-theme-save, [data-armada-write]';
 
   function jwtPayload() {
     if (typeof decodeArmadaJwtPayload !== 'function' || typeof armadaApiRoleToken !== 'function') return null;
@@ -11,14 +10,9 @@
     return decodeArmadaJwtPayload(t);
   }
 
-  function armadaRolePreviewActive() {
-    const p = jwtPayload();
-    return !!(p && p.isImpersonation);
-  }
+  function armadaRolePreviewActive() { const p = jwtPayload(); return !!(p && p.isImpersonation); }
 
-  function armadaRolePreviewViewMode() {
-    return armadaRolePreviewActive();
-  }
+  function armadaRolePreviewViewMode() { return armadaRolePreviewActive(); }
 
   function armadaRolePreviewJwtSessionOk() {
     try {
@@ -148,9 +142,7 @@
     paintRolePreviewBanner();
   }
 
-  function apiBaseOk() {
-    return typeof API_BASE === 'string' && !!API_BASE;
-  }
+  function apiBaseOk() { return typeof API_BASE === 'string' && !!API_BASE; }
 
   function maybeStartPreviewForFilter(value) {
     const v = String(value || '').trim();
@@ -172,7 +164,8 @@
   }
 
   function wireSuperCabinetPreview() {
-    if (typeof applySuperAdminOwnerFilter !== 'function' || applySuperAdminOwnerFilter.__rolePreviewWrapped) return;
+    if (typeof applySuperAdminOwnerFilter !== 'function') return false;
+    if (applySuperAdminOwnerFilter.__rolePreviewWrapped) return true;
     const orig = applySuperAdminOwnerFilter;
     function wrapped(value, onPick) {
       orig(value, onPick);
@@ -180,6 +173,7 @@
     }
     wrapped.__rolePreviewWrapped = true;
     g.applySuperAdminOwnerFilter = wrapped;
+    return true;
   }
 
   function hookRenderAdmin() {
@@ -191,7 +185,8 @@
     };
   }
 
-  wireSuperCabinetPreview();
+  if (typeof armadaLateWrap === 'function') armadaLateWrap(wireSuperCabinetPreview);
+  else wireSuperCabinetPreview();
   hookRenderAdmin();
 
   g.armadaRolePreviewActive = armadaRolePreviewActive;
