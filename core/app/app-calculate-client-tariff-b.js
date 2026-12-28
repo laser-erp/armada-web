@@ -86,7 +86,8 @@ function metrics(o){
   const price=o.fuelPricePerLiter;
   const fuelCostCalc=(fuelLitersCalc!=null && price!=null)?round2(fuelLitersCalc*price):(o.fuelTotalCost??null);
   const rate=selectedRate(o);
-  const payBase=payrollRate(o);
+  // 28.12: база ЗП — та же, что в Бухгалтерии (payrollOrderBase: percentBase, бот → priceForClient).
+  const payBase=typeof payrollOrderPayBase==='function'?payrollOrderPayBase(o):payrollRate(o);
   const cushion=payBase==null?null:round2(payBase*0.05); // 16.12: 5% как в боте (было 10%)
   const bonus=o.salaryBonus||0;
   const percent=o.driverPercent??driverPercent(o.driverName||DRIVER, o.ownCompanyId);

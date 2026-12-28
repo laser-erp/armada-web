@@ -101,15 +101,16 @@ test('standalone + вертикальный жест: индикатор «Об�
   assert.equal(env.calls.order[env.calls.order.length - 1], 'reload', 'reload после сброса');
 });
 
-test('не standalone: модуль ничего не подключает', () => {
+test('браузер на телефоне (не standalone): свайп тоже обновляет', async () => {
   const env = makeEnv({ standalone: false });
-  assert.equal(env.listeners.touchstart, undefined);
+  assert.ok(env.listeners.touchmove, 'в браузере на телефоне слушатель установлен');
   touch(env, 'touchstart', 100, 100);
-  touch(env, 'touchmove', 100, 190);
+  const mv = touch(env, 'touchmove', 100, 190);
+  assert.equal(mv.prevented, 1, 'preventDefault только при pull');
   touch(env, 'touchend', 100, 190);
-  assert.equal(env.calls.update, 0);
-  assert.equal(env.calls.reload, 0);
-  assert.equal(indicatorOf(env), undefined);
+  await new Promise((r) => setTimeout(r, 220));
+  assert.equal(env.calls.unregister, 1, 'service worker снят');
+  assert.equal(env.calls.reload, 1, 'location.reload вызван');
 });
 
 test('малое натяжение (<70px): индикатор гаснет, reload нет', async () => {

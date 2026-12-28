@@ -44,17 +44,37 @@ function payrollAllOrders(){
   (state.shifts||[]).forEach(sh=>{ (sh&&sh.orders||[]).forEach(add); });
   return out;
 }
-function payrollOrderBase(o, base){
-  if(base==='withVat') return Number(o.rateWithVat)||0;
-  if(base==='withoutVat') return Number(o.rateWithoutVat)||0;
+/** База ЗП заказа для %: значение или null (ставки нет). base: cash|withVat|withoutVat. */
+function payrollOrderBaseRaw(o, base){
+  const num=v=>{ if(v==null||v==='') return null; const n=Number(v); return Number.isFinite(n)?n:null; };
+  if(base==='withVat') return num(o&&o.rateWithVat);
+  if(base==='withoutVat') return num(o&&o.rateWithoutVat);
   if(typeof payrollRate==='function'){
     const v=payrollRate(o);
     if(v!=null) return Number(v)||0;
   }
   // Заказ, созданный ботом, хранит сумму заявки в priceForClient, а ставки перевозчика может не быть.
   // Для схемы «% от наличных» это и есть база водителя (раньше такой заказ давал 0 З/П).
-  if(o&&o.source==='bot'&&o.priceForClient!=null&&o.rateCash==null) return Number(o.priceForClient)||0;
-  return Number(o.rateCash)||0;
+  if(o&&o.source==='bot'&&o.priceForClient!=null&&o.rateCash==null) return num(o.priceForClient);
+  return num(o&&o.rateCash);
+}
+function payrollOrderBase(o, base){
+  const v=payrollOrderBaseRaw(o, base);
+  return v==null?0:(Number(v)||0);
+}
+/** База % водителя заказа по настройке водителя (payScheme.percentBase; нет — «наличные»). */
+function payrollPercentBaseForOrder(o){
+  try{
+    let d=null;
+    if(o&&o.driverId&&typeof findDriverRecordById==='function') d=findDriverRecordById(o.driverId, o.ownCompanyId);
+    if(!d&&o&&o.driverName&&typeof findDriverRecord==='function') d=findDriverRecord(o.driverName, o.ownCompanyId);
+    if(d&&typeof payrollScheme==='function') return payrollScheme(d).percentBase||'cash';
+  }catch(_){}
+  return 'cash';
+}
+/** Единая база ЗП заказа для /v, карточки, «Проверки денег» и Бухгалтерии. Null — данных для базы нет. */
+function payrollOrderPayBase(o){
+  return payrollOrderBaseRaw(o, payrollPercentBaseForOrder(o));
 }
 /** Итог по одному водителю за период (key «2026-11-2»; пусто — текущий). */
 function payrollForDriver(driver, periodKey){

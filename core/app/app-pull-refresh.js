@@ -1,6 +1,6 @@
-/* АРМАДА — свой pull-to-refresh для установленного приложения (PWA standalone): тянем экран вниз
-   вверху страницы → белая плашка «Обновление…» → жёсткий сброс кэша (armadaHardRefresh) и перезагрузка.
-   В обычном браузере и на десктопе без touch не подключается. */
+/* АРМАДА — свой pull-to-refresh: тянем экран вниз вверху страницы → белая плашка «Обновление…» →
+   жёсткий сброс кэша (armadaHardRefresh) и перезагрузка. 28.12: работает и в Safari на iPhone
+   (раньше только PWA standalone — в браузере свайп не срабатывал). Без touch (десктоп) не подключается. */
 (function () {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -152,7 +152,7 @@
   function onCancel() {
     if (tracking) cancelPull();
   }
-  if (!standalone() || !allowedRoute() || !touchDevice()) return;
+  if (!allowedRoute() || !touchDevice()) return;
   if (window.__armadaPullRefreshInstalled) return;
   window.__armadaPullRefreshInstalled = true;
   document.addEventListener('touchstart', onStart, { passive: true });
