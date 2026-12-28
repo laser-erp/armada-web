@@ -38,7 +38,8 @@ function driverOrderCardHtml(o, opts){
   const enRoute=typeof orderEnRouteToLoading==='function'?orderEnRouteToLoading(o):(!closed&&o.departOdometer!=null&&o.startOdometer==null);
   const awaiting=typeof orderAwaitingFinalize==='function'?orderAwaitingFinalize(o):false;
   const ackPending=typeof orderDriverAckState==='function'&&orderDriverAckState(o)==='pending';
-  const canDepart=!closed && o.startOdometer==null && !enRoute && o.departOdometer==null && !o.departAt && !o.onExchange;
+  const canDepart=!closed && o.startOdometer==null && !enRoute && o.departOdometer==null && !o.departAt && !o.onExchange
+    && (typeof driverOrderCanDepartToday!=='function'||driverOrderCanDepartToday(o));
   const canArrive=!closed && enRoute && o.startOdometer==null;
   const inWork=!closed && !awaiting && typeof orderAfterLoadingArrival==='function'?orderAfterLoadingArrival(o):(!closed&&!awaiting&&o.startOdometer!=null);
   const stCls=closed?'closed':(awaiting?'progress':((o.startOdometer!=null||o.departOdometer!=null)?'progress':'wait'));
@@ -65,6 +66,7 @@ function driverOrderCardHtml(o, opts){
   return `<div class="drv-order-card${opts.compact?' drv-active-card':''}" data-order-card="${esc(o.id)}">
     <h3>Заказ №${o.sequentialNumber}${esc(orderDayLabelSuffix(o.dayNumber))}</h3>
     <div class="st ${stCls}">${esc(statusText(o))}</div>
+    ${typeof driverOrderWorkDayNoteHtml==='function'?driverOrderWorkDayNoteHtml(o):''}
     ${docLine}
     ${canDepart&&typeof driverDepartChecklistHtml==='function'?driverDepartChecklistHtml(o):''}
     ${typeof orderOverloadWarningHtml==='function'?orderOverloadWarningHtml(o):''}
@@ -114,15 +116,12 @@ function wireDriverOrderCards(root){
 function driverOrdersActionHint(openOrders){
   const list=openOrders||[];
   if(!list.length) return 'Закрытые заявки ниже. Новые появятся здесь.';
-  let needDepart=false, needArrive=false, inWork=false;
-  list.forEach(o=>{
-    if(o.onExchange) return;
-    if(o.startOdometer!=null) inWork=true;
-    else if(typeof orderEnRouteToLoading==='function'?orderEnRouteToLoading(o):(o.departOdometer!=null)) needArrive=true;
-    else needDepart=true;
-  });
-  if(needDepart || needArrive || inWork) return 'Статус и одометры — в карточках. Кнопки «Выехал / загрузка / выгрузка» только на вкладке «Главная».';
-  return 'Закрытые заявки ниже.';
+  const enRoute=list.some(o=>!o.onExchange&&(o.departOdometer!=null||!!o.departAt));
+  const inWork=list.some(o=>!o.onExchange&&o.startOdometer!=null);
+  if(enRoute||inWork) return 'Статус и одометры — в карточках. Кнопки «Выехал / загрузка / выгрузка» только на вкладке «Главная».';
+  const head=typeof driverDepartQueueHead==='function'?driverDepartQueueHead():null;
+  if(head) return `Первый к выезду сегодня — заказ №${head.sequentialNumber}. Кнопки «Выехал / загрузка / выгрузка» только на вкладке «Главная».`;
+  return 'На сегодня к выезду заказов нет. Заказы на другие даты — в карточках.';
 }
 function showOrders(keepScroll){
   if(typeof syncDriverOrderCopiesFromShifts==='function') syncDriverOrderCopiesFromShifts();

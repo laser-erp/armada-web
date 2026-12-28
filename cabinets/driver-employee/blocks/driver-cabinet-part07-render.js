@@ -111,17 +111,10 @@ function renderInput(){
       if(shiftAwaitingClose()){
         html+=`<div class="hint warn-close">Смена ещё открыта. Перед уходом нажмите «Закрыть смену» и введите одометр на стоянке.</div>`;
       }
-      const bannerPending=$('driver-banner')&&$('driver-banner').classList.contains('show')&&assignedPending().length;
-      if(!bannerPending){
-        // №153: пока не пройдены шаги до выезда — чек-лист и неактивная «Выехал»
-        assignedPending().forEach(o=>{
-          const ackWait=typeof orderDriverAckState==='function'&&orderDriverAckState(o)==='pending';
-          const notReady=(typeof driverDepartChecklistReady==='function'&&!driverDepartChecklistReady(o))||ackWait;
-          if(ackWait) html+=`<div class="hint">Сначала подтвердите заказ №${o.sequentialNumber} в разделе «Заявки».</div>`;
-          else if(notReady) html+=driverDepartChecklistHtml(o);
-          html+=`<button class="primary depart-assigned" data-id="${o.id}"${notReady?' disabled':''}>Выехал · заказ №${o.sequentialNumber}</button>`;
-        });
-      }
+      const queue=typeof driverDepartQueue==='function'?driverDepartQueue():[];
+      const bannerPending=$('driver-banner')&&$('driver-banner').classList.contains('show')&&queue.length;
+      if(!bannerPending&&typeof driverDepartQueueHtml==='function') html+=driverDepartQueueHtml();
+      if(typeof driverOverdueQueueHtml==='function') html+=driverOverdueQueueHtml();
       html+=`<button class="secondary" id="create-order">Создать заказ сам</button>`;
       html+=`<button class="primary" id="close-shift">Закрыть смену</button>`;
     }

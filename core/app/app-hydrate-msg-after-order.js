@@ -7,3 +7,11 @@ function hydrateMsgAfterOrder(o, msg){
   if(!Number.isFinite(created)||!Number.isFinite(at)) return true;
   return at>=created-60000;
 }
+
+/** Закрытый/отменённый заказ не восстанавливаем из старого сообщения «Выехал». */
+function hydrateOrderCanTakeDepart(o){
+  if(!o||o.startOdometer!=null) return false;
+  if(typeof looksClosedOrder==='function'&&looksClosedOrder(o)) return false;
+  if(typeof orderCancelled==='function'&&orderCancelled(o)) return false;
+  return true;
+}

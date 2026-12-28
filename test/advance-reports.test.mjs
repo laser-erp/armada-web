@@ -104,6 +104,15 @@ test('модалка «Выдать аванс»: люди из админов/�
   assert.match(html,/data-pr-ar-modal-close="1">Отмена/);
 });
 
+test('статус в десктопной таблице — короткая плашка без суммы', () => {
+  const ctx=makeCtx();
+  vm.runInContext(view,ctx);
+  assert.match(ctx.payrollArPillShort({status:'open',remainder:2600}), />остаток</);
+  assert.doesNotMatch(ctx.payrollArPillShort({status:'open',remainder:2600}), /2[\s\u00a0]?600/);
+  assert.match(ctx.payrollArPillShort({status:'reimburse',reimburse:520}), />к возмещению</);
+  assert.match(ctx.payrollArPillShort({status:'closed'}), />закрыт</);
+});
+
 test('детали отчёта: выдачи, чеки, привязка/отвязка, закрытие', () => {
   const ctx=makeCtx();
   vm.runInContext(view,ctx);

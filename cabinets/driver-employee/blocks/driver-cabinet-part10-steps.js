@@ -1,5 +1,12 @@
 /* АРМАДА driver-cabinet — шаги рейса: выезд, прибытие, назначенный заказ, ошибки, фокус на одометре. Фаза 7.4: деление driver-cabinet-part10.js, перенос без изменений. */
 function beginDepart(id, fromOrders){
+  if(typeof healStaleDriverOrderStep==='function') healStaleDriverOrderStep();
+  const order=state.orders.find(o=>o.id===id);
+  const blocked=typeof driverOrderStepBlock==='function'?driverOrderStepBlock(order):'';
+  if(blocked){
+    if(fromOrders){ showOrdersError(blocked); return false; }
+    state.error=blocked; renderInput(); return false;
+  }
   if(state.orderStep==='departAssignedOdometer'&&state.draft&&state.draft.assignedId===id){
     hideDriverPanels();
     state.error='';
@@ -12,8 +19,7 @@ function beginDepart(id, fromOrders){
     if(fromOrders){ showOrdersError(gate); return false; }
     state.error=gate; renderInput(); return false;
   }
-  const order=state.orders.find(o=>o.id===id);
-  if(!order||order.closedAt||order.startOdometer!=null||order.departOdometer!=null||order.onExchange){
+  if(!order||order.startOdometer!=null||order.departOdometer!=null||order.departAt||order.onExchange){
     const msg='Заказ недоступен для выезда';
     if(fromOrders){ showOrdersError(msg); return false; }
     state.error=msg; renderInput(); return false;
@@ -38,6 +44,13 @@ function beginDepart(id, fromOrders){
 }
 /** Шаг 2: прибытие на загрузку */
 function beginArrive(id, fromOrders){
+  if(typeof healStaleDriverOrderStep==='function') healStaleDriverOrderStep();
+  const order=state.orders.find(o=>o.id===id);
+  const blocked=typeof driverOrderStepBlock==='function'?driverOrderStepBlock(order):'';
+  if(blocked){
+    if(fromOrders){ showOrdersError(blocked); return false; }
+    state.error=blocked; renderInput(); return false;
+  }
   if(state.orderStep==='arriveAssignedOdometer'&&state.draft&&state.draft.assignedId===id){
     hideDriverPanels();
     state.error='';
@@ -50,9 +63,8 @@ function beginArrive(id, fromOrders){
     if(fromOrders){ showOrdersError(gate); return false; }
     state.error=gate; renderInput(); return false;
   }
-  const order=state.orders.find(o=>o.id===id);
   if(typeof healOrderDepartFields==='function') healOrderDepartFields(order);
-  if(!order||order.closedAt||order.startOdometer!=null||!(order.departOdometer!=null||order.departAt)){
+  if(!order||order.startOdometer!=null||!(order.departOdometer!=null||order.departAt)){
     const msg=order&&order.departOdometer==null&&!order.departAt?'Сначала отметьте выезд («Выехал»)':'Заказ недоступен';
     if(fromOrders){ showOrdersError(msg); return false; }
     state.error=msg; renderInput(); return false;
@@ -97,10 +109,10 @@ function focusDriverOdoInput(){
 }
 /** Заказ, по которому ждём одометр (выезд / прибытие). */
 function driverAwaitingOdoOrder(){
+  if(typeof healStaleDriverOrderStep==='function') healStaleDriverOrderStep();
+  const step=state.orderStep;
+  if(step!=='departAssignedOdometer'&&step!=='arriveAssignedOdometer') return null;
+  if(typeof driverActiveOrderForDraft==='function') return driverActiveOrderForDraft(step);
   const id=state.draft&&state.draft.assignedId;
-  if(!id) return null;
-  if(state.orderStep==='departAssignedOdometer'||state.orderStep==='arriveAssignedOdometer'){
-    return (state.orders||[]).find(o=>o.id===id)||null;
-  }
-  return null;
+  return id?((state.orders||[]).find(o=>o.id===id)||null):null;
 }

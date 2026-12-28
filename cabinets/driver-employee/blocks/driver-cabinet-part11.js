@@ -9,7 +9,14 @@ function acceptArrive(value){
     const en=enRouteOrder();
     if(en) orderId=en.id;
   }
-  const order=state.orders.find(o=>o.id===orderId); if(!order){ state.error='Заказ не найден'; renderInput(); return; }
+  const order=state.orders.find(o=>o.id===orderId);
+  const blocked=typeof driverOrderStepBlock==='function'?driverOrderStepBlock(order):'';
+  if(!order||blocked||order.startOdometer!=null||(order.departOdometer==null&&!order.departAt)){
+    state.error=blocked||(order?(order.departOdometer==null&&!order.departAt?'Сначала отметьте выезд («Выехал»)':'Заказ недоступен'):'Заказ не найден');
+    state.draft={}; state.orderStep='idle';
+    if(typeof upsertShift==='function') upsertShift();
+    renderInput(); return;
+  }
   const prev=order.previousOdometer??shift.lastOdometerPoint??shift.odometer;
   const minOdo=order.departOdometer!=null?order.departOdometer:prev;
   if(prev==null){ state.error='Нет одометра смены'; renderInput(); return; }

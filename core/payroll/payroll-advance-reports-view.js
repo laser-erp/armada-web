@@ -50,7 +50,8 @@ function payrollArStyles(){
     '.pr-ar-check-main small{display:block;font-size:12px;color:var(--muted,#555F70);margin-top:2px;line-height:1.45}'+
     '.pr-ar-badge{white-space:nowrap;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}'+
     '.pr-ar-badge-ok{background:#e8f7ee;color:#0e7a43}.pr-ar-badge-wait{background:#fff3df;color:#8a5a00}'+
-    '.pr-ar-new{width:100%;min-height:46px;font-weight:700}'+
+    '.pr-ar table.pr-ledger th{white-space:nowrap;padding:8px 8px}.pr-ar table.pr-ledger td{padding:8px 8px;vertical-align:middle}'+
+    'button.pr-ar-new{width:100%;min-height:46px;font-weight:700}'+
     '.pr-ar-detail{border:1px solid var(--border,#E4E2DD);border-radius:14px;padding:12px 14px;background:var(--surface,#fff)}'+
     '.pr-ar-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.pr-ar-detail-head b{font-size:15px}'+
     '.pr-ar-detail-head button{width:auto;min-height:34px;padding:0 10px}'+
@@ -65,13 +66,18 @@ function payrollArStyles(){
     '.pr-ar-modal-panel input,.pr-ar-modal-panel select{width:100%;min-height:40px;margin-top:4px}'+
     '.pr-ar-modal-acts{display:flex;gap:8px;margin-top:14px}.pr-ar-modal-acts button{flex:1;min-height:42px}'+
     '@media(min-width:900px){.pr-ar-summary,.pr-ar-people-cards,.pr-ar-more{display:none}.pr-ar-cards3{display:grid}.pr-ar-table-wrap{display:block}'+
-    '.pr-ar-new{width:auto;min-height:40px;padding:0 18px;align-self:flex-end}.pr-ar-checks-mobile{display:none}}';
+    'button.pr-ar-new{width:auto;min-height:40px;padding:0 18px;align-self:flex-end}.pr-ar-checks-mobile{display:none}}';
   document.head.appendChild(st);
 }
 function payrollArPill(p){
   if(p.status==='closed') return '<span class="pr-ar-pill pr-ar-pill-closed">закрыт</span>';
   if(p.status==='reimburse') return `<span class="pr-ar-pill pr-ar-pill-reimb">к возмещению ${esc(payrollArMoney(p.reimburse))}</span>`;
   return `<span class="pr-ar-pill pr-ar-pill-open">остаток ${esc(payrollArMoney(p.remainder))}</span>`;
+}
+function payrollArPillShort(p){
+  if(p.status==='closed') return '<span class="pr-ar-pill pr-ar-pill-closed">закрыт</span>';
+  if(p.status==='reimburse') return '<span class="pr-ar-pill pr-ar-pill-reimb">к возмещению</span>';
+  return '<span class="pr-ar-pill pr-ar-pill-open">остаток</span>';
 }
 function payrollArPersonCardsHtml(report,openKey){
   const cards=(report.people||[]).map(p=>{
@@ -92,7 +98,7 @@ function payrollArPeopleTableHtml(report,openKey){
   const rows=(report.people||[]).map(p=>{
     const role=payrollArRole(p.personKind,p.personId);
     const rem=p.status==='reimburse'?p.reimburse:p.remainder;
-    return `<tr><td><b>${esc(p.personName)}</b></td><td>${esc(role)}</td><td>${esc(payrollArMoney(p.issued))}</td><td>${esc(payrollArMoney(p.confirmed))}</td><td><b>${esc(payrollArMoney(rem))}</b></td><td>${payrollArPill(p)}</td><td><button type="button" class="secondary" data-pr-ar-open="${esc(p.key)}">${p.key===openKey?'Скрыть':'Открыть отчёт'}</button></td></tr>`;
+    return `<tr><td><b>${esc(p.personName)}</b></td><td>${esc(role)}</td><td>${esc(payrollArMoney(p.issued))}</td><td>${esc(payrollArMoney(p.confirmed))}</td><td><b>${esc(payrollArMoney(rem))}</b></td><td>${payrollArPillShort(p)}</td><td><button type="button" class="secondary" data-pr-ar-open="${esc(p.key)}">${p.key===openKey?'Скрыть':'Открыть отчёт'}</button></td></tr>`;
   }).join('');
   return `<div class="pr-ar-table-wrap"><table class="pr-ledger"><thead><tr><th>Сотрудник</th><th>Роль</th><th>Аванс</th><th>Чеками</th><th>Остаток</th><th>Статус</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7"><span class="hint">Подотчётных лиц с авансами пока нет.</span></td></tr>'}</tbody></table></div>`;
 }

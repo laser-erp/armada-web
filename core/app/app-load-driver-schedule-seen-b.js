@@ -49,14 +49,15 @@ function renderDriverBanner(){
         <p>${esc(routeText(awaitOdo))}<br>Введите одометр по прибытию в поле ниже и нажмите «Готово».</p>`;
     }
   }
-  enRoute.forEach(o=>{
+  enRoute.slice(0,1).forEach(o=>{
     html+=`<strong>Заказ №${o.sequentialNumber} — в пути на загрузку</strong>
       <p>${esc(routeText(o))}<br>На «Главной» внизу: «Прибыл на загрузку» и одометр.</p>`;
   });
-  pending.forEach(o=>{
-    html+=`<strong>Заказ №${o.sequentialNumber} назначен</strong>
-      <p>${esc(routeText(o))}<br>На «Главной»: «Выехал» и одометр со стоянки.</p>`;
-  });
+  if(pending.length){
+    const p=pending[0];
+    html+=`<strong>Заказ №${p.sequentialNumber} назначен</strong>
+      <p>${esc(routeText(p))}<br>На «Главной»: «Выехал» и одометр со стоянки.</p>`;
+  }
   if(needClose){
     const s=state.shift||findOpenShift();
     const n=(s && s.orders||[]).filter(o=>o && !o.cancelled && (o.closedAt||looksClosedOrder(o))).length;

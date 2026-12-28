@@ -146,4 +146,8 @@ function renderPayrollAdvanceReports(body){
   }
   body.innerHTML=payrollArPageHtml(payrollArCache,payrollArOpenKey,payrollArForm,payrollArPeople());
   payrollArBind(body,render);
+  try{
+    const on=document.querySelector('.pr-acct-tab.on'); const row=on&&on.parentElement;
+    if(row){ const left=on.offsetLeft, right=left+on.offsetWidth; if(left<row.scrollLeft) row.scrollLeft=Math.max(0,left-8); else if(right>row.scrollLeft+row.clientWidth) row.scrollLeft=right-row.clientWidth+8; }
+  }catch(_){}
 }

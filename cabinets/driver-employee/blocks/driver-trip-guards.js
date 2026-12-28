@@ -38,6 +38,10 @@ function canDepartMessage(orderId){
     const bad=driverDepartChecklist(order).find(x=>x.key==='samePlate'&&!x.ok);
     if(bad) return bad.text;
   }
+  if(order&&typeof driverDepartBlockMessage==='function'){
+    const queueGate=driverDepartBlockMessage(order);
+    if(queueGate) return queueGate;
+  }
   if(order&&typeof orderLifecycleStatusIssues==='function'){
     const pre=orderLifecycleStatusIssues(order).filter(msg=>{
       // до выезда не ругаем на шаги погрузки/выгрузки
@@ -49,13 +53,10 @@ function canDepartMessage(orderId){
       if(msg.indexOf('Прибытие на выгрузку')===0) return false;
       if(msg.indexOf('Одометр выгрузки')===0) return false;
       return true;
-    });
+    }).filter(msg=>!(typeof driverIsEtrnIssueText==='function'&&driverIsEtrnIssueText(msg)));
     if(pre.length) return 'Статусы не сходятся: '+pre[0];
   }
-  if(order&&typeof orderEtrnReadyForDepart==='function'){
-    const et=orderEtrnReadyForDepart(order);
-    if(!et.ok) return et.message;
-  }
+  // ЭТрН с 28.12.2026 не блокирует выезд со стоянки: предупреждение показывается в подсказке/карточке, не здесь.
   return null;
 }
 /* canDepartMessage → cabinets/driver-employee/blocks/driver-trip-guards.js (фаза 7.3) */

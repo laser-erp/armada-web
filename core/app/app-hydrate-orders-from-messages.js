@@ -18,7 +18,7 @@ function hydrateOrdersFromMessages(){
       const departBot=t.match(/Выезд зафиксирован[\s\S]*?№\s*(\d+)[\s\S]*?Одометр выезда:\s*(\d+)/i);
       if(departBot){
         const o=bySeq.get(+departBot[1]);
-        if(o&&o.startOdometer==null&&(o.departOdometer==null||o.departOdometer==='')&&hydrateMsgAfterOrder(o, msgs[i])){
+        if(hydrateOrderCanTakeDepart(o)&&(o.departOdometer==null||o.departOdometer==='')&&hydrateMsgAfterOrder(o, msgs[i])){
           o.departOdometer=+departBot[2];
           if(!o.departAt) o.departAt=msgs[i].at||new Date().toISOString();
           changed=true;
@@ -28,7 +28,7 @@ function hydrateOrdersFromMessages(){
         const departDrv=String(msgs[i].text||'').match(/Выехал\s*[·•]?\s*заказ\s*№\s*(\d+)\s*[·•]?\s*(\d+)\s*км/i);
         if(departDrv){
           const o=bySeq.get(+departDrv[1]);
-          if(o&&o.startOdometer==null&&(o.departOdometer==null||o.departOdometer==='')&&hydrateMsgAfterOrder(o, msgs[i])){
+          if(hydrateOrderCanTakeDepart(o)&&(o.departOdometer==null||o.departOdometer==='')&&hydrateMsgAfterOrder(o, msgs[i])){
             o.departOdometer=+departDrv[2];
             if(!o.departAt) o.departAt=msgs[i].at||new Date().toISOString();
             changed=true;
@@ -110,6 +110,7 @@ function healStuckOrderSteps(){
     const open=(state.orders||[]).find(o=>!looksClosedOrder(o) && !o.cancelledAt && o.startOdometer!=null && orderBelongsToShiftDriver(o,s));
     const enRoute=(state.orders||[]).find(o=>orderEnRouteToLoading(o)&&orderBelongsToShiftDriver(o,s));
     if(isAssignedFlowStep(step)){
+      if(typeof healStaleDriverShiftStep==='function'&&healStaleDriverShiftStep(s)){ changed=true; return; }
       if(enRoute) return;
       if(step==='departAssignedOdometer'){
         const pending=(state.orders||[]).some(o=>!looksClosedOrder(o) && !o.cancelledAt && o.startOdometer==null && o.departOdometer==null && !o.onExchange && orderBelongsToShiftDriver(o,s));

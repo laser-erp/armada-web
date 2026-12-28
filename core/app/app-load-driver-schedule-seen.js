@@ -52,7 +52,7 @@ function maybeDriverActionNotify(force){
   if(!DRIVER || !document.querySelector('#driver.show')) return;
   if(!force && !document.hidden) return;
   const enRoute=typeof awaitingArrive==='function'?awaitingArrive():[];
-  const pending=typeof assignedPending==='function'?assignedPending():[];
+  const pending=typeof driverDepartQueue==='function'?driverDepartQueue():(typeof assignedPending==='function'?assignedPending():[]);
   const needClose=typeof shiftAwaitingClose==='function'?shiftAwaitingClose():false;
   if(enRoute && enRoute.length){
     const o=enRoute[0];

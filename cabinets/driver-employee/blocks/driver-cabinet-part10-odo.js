@@ -1,6 +1,6 @@
 /* АРМАДА driver-cabinet — баннер ожидающих заказов, одометр выезда, быстрый выезд, acceptDepart. Фаза 7.4: деление driver-cabinet-part10.js, перенос без изменений. */
 function driverPendingForBanner(){
-  let list=assignedPending();
+  let list=typeof driverDepartQueue==='function'?driverDepartQueue():assignedPending();
   const awaitId=state.draft&&state.draft.assignedId;
   if(state.orderStep==='departAssignedOdometer'&&awaitId){
     list=list.filter(o=>o.id!==awaitId);
@@ -56,11 +56,11 @@ function driverOdometerStepHtml(os){
   return driverOdometerManualRow(ph,'Готово');
 }
 function renderEtoDepartQuickHtml(shift){
-  const pending=assignedPending();
+  const pending=typeof driverDepartQueue==='function'?driverDepartQueue():assignedPending();
   if(!pending.length||!shift||!isEtoDone(shift)) return '';
   let html=`<div class="eto-depart-block"><div class="drv-section-label">Первый выезд</div>
     <p class="hint">Одометр при ЕТО: <b>${esc(String(shift.odometer??'—'))}</b> — для выезда со стоянки на первый заказ можно тот же.</p>`;
-  pending.forEach(o=>{
+  pending.slice(0,1).forEach(o=>{
     const eto=departOdometerSameAsEto(shift);
     html+=`<div class="eto-depart-card">
       <div class="eto-depart-title">Заказ №${o.sequentialNumber}</div>
@@ -84,7 +84,14 @@ function acceptDepart(value){
   const shift=state.shift||findOpenShift();
   if(!shift||shift.endedAt){ state.error='Сначала откройте смену'; renderInput(); return; }
   state.shift=shift;
-  const order=state.orders.find(o=>o.id===state.draft.assignedId); if(!order){ state.error='Заказ не найден'; renderInput(); return; }
+  const order=state.orders.find(o=>o.id===state.draft.assignedId);
+  const blocked=typeof driverOrderStepBlock==='function'?driverOrderStepBlock(order):'';
+  if(!order||blocked||order.startOdometer!=null||order.departOdometer!=null||order.departAt){
+    state.error=blocked||'Заказ недоступен для выезда';
+    state.draft={}; state.orderStep='idle';
+    if(typeof upsertShift==='function') upsertShift();
+    renderInput(); renderDriverBanner(); return;
+  }
   const prev=shift.lastOdometerPoint??shift.odometer;
   if(prev==null){ state.error='Нет одометра смены — пройдите ЕТО'; renderInput(); return; }
   if(value<prev){ state.error=`Одометр не может быть меньше предыдущего (${prev})`; renderInput(); return; }
