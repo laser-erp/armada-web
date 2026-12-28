@@ -151,29 +151,6 @@ function continueDriverOrder(orderId, fromOrders){
   }
   if(fromOrders) showOrdersError('Действие недоступно — откройте «Главная».');
 }
-function startCreateOrder(){
-  const gate=canDepartMessage();
-  if(gate){state.error=gate;renderInput();return;}
-  syncOpenShiftRuntime();
-  const shift=state.shift||findOpenShift();
-  if(!shift || !isEtoDone(shift)){
-    state.error='Сначала завершите ЕТО'; renderInput(); return;
-  }
-  const plate=shift.vehiclePlate||'';
-  state.draft={};
-  add('driver','Создать заказ');
-  // Авто уже выбрано при открытии смены / ЕТО — не спрашиваем снова.
-  // Одометр — только через «Выехал» / «Прибыл», как у назначенных заявок.
-  if(plate){
-    state.draft.plate=plate;
-    add('bot',`Заказ на авто ${plate} (из текущей смены).\nУкажите номер заказа за день.`);
-    state.orderStep='dayNumber';
-  } else {
-    add('bot','Выберите автомобиль для заказа.');
-    state.orderStep='chooseVehicle';
-  }
-  state.error=''; upsertShift(); renderInput();
-}
 function startArriveUnloading(orderId){
   syncOpenShiftRuntime();
   const order=orderId?orderById(orderId):orderBeingClosed();

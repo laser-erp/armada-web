@@ -103,53 +103,6 @@
     try { if (s && s.lineAdmitted === true) return true; } catch (_) {}
     return false;
   }
-  function portalOrders() {
-    try {
-      if (typeof driverPortalOrders === 'function') return driverPortalOrders() || [];
-      if (typeof allOrders === 'function') return (allOrders() || []).filter(function (o) {
-        return o && typeof orderBelongsToDriver === 'function' && orderBelongsToDriver(o);
-      });
-    } catch (_) {}
-    return [];
-  }
-  function isClosed(o) {
-    try { if (typeof looksClosedOrder === 'function') return !!looksClosedOrder(o); } catch (_) {}
-    return !!(o && (o.closedAt || o.finishedAt));
-  }
-  function orderKm(o) {
-    if (!o || o.endOdometer == null || o.startOdometer == null) return null;
-    var n = Number(o.endOdometer) - Number(o.startOdometer);
-    return isFinite(n) && n >= 0 ? n : null;
-  }
-  function orderTime(o) {
-    var iso = o && (o.closedAt || o.finishedAt || o.endAt || o.updatedAt || '');
-    if (!iso) return '';
-    try {
-      var d = new Date(iso);
-      if (isNaN(d.getTime())) return '';
-      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    } catch (_) { return ''; }
-  }
-  function orderRouteShort(o) {
-    try { if (typeof driverClosedRouteShort === 'function') return driverClosedRouteShort(o); } catch (_) {}
-    try { if (typeof routeText === 'function') return routeText(o) || ''; } catch (_) {}
-    return '';
-  }
-  function recentClosed(limit) {
-    var list = portalOrders().filter(function (o) { return o && !o.cancelledAt && isClosed(o); });
-    list.sort(function (a, b) {
-      var ta = new Date(a.closedAt || a.finishedAt || a.endAt || a.updatedAt || 0).getTime() || 0;
-      var tb = new Date(b.closedAt || b.finishedAt || b.endAt || b.updatedAt || 0).getTime() || 0;
-      return tb - ta;
-    });
-    return list.slice(0, limit || 2);
-  }
-  function recentSig(list) {
-    return list.map(function (o) {
-      return [o.id, o.sequentialNumber, o.startOdometer, o.endOdometer, o.closedAt || o.finishedAt || '', o.vehiclePlate || ''].join('|');
-    }).join(';');
-  }
-
   /* ---------- чистые HTML-сборки (их же проверяет тест) ---------- */
   function metaHtml(d) {
     var parts = [];
@@ -179,57 +132,19 @@
     return { hidden: false, text: d.etoStep || 'ЕТО', cls: 'wait' };
   }
   function etoCardHtml(d) {
-    var tile = d.etoDone ? 'ok' : (d.hasShift ? 'wait' : 'grey');
-    var title = d.hasShift ? (d.etoDone ? 'ЕТО на сегодня пройден' : 'ЕТО не пройден') : 'Смена закрыта';
-    var sub = d.hasShift
-      ? (d.etoDone
-        ? [d.plate, d.odo != null ? 'одометр ' + fmtNum(d.odo) : ''].filter(Boolean).join(' · ')
-        : 'Пройдите осмотр перед выездом')
-      : 'Откройте смену, чтобы работать с заказами и пройти ЕТО';
-    var chips = '';
-    if (d.hasShift && d.etoDone) {
-      chips = d.admitted
-        ? '<span class="drv-uni-chip ok">' + icon('check') + 'Допущен на линию</span>'
-        : '<span class="drv-uni-chip wait">Ожидает допуска</span>';
-    } else if (d.hasShift) {
-      chips = '<span class="drv-uni-chip wait">Нужно пройти ЕТО</span>';
-    }
-    var foot = d.hasShift ? '<div class="drv-uni-eto-foot">' + chips +
-      '<button type="button" class="drv-uni-link" data-drv-uni-eto="1">Открыть ЕТО ' + icon('chevron') + '</button></div>' : '';
+    d = d || {};
+    // Пройденный ЕТО на Главной не карточкой: остаётся чип в шапке.
+    if (d.hasShift && d.etoDone) return '';
+    var tile = d.hasShift ? 'wait' : 'grey';
+    var title = d.hasShift ? 'ЕТО не пройден' : 'Смена закрыта';
+    var sub = d.hasShift ? 'Пройдите осмотр перед выездом' : 'Откройте смену, чтобы работать с заказами и пройти ЕТО';
+    var foot = d.hasShift
+      ? '<div class="drv-uni-eto-foot"><button type="button" class="primary drv-uni-eto-cta" data-drv-uni-eto="1">Пройти ЕТО</button></div>'
+      : '';
     return '<div class="drv-uni-card drv-uni-eto-card">' +
       '<div class="drv-uni-eto-head"><span class="drv-uni-tile ' + tile + '">' + icon('shield') + '</span>' +
       '<div class="drv-uni-eto-t"><b>' + escHtml(title) + '</b><span>' + escHtml(sub) + '</span></div></div>' +
       foot + '</div>';
-  }
-  function recentCardHtml(list) {
-    var rows = '';
-    if (list && list.length) {
-      rows = list.map(function (o) {
-        var km = orderKm(o);
-        var meta = [orderTime(o), km != null ? km + ' км' : ''].filter(Boolean).join(' · ');
-        return '<button type="button" class="drv-uni-orow" data-drv-uni-order="' + escHtml(o.id) + '">' +
-          '<span class="drv-uni-orow-main">' +
-          '<span class="drv-uni-orow-l1"><span class="onr">№' + escHtml(String(o.sequentialNumber == null ? '' : o.sequentialNumber)) + '</span>' +
-          '<span class="st closed">Закрыт</span><span class="onr-meta">' + escHtml(meta) + '</span></span>' +
-          '<span class="drv-uni-orow-route">' + icon('car') + '<span>' + escHtml(orderRouteShort(o) || 'Маршрут не указан') + '</span></span>' +
-          '</span><span class="drv-uni-chev">' + icon('chevron') + '</span></button>';
-      }).join('');
-    } else {
-      rows = '<div class="drv-uni-empty">Закрытых заявок пока нет — они появятся здесь после рейса.</div>';
-    }
-    return '<div class="drv-uni-card drv-uni-recent-card">' +
-      '<div class="drv-uni-card-head"><div><b>Мои заявки</b><span>Закрытые · последние рейсы</span></div>' +
-      '<button type="button" class="drv-uni-link" data-drv-uni-orders="1">Все заявки ' + icon('chevron') + '</button></div>' +
-      rows + '</div>';
-  }
-  function homeNoteHtml(d) {
-    var text;
-    if (!d || !d.hasShift) return '';
-    if (d.needClose) text = 'Смена ещё открыта. Перед уходом нажмите «Закрыть смену» и укажите одометр на стоянке.';
-    else if (d.etoDone && d.admitted === false) text = 'Смена открыта. ЕТО на сегодня пройден, но нужен допуск — отметку ставит медик или механик.';
-    else if (d.etoDone) text = 'Смена открыта. ЕТО на сегодня пройден — можно работать с заказами или закрыть смену.';
-    else text = 'Смена открыта. Сейчас нужно пройти ЕТО — откройте вкладку ЕТО.';
-    return '<div class="drv-uni-note">' + icon('info') + '<span>' + escHtml(text) + '</span></div>';
   }
   function etoRows(s) {
     var rows = [];
@@ -403,20 +318,10 @@
     if (ok) PAINTED.panels = true;
   }
 
-  /* ---------- Главная: карточка ЕТО + «Мои заявки» + подсказка ---------- */
+  /* ---------- Главная: подсказка «Пройти ЕТО», пока ЕТО не пройден ---------- */
   function wireHomeExtra(extra) {
     extra.querySelectorAll('[data-drv-uni-eto]').forEach(function (b) {
       b.onclick = function () { if (typeof showEto === 'function') showEto(); };
-    });
-    extra.querySelectorAll('[data-drv-uni-orders]').forEach(function (b) {
-      b.onclick = function () { if (typeof showOrders === 'function') showOrders(); };
-    });
-    extra.querySelectorAll('[data-drv-uni-order]').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-drv-uni-order');
-        try { if (typeof driverClosedOpenId !== 'undefined') driverClosedOpenId = id; } catch (_) {}
-        if (typeof showOrders === 'function') showOrders();
-      };
     });
   }
   function paintHome() {
@@ -440,10 +345,9 @@
       plate: plateOf(s),
       odo: s && s.odometer != null ? s.odometer : null
     };
-    var closed = recentClosed(2);
-    var sig = JSON.stringify([d, recentSig(closed)]);
-    if (extra.getAttribute('data-sig') === sig && extra.firstChild) return;
-    extra.innerHTML = etoCardHtml(d) + recentCardHtml(closed) + homeNoteHtml(d);
+    var sig = JSON.stringify(d);
+    if (extra.getAttribute('data-sig') === sig) return;
+    extra.innerHTML = etoCardHtml(d);
     extra.setAttribute('data-sig', sig);
     wireHomeExtra(extra);
     PAINTED.extra = sig;
@@ -567,8 +471,7 @@
   window.drvUniMetaHtml = metaHtml;
   window.drvUniShiftChipState = shiftChipState;
   window.drvUniEtoCardHtml = etoCardHtml;
-  window.drvUniRecentCardHtml = recentCardHtml;
-  window.drvUniHomeNoteHtml = homeNoteHtml;
+  window.drvUniHomeExtraHtml = etoCardHtml;
   window.drvUniEtoRows = etoRows;
   window.drvUniEtoChecklistHtml = etoChecklistHtml;
   window.drvUniEtoSummaryHtml = etoSummaryHtml;

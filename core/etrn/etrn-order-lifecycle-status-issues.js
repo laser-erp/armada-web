@@ -6,7 +6,7 @@
 function orderLifecycleStatusIssues(o){
   const issues=[];
   if(!o||o.cancelledAt) return issues;
-  if(typeof etrnIsMulti==='function'&&etrnIsMulti(o)&&typeof orderEtrnLegsLifecycleIssues==='function') return orderEtrnLegsLifecycleIssues(o);
+  if(typeof orderEtrnLegsLifecycleIssues==='function'&&(typeof etrnIsMulti==='function'&&etrnIsMulti(o)||typeof etrnListOf==='function'&&etrnListOf(o).some(e=>typeof etrnBlockedLocal==='function'&&etrnBlockedLocal(e)))) return orderEtrnLegsLifecycleIssues(o);
   const usesEtrn=typeof orderTransportDocUsesEtrn==='function'?orderTransportDocUsesEtrn(o):true;
   if(!usesEtrn){
     if(o.etrn) issues.push('Режим бумажной ТН, но в заказе есть ЭТрН');
@@ -82,7 +82,7 @@ function orderEtrnSummary(o){
     if(orderEtrnEligible(o) && !looksClosedOrder(o)) return { label:'ЭТрН: T1 до выезда · T2 на погрузке', cls:'muted', urgent:false };
     return null;
   }
-  if(!o.etrn) return { label:'ЭТрН: не создан', cls:'muted', urgent:false };
+  if(!o.etrn||(o.etrn.blockedReason&&!o.etrn.externalId)) return { label:'ЭТрН: не создан', cls:'muted', urgent:false };
   const t=o.etrn.tituls||{};
   const allSigned=['t1','t2','t3','t4'].every(k=>t[k]==='signed');
   const tripClosed=typeof looksClosedOrder==='function'&&looksClosedOrder(o);

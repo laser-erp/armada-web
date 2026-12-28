@@ -115,8 +115,8 @@ function renderInput(){
       const bannerPending=$('driver-banner')&&$('driver-banner').classList.contains('show')&&queue.length;
       if(!bannerPending&&typeof driverDepartQueueHtml==='function') html+=driverDepartQueueHtml();
       if(typeof driverOverdueQueueHtml==='function') html+=driverOverdueQueueHtml();
-      html+=`<button class="secondary" id="create-order">Создать заказ сам</button>`;
-      html+=`<button class="primary" id="close-shift">Закрыть смену</button>`;
+      const closeBlocked=typeof driverOrdersBlockCloseShift==='function'&&driverOrdersBlockCloseShift();
+      if(!closeBlocked) html+=`<button class="primary" id="close-shift">Закрыть смену</button>`;
     }
     if(!findOpenShift()) html+=`<button class="secondary" id="new-shift">Новая смена</button>`;
   }

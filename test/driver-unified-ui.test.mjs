@@ -116,9 +116,9 @@ test('блок не переписывает бизнес-логику и не �
   for (const notFn of ['function renderInput', 'function driverOrderCardHtml', 'function driverClosedOrdersHtml', 'function doLoginDriverPin']) {
     assert.ok(!BLOCK.includes(notFn), `не дублирует ${notFn}`);
   }
-  // новые кнопки — только вызовы существующих обработчиков
-  assert.match(BLOCK, /typeof showEto === 'function'\) showEto\(\)/, '«Открыть ЕТО» → showEto()');
-  assert.match(BLOCK, /typeof showOrders === 'function'\) showOrders\(\)/, '«Все заявки» → showOrders()');
+  // новая кнопка — только вызов существующего обработчика
+  assert.match(BLOCK, /typeof showEto === 'function'\) showEto\(\)/, '«Пройти ЕТО» → showEto()');
+  assert.doesNotMatch(BLOCK, /drv-uni-recent-card|data-drv-uni-orders/, 'блока «Мои заявки» на Главной нет');
 });
 
 /* ---------- 4. Чистые сборки ---------- */
@@ -155,51 +155,23 @@ test('статус-чип шапки: На линии / Закройте сме�
   assert.deepEqual(st({ hasShift: false }), { hidden: true, text: '', cls: '' });
 });
 
-test('Главная: карточка ЕТО (пройден / не пройден / смена закрыта)', () => {
+test('Главная: карточка ЕТО — только пока ЕТО не пройден (при пройденном остаётся чип)', () => {
   const sb = loadBlock();
   const done = sb.drvUniEtoCardHtml({ hasShift: true, etoDone: true, admitted: true, plate: 'О 535 МВ 198', odo: 279030 });
-  assert.match(done, /ЕТО на сегодня пройден/);
-  assert.match(done, /О 535 МВ 198 · одометр 279030/);
-  assert.match(done, /Допущен на линию/);
-  assert.match(done, /data-drv-uni-eto="1"/);
+  assert.equal(done, '', 'пройденный ЕТО не рисует карточку');
   const notAdmitted = sb.drvUniEtoCardHtml({ hasShift: true, etoDone: true, admitted: false, plate: 'О 535 МВ 198', odo: 279030 });
-  assert.match(notAdmitted, /Ожидает допуска/);
-  assert.doesNotMatch(notAdmitted, /Допущен на линию/);
+  assert.equal(notAdmitted, '', 'без допуска карточки нет — «Нужен допуск» в шапке');
   const notDone = sb.drvUniEtoCardHtml({ hasShift: true, etoDone: false, plate: 'О 535 МВ 198' });
   assert.match(notDone, /ЕТО не пройден/);
-  assert.match(notDone, /Нужно пройти ЕТО/);
+  assert.match(notDone, /Пройдите осмотр перед выездом/);
+  assert.match(notDone, /class="primary drv-uni-eto-cta"/);
+  assert.match(notDone, /data-drv-uni-eto="1"/);
+  assert.match(notDone, />Пройти ЕТО</);
+  assert.doesNotMatch(notDone, /Открыть ЕТО|Допущен на линию/);
   const noShift = sb.drvUniEtoCardHtml({ hasShift: false, etoDone: false });
   assert.match(noShift, /Смена закрыта/);
   assert.match(noShift, /Откройте смену, чтобы работать с заказами и пройти ЕТО/);
   assert.doesNotMatch(noShift, /data-drv-uni-eto/);
-});
-
-test('Главная: «Мои заявки» — закрытые №17/№16 с маршрутом, временем и км', () => {
-  const sb = loadBlock();
-  const orders = [
-    { id: 'o17', sequentialNumber: 17, startOdometer: 285481, endOdometer: 285543, closedAt: '2026-12-16T13:48:00.000Z', vehiclePlate: 'М277НО 198' },
-    { id: 'o16', sequentialNumber: 16, startOdometer: 285400, endOdometer: 285446, closedAt: '2026-12-15T14:12:00.000Z', vehiclePlate: 'М277НО 198' },
-  ];
-  const html = sb.drvUniRecentCardHtml(orders);
-  assert.match(html, /Мои заявки/);
-  assert.match(html, /Все заявки/);
-  assert.match(html, /data-drv-uni-order="o17"/);
-  assert.match(html, /data-drv-uni-order="o16"/);
-  assert.match(html, /№17/);
-  assert.match(html, /№16/);
-  assert.match(html, /62 км/);
-  assert.match(html, /46 км/);
-  assert.match(html, /Закрыт/);
-  assert.match(sb.drvUniRecentCardHtml([]), /Закрытых заявок пока нет/);
-});
-
-test('Главная: подсказка зависит от состояния смены/ЕТО', () => {
-  const sb = loadBlock();
-  assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: true }), /ЕТО на сегодня пройден — можно работать с заказами или закрыть смену/);
-  assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: false }), /Сейчас нужно пройти ЕТО/);
-  assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: true, needClose: true }), /нажмите «Закрыть смену»/);
-  assert.match(sb.drvUniHomeNoteHtml({ hasShift: true, etoDone: true, admitted: false }), /нужен допуск — отметку ставит медик или механик/);
-  assert.equal(sb.drvUniHomeNoteHtml({ hasShift: false, etoDone: false }), '');
 });
 
 test('ЕТО: чек-лист «Что проверено» на реальных данных staging', () => {

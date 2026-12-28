@@ -1,5 +1,9 @@
 /* АРМАДА driver-cabinet — завершение заказа, сброс чата, новая смена, оплата и профиль водителя. Фаза 7.4: деление driver-cabinet-part14.js, перенос без изменений. */
 function finishOrder(unloading){
+  // 28.12: самозаказ в /v убран; создавать заказы может только кабинет частного перевозчика /o/ (owner_driver).
+  if(typeof isOwnerDriverCabinetMode==='function' && !isOwnerDriverCabinetMode()){
+    state.draft={}; state.orderStep='idle'; state.error=''; renderInput(); return;
+  }
   const d=state.draft; const seqNo=nextSequentialNumber(); const createdAt=new Date().toISOString();
   const plate=d.plate || (state.shift&&state.shift.vehiclePlate) || '';
   // Жёстко от сессии водителя / смены — не от чужой копии ФИО

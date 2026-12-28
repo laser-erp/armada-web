@@ -74,9 +74,11 @@ function etrnLegGroupHtml(o, leg, entries, idx){
 function orderEtrnLegsSectionHtml(o){
   if(!o||typeof orderEtrnVisible==='function'&&!orderEtrnVisible(o)) return '';
   if(typeof etrnIsMulti!=='function'||!etrnIsMulti(o)) return '';
-  const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
+  const allList=etrnListOf(o), list=typeof etrnRealListLocal==='function'?etrnRealListLocal(allList):allList, legs=etrnLegsFromOrder(o);
+  const blockedReason=typeof etrnBlockedReasonLocal==='function'?etrnBlockedReasonLocal(allList):'';
   const hasShipper=list.some(e=>etrnTrim(e.source)==='shipper');
   const rows=[];
+  if(blockedReason) rows.push(`<p class="hint etrn-blocked-status">ЭТрН не создана: ${esc(blockedReason)}</p>`);
   legs.forEach((leg,i)=>{
     const entries=list.filter(e=>Number(e.leg)===leg.leg);
     if(entries.length||!hasShipper) rows.push(etrnLegGroupHtml(o, leg, entries, i));
@@ -120,7 +122,7 @@ function etrnLegCheckChips(o, et){
 function orderEtrnLegsChecklistHtml(o, opts){
   opts=opts||{};
   if(!o||typeof etrnIsMulti!=='function'||!etrnIsMulti(o)) return '';
-  const list=etrnListOf(o);
+  const allList=etrnListOf(o), list=typeof etrnRealListLocal==='function'?etrnRealListLocal(allList):allList;
   if(!list.length) return '';
   const rows=list.map((et,i)=>{
     const title=opts.compact?`ЭТрН ${i+1}`:etrnLegDisplayTitle(o,et,i);

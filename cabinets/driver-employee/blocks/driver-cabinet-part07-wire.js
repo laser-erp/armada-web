@@ -17,7 +17,6 @@ function wireInput(){
   document.querySelectorAll('.yesno button[data-key]').forEach(b=>b.onclick=()=>{state.light[b.dataset.key]=b.dataset.val;state.error='';renderInput();});
   document.querySelectorAll('[data-tdoc]').forEach(b=>b.onclick=()=>selectDriverTransportDocMode(b.dataset.tdoc));
   $('lights-ok')&&($('lights-ok').onclick=submitLights);
-  $('create-order')&&($('create-order').onclick=startCreateOrder);
   document.querySelectorAll('.arrive-unload').forEach(b=>b.onclick=()=>startArriveUnloading(b.dataset.id));
   document.querySelectorAll('.leave-loading').forEach(b=>b.onclick=()=>startLeaveLoading(b.dataset.id));
   document.querySelectorAll('.resume-close').forEach(b=>b.onclick=()=>resumeCloseAfterUnloading(b.dataset.id));

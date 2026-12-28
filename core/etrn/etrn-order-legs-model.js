@@ -45,14 +45,10 @@ function etrnMergeEntryLocal(base,patch){
   }
   return out;
 }
-function etrnSameLocal(a,b){
-  if(!a||!b) return false;
-  const ae=etrnTrim(a.externalId), be=etrnTrim(b.externalId);
-  return !!(ae&&be&&ae===be);
-}
-/** Список ЭТрН заказа: старый etrn → etrns[0], обновления etrn не теряются. */
+/** Список ЭТрН заказа: дубли (в т.ч. blocked-заглушки legacy+etrns) схлопываются, обновления etrn не теряются. */
 function etrnListOf(o){
-  const raw=(o&&Array.isArray(o.etrns)?o.etrns:[]).filter(x=>x&&typeof x==='object').map(x=>({...x}));
+  const base=(o&&Array.isArray(o.etrns)?o.etrns:[]).filter(x=>x&&typeof x==='object').map(x=>({...x}));
+  const raw=typeof etrnDedupeListLocal==='function'?etrnDedupeListLocal(base):base;
   const legacy=o&&o.etrn&&typeof o.etrn==='object'?o.etrn:null;
   if(!raw.length) return legacy?[{...legacy}]:[];
   if(!legacy) return raw;
@@ -70,7 +66,8 @@ function etrnApplyList(order,list){
   return order;
 }
 function etrnIsMulti(o){
-  const list=etrnListOf(o);
+  const all=etrnListOf(o);
+  const list=typeof etrnBlockedLocal==='function'?all.filter(e=>!etrnBlockedLocal(e)):all;
   const legs=etrnLegsFromOrder(o);
   return list.length>1||legs.length>1||list.some(e=>!!(e&&e.legUnassigned));
 }
@@ -106,7 +103,8 @@ function etrnTitulsAllSignedLocal(et){
 }
 function orderEtrnLegsLifecycleIssues(o){
   const issues=[];
-  const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
+  const all=etrnListOf(o), legs=etrnLegsFromOrder(o), list=typeof etrnRealListLocal==='function'?etrnRealListLocal(all):all, reason=typeof etrnBlockedReasonLocal==='function'?etrnBlockedReasonLocal(all):'';
+  if(reason) issues.push(`ЭТрН не создана: ${reason}`);
   const step=typeof orderLifecycleStepKey==='function'?orderLifecycleStepKey(o):'';
   const assigned=step!=='inbox'&&step!=='cancelled';
   const hasShipper=list.some(e=>etrnTrim(e.source)==='shipper');
@@ -147,7 +145,7 @@ function orderEtrnLegsPendingTitul(o){
 function orderEtrnLegsSummary(o){
   if(!o||!etrnIsMulti(o)) return null;
   if(typeof orderEtrnVisible==='function'&&!orderEtrnVisible(o)) return null;
-  const list=etrnListOf(o), legs=etrnLegsFromOrder(o);
+  const all=etrnListOf(o), list=typeof etrnRealListLocal==='function'?etrnRealListLocal(all):all, legs=etrnLegsFromOrder(o);
   if(!list.length) return {label:'ЭТрН: не создан',cls:'muted',urgent:false};
   const unassigned=list.filter(e=>!Number(e.leg)||!legs.some(l=>l.leg===Number(e.leg)));
   if(unassigned.length) return {label:`ЭТрН: плечо не определено (${unassigned.length})`,cls:'warn urgent',urgent:true};

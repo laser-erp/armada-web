@@ -3,6 +3,7 @@ function orderEtrnSectionHtml(o){
   if(!orderEtrnVisible(o)) return '';
   const multi=typeof orderEtrnLegsSectionHtml==='function'?orderEtrnLegsSectionHtml(o):''; if(multi) return multi;
   const et=o.etrn;
+  const blocked=!!et&&!!String(et.blockedReason||'').trim()&&!String(et.externalId||'').trim();
   const mineKey=orderEtrnCarrierPendingTitul(o);
   // №129: перевозчик подписывает T2 (погрузка) и T4 (выгрузка)
   const banner=mineKey
@@ -18,13 +19,15 @@ function orderEtrnSectionHtml(o){
     return `<div class="calc-row etrn-titul-row${rowCls}"><span>${esc(etrnTitulLabel(k))}<br><span class="hint">${esc(etrnTitulWhenHint(k))}</span></span><span class="etrn-titul-actions">${stSpan}${btn}</span></div>`;
   }).join(''):'';
   const epd=state.settings&&state.settings.epdOperator?String(state.settings.epdOperator):'';
-  const head=et
+  const head=blocked
+    ? `<p class="hint etrn-blocked-status">ЭТрН не создана: ${esc(et.blockedReason)}</p>`
+    : et
     ? `<p class="hint">Оператор: <strong>${esc(et.operatorId||epd||'—')}</strong> · ID: ${esc(et.externalId||'—')}${et.sandbox?' · sandbox':''} · ${esc(et.status||'draft')}</p>
        ${et.createdAt?`<p class="hint">Создан: ${esc(dateTime(et.createdAt))}</p>`:''}
        ${tituls?`<div class="calc etrn-tituls-panel">${tituls}</div>`:''}
        ${et.lastError?`<p class="error">${esc(et.lastError)}</p>`:''}`
     : `<p class="hint">ЭТрН создаётся при назначении водителя и ТС. T1 грузоотправитель — до выезда с грузом (не со стоянки). T2 перевозчик на погрузке, T3 грузополучатель, T4 перевозчик на выгрузке. QR — после T1.${epd?` Оператор: ${esc(epd)}.`:''}</p>`;
-  const printBtn=et?`<button type="button" class="secondary" id="etrn-print" data-order-id="${esc(o.id)}">Печать / PDF</button>`:'';
+  const printBtn=et&&!blocked?`<button type="button" class="secondary" id="etrn-print" data-order-id="${esc(o.id)}">Печать / PDF</button>`:'';
   return `
     <section class="form-section etrn-admin-section" id="etrn-section">
       <h2 class="form-section-title">ЭТрН</h2>
@@ -33,7 +36,7 @@ function orderEtrnSectionHtml(o){
         ${banner}
         ${head}
         <div class="row etrn-section-actions">
-          <button type="button" class="secondary" id="etrn-create" ${et?'disabled':''}>${et?'ЭТрН создан':'Создать ЭТрН'}</button>
+          <button type="button" class="secondary" id="etrn-create" ${et&&!blocked?'disabled':''}>${et&&!blocked?'ЭТрН создан':'Создать ЭТрН'}</button>
           ${printBtn}
           <span class="hint" id="etrn-status"></span>
         </div>

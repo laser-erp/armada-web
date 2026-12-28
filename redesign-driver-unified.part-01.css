@@ -196,3 +196,4 @@ html.drv-ui #driver .drv-uni-eto-foot{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   margin-top:9px;padding-top:9px;border-top:1px solid var(--drv-line-soft);
 }
+html.drv-ui #driver .drv-uni-eto-cta{width:100%}
