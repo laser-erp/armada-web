@@ -99,6 +99,7 @@ function showCabinet(){
   }
   html+=`<div class="drv-section-label">Аккаунт</div>
     <button type="button" class="secondary" id="profile-exit" style="margin-top:4px">Выход</button>
+    ${typeof ArmadaCacheResetUI!=='undefined'&&typeof ArmadaCacheResetUI.buttonHtml==='function'?ArmadaCacheResetUI.buttonHtml():''}
     <div class="drv-section-label" style="margin-top:14px">Помощь</div>
     <button type="button" class="secondary" id="profile-help-tour" style="margin-top:4px">Пройти обучение заново</button>
     <a href="help.html?role=driver" class="hint" style="display:block;margin-top:6px" target="_blank" rel="noopener">Полная инструкция</a>
@@ -110,6 +111,7 @@ function showCabinet(){
   if(typeof wireDriverEtrnBannerButtons==='function') wireDriverEtrnBannerButtons($('cabinet-list'));
   const ex=$('profile-exit');
   if(ex) ex.onclick=()=>leaveDriverMode();
+  if(typeof ArmadaCacheResetUI!=='undefined'&&typeof ArmadaCacheResetUI.wireButtons==='function') ArmadaCacheResetUI.wireButtons($('cabinet-list'));
   const nOn=$('profile-notify-on');
   if(nOn) nOn.onclick=async()=>{ await enableDriverNotifications(); showCabinet(); };
   const nOff=$('profile-notify-off');

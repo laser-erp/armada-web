@@ -29,12 +29,18 @@ function shiftPreTripTechOk(shift) {
 }
 
 /** Модуль кабинета смены включён? (Евгений 28.10: медосмотр и техконтроль механиком — модули; без модуля — не требуются).
- *  Без файла модулей (старые сборки/тесты) — как раньше: требуются. */
+ *  Без файла модулей (старые сборки/тесты) — как раньше: требуются.
+ *  28.12.2026: если space смены не найден в локальном state (старый/неполный кэш /v) — модуль считаем
+ *  выключенным, а не включённым: иначе водителю показывается ложное «Нужен допуск» при выключенных модулях. */
 function shiftModuleOn(shift, moduleId) {
   if (typeof spaceModuleEnabled !== 'function' || typeof findSpaceById !== 'function') return true;
   const sid = shift && (shift.spaceId || (typeof shiftSpaceId === 'function' ? shiftSpaceId(shift) : null));
   const sp = sid ? findSpaceById(sid) : null;
-  if (!sp) return true;
+  if (!sp) {
+    // неизвестный кабинет: opt-in модули (медосмотр/техконтроль) считаем выключенными,
+    // остальные — как раньше (включены); так водитель не блокируется ложным допуском.
+    return typeof SPACE_MODULE_OPT_IN === 'undefined' ? true : !SPACE_MODULE_OPT_IN.includes(moduleId);
+  }
   return spaceModuleEnabled(sp, moduleId);
 }
 

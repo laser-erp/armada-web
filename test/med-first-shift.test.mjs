@@ -28,7 +28,9 @@ assert.equal(vm.runInContext('(syncOpenShiftRuntime()||{}).id', sb), 'q1');
 assert.equal(sb.state.step, 'awaitMedical', 'после входа — экран «ждёт медосмотр»');
 // Логист/механик: смена «ждёт медосмотр» — в доске ЕТО есть кнопка «Медосмотр», шаг «Ждёт медосмотр»
 vm.runInContext(readFileSync(new URL('../cabinets/tk/shared/admission/shift-admission-board.js', import.meta.url), 'utf8'), sb);
-sb.adminOpenShifts = () => [{ id: 'm1', driverName: 'Иванов', startedAt: new Date().toISOString(), medStatus: 'pending' }];
+// смена админ-доски всегда в пространстве; модуль медосмотра включён (28.12: без space модули считаются неизвестными/выкл.)
+sb.state.spaces = [{ id: 'spMed', moduleOverrides: { medical: true } }];
+sb.adminOpenShifts = () => [{ id: 'm1', spaceId: 'spMed', driverName: 'Иванов', startedAt: new Date().toISOString(), medStatus: 'pending' }];
 const board = vm.runInContext('renderAdminEtoBoard()', sb);
 assert.match(board, /data-shift-med="m1"/, 'кнопка «Медосмотр» до ЕТО');
 assert.doesNotMatch(board, /data-shift-tech="m1"/, 'техконтроль — только после ЕТО');

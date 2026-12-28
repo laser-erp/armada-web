@@ -165,7 +165,7 @@
     'core/app/app-heal-all-orders.js',
     'core/app/app-calculate-client-tariff.js',
     'core/app/app-calculate-client-tariff-b.js',
-    'core/app/app-clear-entry-skin.js', 'core/app/app-pull-refresh.js',
+    'core/app/app-clear-entry-skin.js', 'core/app/app-cache-reset.js', 'core/app/app-cache-reset-ui.js', 'core/app/app-pull-refresh.js',
   ];
 
   function injectCoreBeforeApp(files) {

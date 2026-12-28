@@ -57,6 +57,9 @@ function normalizeSpace(s){
   if(ck) out.cabinetKind=ck;
   if(s.productTariffId) out.productTariffId=s.productTariffId;
   if(s.ownerDriverTariffId) out.ownerDriverTariffId=s.ownerDriverTariffId;
+  // 28.12.2026: сервер в /state отдаёт флаги модулей кабинета в `modules` (напр. {payroll:true}).
+  // Раньше normalizeSpace их терял → после migrateSpaces допуск/модули считались по дефолту.
+  if(s.modules&&typeof s.modules==='object') out.modules=s.modules;
   if(s.moduleOverrides&&typeof s.moduleOverrides==='object') out.moduleOverrides=s.moduleOverrides;
   if(s.moduleFunctions&&typeof s.moduleFunctions==='object') out.moduleFunctions=s.moduleFunctions;
   if(s.ownerPaidUntil) out.ownerPaidUntil=s.ownerPaidUntil;

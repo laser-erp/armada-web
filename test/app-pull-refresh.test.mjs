@@ -7,6 +7,7 @@ import vm from 'node:vm';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(path.join(HERE, '..', 'core', 'app', 'app-pull-refresh.js'), 'utf8');
+const HARD_SRC = readFileSync(path.join(HERE, '..', 'core', 'app', 'app-cache-reset.js'), 'utf8');
 
 function el(tag) {
   return {
@@ -25,7 +26,7 @@ function el(tag) {
 }
 
 function makeEnv(opts = {}) {
-  const listeners = {}, options = {}, created = [], calls = { update: 0, reload: 0, order: [] };
+  const listeners = {}, options = {}, created = [], calls = { update: 0, unregister: 0, deleted: [], reload: 0, order: [] };
   const head = el('head'), body = el('body'), root = el('html');
   const document = {
     head, body, documentElement: root,
@@ -38,10 +39,16 @@ function makeEnv(opts = {}) {
   const reg = {
     installing: null, waiting: null,
     update() { calls.update++; calls.order.push('update'); return Promise.resolve(); },
+    unregister() { calls.unregister++; calls.order.push('unregister'); return Promise.resolve(true); },
   };
   const sw = { getRegistrations: () => Promise.resolve([reg]) };
+  const cacheKeys = opts.cacheKeys || ['armada-shell-old', 'armada-other'];
+  const caches = {
+    keys: () => Promise.resolve(cacheKeys.slice()),
+    delete: (k) => { calls.deleted.push(k); calls.order.push('delete:' + k); return Promise.resolve(true); },
+  };
   const sandbox = {
-    document, console, setTimeout, clearTimeout, Promise, Date, String, Number, Math, RegExp, Error,
+    document, console, setTimeout, clearTimeout, Promise, Date, String, Number, Math, RegExp, Error, caches,
     navigator: {
       standalone: !!opts.iosStandalone,
       maxTouchPoints: opts.touch === false ? 0 : 1,
@@ -56,6 +63,7 @@ function makeEnv(opts = {}) {
   };
   sandbox.window = sandbox;
   if (opts.touch !== false) sandbox.ontouchstart = null;
+  vm.runInNewContext(HARD_SRC, sandbox, { filename: 'app-cache-reset.js' });
   vm.runInNewContext(SRC, sandbox, { filename: 'app-pull-refresh.js' });
   return { listeners, options, created, calls, document };
 }
@@ -74,7 +82,7 @@ function touch(env, type, x, y, target) {
   return ev;
 }
 
-test('standalone + вертикальный жест: индикатор «Обновление…», update(), reload', async () => {
+test('standalone + вертикальный жест: индикатор «Обновление…», unregister SW, удаление кэшей, reload', async () => {
   const env = makeEnv({ standalone: true });
   assert.ok(env.listeners.touchmove, 'touchmove слушатель установлен');
   assert.equal(env.options.touchmove.passive, false, 'touchmove passive:false');
@@ -86,9 +94,11 @@ test('standalone + вертикальный жест: индикатор «Об�
   assert.match(ind.innerHTML, /Обновление…/);
   touch(env, 'touchend', 100, 190);
   await new Promise((r) => setTimeout(r, 220));
-  assert.equal(env.calls.update, 1, 'reg.update вызван');
+  assert.equal(env.calls.unregister, 1, 'service worker снят');
+  assert.deepEqual(env.calls.deleted, ['armada-shell-old', 'armada-other'], 'удалены все кэши');
+  assert.equal(env.calls.update, 0, 'старый путь reg.update не используется');
   assert.equal(env.calls.reload, 1, 'location.reload вызван');
-  assert.deepEqual(env.calls.order, ['update', 'reload']);
+  assert.equal(env.calls.order[env.calls.order.length - 1], 'reload', 'reload после сброса');
 });
 
 test('не standalone: модуль ничего не подключает', () => {

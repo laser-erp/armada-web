@@ -1,10 +1,10 @@
 /* АРМАДА — свой pull-to-refresh для установленного приложения (PWA standalone): тянем экран вниз
-   вверху страницы → белая плашка «Обновление…», проверяем новый service worker и перезагружаем страницу.
+   вверху страницы → белая плашка «Обновление…» → жёсткий сброс кэша (armadaHardRefresh) и перезагрузка.
    В обычном браузере и на десктопе без touch не подключается. */
 (function () {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  var THRESHOLD = 70, SLOP = 8, REFRESH_TIMEOUT_MS = 9000, MIN_VISIBLE_MS = 150;
+  var THRESHOLD = 70, SLOP = 8;
   var SCROLLERS = '.table-wrap,.panel-body,.admin-content,.admin-form-scroll,.adm-docs-scroll,.driver-scroll,.cust-scroll';
   var HEADERS = '.admin-topbar,.cust-topbar,.staff-top,.form-topbar,.driver-topbar,.driver-head';
   var CSS = '#armada-pull-refresh{position:fixed;left:0;right:0;top:64px;z-index:2147483000;display:none;justify-content:center;pointer-events:none;padding:0 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}#armada-pull-refresh.armada-pr-show{display:flex}#armada-pull-refresh .armada-pr-pill{display:flex;align-items:center;gap:9px;height:38px;padding:0 18px 0 13px;border-radius:999px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.10);color:#111827;font-weight:600;font-size:14px;line-height:1;white-space:nowrap;box-sizing:border-box}#armada-pull-refresh .armada-pr-spin{width:20px;height:20px;flex:0 0 20px;box-sizing:border-box;border:2.5px solid rgba(224,31,38,.2);border-top-color:#e01f26;border-right-color:#e01f26;border-radius:50%;animation:armada-pr-spin .8s linear infinite}@keyframes armada-pr-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#armada-pull-refresh .armada-pr-spin{animation-duration:2s}}';
@@ -100,37 +100,6 @@
     indicator.classList.remove('armada-pr-show');
     indicator.style.opacity = '0'; indicator.style.transform = 'translateY(-40px)';
   }
-  function waitForActivation(reg) {
-    return new Promise(function (resolve) {
-      var worker = null;
-      try { worker = reg && (reg.installing || reg.waiting); } catch (_) {}
-      if (!worker) return resolve();
-      var state = ''; try { state = worker.state || ''; } catch (_) {}
-      if (state === 'activated' || state === 'redundant') return resolve();
-      var done = false;
-      function finish() { if (done) return; done = true; try { if (worker.removeEventListener) worker.removeEventListener('statechange', onState); } catch (_) {} resolve(); }
-      function onState() { var s = ''; try { s = worker.state || ''; } catch (_) {} if (s === 'activated' || s === 'redundant') finish(); }
-      try { if (worker.addEventListener) worker.addEventListener('statechange', onState); else finish(); } catch (_) { finish(); }
-    });
-  }
-  function updateServiceWorker() {
-    return new Promise(function (resolve) {
-      var sw = null;
-      try { sw = navigator && navigator.serviceWorker; } catch (_) {}
-      if (!sw || typeof sw.getRegistrations !== 'function') { resolve(false); return; }
-      var regs = null; try { regs = sw.getRegistrations(); } catch (_) {}
-      if (!regs || typeof regs.then !== 'function') { resolve(false); return; }
-      regs.then(function (list) {
-        if (!list || !list.length) { resolve(false); return; }
-        Promise.all(list.map(function (reg) {
-          var job;
-          try { job = reg && typeof reg.update === 'function' ? Promise.resolve(reg.update()) : Promise.resolve(); }
-          catch (_) { job = Promise.resolve(); }
-          return job.then(function () { return waitForActivation(reg); }).catch(function () {});
-        })).then(function () { resolve(true); }, function () { resolve(false); });
-      }).catch(function () { resolve(false); });
-    });
-  }
   function beginRefresh() {
     if (busy) return;
     busy = true; tracking = false; pulling = false;
@@ -139,20 +108,15 @@
       placeIndicator();
       el.classList.add('armada-pr-show'); el.style.opacity = '1'; el.style.transform = 'translateY(0)';
     }
-    var started = Date.now();
-    var reloaded = false;
-    function reloadNow() { if (reloaded) return; reloaded = true; try { window.location.reload(); } catch (_) {} }
-    // 28.12: новый SW активируется по controllerchange — перезагружаемся сразу, как только он взял управление
+    // 28.12: тянуть вниз = то же, что кнопка «Сбросить кэш и обновить»: unregister SW → удалить кэши → reload.
+    // Индикатор «Обновление…» остаётся на экране до перезагрузки; если модуля нет — просто перезагружаемся.
     try {
-      if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
-        navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(reloadNow, 60); }, { once: true });
+      if (typeof window.armadaHardRefresh === 'function') {
+        window.armadaHardRefresh();
+        return;
       }
     } catch (_) {}
-    var timeout = new Promise(function (resolve) { setTimeout(resolve, REFRESH_TIMEOUT_MS); });
-    Promise.race([updateServiceWorker(), timeout]).then(function () {
-      var wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - started));
-      setTimeout(reloadNow, wait);
-    });
+    try { window.location.reload(); } catch (_) {}
   }
   function cancelPull() {
     tracking = false; pulling = false; decided = false; pullDistance = 0;
