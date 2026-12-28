@@ -13,3 +13,8 @@ assert.equal(cancelled.cancelledAt,'2026-12-24T13:00:00+03:00');
 const planned=ctx.normalizePoint({id:'c',kind:'loading',address:'C'});
 assert.equal(planned.status, undefined);
 console.log('✅ route-points-normalize: пройденные/отменённые точки не теряют состояние');
+// 28.12 (БАГ №264): владелец объекта инфраструктуры из ЭЗЗ (ГО/ГП плеч) не теряется при нормализации
+const owned=ctx.normalizePoint({id:'c',kind:'unloading',address:'C',ownerName:'ООО «ГП»',ownerInn:'7801000099',organizationName:'ООО «ГП»',organizationInn:'7801000099'});
+assert.equal(owned.ownerName,'ООО «ГП»');
+assert.equal(owned.ownerInn,'7801000099');
+assert.equal(owned.organizationInn,'7801000099');

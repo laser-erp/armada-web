@@ -13,7 +13,7 @@ import { readDriverCabinetSource } from './driver-cabinet-harness.mjs';
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(WP, rel), 'utf8');
 
-async function renderHome(orders) {
+async function renderHome(orders, opts = {}) {
   const sb = loadF0Sandbox();
   seedF0World(sb);
   setDriverSession(sb, 'Иванов Иван');
@@ -33,6 +33,8 @@ async function renderHome(orders) {
   sb.state.orders = orders;
   sb.state.shift.driverId = 'drv-staff';
   sb.$('input-bar');
+  sb.$('driver-banner');
+  if (opts.banner) sb.$('driver-banner').classList.contains = () => true;
   vm.runInNewContext('renderInput()', sb);
   return sb;
 }
@@ -66,7 +68,7 @@ test('/v: старая ветка самозаказа не создаёт за�
 });
 
 test('/v Главная: при активном заказе нет «Закрыть смену» и «Создать заказ сам», «Выехал» на месте', async () => {
-  const sb = await renderHome([assignedToday]);
+  const sb = await renderHome([assignedToday], { banner: true });
   const html = sb.$('input-bar').innerHTML;
   assert.doesNotMatch(html, /id="close-shift"/);
   assert.doesNotMatch(html, /id="create-order"/);

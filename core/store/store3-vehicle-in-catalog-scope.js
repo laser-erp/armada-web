@@ -59,6 +59,10 @@ function normalizePoint(p, fallbackKind){
   const cp=String(p.contactPhone||'').trim();
   if(cn) out.contactName=cn;
   if(cp) out.contactPhone=cp;
+  // 28.12 (БАГ №264): владелец объекта инфраструктуры из ЭЗЗ — не терять при нормализации (ГО/ГП плеч)
+  for(const k of ['ownerName','ownerInn','organizationName','organizationInn','orgName','orgInn']){
+    const v=String(p[k]||'').trim(); if(v) out[k]=v;
+  }
   return out;
 }
 function defaultRoutePoints(load, unload, opts){

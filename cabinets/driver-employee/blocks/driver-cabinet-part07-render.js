@@ -111,9 +111,8 @@ function renderInput(){
       if(shiftAwaitingClose()){
         html+=`<div class="hint warn-close">Смена ещё открыта. Перед уходом нажмите «Закрыть смену» и введите одометр на стоянке.</div>`;
       }
-      const queue=typeof driverDepartQueue==='function'?driverDepartQueue():[];
-      const bannerPending=$('driver-banner')&&$('driver-banner').classList.contains('show')&&queue.length;
-      if(!bannerPending&&typeof driverDepartQueueHtml==='function') html+=driverDepartQueueHtml();
+      // Баннер «Заказ №N назначен» не прячет первую кнопку «Выехал» (макет 28.12: баннер + кнопка).
+      if(typeof driverDepartQueueHtml==='function') html+=driverDepartQueueHtml();
       if(typeof driverOverdueQueueHtml==='function') html+=driverOverdueQueueHtml();
       const closeBlocked=typeof driverOrdersBlockCloseShift==='function'&&driverOrdersBlockCloseShift();
       if(!closeBlocked) html+=`<button class="primary" id="close-shift">Закрыть смену</button>`;
