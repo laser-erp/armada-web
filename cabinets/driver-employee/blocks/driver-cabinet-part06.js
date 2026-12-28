@@ -2,6 +2,8 @@
 function driverNumInputAriaLabel(){
   const os=state.orderStep;
   if(os==='closePrevShiftParking'||os==='closeShiftParking') return 'Одометр на стоянке';
+  if(os==='closeShiftFuelPrice') return 'Стоимость литра, ₽';
+  if(os==='closeShiftFuelLiters') return 'Сколько литров заправили?';
   if(os==='departAssignedOdometer') return 'Одометр при выезде';
   if(os==='arriveAssignedOdometer') return 'Одометр при прибытии';
   if(os==='closingOdometer') return 'Одометр на выгрузке';
@@ -39,9 +41,12 @@ function renderEtoPanel(){
   const s=driverEtoShift();
   if(!s||s.endedAt){
     html+=`<p class="hint">Ежедневный технический осмотр перед выездом. Откройте смену — осмотр начнётся здесь.</p>`;
+    const closed=typeof driverLastClosedShiftForCabinet==='function'?driverLastClosedShiftForCabinet():null;
+    if(closed&&typeof driverClosedShiftWaybillHtml==='function') html+=driverClosedShiftWaybillHtml(closed);
     html+=`<button type="button" class="primary" id="open-shift-eto">Открыть смену</button>`;
     body.innerHTML=html;
     $('open-shift-eto')&&($('open-shift-eto').onclick=openShift);
+    if(closed&&typeof driverWireClosedShiftWaybill==='function') driverWireClosedShiftWaybill(body);
     return;
   }
   if(driverEtoPanelShowsDone()){

@@ -45,10 +45,17 @@ function finishPostCloseWhere(where){
   }
   // На стоянку / уже там — напоминание + сразу закрытие смены
   if(where==='here'||where==='parking'){
+    const refuelAsked=!!(state.draft && state.draft.closeRefuelAsked);
     markCloseShiftReminder();
     state.step='done';
     state.error='';
     if(where==='here' && end!=null && state.shift && !state.shift.endedAt && !inProgressOrder()){
+      if(!refuelAsked){
+        state.draft={closeShiftSuggestOdo:+end, closeShiftDirectOdo:+end};
+        beginCloseShiftFuelStep();
+        closeShiftPushServerState();
+        return;
+      }
       state.orderStep='idle';
       state.draft={};
       upsertShift(); persist();
@@ -57,8 +64,13 @@ function finishPostCloseWhere(where){
       acceptCloseShiftParking(+end);
       return;
     }
-    state.orderStep='closeShiftParking';
     state.draft={closeShiftSuggestOdo:end!=null?+end:null};
+    if(!refuelAsked){
+      beginCloseShiftFuelStep();
+      closeShiftPushServerState();
+      return;
+    }
+    state.orderStep='closeShiftParking';
     add('bot', end!=null
       ? `Укажите одометр на стоянке — смена закроется. Пробег после выгрузки посчитается от ${end}.`
       : 'Укажите одометр на стоянке — смена закроется.');

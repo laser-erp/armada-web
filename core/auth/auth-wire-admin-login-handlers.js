@@ -16,11 +16,12 @@ function wireAdminLoginHandlers(){
   if(pin&&pinReveal&&!pinReveal.dataset.wired){
     pinReveal.dataset.wired='1';
     pinReveal.onclick=()=>{
-      const show=pin.type==='password';
-      pin.type=show?'text':'password';
-      pinReveal.textContent=show?'Скрыть':'Показать';
-      pinReveal.setAttribute('aria-pressed', show?'true':'false');
-      pinReveal.setAttribute('aria-label', show?'Скрыть PIN':'Показать PIN');
+      const masked=pin.type==='password'||pin.classList.contains('auth-pin-masked');
+      if(pin.type==='password') pin.type='text';
+      pin.classList.toggle('auth-pin-masked', !masked);
+      pinReveal.textContent=masked?'Скрыть':'Показать';
+      pinReveal.setAttribute('aria-pressed', masked?'true':'false');
+      pinReveal.setAttribute('aria-label', masked?'Скрыть PIN':'Показать PIN');
     };
   }
   const inn=$('admin-login-inn');

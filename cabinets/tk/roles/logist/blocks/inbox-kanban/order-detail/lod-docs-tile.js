@@ -19,5 +19,7 @@ function refreshOrderDocsTile(orderId){
     if(!metric) return;
     const val=metric.querySelector('b'); if(val) val.textContent=status;
     metric.classList.toggle('warn',status==='неполные');
+    const chip=card.querySelector('[data-money-doc-chip]');
+    if(chip){ chip.textContent='документы: '+status; chip.classList.toggle('is-warn',status==='неполные'); }
   }catch(_){}
 }

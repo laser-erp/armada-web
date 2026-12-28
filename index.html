@@ -134,7 +134,7 @@
       <label for="owner-login-phone">Телефон</label>
       <input id="owner-login-phone" inputmode="tel" placeholder="+79990000000" autocomplete="tel" />
       <label for="owner-login-pin">PIN</label>
-      <input id="owner-login-pin" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+      <input id="owner-login-pin" type="text" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
       <div class="error" id="owner-login-error"></div>
       <button class="primary" id="owner-login-ok">Войти</button>
       <p class="hint" style="text-align:center;margin-top:10px"><a href="/pin-reset.html" id="owner-pin-forgot-link">Забыли PIN?</a></p>
@@ -169,7 +169,7 @@
       </div>
       <div id="drv-login-pin-wrap" style="display:none">
         <label for="drv-login-pin">PIN</label>
-        <input id="drv-login-pin" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+        <input id="drv-login-pin" type="text" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
       </div>
       <div class="error" id="drv-login-error"></div>
       <button class="primary" id="drv-login-phone-ok">Продолжить</button>
@@ -200,10 +200,10 @@
       <h2>Вход администратора</h2>
       <div class="sub">Телефон или ИНН организации и PIN</div>
       <label for="admin-login-inn">Телефон или ИНН</label>
-      <input id="admin-login-inn" inputmode="text" autocomplete="username" placeholder="+7… или 10/12 цифр ИНН" maxlength="18" />
+      <input id="admin-login-inn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="+7… или 10/12 цифр ИНН" maxlength="18" />
       <label for="pin-input">PIN</label>
       <div class="auth-pin-field">
-        <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+        <input id="pin-input" type="text" class="auth-pin-masked" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
         <button type="button" class="auth-pin-reveal" id="pin-input-reveal" aria-pressed="false" aria-label="Показать PIN">Показать</button>
       </div>
       <div class="error" id="pin-error"></div>
@@ -326,9 +326,9 @@
       <div class="sub">Телефон и PIN из карточки заказчика</div>
       <p class="hint" id="cust-login-scope" style="display:none"></p>
       <label for="cust-login-phone">Телефон или ИНН</label>
-      <input id="cust-login-phone" inputmode="tel" placeholder="+7… или ИНН" autocomplete="tel" />
+      <input id="cust-login-phone" inputmode="tel" placeholder="+7… или ИНН" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
       <label for="cust-login-pin">PIN</label>
-      <input id="cust-login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password" />
+      <input id="cust-login-pin" type="text" class="auth-pin-masked" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
       <div class="error" id="cust-login-error"></div>
       <button class="primary" id="cust-login-ok">Войти</button>
       <p class="hint" style="text-align:center;margin-top:10px"><a href="/pin-reset.html" id="cust-pin-forgot-link">Забыли PIN?</a></p>
@@ -1844,7 +1844,7 @@
       <p class="hint">Введите тот же PIN, что при входе</p>
       <label for="admin-super-elevate-pin" class="sr-only">PIN</label>
       <div class="auth-pin-field admin-super-elevate-pin-field">
-        <input type="password" id="admin-super-elevate-pin" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••" />
+        <input type="text" class="auth-pin-masked" id="admin-super-elevate-pin" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="••••" />
         <button type="button" class="auth-pin-reveal" id="admin-super-elevate-pin-reveal" aria-pressed="false" aria-label="Показать PIN">Показать</button>
       </div>
       <p id="admin-super-elevate-err" class="error" aria-live="polite"></p>

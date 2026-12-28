@@ -48,7 +48,11 @@ function resumeOpenShift(shift){
       }
       const last=state.messages[state.messages.length-1];
       const closeStep=/^closing|^askRefuel|^postClose/.test(os);
-      if(closeStep){
+      if(/^closeShiftFuel/.test(os)){
+        if(!last || !/Заправляли машину после последнего заказа|Стоимость литра|Сколько литров заправили|Залили до полного|одометра по возвращении/i.test(String(last.text||''))){
+          state.messages.push({author:'bot',text:'Продолжаем закрытие смены.'});
+        }
+      } else if(closeStep){
         if(!last || !/закрыт|одометр на стоянке|Продолжаем закрытие/i.test(String(last.text||''))){
           const n=(orderBeingClosed()||inProgressOrder()||{}).sequentialNumber;
           state.messages.push({author:'bot',text:n?`Продолжаем закрытие заказа №${n}.`:`Продолжаем закрытие заказа.`});

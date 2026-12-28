@@ -7,7 +7,7 @@ function recoveryEmailBlockHtml() {
       <label for="recovery-email-input">Ваша почта</label>
       <input id="recovery-email-input" type="email" autocomplete="email" placeholder="name@example.ru" />
       <label for="recovery-email-pin">Ваш текущий PIN</label>
-      <input id="recovery-email-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••" />
+      <input id="recovery-email-pin" type="text" class="auth-pin-masked" inputmode="numeric" maxlength="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••" />
       <button type="button" class="secondary" id="recovery-email-send">Подтвердить почту</button>
       <p class="hint" id="recovery-email-msg" style="display:none"></p>
     </section>`;

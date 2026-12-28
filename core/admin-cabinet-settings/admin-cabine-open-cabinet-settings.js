@@ -59,11 +59,11 @@ function openCabinetSettings(view){
   }catch(_){}
 }
 
-function cabinetBlockHtml(title, meta, hint, btnLabel, dataGo){
+function cabinetBlockHtml(title, meta, hint, btnLabel, dataGo, metaClass){
   return `<section class="cabinet-block">
     <button type="button" class="cabinet-block-open" data-cab-go="${esc(dataGo)}">
       <h3 class="cabinet-block-title">${esc(title)}</h3>
-      <p class="cabinet-block-meta">${esc(meta)}</p>
+      <p class="cabinet-block-meta${metaClass?' '+esc(metaClass):''}">${esc(meta)}</p>
       ${hint?`<p class="cabinet-block-hint">${hint}</p>`:''}
       <span class="cabinet-block-cta">${esc(btnLabel)} →</span>
     </button>
@@ -79,6 +79,13 @@ function renderCabinetSettingsHub(form){
     const sp=eff&&typeof findSpaceById==='function'?findSpaceById(eff):null;
     if(sp&&sp.name) scopeHint=`<p class="hint super-cabinet-hub-scope">Показаны настройки кабинета «${esc(sp.name)}». В списке выше можно выбрать другой кабинет или «Все кабинеты» для справочника.</p>`;
   }
+  const docSummary=(()=>{
+    if(typeof docExpirySummaryCounts!=='function') return 'ОСАГО, ВУ, медсправка, ТО';
+    const cfg=typeof docExpiryConfigForCurrentSpace==='function'?docExpiryConfigForCurrentSpace():{warnDays:30,urgentDays:7};
+    const c=docExpirySummaryCounts(cfg);
+    return c.total?`внимание: ${c.total}`:'всё в порядке';
+  })();
+  const docSummaryClass=docSummary==='всё в порядке'?'cab-hub-meta-ok':(String(docSummary).startsWith('внимание')?'cab-hub-meta-warn':'');
   // единый кабинет (Вариант 1): хаб — в белой карточке со списком разделов
   form.innerHTML=`
     ${checklist?`<section class="cab-card cab-card--checklist">${checklist}</section>`:''}
@@ -121,15 +128,11 @@ function renderCabinetSettingsHub(form){
     )}
     ${cabinetBlockHtml(
       '5. Сроки документов',
-      (()=>{
-        if(typeof docExpirySummaryCounts!=='function') return 'ОСАГО, ВУ, медсправка, ТО';
-        const cfg=typeof docExpiryConfigForCurrentSpace==='function'?docExpiryConfigForCurrentSpace():{warnDays:30,urgentDays:7};
-        const c=docExpirySummaryCounts(cfg);
-        return c.total?`внимание: ${c.total}`:'всё в порядке';
-      })(),
+      docSummary,
       'Пороги 30/7 дней и сводка по парку',
       'Открыть',
-      'doc-expiry'
+      'doc-expiry',
+      docSummaryClass
     )}
     ${cabinetBlockHtml(
       '6. Оформление',
@@ -154,6 +157,7 @@ function renderCabinetSettingsHub(form){
     )}
     ${typeof driverPayModuleOn==='function'&&driverPayModuleOn()?cabinetBlockHtml('9. Бухгалтерия','Водители: начисления, выплаты и остаток','Остаток собирается из операций, отметка выплат, выгрузка в Excel','Открыть','payroll'):''}
       </div>
+      <p class="cab-hub-tap-hint">ИНН, реквизиты, банк, контакты, сотрудники, автопарк, контрагенты — по тапу</p>
     </section>
   `;
   form.querySelectorAll('[data-cab-go]').forEach(b=>b.onclick=()=>{
@@ -163,4 +167,9 @@ function renderCabinetSettingsHub(form){
     if(go==='fleet'){ openCatalogsFromCabinet('vehicles'); return; } // единый кабинет: «Свой автопарк» = машины (тариф — внутренняя вкладка)
     openCabinetSettings(go);
   });
+}
+
+function cabinetOverloadSpace(){
+  const sid=typeof cabinetSettingsEffectiveSpaceId==='function'?cabinetSettingsEffectiveSpaceId():null;
+  return sid&&typeof findSpaceById==='function'?findSpaceById(sid):null;
 }

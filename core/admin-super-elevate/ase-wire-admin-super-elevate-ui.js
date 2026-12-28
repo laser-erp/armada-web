@@ -49,11 +49,12 @@ function wireAdminSuperElevateUi() {
   if (pinInput && pinReveal && !pinReveal.dataset.wired) {
     pinReveal.dataset.wired = '1';
     pinReveal.onclick = () => {
-      const show = pinInput.type === 'password';
-      pinInput.type = show ? 'text' : 'password';
-      pinReveal.textContent = show ? 'Скрыть' : 'Показать';
-      pinReveal.setAttribute('aria-pressed', show ? 'true' : 'false');
-      pinReveal.setAttribute('aria-label', show ? 'Скрыть PIN' : 'Показать PIN');
+      const masked = pinInput.type === 'password' || pinInput.classList.contains('auth-pin-masked');
+      if (pinInput.type === 'password') pinInput.type = 'text';
+      pinInput.classList.toggle('auth-pin-masked', !masked);
+      pinReveal.textContent = masked ? 'Скрыть' : 'Показать';
+      pinReveal.setAttribute('aria-pressed', masked ? 'true' : 'false');
+      pinReveal.setAttribute('aria-label', masked ? 'Скрыть PIN' : 'Показать PIN');
     };
   }
   if (pinInput && !pinInput.dataset.wiredEnter) {

@@ -24,8 +24,8 @@ test('форма компании: возле каждого уведомлен�
   for (const phrase of ['Тема: «Оплата по перевозке', 'прибыло в отделение', 'не удалось вам вручить', 'Темы разные']) {
     assert.match(html, new RegExp(phrase), `нет примера текста: ${phrase}`);
   }
-  assert.match(read('redesign-cabinet-unified.css'), /\.co-email-text/);
-  assert.match(read('redesign-catalog.css'), /#co-customer-fields > \.co-email-list/);
+  assert.match(read('redesign-company-card.css'), /\.co-email-text/);
+  assert.match(read('redesign-catalog.part-01.css'), /#co-customer-fields > \.co-email-list/);
 });
 
 test('сохранение компании: emailNotify (по типам) уходит в компанию', () => {

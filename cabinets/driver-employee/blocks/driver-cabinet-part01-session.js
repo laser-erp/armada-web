@@ -121,6 +121,7 @@ const DRIVER_REFUEL_QUESTION='Заправка была?';
 function driverNeedsMainInputBar(){
   const os=state.orderStep||'';
   if(/^(closingOdometer|askRefuel|fuelPrice|fuelAmount|closingSignT4|postCloseWhere|departAssignedOdometer|arriveAssignedOdometer)/.test(os)) return true;
-  if(os==='closeShiftStaysLoaded'||os==='closeShiftParking') return true;
+  if(os==='closeShiftStaysLoaded'||os==='closeShiftParking'||os==='closeShiftFuelAsk'
+    ||os==='closeShiftFuelPrice'||os==='closeShiftFuelLiters'||os==='closeShiftFuelFull') return true;
   return false;
 }

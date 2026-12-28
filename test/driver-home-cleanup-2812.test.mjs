@@ -79,13 +79,15 @@ test('/v Главная: при активном заказе нет «Закр�
   assert.notEqual(sb.state.orderStep, 'closeShiftParking');
 });
 
-test('/v Главная: без активных заказов «Закрыть смену» есть и закрытие работает как раньше', async () => {
+test('/v Главная: без активных заказов «Закрыть смену» есть и закрытие идёт через заправку', async () => {
   const sb = await renderHome([]);
   const html = sb.$('input-bar').innerHTML;
   assert.match(html, /id="close-shift"/);
   assert.doesNotMatch(html, /id="create-order"/);
   sb.startCloseShift();
   assert.equal(sb.state.error, '');
+  assert.equal(sb.state.orderStep, 'closeShiftFuelAsk');
+  sb.answerYesNo(false);
   assert.equal(sb.state.orderStep, 'closeShiftParking');
 });
 

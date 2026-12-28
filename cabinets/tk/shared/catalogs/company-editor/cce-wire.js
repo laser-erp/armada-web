@@ -3,6 +3,8 @@ function catalogCompanyEditorWire(c,box,f,ed,p){
     const {isOwn,isCust,isCarr}=f;
     const {paintContacts,paintOwnDrivers,paintOwnVehicles,paintVehicles,paintDrivers}=p;
     paintContacts(); paintOwnDrivers(); paintOwnVehicles(); paintVehicles(); paintDrivers();
+    // 28.12.2026: на телефоне примеры писем — по тапу, чтобы «Портал и письма» не растягивал профиль.
+    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(max-width: 640px)').matches){ document.querySelectorAll('.co-email-more').forEach(d=>{ d.open=false; }); document.querySelectorAll('.cce-sec[open]').forEach(d=>{ d.open=false; }); }
     if((isOwn||isCarr)&&typeof window!=='undefined'&&window.armadaFleetRatesUi&&window.armadaFleetRatesUi.wireCompanyRatesByType){
       window.armadaFleetRatesUi.wireCompanyRatesByType(c, box);
     }

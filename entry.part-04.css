@@ -1,0 +1,36 @@
+/* Компактный вход на телефоне: маркетинговый .entry-aside скрыт, форма входа — сверху.
+   Только <=700px; на десктопе раскладка остаётся прежней (entry.part-01/02). */
+@media (max-width:700px){
+  html[data-armada-entry] #admin-pin.show .entry-aside,
+  html[data-armada-entry] #driver-login.show .entry-aside,
+  html[data-armada-entry] #owner-login.show .entry-aside,
+  html[data-armada-entry] #customer-login.show .entry-aside,
+  body.entry-page #admin-pin.show .entry-aside,
+  body.entry-page #driver-login.show .entry-aside,
+  body.entry-page #owner-login.show .entry-aside,
+  body.entry-page #customer-login.show .entry-aside{display:none!important}
+  html[data-armada-entry] #admin-pin.show .center,
+  html[data-armada-entry] #driver-login.show .center,
+  html[data-armada-entry] #owner-login.show .center,
+  html[data-armada-entry] #customer-login.show .center,
+  body.entry-page #admin-pin.show .center,
+  body.entry-page #driver-login.show .center,
+  body.entry-page #owner-login.show .center,
+  body.entry-page #customer-login.show .center{
+    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    padding:12px 12px 24px!important;gap:0!important;min-height:auto!important;
+  }
+  /* Тёмная тема прижимала .auth-panel к низу (margin-top:auto) — на компактном входе он сверху. */
+  html[data-armada-entry] #admin-pin.show .auth-panel,
+  html[data-armada-entry] #driver-login.show .auth-panel,
+  html[data-armada-entry] #owner-login.show .auth-panel,
+  html[data-armada-entry] #customer-login.show .auth-panel,
+  body.entry-page #admin-pin.show .auth-panel,
+  body.entry-page #driver-login.show .auth-panel,
+  body.entry-page #owner-login.show .auth-panel,
+  body.entry-page #customer-login.show .auth-panel{
+    flex:0 0 auto!important;align-self:stretch!important;max-width:none!important;margin-top:0!important;
+  }
+}
+/* PIN-поле остаётся маскированным без type=password: менеджер паролей не предлагает пароль сайта. */
+.auth-pin-masked{-webkit-text-security:disc;text-security:disc}

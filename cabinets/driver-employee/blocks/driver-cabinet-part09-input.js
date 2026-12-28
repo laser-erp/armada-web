@@ -27,6 +27,9 @@ function submitNumber(){
   if(state.orderStep==='closeShiftParking'){
     acceptCloseShiftParking(raw); return;
   }
+  if(state.orderStep==='closeShiftFuelPrice'||state.orderStep==='closeShiftFuelLiters'){
+    submitCloseShiftFuelNumber(raw); return;
+  }
   if(state.orderStep==='closingOdometer'){
     const digits=raw.replace(/\D/g,''); if(!digits){state.error='Введите целое число километров';renderInput();return;}
     const value=+digits; const order=openOrder();

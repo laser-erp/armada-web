@@ -73,7 +73,7 @@ function cceWireHeadSync(c,ed){
     const taxChip=q('[data-cce-chip="tax"]'); if(taxChip) taxChip.textContent=cceTaxChipText(sys,rate);
   };
   const syncSections=()=>{
-    setSum('req',`ИНН ${val('co-inn')||'—'} · ОГРН ${val('co-ogrn')||'—'}`);
+    setSum('req',`ИНН ${val('co-inn')||'—'} · ${val('co-address')||'адрес не заполнен'}`);
     const bank=[val('co-bank-name'),val('co-bank-bik')?'БИК '+val('co-bank-bik'):'',val('co-bank-account')?'р/с '+val('co-bank-account'):''].filter(Boolean).join(' · ');
     setSum('bank',bank||'Не заполнено');
     setSum('contacts',cceContactsSummary((ed.contacts||[]).length));

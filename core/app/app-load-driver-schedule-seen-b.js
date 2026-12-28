@@ -18,7 +18,7 @@ function shiftAwaitingClose(shift){
   // Не шумим постоянно: только если явно отметили «пора закрывать смену»
   const flagged=!!(state.pendingCloseShiftReminder || s.pendingCloseShiftReminder);
   if(!flagged) return false;
-  if(state.orderStep==='closeShiftParking'||state.orderStep==='closeShiftStaysLoaded') return false;
+  if(/^closeShiftFuel|^closeShiftParking$|^closeShiftStaysLoaded$/.test(state.orderStep||'')) return false;
   if(!isEtoDone(s) && !etoFieldsComplete(s)) return false;
   if(inProgressOrder()||enRouteOrder()) return false;
   if(typeof driverOrdersBlockCloseShift==='function' && driverOrdersBlockCloseShift()) return false;

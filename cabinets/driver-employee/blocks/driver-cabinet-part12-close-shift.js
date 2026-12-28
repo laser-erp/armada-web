@@ -30,8 +30,7 @@ function startCloseShift(){
   }
   state.step='done';
   add('driver','Закрыть смену');
-  add('bot','Укажите показания одометра по возвращении на стоянку.');
-  state.orderStep='closeShiftParking'; state.error=''; upsertShift(); renderInput();
+  beginCloseShiftFuelStep();
 }
 /** Минимум одометра стоянки: не ниже одометра на выгрузке последнего закрытого заказа смены. */
 function unloadOdometerFloorForParking(){
@@ -99,6 +98,8 @@ async function acceptCloseShiftParking(rawOrValue){
     }
     botAfterClose='Смена закрыта. Хорошего отдыха!';
   }
+  // Заправка после последнего заказа (шаг закрытия смены): в последний закрытый заказ, без заказов — в смену
+  applyCloseShiftFuelRecord(value);
   // Гонка S5 12:57: пока летит сохранение, входящая синхронизация подменяет state.shift копией без endedAt — отправляем именно эту смену
   const closing=state.shift;
   state.shift.parkingOdometer=value;
@@ -127,6 +128,8 @@ async function acceptCloseShiftParking(rawOrValue){
   armExitGuard();
 }
 function answerYesNo(yes){
+  if(state.orderStep==='closeShiftFuelAsk'){ answerCloseShiftRefuel(yes); return; }
+  if(state.orderStep==='closeShiftFuelFull'){ answerCloseShiftFuelFull(yes); return; }
   if(state.orderStep==='closeShiftStaysLoaded'){
     add('driver', yes?'Да':'Нет');
     if(!yes){

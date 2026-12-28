@@ -106,7 +106,10 @@ function finalizeClose(refueled,price,liters,fuelType,fuelFull){
   // Одометр окончания уже в смене — не спрашиваем его ещё раз
   const closedId=order.id;
   const closedEnd=end;
+  // Помним, что вопрос про заправку уже задавали в этом закрытии (чтобы не спросить дважды в «Куда дальше?»)
+  const refuelAsked=!!(state.draft && state.draft.closeRefueled!==undefined);
   state.draft={postCloseOrderId:closedId, closeOdo:closedEnd};
+  if(refuelAsked) state.draft.closeRefuelAsked=true;
   state.orderStep='postCloseWhere';
   state.error='';
   add('bot','Куда дальше? Если на стоянку — затем закройте смену. Одометр окончания уже сохранён.');

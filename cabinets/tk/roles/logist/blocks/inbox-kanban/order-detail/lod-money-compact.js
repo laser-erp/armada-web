@@ -78,6 +78,12 @@ function logistOrderMoneyCompactWrap(section,key,title,chipText,openDefault){
   section.replaceWith(details);
   return {details,chip:head.chip,sum:head.sum};
 }
+function logistOrderMoneyCompactSubToRow(sum,sub){
+  const row=sum&&sum.querySelector('.ota-acc-title-row'), chev=sum&&sum.querySelector('.ota-acc-chev');
+  if(row){ row.insertBefore(sub,chev||null); return true; }
+  if(sum) sum.appendChild(sub);
+  return false;
+}
 function logistOrderMoneyCompactSetChip(el,text){
   if(!el) return;
   el.textContent=text||'';
@@ -101,7 +107,7 @@ function logistOrderMoneyCompactInit(o){
   if(money){
     const w=logistOrderMoneyCompactWrap(money,'money','Деньги',logistOrderMoneyCompactPaymentChip(order,root),false);
     const sub=document.createElement('span'); sub.className='ota-acc-sub ota-acc-sub--money';
-    w.sum.appendChild(sub);
+    logistOrderMoneyCompactSubToRow(w.sum,sub);
     reg.money={details:w.details,chip:w.chip,sub,update:null};
     reg.money.update=()=>{
       logistOrderMoneyCompactSetChip(w.chip,logistOrderMoneyCompactPaymentChip(order,root));
@@ -115,7 +121,10 @@ function logistOrderMoneyCompactInit(o){
   if(invoice){
     const inv=typeof findInvoiceByOrderId==='function'?findInvoiceByOrderId(order.id):null;
     const chip=typeof customerInvoiceTochkaChipText==='function'?customerInvoiceTochkaChipText(inv):'';
-    const w=logistOrderMoneyCompactWrap(invoice,'invoice','Счёт и акт',chip,true);
+    const w=logistOrderMoneyCompactWrap(invoice,'invoice','Счёт и акт',chip,false);
+    const invHint=w.details.querySelector('.doc-actions > .hint');
+    const bothBtn=w.details.querySelector('.admin-invoice-tochka-both.admin-invoice-main');
+    if(invHint&&bothBtn&&/Доплата появится/.test(invHint.textContent||'')) invHint.textContent='Как в боте: одна кнопка — «Счёт + Акт». По отдельности — ниже.';
     reg.invoice={details:w.details,chip:w.chip};
   }
   const payments=byTitle('Оплаты по счёту')||byTitle('Оплаты');
@@ -126,11 +135,11 @@ function logistOrderMoneyCompactInit(o){
     const left=document.createElement('span'); left.className='ota-acc-sub-left'; left.textContent=pv.label;
     const right=document.createElement('span'); right.className='ota-acc-sub-right'; right.textContent=pv.right;
     sub.appendChild(left); sub.appendChild(right);
-    const hint=document.createElement('span'); hint.className='ota-acc-hint';
-    hint.textContent='Тап по строке — раскрыть «Отметить оплату» (дата, сумма, комментарий).';
-    w.sum.appendChild(sub); w.sum.appendChild(hint);
+    logistOrderMoneyCompactSubToRow(w.sum,sub);
     reg.payments={details:w.details,chip:w.chip,left,right};
   }
+  if(typeof logistOrderMoneyBriefCardInit==='function') logistOrderMoneyBriefCardInit(order);
+  if(typeof logistOrderMoneyDocsCompact==='function') logistOrderMoneyDocsCompact();
 }
 /** Обновить подписи-итоги после загрузки оплат/счетов (DOM/поля не пересоздаются). */
 function logistOrderMoneyCompactRefresh(orderId){

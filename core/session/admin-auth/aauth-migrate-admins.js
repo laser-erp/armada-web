@@ -123,6 +123,18 @@ function wireAdminLoginHandlers(){
       if(e.key==='Enter'){ e.preventDefault(); loginAdmin(); }
     };
   }
+  const pinReveal=$('pin-input-reveal');
+  if(pin&&pinReveal&&!pinReveal.dataset.wired){
+    pinReveal.dataset.wired='1';
+    pinReveal.onclick=()=>{
+      const masked=pin.type==='password'||pin.classList.contains('auth-pin-masked');
+      if(pin.type==='password') pin.type='text';
+      pin.classList.toggle('auth-pin-masked', !masked);
+      pinReveal.textContent=masked?'Скрыть':'Показать';
+      pinReveal.setAttribute('aria-pressed', masked?'true':'false');
+      pinReveal.setAttribute('aria-label', masked?'Скрыть PIN':'Показать PIN');
+    };
+  }
   const inn=$('admin-login-inn');
   if(inn){
     inn.onkeydown=e=>{

@@ -12,3 +12,4 @@ const keys = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 assert.ok(keys.includes('previousOdometer'), 'previousOdometer в клиентском списке');
 assert.ok(keys.includes('departOdometer'));
 assert.ok(keys.includes('closedAt'));
+assert.ok(keys.includes('refuelOdometer'), 'refuelOdometer в клиентском списке (заправка при закрытии смены)');

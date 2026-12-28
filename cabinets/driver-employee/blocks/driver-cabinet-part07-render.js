@@ -77,6 +77,10 @@ function renderInput(){
     const n=co&&co.sequentialNumber?co.sequentialNumber:'—';
     html+=`<div class="hint">ЭТрН · «Груз сдал» — ваша подпись на выгрузке. После неё заказ №${esc(String(n))} закроется; T4 подпишет перевозчик, T3 — грузополучатель.</div>`;
     html+=`<button type="button" class="primary" id="closing-sign-t4">Груз сдал — подписать и закрыть заказ</button>`;
+  } else if(os==='closeShiftFuelAsk'||os==='closeShiftFuelFull'){
+    html+=closeShiftFuelQuestionHtml(os);
+  } else if(os==='closeShiftFuelPrice'||os==='closeShiftFuelLiters'){
+    html+=closeShiftFuelInputHtml(os);
   } else if(os==='askRefuel'||os==='closeShiftStaysLoaded'){
     const q=os==='askRefuel'?DRIVER_REFUEL_QUESTION:'Машина осталась загружена до завтра?';
     html+=`<div class="hint driver-step-hint"><strong>${esc(q)}</strong></div>`;

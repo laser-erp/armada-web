@@ -92,16 +92,16 @@ function catalogCompanyEditorFormHtml(company,allCabinets,c,f){
             ['manual','Письма по кнопкам (документы, счета, договоры, запросы, трек, чек)']
           ].map(([k,t])=>`<div class="co-email-item">
             <label class="check"><input type="checkbox" id="co-email-${k}" ${companyEmailNotifyEnabled(c,k)?'checked':''}/> ${t}</label>
-            <div class="co-email-text">${esc(emailTexts[k])}</div>
+            <details class="co-email-more" open><summary>Пример письма</summary><div class="co-email-text">${esc(emailTexts[k])}</div></details>
           </div>`).join('')}
           </div>
           <p class="hint">Снятая галочка — бот не отправляет это письмо заказчику, остальные продолжают уходить. Включить обратно можно здесь же.</p>
           <h4>Портал заказчика (самостоятельные заявки)</h4>
           <label class="check"><input type="checkbox" id="co-portal-enabled" ${c.portalEnabled?'checked':''}/> Разрешить вход в портал</label>
-          <label>Телефон для входа</label>
-          <input id="co-portal-phone" inputmode="tel" placeholder="+7…" value="${esc(c.portalPhone||contactPhone(c.contacts&&c.contacts[0])||'')}" />
-          <label>PIN (от 4 цифр)</label>
-          <input id="co-portal-pin" inputmode="numeric" maxlength="8" placeholder="${c.portalEnabled&&c.portalPhone?'новый PIN (пусто — без изменений)':'PIN'}" value="${esc(c.portalPin||'')}" />
+          <div class="form-pair">
+            <div><label>Телефон для входа</label><input id="co-portal-phone" inputmode="tel" placeholder="+7…" value="${esc(c.portalPhone||contactPhone(c.contacts&&c.contacts[0])||'')}" /></div>
+            <div><label>PIN (от 4 цифр)</label><input id="co-portal-pin" inputmode="numeric" maxlength="8" placeholder="${c.portalEnabled&&c.portalPhone?'новый PIN (пусто — без изменений)':'PIN'}" value="${esc(c.portalPin||'')}" /></div>
+          </div>
           <p class="hint">Ссылка для этого заказчика: <a href="${esc(customerPortalPageUrl({companyId:c.id}))}" target="_blank" rel="noopener">${esc(customerPortalPageUrl({companyId:c.id}))}</a></p>
           <button type="button" class="secondary" id="co-portal-invite" style="margin:8px 0">Ссылка для регистрации заказчика</button>
           <p class="hint" id="co-portal-invite-last" hidden></p>

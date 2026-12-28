@@ -1,4 +1,4 @@
-/* Функции из admin-cabinet-settings.js (cabinetSubmitStaffMemberForm, renderCabinetSettingsStaff, cabinetOverloadSpace) — перенесено без изменений, фаза 7.4. Грузится ДО admin-cabinet-settings.js. */
+/* Функции из admin-cabinet-settings.js (cabinetSubmitStaffMemberForm, renderCabinetSettingsStaff) — перенесено без изменений, фаза 7.4. Грузится ДО admin-cabinet-settings.js. */
 
 async function cabinetSubmitStaffMemberForm(){
   const sid=cabinetStaffEffectiveSpaceId();
@@ -82,6 +82,7 @@ async function cabinetSubmitStaffMemberForm(){
 }
 
 function renderCabinetSettingsStaff(form){
+  if(typeof cabinetStaffIsMobile==='function'&&cabinetStaffIsMobile()){ renderCabinetSettingsStaffMobile(form); return; }
   cabinetStaffEnsureStyles();
   const sid=cabinetStaffEffectiveSpaceId();
   const list=cabinetStaffAdminsForSpace(sid);
@@ -195,7 +196,3 @@ function renderCabinetSettingsStaff(form){
   const profCard=$('cab-my-profile-card'); if(profCard) profCard.onclick=openMyProfile;
 }
 
-function cabinetOverloadSpace(){
-  const sid=typeof cabinetSettingsEffectiveSpaceId==='function'?cabinetSettingsEffectiveSpaceId():null;
-  return sid&&typeof findSpaceById==='function'?findSpaceById(sid):null;
-}

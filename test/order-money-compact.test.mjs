@@ -91,7 +91,7 @@ function makeEnv({ mobile = true } = {}) {
 }
 
 describe('компактные разделы «Деньги / Счёт и акт / Оплаты»', () => {
-  it('телефон: «Деньги» и «Оплаты» свёрнуты, «Счёт и акт» открыт, подписи-итоги на месте', () => {
+  it('телефон: все три раздела свёрнуты, подписи-итоги на месте', () => {
     const { sb, root, order } = makeEnv({ mobile: true });
     sb.logistOrderMoneyCompactInit(order);
     const reg = root._otaMoneyCompact;
@@ -99,7 +99,7 @@ describe('компактные разделы «Деньги / Счёт и ак�
     assert.equal(reg.money.details.tagName, 'DETAILS');
     assert.equal(reg.money.details.open, false);
     assert.equal(reg.payments.details.open, false);
-    assert.equal(reg.invoice.details.open, true);
+    assert.equal(reg.invoice.details.open, false);
     assert.equal(reg.money.chip.textContent, 'вид оплаты не задан');
     assert.equal(reg.money.sub.textContent, 'Заказчику 10 000 ₽ · К оплате 10 000 ₽');
     assert.equal(reg.invoice.chip.textContent, 'не выставлены');
@@ -155,7 +155,7 @@ describe('компактные разделы «Деньги / Счёт и ак�
     assert.equal(root.children.filter((c) => c.tagName === 'DETAILS' && /ota-acc/.test(c.className)).length, 3);
     const reg = root._otaMoneyCompact;
     assert.equal(reg.payments.details.open, false);
-    assert.equal(reg.invoice.details.open, true);
+    assert.equal(reg.invoice.details.open, false);
   });
 
   it('десктоп: разделы не сворачиваются, разметка остаётся прежней', () => {

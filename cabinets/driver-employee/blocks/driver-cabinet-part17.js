@@ -54,6 +54,7 @@ function showShifts(){
           <span>Км: ${typeof driverDayKmHtml==='function'?driverDayKmHtml({km:d.km,hint:d.kmHint}):`<b>${esc(d.km!=null?fmt(d.km):'—')}</b>`}</span>
           <span>ЗП: <b>${d.pay?esc(fmt(d.pay))+' ₽':'—'}</b></span>
         </div>
+        ${(d.shifts||[]).filter(s=>s&&s.endedAt).map(s=>typeof driverClosedShiftWaybillButtonHtml==='function'?driverClosedShiftWaybillButtonHtml(s):'').join('')}
         ${open?`<div class="drv-hist-details">${d.orders.length?d.orders.map(o=>driverOrderCardHtml(o,{compact:true})).join(''):`<div class="empty">Нет заказов за день</div>`}</div>`:''}
       </div>`;
     }).join('');
@@ -85,6 +86,7 @@ function showShifts(){
       showShifts();
     };
   });
+  if(typeof driverWireClosedShiftWaybill==='function') driverWireClosedShiftWaybill($('shifts-list'));
   wireDriverOrderCards($('shifts-list'));
 }
 
