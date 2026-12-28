@@ -1,6 +1,6 @@
 /* «Бухгалтерия»: вкладки Обзор / Банк / Водители / Авансы / Расходы / Отчёты (вариант A, Евгений 23.12). */
 let payrollAcctTab='overview';
-const PAYROLL_ACCT_TABS=[['overview','Обзор'],['bank','Банк'],['drivers','Водители'],['advances','Авансы'],['expenses','Расходы'],['reports','Отчёты']];
+const PAYROLL_ACCT_TABS=[['overview','Обзор'],['bank','Банк'],['drivers','Водители'],['advances','Авансы'],['expenses','Расходы'],['reports','Отчёты'],['advanceReports','Авансовые отчёты']];
 
 function payrollAcctStyles(){
   if(document.getElementById('payroll-acct-style')) return;
@@ -56,6 +56,10 @@ function renderPayrollAccounting(form){
   if(payrollAcctTab==='expenses'){
     body.innerHTML='<div id="pr-finance"></div>';
     if(typeof payrollFinanceLoad==='function') payrollFinanceLoad(body,sid);
+    return;
+  }
+  if(payrollAcctTab==='advanceReports'){
+    if(typeof renderPayrollAdvanceReports==='function') renderPayrollAdvanceReports(body);
     return;
   }
   if(payrollAcctTab==='advances'){
