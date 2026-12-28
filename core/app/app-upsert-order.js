@@ -1,6 +1,7 @@
 /* Общий код приложения (app.js): upsertOrder, orderById, orderCustomerIsIndividual … — перенесено из app.js без изменений, фаза 7.4. */
 async function upsertOrder(order){
   if(!order||!order.id) return { ok:false, err:'no_order' };
+  if(typeof applyOrderSchedule==='function'&&order&&order.vehicleAt) applyOrderSchedule(order);
   // 14.12 БАГИ №240: order.status не должен «вечно» оставаться new — синхронизируем с этапом заявки
   if(typeof syncOrderStatusField==='function') syncOrderStatusField(order);
   const i=state.orders.findIndex(o=>o.id===order.id);

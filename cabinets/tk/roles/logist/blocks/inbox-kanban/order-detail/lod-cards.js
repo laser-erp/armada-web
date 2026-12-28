@@ -135,7 +135,7 @@ function logistOrderDetailCardsInit(o,id){
 
   // --- Верхняя полоса фактов ---
   const pricePair=typeof adminOrderLogistPricePair==='function'?adminOrderLogistPricePair(o):null;
-  const priceClient=(typeof orderClientPayable==='function'&&(o.priceForClient!=null||o.price!=null))?orderClientPayable(o):(o.priceForClient??o.price??(pricePair?pricePair.client:null));
+  const priceClient=(typeof orderClientPayable==='function'&&(o.priceForClient!=null||o.price!=null))?orderClientPayable(o):(o.priceForClient??o.price??(pricePair?pricePair.client:null)); const econ=typeof orderDayEconFor==='function'?orderDayEconFor(o.id):null;
   const priceCarrier=o.priceForCarrier??o.carrierPrice??(pricePair?pricePair.carrier:null);
   const inn=o.customerInn||((findCompanyById(o.customerId)||{}).inn)||'';
   const cargoRaw=String(o.cargoDescription||(typeof orderCargoPlain==='function'?orderCargoPlain(o):'')||'');
@@ -305,7 +305,7 @@ function logistOrderDetailCardsInit(o,id){
   const cards=document.createElement('div'); cards.className='ota-cards-grid admin-order-wide-main';
   const card=(title,group,metrics,hint)=>`<section class="form-section ota-card" data-ota-group="${esc(group)}" role="button" tabindex="0"><h2 class="form-section-title">${esc(title)}</h2><div class="metric-strip">${metrics}</div><p class="form-section-hint">${hint} <span style="color:var(--accent)">Открыть раздел →</span></p></section>`;
   const vehicleAt=o.vehicleAt&&typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(o.vehicleAt):'—';
-  const freeAt=o.freeAt&&typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(o.freeAt):'—';
+  const freeAt=typeof orderFreeAtText==='function'?orderFreeAtText(o):(o.freeAt&&typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(o.freeAt):'—');
   const routeTxt=typeof routeText==='function'?routeText(o):'—';
   let contractTxt=o.ezzContract||'';
   if(!contractTxt){try{const sel=$('d-main-contract'); if(sel&&sel.selectedOptions&&sel.selectedOptions[0]) contractTxt=sel.selectedOptions[0].textContent.trim()||'';}catch(_){}}
@@ -317,7 +317,7 @@ function logistOrderDetailCardsInit(o,id){
     card('Рейс','route',m('Подача',vehicleAt)+m('Освобождение',freeAt)+m('Водитель',driverName)+m('ТС',plate),esc(routeTxt))+
     card('Заказчик','customer',m('Заказчик',o.customer)+m('ИНН',inn)+m('Договор',contractTxt)+m('Оплата',paymentTxt),'Основной договор: '+esc(contractTxt))+
     card('Груз и ТС','cargo',m('Груз',cargoText||'—')+m('Мест',cargoPlaces||'—')+m('Вес',o.cargoWeightKg!=null?Number(o.cargoWeightKg).toLocaleString('ru-RU')+' кг':'—')+m('Кузов',bodyTxt||'—'),dims?('Требования: '+esc(dims)):'Требования к ТС')+
-    card('Деньги и документы','money',(o.executorType==='own'?m('Клиенту',fmtMoney(priceClient))+m('Расходы',fmtMoney((typeof metrics==='function'&&metrics(o)||{}).totalCost))+m('Прибыль',fmtMoney((typeof metrics==='function'&&metrics(o)||{}).netProfit)):m('Клиенту',fmtMoney(priceClient))+m('Перевозчику',fmtMoney(priceCarrier))+m('Наценка',priceClient!=null&&priceCarrier!=null?fmt(Math.round((Number(priceClient)-Number(priceCarrier))*100)/100)+' ₽':'—'))+m('Документы',docsStatus,docsStatus==='неполные'),'Счёт/акт и документы');
+    card('Деньги и документы','money',(o.executorType==='own'?m('Клиенту',fmtMoney(priceClient))+m('Расходы',fmtMoney(econ?econ.expenses:(typeof metrics==='function'&&metrics(o)||{}).totalCost))+m('Прибыль',fmtMoney(econ?econ.profit:(typeof metrics==='function'&&metrics(o)||{}).netProfit)):m('Клиенту',fmtMoney(priceClient))+m('Перевозчику',fmtMoney(priceCarrier))+m('Наценка',priceClient!=null&&priceCarrier!=null?fmt(Math.round((Number(priceClient)-Number(priceCarrier))*100)/100)+' ₽':'—'))+m('Документы',docsStatus,docsStatus==='неполные'),'Счёт/акт и документы');
   // lock-bar: оставляем возможность «Открыть для исправления», но компактно и в карточном виде
   if(lockBar){
     const note=lockBar.querySelector('p'); if(note) note.textContent='Заявка закрыта — только просмотр.';

@@ -59,9 +59,11 @@ function orderDriverAckState(o){
 function statusText(o){
   if(o.cancelledAt || (o.closedAt && o.cancelReason)) return 'Отменён';
   if(looksClosedOrder(o)){
-    // Статус из базы бота: payment = «рассчитан», unpay = «закрыт, не рассчитан».
-    if(o.botStatus==='payment') return 'Рассчитан';
-    if(o.botStatus==='unpay') return 'Закрыт · не рассчитан';
+    // Статус из базы бота: payment = «рассчитан», unpay = «закрыт, не рассчитан». calcRequired/calcDone — с сервера.
+    const done=o.calcDone===true||(o.calcDone==null&&(typeof orderCalcDone==='function'?orderCalcDone(o):o.botStatus==='payment'));
+    const req=o.calcRequired===true||o.botStatus==='unpay'||(o.calcRequired==null&&typeof orderCalcRequired==='function'&&orderCalcRequired(o));
+    if(done) return 'Рассчитан';
+    if(req) return 'Закрыт · не рассчитан';
     return 'Закрыт';
   }
   const ack=(typeof orderDriverAckState==='function')?orderDriverAckState(o):'';

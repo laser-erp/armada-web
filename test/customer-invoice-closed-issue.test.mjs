@@ -173,7 +173,7 @@ describe('задачи: кнопка действия', () => {
     assert.match(html, /data-task-invoice-issue="closed-1"/);
     assert.match(html, /Выставить счёт/);
     assert.match(html, /Открыть заказ/);
-    sb.state.invoices = [{ id: 'inv-9', orderId: o.id, number: '96', amount: 15000, createdAt: '2026-12-25T00:00:00Z' }];
+    sb.state.invoices = [{ id: 'inv-9', orderId: o.id, number: '96', amount: 15000, invoiceKind: 'tochka', createdAt: '2026-12-25T00:00:00Z' }];
     const html2 = sb.tasksCardHtml(t);
     assert.match(html2, /data-task-invoice-open="closed-1"/);
     assert.match(html2, /Открыть счёт/);

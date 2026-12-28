@@ -120,7 +120,7 @@ function renderCustomerPortal(){
     const orders=customerOrders().slice(0,20);
     const day=customerCal.from;
     const shown=day?orders.filter(o=>{
-      const k=typeof dayKeyFromIso==='function'?dayKeyFromIso(o.vehicleAt||o.createdAt):'';
+      const k=typeof orderServiceDayKey==='function'?orderServiceDayKey(o):(typeof dayKeyFromIso==='function'?dayKeyFromIso(o.vehicleAt||o.createdAt):'');
       return k===day;
     }):orders;
     const dayHint=$('cust-orders-day-hint');

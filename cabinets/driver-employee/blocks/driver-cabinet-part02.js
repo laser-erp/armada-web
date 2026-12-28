@@ -93,12 +93,12 @@ function driverHomeActiveOrders(){
 }
 function driverHomeStats(){
   const s=(state.shift&&!state.shift.endedAt)?state.shift:(findOpenShift()||null);
-  const todayKey=dayKeyFromIso(new Date().toISOString());
+  const todayKey=typeof moscowDayKey==='function'?moscowDayKey(new Date()):dayKeyFromIso(new Date().toISOString());
   const mine=(state.orders||[]).filter(o=>o && !o.cancelledAt && orderBelongsToDriver(o));
   const inShiftIds=new Set(((s&&s.orders)||[]).map(o=>o&&o.id).filter(Boolean));
   const today=mine.filter(o=>{
     if(inShiftIds.has(o.id)) return true;
-    return dayKeyFromIso(o.closedAt||o.createdAt)===todayKey;
+    return (typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.closedAt||o.createdAt))===todayKey;
   });
   const done=today.filter(o=>looksClosedOrder(o));
   const active=driverHomeActiveOrders();

@@ -1,13 +1,18 @@
 /* Сверка дня (отдельный экран /a, макет 24.12): заказы дня с ✓/⚠ и список расхождений.
    Данные — state.orders + orderMoneyCheck(o) (пробеги/одометры), суммы дня. */
 function dcDayKey(o){
-  const s=String(o.date||o.createdAt||'');
+  // 28.12: единый день заказа (подача → факт → date → createdAt, МСК) — как в «Итоге за день».
+  const s=String((typeof orderServiceDayKey==='function'?orderServiceDayKey(o):'')||o.date||o.createdAt||'');
   const m=s.match(/(\d{4})-(\d{2})-(\d{2})/);
   if(m) return `${m[3]}.${m[2]}.${m[1]}`;
   const d=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);
   return d?d[0]:'';
 }
-function dcTodayKey(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`; }
+function dcTodayKey(){
+  const k=typeof moscowDayKey==='function'?moscowDayKey(new Date()):new Date().toISOString().slice(0,10);
+  const m=k.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?`${m[3]}.${m[2]}.${m[1]}`:'';
+}
 /** Проверки одного заказа → [{key, label, ok|null, note}] */
 function dcOrderChecks(o){
   const c=typeof orderMoneyCheck==='function'?orderMoneyCheck(o):null;
@@ -44,6 +49,9 @@ function dcRender(){
   const body=document.getElementById('daycheck-body');
   if(!body) return;
   const day=dcTodayKey();
+  const dayIso=typeof moscowDayKey==='function'?moscowDayKey(new Date()):new Date().toISOString().slice(0,10);
+  if(typeof orderDaySummaryPrefetch==='function') orderDaySummaryPrefetch([dayIso], dcRender);
+  const sum=typeof orderDaySummaryFor==='function'?orderDaySummaryFor(dayIso):null;
   const list=((typeof state!=='undefined'&&state.orders)||[]).filter(o=>dcDayKey(o)===day);
   let rev=0, kmSum=0;
   const cards=list.map(o=>{
@@ -52,14 +60,16 @@ function dcRender(){
     const bad=chk.filter(x=>x.ok===false);
     const k=(c&&c.km&&c.km.total!=null)?c.km.total:null;
     if(k!=null) kmSum+=k;
-    const p=Number(o.priceForClient); if(Number.isFinite(p)) rev+=p;
-    const note=(c&&c.km)?[c.km.pickup,c.km.order,c.km.park,k].map(v=>v==null?'—':v).join(' + ').replace(/ \+ ([^+]+)$/,' = '+k)+' км':'пробег не заполнен';
+    const p=typeof orderRevenueRub==='function'?Number(orderRevenueRub(o)):Number(o.priceForClient); if(Number.isFinite(p)) rev+=p;
+    const calcNote=typeof orderCalcRequired==='function'&&orderCalcRequired(o)?' · не рассчитан':'';
+    const note=((c&&c.km)?[c.km.pickup,c.km.order,c.km.park,k].map(v=>v==null?'—':v).join(' + ').replace(/ \+ ([^+]+)$/,' = '+k)+' км':'пробег не заполнен')+calcNote;
     return `<div class="dc-card${bad.length?' dc-bad':''}">
       <div class="dc-row"><div><b>№${esc(String(o.sequentialNumber||''))}</b> · ${esc(o.vehiclePlate||'')} · ${esc(o.customer||'')}<div class="dc-sub">${esc(note)}</div></div>
       <span class="dc-flag">${bad.length?'⚠ '+bad.length:'✓'}</span></div>
       ${bad.length?`<div class="dc-badlist">${bad.map(x=>`<div class="dc-baditem">⚠ ${esc(x.label)}${x.note?` · ${esc(x.note)}`:''}</div>`).join('')}</div>`:''}
     </div>`;
   }).join('');
+  if(sum&&sum.totals){ rev=Number(sum.totals.revenue)||0; kmSum=Number(sum.totals.km)||0; }
   const all=dcOrderChecks;
   const checks=['odo','park','sum','load'].map(key=>{
     const label={odo:'Одометр выгрузки меньше выезда',park:'Пробег «до стоянки» отрицательный',sum:'Сумма пробегов ≠ итог',load:'«Загрузился» без одометров'}[key];

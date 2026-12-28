@@ -8,6 +8,7 @@ function customerInvoicesForPortal(customerId){
       if(x.deletedAt) return false;
       if(x.orderId&&dead.has(x.orderId)) return false;
       if(x.orderId&&!liveOrderIds.has(x.orderId)) return false;
+      if(typeof invoiceIsIssuedForCustomer==='function'&&!invoiceIsIssuedForCustomer(x)) return false;
       if(x.customerId===customerId) return true;
       if(x.orderId){
         const o=(state.orders||[]).find(or=>or&&or.id===x.orderId);

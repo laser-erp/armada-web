@@ -31,13 +31,13 @@ function alignAdminOrdersCalToData(orders){
   if(!list.length) return cal;
   const prefix=`${cal.year}-${String(cal.month+1).padStart(2,'0')}`;
   const inMonth=list.some(o=>{
-    const k=dayKeyFromIso(o.closedAt||o.createdAt);
+    const k=typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.closedAt||o.createdAt);
     return k && String(k).startsWith(prefix);
   });
   if(inMonth) return cal;
   let latest=null;
   list.forEach(o=>{
-    const k=dayKeyFromIso(o.closedAt||o.createdAt);
+    const k=typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.closedAt||o.createdAt);
     if(k && (!latest || k>latest)) latest=k;
   });
   if(latest){

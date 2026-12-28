@@ -63,6 +63,7 @@ function driverOrderCardHtml(o, opts){
   }
   const docLbl=typeof orderTransportDocModeLabel==='function'?orderTransportDocModeLabel(o):'ЭТрН';
   const docLine=`<div class="meta">Документ: ${esc(docLbl==='Бумажная ТН'?'бумажная ТН':docLbl)}</div>`;
+  const freeAt=typeof orderFreeAt==='function'?orderFreeAt(o):o.freeAt;
   return `<div class="drv-order-card${opts.compact?' drv-active-card':''}" data-order-card="${esc(o.id)}">
     <h3>Заказ №${o.sequentialNumber}${esc(orderDayLabelSuffix(o.dayNumber))}</h3>
     <div class="st ${stCls}">${esc(statusText(o))}</div>
@@ -74,7 +75,7 @@ function driverOrderCardHtml(o, opts){
     ${typeof driverPreShiftInfoHtml==='function'?driverPreShiftInfoHtml(o):''}
     ${driverOrderAckBlock(o)}
     <div class="meta">${esc(o.vehiclePlate||'—')}${o.vehicleAt?` · подача ${esc(formatRuDateTimeAt(o.vehicleAt))}`:''}</div>
-    ${o.freeAt||o.vehicleAt?`<div class="meta">${o.freeAt?`Освобождение: ${esc(formatRuDateTimeAt(o.freeAt||computeFreeAt(o.vehicleAt,o,financeForOrder(o))))}`:''}</div>`:''}
+    ${freeAt?`<div class="meta">Освобождение: ${esc(formatRuDateTimeAt(freeAt))}</div>`:''}
     ${contact?`<div class="contact">${contactHtml}</div>`:''}
     ${driverMaySeeContact(o)?`<div class="contact">Тел. погрузки: ${loadPh||'не указан'}</div>`:''}
     ${driverMaySeeContact(o)?`<div class="contact">Тел. выгрузки: ${unloadPh||'не указан'}</div>`:''}

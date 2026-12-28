@@ -11,8 +11,10 @@ const { sandbox: sb } = loadAdminBootScripts('app.js');
 vm.runInContext(readFileSync(path.join(WP, 'cabinets/owner-driver/blocks/owner-driver-cabinet-part04-earnings.js'), 'utf8'), sb);
 
 const today = new Date().toISOString().slice(0, 10);
-const o1 = { id: 'o1', rateCash: 10000, fuelTotalCost: 1800, closedAt: today + 'T12:00:00.000Z' };
-const o2 = { id: 'o2', rateCash: 5000, fuelTotalCost: 700, closedAt: today + 'T15:00:00.000Z' };
+// 28.12: выручка дня — сумма расчёта (как в «Итоге за день»): после «Указать стоимость».
+const calcAt = new Date().toISOString();
+const o1 = { id: 'o1', rateCash: 10000, fuelTotalCost: 1800, closedAt: today + 'T12:00:00.000Z', calcAt, calcAmount: 10000 };
+const o2 = { id: 'o2', rateCash: 5000, fuelTotalCost: 700, closedAt: today + 'T15:00:00.000Z', calcAt, calcAmount: 5000 };
 const noRate = { id: 'o3', fuelTotalCost: 400 };
 const veh = [{ id: 'v1', maintenanceLogs: [{ date: today, total: 1500 }, { date: '2020-01-01', total: 999 }] }];
 

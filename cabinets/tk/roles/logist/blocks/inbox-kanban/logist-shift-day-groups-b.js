@@ -29,16 +29,16 @@ function buildAdminShiftDayGroups(orders){
     });
   shifts.forEach(s=>{
     // День смены = день старта. Закрытие утром следующего дня не переносит смену на новую дату.
-    const dayKey=dayKeyFromIso(s.startedAt)||dayKeyFromIso(s.endedAt);
-    if(!dayKey) return;
+    const shiftDayKey=dayKeyFromIso(s.startedAt)||dayKeyFromIso(s.endedAt);
+    if(!shiftDayKey) return;
     const fromShift=(s.orders||[]).map(o=>byId.get(o.id)||o).filter(o=>o && byId.has(o.id));
     let list=fromShift;
     if(!list.length){
       list=(orders||[]).filter(o=>{
         if(used.has(o.id)) return false;
         if(!adminOrderSameDriverAsShift(o,s)) return false;
-        const od=dayKeyFromIso(o.closedAt||o.createdAt);
-        return od===dayKey;
+        const od=typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.closedAt||o.createdAt);
+        return od===shiftDayKey;
       });
     }
     list=list.filter(o=>!used.has(o.id));
@@ -46,11 +46,13 @@ function buildAdminShiftDayGroups(orders){
     if(!list.length && !shiftActive) return;
     list.forEach(o=>used.add(o.id));
     list.sort((a,b)=>(a.sequentialNumber||0)-(b.sequentialNumber||0));
+    // День карточки — единый день заказа (подача/факт); пустая смена — день старта.
+    const dayKey=(list.length&&typeof orderServiceDayKey==='function'&&orderServiceDayKey(list[0]))||shiftDayKey;
     const openShift=typeof adminShiftIsActiveOpen==='function'?adminShiftIsActiveOpen(s):!s.endedAt&&!s.abandoned;
     const shiftOpenState=typeof adminShiftOpenState==='function'?adminShiftOpenState(s):(openShift?'open':'closed');
     const id=`${s.id||(dayKey+'|'+(s.driverName||'')+(openShift?'|open':''))}`;
     groups.push({
-      id, shift:s, dayKey, dayLabel:adminDayKeyLabel(dayKey, s.startedAt||s.endedAt),
+      id, shift:s, dayKey, dayLabel:adminDayKeyLabel(dayKey, dayKey+'T12:00:00'),
       driverName:s.driverName||list[0].driverName||'—',
       vehiclePlate:s.vehiclePlate||list[0].vehiclePlate||'—',
       openShift, shiftOpenState,
@@ -61,7 +63,7 @@ function buildAdminShiftDayGroups(orders){
   const leftover=new Map();
   (orders||[]).forEach(o=>{
     if(used.has(o.id)) return;
-    const dayKey=dayKeyFromIso(o.vehicleAt||o.createdAt)||'без-даты';
+    const dayKey=(typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.vehicleAt||o.createdAt))||'без-даты';
     const driver=o.driverName||'—';
     const key=dayKey+'|'+String(driver).toLowerCase();
     if(!leftover.has(key)) leftover.set(key, {dayKey, driverName:driver, orders:[]});
@@ -77,7 +79,7 @@ function buildAdminShiftDayGroups(orders){
     const linkedActive=linkedShift&&typeof adminShiftIsActiveOpen==='function'&&adminShiftIsActiveOpen(linkedShift);
     const group={
       id, shift:linkedShift||null, dayKey:bundle.dayKey,
-      dayLabel:adminDayKeyLabel(bundle.dayKey, list[0].vehicleAt||bundle.dayKey),
+      dayLabel:adminDayKeyLabel(bundle.dayKey, bundle.dayKey+'T12:00:00'),
       driverName:bundle.driverName,
       vehiclePlate:(linkedShift&&linkedShift.vehiclePlate)||list[0].vehiclePlate||'—',
       openShift:!!linkedActive,

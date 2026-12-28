@@ -95,6 +95,7 @@ function mainInvoice(sb, order, amount) {
     customerId: order.customerId,
     carrierId: order.ownCompanyId,
     amount,
+    invoiceKind: 'tochka',
     createdAt: '2026-10-13T10:00:00.000Z',
   };
 }

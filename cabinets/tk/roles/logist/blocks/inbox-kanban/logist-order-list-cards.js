@@ -194,6 +194,7 @@ function adminGroupCardHtml(g){
       <div class="m"><span>ГСМ</span><b>${esc(fmt(t.fuel))} ₽</b></div>
       <div class="m"><span>Км</span><b>${esc(fmt(t.km))}</b></div>
     </div>
+    ${typeof adminGroupDayFooterHtml==='function'&&adminGroupDayFooterHtml(g)?`<p class="day-pay">${esc(adminGroupDayFooterHtml(g))}</p>`:''}
     ${open?`<div class="day-total-details">${adminGroupOrdersHtml(g.orders, g.id)}</div>`:''}
   </div>`;
 }

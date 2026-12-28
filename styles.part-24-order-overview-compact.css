@@ -1,0 +1,50 @@
+/* 28.12.2026: телефон (≤900px) — обзор заказа /a: секции одной строкой, раскрытие по тапу.
+   Только вид; карточка/модалка, поля, обработчики и десктоп не меняются. */
+@media (max-width:900px){
+  #detail-form.ota-overview-compact .admin-order-head-route{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    white-space:normal;overflow-wrap:anywhere;flex:1 1 100%;min-width:0
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts{
+    display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;grid-template-columns:none
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .m{display:none}
+  #detail-form.ota-overview-compact .ota-rich-facts--only-facts{display:none}
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist{
+    display:flex;flex-direction:row;align-items:center;gap:8px;flex:1 1 100%;min-width:0;
+    margin:0;padding:6px 10px;border:1px solid var(--border);border-radius:10px;
+    background:var(--surface,#fff);cursor:pointer;box-sizing:border-box
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist > .etrn-check-step{
+    margin:0;flex:none;font-size:.7rem;font-weight:800;white-space:nowrap
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist > .etrn-check-row{
+    flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden;gap:2px 4px
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist .etrn-check{
+    flex:none;padding:1px 5px;font-size:.64rem;line-height:1.35
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist::after{
+    content:'›';margin-left:auto;flex:none;color:var(--muted);font-size:1.05rem;line-height:1
+  }
+  #detail-form.ota-overview-compact .ota-rich-facts > .etrn-checklist--multi > .etrn-leg-check{display:none}
+  #detail-form.ota-overview-compact .ota-etrn-row{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+  #detail-form.ota-overview-compact .ota-etrn-title{font-weight:800;font-size:.78rem;white-space:nowrap;color:var(--text,#1a1f1c)}
+  #detail-form.ota-overview-compact .ota-etrn-count{border:1px solid var(--border);border-radius:999px;padding:1px 7px;background:var(--surface,#fff);font-size:.64rem;font-weight:600;color:var(--muted);white-space:nowrap}
+  #detail-form details.ota-card-fold{display:block;margin:0}
+  #detail-form details.ota-card-fold > summary{
+    display:block;list-style:none;cursor:pointer;padding:9px 12px;
+    background:var(--surface2,#f4f6f5);border-bottom:1px solid var(--border);box-sizing:border-box
+  }
+  #detail-form details.ota-card-fold > summary::-webkit-details-marker{display:none}
+  #detail-form details.ota-card-fold > summary::marker{content:''}
+  #detail-form details.ota-card-fold > .form-section-title{display:none}
+  #detail-form details.ota-card-fold > summary .ota-acc-title-row{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap;row-gap:0}
+  #detail-form details.ota-card-fold[open] > summary .ota-acc-chev{transform:rotate(-90deg)}
+  #detail-form details.ota-card-fold > summary .ota-card-sum{
+    flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:.68rem;line-height:1.25;color:var(--text,#1a1f1c)
+  }
+  #detail-form details.ota-card-fold[open] > summary .ota-card-sum{display:none}
+  #detail-form details.ota-card-fold[open] > summary{padding-bottom:8px}
+}

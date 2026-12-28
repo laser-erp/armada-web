@@ -96,7 +96,7 @@
 
   var CORE_BEFORE_APP = [
     'core/tenant-guards.js',
-    'core/order/order-model.js',
+    'core/order/order-model.js', 'core/order/order-calc-status.js', 'core/order/order-day-revenue.js',
     'core/order/order-final-price.js',
     'core/order/order-guards.js',
     'core/order/order-portal-api.js',
@@ -624,7 +624,7 @@
 
   /* Функции customer-invoice.js, перенесённые без изменений (фаза 7.4) — сразу ПЕРЕД customer-invoice.js. */
   var CUSTOMER_INVOICE_PARTS = [
-    'core/customer-invoice/customer-inv-normalize-company-bank.js',
+    'core/customer-invoice/customer-inv-issued.js', 'core/customer-invoice/customer-inv-normalize-company-bank.js',
     'core/customer-invoice/customer-inv-customer-invoices-for-portal.js',
     'core/customer-invoice/customer-inv-tochka-both-html.js',
     'core/customer-invoice/customer-inv-admin-order-invoice-block-html.js',
@@ -759,11 +759,12 @@
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-wire-2.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-order-check.js',
     'day-check/day-check.js',
+    'fuel/fuel-manual-add.js', 'fuel/fuel-manual-form.js',
     'fuel/fuel-screen.js',
-    'tasks/tasks-invoices.js', 'tasks/tasks-screen.js',
+    'tasks/tasks-invoices.js', 'tasks/tasks-closed-extra.js', 'tasks/tasks-calc-action.js', 'tasks/tasks-server.js', 'tasks/tasks-screen.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-time-statuses.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-cards.js',
-    'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-money-compact.js', 'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-money-brief.js',
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-money-compact.js', 'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-money-brief.js', 'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-overview-compact.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-docs-tile.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-closed-lock.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/order-detail/lod-save.js',

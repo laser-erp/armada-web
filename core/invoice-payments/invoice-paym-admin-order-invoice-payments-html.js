@@ -3,9 +3,10 @@
 function adminOrderInvoicePaymentsHtml(o) {
   if (!o || !invoicePaymentsAdminCanMark()) return '';
   if (typeof findInvoiceByOrderId !== 'function') return '';
-  const inv = findInvoiceByOrderId(o.id);
+  const invRaw = findInvoiceByOrderId(o.id);
+  const inv = invRaw && (typeof invoiceIsIssued !== 'function' || invoiceIsIssued(invRaw)) ? invRaw : null;
   const sup =
-    typeof findSupplementInvoiceByOrderId === 'function' ? findSupplementInvoiceByOrderId(o.id) : null;
+    inv && typeof findSupplementInvoiceByOrderId === 'function' ? findSupplementInvoiceByOrderId(o.id) : null;
   if (!inv && !sup) return '';
   let html = '<div class="inv-pay-section">';
   if (inv) html += adminInvoicePaymentBlockHtml(o.id, inv, 'Основной счёт');

@@ -36,9 +36,9 @@ function sumOrderMoney(list, shift){
     count:0, emptyKmBefore:0, loadedKm:0, emptyKmAfter:0, km:0,
     rateWithVat:0, rateWithoutVat:0, rateCash:0, bonus:0,
     fuelLiters:0, fuelCost:0, rent:0, cushion:0, profit:0, pay:0,
-    ratePerKmCash:0, costPerKmNoVat:0, fuelPrice:0, fuelPriceN:0, perKmN:0, costPerKmN:0
+    ratePerKmCash:0, costPerKmNoVat:0, fuelPrice:0, fuelPriceN:0, perKmN:0, costPerKmN:0,
+    revenue:0, uncalculated:0
   };
-  let fuelInMetrics=0;
   const shiftLiters=shift&&+(shift.fuelLiters)>0?+shift.fuelLiters:0;
   (list||[]).forEach(o=>{
     z.count++;
@@ -51,8 +51,11 @@ function sumOrderMoney(list, shift){
     z.rateWithVat+=(o.rateWithVat||0);
     z.rateWithoutVat+=(o.rateWithoutVat||0);
     z.rateCash+=(o.rateCash!=null?o.rateCash:(m.rate||0));
+    // Единая выручка: сумма расчёта (orderCalcAmount); до расчёта — 0.
+    const rev=typeof orderRevenueRub==='function'?Number(orderRevenueRub(o)):Number(o.priceForClient||o.price||o.rateCash||0);
+    if(Number.isFinite(rev)) z.revenue+=rev;
+    if(typeof orderCalcRequired==='function'&&orderCalcRequired(o)) z.uncalculated++;
     z.bonus+=(o.salaryBonus||0);
-    fuelInMetrics+=(m.fuelCostCalc||0);
     const ownFuel=+(o.fuelLiters);
     if(ownFuel>0){
       const total=+(o.fuelTotalCost);
@@ -66,7 +69,6 @@ function sumOrderMoney(list, shift){
     }
     z.rent+=(o.vehicleRent||0);
     z.cushion+=(m.cushion||0);
-    z.profit+=(m.netProfit||0);
     z.pay+=(m.driverPay||0);
     if(o.fuelPricePerLiter!=null){ z.fuelPrice+=+o.fuelPricePerLiter; z.fuelPriceN++; }
     if(o.ratePerKmCash!=null){ z.ratePerKmCash+=+o.ratePerKmCash; z.perKmN++; }
@@ -78,10 +80,11 @@ function sumOrderMoney(list, shift){
     z.fuelLiters+=shiftLiters;
     z.fuelCost+=total>0?total:round2(shiftLiters*dayTotalFuelPrice(first));
   }
-  z.profit-=z.fuelCost-fuelInMetrics;
+  const expenses=z.pay+z.fuelCost+z.rent+z.cushion;
+  const profit=z.uncalculated>0?0:z.revenue-expenses;
   const avg=(sum,n)=>n>0?round2(sum/n):null;
   const kmTotal=typeof sumOrdersKmMoney==='function'?sumOrdersKmMoney(list, shift):round2(z.km);
-  return {
+  const res={
     count:z.count,
     emptyKmBefore:round2(z.emptyKmBefore),
     loadedKm:round2(z.loadedKm),
@@ -91,17 +94,21 @@ function sumOrderMoney(list, shift){
     ratePerKmCashAvg:avg(z.ratePerKmCash, z.perKmN),
     rateWithVat:round2(z.rateWithVat),
     rateWithoutVat:round2(z.rateWithoutVat),
-    revenue:round2(z.rateCash),
+    revenue:round2(z.revenue),
+    uncalculated:z.uncalculated,
     bonus:round2(z.bonus),
     fuelLiters:round2(z.fuelLiters),
     costPerKmNoVatAvg:avg(z.costPerKmNoVat, z.costPerKmN),
     fuel:round2(z.fuelCost),
     rent:round2(z.rent),
     cushion:round2(z.cushion),
-    profit:round2(z.profit),
+    profit:round2(profit),
     pay:round2(z.pay),
-    expenses:round2(z.pay+z.fuelCost+z.rent+z.cushion)
+    expenses:round2(expenses)
   };
+  const srv=typeof orderDayServerTotals==='function'?orderDayServerTotals(list):null;
+  if(srv) Object.assign(res,srv);
+  return res;
 }
 /** Цена литра для плитки «ГСМ» как в «Итогах»: своя → последняя заправка машины → 80 ₽/л. */
 function dayTotalFuelPrice(o){
@@ -138,4 +145,56 @@ function adminFindShiftForOrderBundle(dayKey, driverName, vehiclePlate, driverId
     if(pl && sp && pl!==sp) return false;
     return true;
   })||null;
+}
+function adminGroupPaymentSummary(orders){
+  const out={invoiced:0, unseen:0, dueKop:0, paidKop:0, status:'none'};
+  if(typeof findInvoiceByOrderId!=='function'||typeof getInvoicePaymentView!=='function') return out;
+  (orders||[]).forEach(o=>{
+    if(!o||!o.id) return;
+    const econ=typeof orderDayEconFor==='function'?orderDayEconFor(o.id):null;
+    if(econ){
+      if((Number(econ.dueKop)||0)>0||(Number(econ.paidKop)||0)>0){
+        out.invoiced++;
+        out.dueKop+=(Number(econ.dueKop)||0);
+        out.paidKop+=(Number(econ.paidKop)||0);
+      }
+      return;
+    }
+    const inv=findInvoiceByOrderId(o.id); const sup=typeof findSupplementInvoiceByOrderId==='function'?findSupplementInvoiceByOrderId(o.id):null;
+    [inv,sup].forEach(x=>{
+      if(!x) return;
+      out.invoiced++;
+      const ik=typeof invoiceKeyForCustomerInvoice==='function'?invoiceKeyForCustomerInvoice(x):'main';
+      const view=getInvoicePaymentView(o.id, ik);
+      if(!view){ out.unseen++; out.dueKop+=Math.round((Number(x.amount)||0)*100); return; }
+      out.dueKop+=Number(view.dueKop)||0;
+      out.paidKop+=Number(view.paidKop)||0;
+    });
+  });
+  if(!out.invoiced) out.status='none';
+  else if(out.dueKop>0&&out.paidKop>=out.dueKop) out.status='paid';
+  else if(out.paidKop>0) out.status='partial';
+  else out.status='unpaid';
+  return out;
+}
+function adminGroupPaymentHtml(g){
+  const s=adminGroupPaymentSummary(g&&g.orders);
+  if(s.status==='none') return '';
+  const f=k=>Math.round((Number(k)||0)/100).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
+  return `Оплачено ${f(s.paidKop)} ₽ из ${f(s.dueKop)} ₽`+(s.status==='paid'?' · оплачен':s.status==='partial'?' · оплачено частично':' · не оплачен');
+}
+/** Подвал карточки дня: оплата + пометка «не рассчитан». */
+function adminGroupDayFooterHtml(g){
+  const parts=[adminGroupPaymentHtml(g)];
+  if(g&&g.totals&&g.totals.uncalculated) parts.push('Не рассчитан — укажите стоимость');
+  return parts.filter(Boolean).join(' · ');
+}
+/** Однократная догрузка оплат для строки «Итог за день» (после ответа API — перерисовать список). */
+function adminDayPaymentsPrefetch(){
+  if(typeof ensureInvoicePaymentsCache!=='function'||typeof state==='undefined'||!state) return;
+  if(state._dayPaymentsPrefetched) return;
+  state._dayPaymentsPrefetched=true;
+  ensureInvoicePaymentsCache(false).then(()=>{
+    if(typeof renderAdmin==='function') renderAdmin();
+  });
 }

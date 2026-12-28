@@ -8,24 +8,24 @@
   #admin-cabinet-settings-screen .cab-card--hub .cab-hub-list{padding:0 14px}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block{margin:0;border:0;border-radius:0;background:transparent;overflow:visible;border-bottom:1px solid var(--border,#EFEDE8)}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block:last-of-type{border-bottom:0}
-  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-open{display:flex;align-items:center;gap:8px;width:100%;height:auto!important;min-height:0;max-height:none!important;padding:12px 0;margin:0;background:transparent;border:0;border-radius:0;text-align:left;color:inherit;white-space:normal;overflow:visible}
+  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-open{display:flex;align-items:center;gap:6px;width:100%;height:auto!important;min-height:0;max-height:none!important;padding:12px 0;margin:0;background:transparent;border:0;border-radius:0;text-align:left;color:inherit;white-space:normal;overflow:visible}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-open:hover{background:transparent}
-  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-title{margin:0;flex:0 0 auto;font-size:14px;font-weight:700;line-height:1.3;color:var(--text,#17181B)}
-  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-meta{margin:0;flex:1 1 auto;min-width:0;font-size:12px;font-weight:500;line-height:1.3;color:var(--muted,#5F6168);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-title{margin:0;flex:0 0 auto;width:auto;max-width:100%;font-size:13px;font-weight:700;line-height:1.3;color:var(--text,#17181B);white-space:nowrap}
+  #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-meta{margin:0;flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--muted,#5F6168);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-hint,
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-cta{display:none}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-open::after{content:'›';margin-left:auto;flex:0 0 auto;font-size:20px;line-height:1;color:var(--muted,#8A8D94)}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-meta.cab-hub-meta-ok{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:#E6F6EC;color:#237A45;font-size:11px;font-weight:700}
   #admin-cabinet-settings-screen .cab-hub-list .cabinet-block-meta.cab-hub-meta-warn{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:#FDECEC;color:#B92126;font-size:11px;font-weight:700}
-  #admin-cabinet-settings-screen .cab-hub-tap-hint{display:block;margin:0;padding:8px 16px 14px;font-size:11.5px;line-height:1.45;color:var(--muted,#5F6168)}
+  #admin-cabinet-settings-screen .cab-hub-tap-hint{display:block;margin:0;padding:8px 12px 14px;font-size:9px;line-height:1.45;color:var(--muted,#5F6168);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* Сотрудники: одна кнопка, форма с ролью, компактный список */
   #admin-cabinet-settings-screen .cab-staff-mobile-actions{margin:0 0 2px}
   #admin-cabinet-settings-screen #cab-add-staff{width:100%;height:44px;min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:700}
   #admin-cabinet-settings-screen .cab-staff-mobile-hint{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted,#5F6168)}
-  #admin-cabinet-settings-screen .cab-staff-mobile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}
-  #admin-cabinet-settings-screen .cab-staff-mobile-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:var(--muted,#5F6168)}
-  #admin-cabinet-settings-screen .cab-staff-mobile-profile{border:0;background:transparent;padding:0;margin:0;width:auto;min-height:0;font-size:12px;font-weight:700;line-height:1.2;color:var(--accent,#E01F26);white-space:nowrap;cursor:pointer}
+  #admin-cabinet-settings-screen .cab-staff-mobile-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:14px 0 8px}
+  #admin-cabinet-settings-screen .cab-staff-mobile-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:var(--muted,#5F6168);white-space:nowrap}
+  #admin-cabinet-settings-screen .cab-staff-mobile-profile{border:0;background:transparent;padding:0;margin:0 0 0 auto;width:auto;min-height:0;font-size:12px;font-weight:700;line-height:1.2;color:var(--accent,#E01F26);white-space:nowrap;cursor:pointer}
   #admin-cabinet-settings-screen .cab-staff-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 10px}
   #admin-cabinet-settings-screen .cab-staff-tools #cab-staff-search{grid-column:1;grid-row:1;width:100%;max-width:none;flex:none;height:36px;min-height:36px;margin:0;padding:0 12px;border:1px solid var(--border,#D5D2CB);border-radius:10px;background:var(--surface,#fff);font-size:13px}
   #admin-cabinet-settings-screen .cab-staff-tools [data-staff-filter]{width:auto!important;min-height:32px;height:32px;padding:0 12px;margin:0;border-radius:999px;border:1px solid var(--border,#D5D2CB);background:var(--surface,#fff);color:inherit;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
@@ -44,5 +44,9 @@
   #admin-cabinet-settings-screen .cab-staff-table td[data-l]::before{content:attr(data-l) ": ";color:var(--muted,#5F6168)}
   #admin-cabinet-settings-screen .cab-staff-table td[data-l]:empty{display:none}
   #admin-cabinet-settings-screen .cab-staff-table td[colspan]{grid-column:1 / -1}
-  #admin-cabinet-settings-screen .cab-staff-check{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px}
+  #admin-cabinet-settings-screen .cab-staff-form-wrap .cab-staff-login-modes{display:flex;flex-wrap:wrap;gap:8px 14px}
+  #admin-cabinet-settings-screen .cab-staff-form-wrap .cab-staff-login-modes label{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;font-size:12px;white-space:nowrap;min-width:0}
+  #admin-cabinet-settings-screen .cab-staff-form-wrap .cab-staff-login-modes input[type="radio"]{width:18px!important;height:18px!important;min-width:18px;min-height:0!important;padding:0!important;margin:0;flex:0 0 auto}
+  #admin-cabinet-settings-screen .cab-staff-form-wrap .cab-staff-check{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:var(--text,#17181B)}
+  #admin-cabinet-settings-screen .cab-staff-form-wrap .cab-staff-check input[type="checkbox"]{width:16px!important;height:16px!important;min-width:16px;min-height:0!important;padding:0!important;margin:0;flex:0 0 auto;box-sizing:border-box}
 }

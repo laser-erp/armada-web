@@ -61,3 +61,17 @@ html[data-armada-theme-dark="1"] :is(#admin-fuel-screen,#admin-day-check-screen)
 html[data-armada-theme-dark="1"] :is(#admin-fuel-screen,#admin-day-check-screen) :is(.dc-baditem,.dc-chkrow b.dc-chk-bad){color:var(--danger,#EF4444)}
 html[data-armada-theme-dark="1"] #admin-day-check-screen .dc-card.dc-bad{border-color:var(--danger,#EF4444)}
 html[data-armada-theme-dark="1"] #admin-fuel-screen .dc-brand{background:var(--field,#32343A);color:var(--success,#10B981)}
+
+/* 28.12: форма «Добавить заправку» в «Топливе» (/a) */
+.dc-fuel-add{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.dc-fm-notice{font-size:11.5px;color:#1B6B3F;font-weight:600}
+.dc-fuel-form .dc-fm-row{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#6b726d;margin:6px 0}
+.dc-fuel-form input,.dc-fuel-form select{border:1px solid #d8d7d2;border-radius:8px;padding:7px 8px;font-size:13px;background:#fff;color:#1c1d20;width:100%;box-sizing:border-box}
+.dc-fm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dc-fm-error{margin-top:4px;padding:6px 8px;border-radius:8px;background:#fde8e8;color:#b3261e;font-size:12px}
+.dc-fm-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dc-fm-entries{margin-top:10px;border-top:1px solid #f0efeb;padding-top:6px}
+.dc-fm-entry{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;padding:4px 0;border-top:1px solid #f0efeb}
+.dc-fm-del{border:1px solid #d8d7d2;background:#fff;color:#b3261e;border-radius:8px;padding:4px 8px;font-size:11.5px;cursor:pointer;flex:none}
+:is(#admin-fuel-screen) .dc-fuel-form .dc-fm-row span{color:var(--muted,#6b726d)}
+:is(#admin-fuel-screen) .dc-fuel-form input,:is(#admin-fuel-screen) .dc-fuel-form select{background:var(--surface,#fff);border-color:var(--border,#d8d7d2);color:var(--text,#1c1d20)}

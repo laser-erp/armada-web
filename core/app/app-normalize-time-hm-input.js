@@ -114,9 +114,20 @@ function applyOrderSchedule(order){
   }
   return order;
 }
+/** Освобождение для чтения: сохранённое, иначе расчёт по формуле (старые/бот/импорт). */
+function orderFreeAt(o){
+  if(!o||!o.vehicleAt) return null;
+  if(o.freeAt) return o.freeAt;
+  return computeFreeAt(o.vehicleAt, o, financeForOrder(o));
+}
+function orderFreeAtText(o, dash){
+  const free=orderFreeAt(o);
+  if(!free) return dash==null?'—':dash;
+  return typeof formatRuDateTimeAt==='function'?formatRuDateTimeAt(free):String(free);
+}
 function orderScheduleLines(o, forDriver){
   if(!o||!o.vehicleAt) return '';
-  const free=o.freeAt||computeFreeAt(o.vehicleAt, o, financeForOrder(o));
+  const free=orderFreeAt(o);
   let html=`<p style="margin-top:6px"><strong>Подача ТС:</strong> ${esc(formatRuDateTimeAt(o.vehicleAt))}</p>`;
   if(free) html+=`<p><strong>Ориентир освобождения:</strong> ${esc(formatRuDateTimeAt(free))}</p>`;
   return html;

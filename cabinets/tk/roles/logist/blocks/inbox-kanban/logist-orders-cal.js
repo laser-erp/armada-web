@@ -27,7 +27,7 @@ function adminOrdersCalMarkedSet(groups){
     if(!canAdminSeeOrder(o) || !matchesOwnerFilter(o)) return;
     const k=typeof confirmedBookingDayKey==='function'?confirmedBookingDayKey(o):'';
     if(k) marked.add(k);
-    const dk=dayKeyFromIso(o.vehicleAt||o.createdAt);
+    const dk=typeof orderServiceDayKey==='function'?orderServiceDayKey(o):dayKeyFromIso(o.vehicleAt||o.createdAt);
     if(dk) marked.add(dk);
   });
   return marked;

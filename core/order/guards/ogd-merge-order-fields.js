@@ -7,7 +7,7 @@ function mergeOrderFields(cur, lo){
     'departOdometer','startOdometer','endOdometer','previousOdometer',
     'emptyKmBefore','loadedKm','emptyKmAfter',
     'linkEmptyAfterToNext','emptyAfterLinkedFromNext',
-    'bookedPlate','bookStatus','bookConfirmedAt','bookRejectedAt','vehicleAt',
+    'bookedPlate','bookStatus','bookConfirmedAt','bookRejectedAt','vehicleAt','freeAt',
     'departAt','arrivedAt','endAt','parkingAt','closedAt',
     // Выезд с погрузки / ночёвка: без них свежая копия водителя теряла «Выехал с погрузки» (прогон 27.10 10:09)
     'loadedAt','loadedDepartAt','staysLoadedOvernight','overnightNights',
@@ -15,7 +15,7 @@ function mergeOrderFields(cur, lo){
     'etrnDriverNep',
     'timeToOrderMin','timeLoadedMin','timeToParkingMin','timeTotalMin',
     'timeToOrderHours','timeLoadedHours','timeToParkingHours','timeTotalHours',
-    'fuelPricePerLiter','fuelLiters','fuelTotalCost','fuelRemainingLiters','fuelType','refuelFull','refuelOdometer',
+    'fuelPricePerLiter','fuelLiters','fuelTotalCost','fuelRemainingLiters','fuelType','refuelFull','refuelOdometer','fuelManualEntries',
     'rateCash','rateWithVat','rateWithoutVat','freight','paymentForm','workHours',
     'discountForClient','discountReason','discountKind','discountPercent',
     'loading','unloading','loadingAddress','unloadingAddress','customer'

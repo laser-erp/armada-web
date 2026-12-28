@@ -23,8 +23,12 @@ function tasksOrderPrice(o){
   const c = Number(o && o.rateCash); return c > 0 ? c : null;
 }
 function tasksInvoiceFor(o, invoices, row){
-  const inv = (Array.isArray(invoices) ? invoices : []).find(i => i && !i.deletedAt && i.orderId === o.id && i.invoiceKind !== 'supplement' && i.kind !== 'supplement');
+  const list = Array.isArray(invoices) ? invoices : [];
+  const strict = typeof invoiceIsIssued === 'function' && (typeof orderCalcNew !== 'function' || orderCalcNew(o));
+  const inv = list.find(i => i && !i.deletedAt && i.orderId === o.id && i.invoiceKind !== 'supplement' && i.kind !== 'supplement' && (!strict || invoiceIsIssued(i) || (typeof invoiceIsCashPseudo === 'function' && invoiceIsCashPseudo(i))));
   if (inv) return inv;
+  const rowInv = row && row.invoiceId ? list.find(i => i && i.id === row.invoiceId) : null;
+  if (rowInv && strict && !invoiceIsIssued(rowInv) && !(typeof invoiceIsCashPseudo === 'function' && invoiceIsCashPseudo(rowInv))) return null;
   return row && row.invoiceId ? { id: row.invoiceId, number: row.externalInvoiceNo || '' } : null;
 }
 function tasksInvoiceNo(inv, row){ return String((inv && (inv.number || inv.invoiceNo || inv.no)) || (row && row.externalInvoiceNo) || ''); }
@@ -66,8 +70,7 @@ function tasksBuild(orders, invoices, calRows, today){
     const paid = !!(row && row.paymentState === 'paid');
     if (inv && row) {
       const actTracked = tasksActTracked(row);
-      const actNo = String(row.actNo || ''), extAct = String(row.externalActId || '');
-      if (actTracked && !actNo && !extAct) {
+      if (actTracked && !(typeof tasksClosedHasAct === 'function' ? tasksClosedHasAct(o, inv, row) : (row.actNo || row.externalActId))) {
         out.push({ ...base, key: o.id + ':act', type: 'act', tag: 'документы', title: 'Акт выполненных работ',
           note: [customer, 'счёт ' + (tasksInvoiceNo(inv, row) ? '№' + tasksInvoiceNo(inv, row) : 'выставлен'), 'акт не готов'].filter(Boolean).join(' · ') });
       } else if (!row.isCash && row.termKind !== 'cash' && row.termKind !== 'none' && row.docsRequired !== false && !row.docsSentAt) {
@@ -78,6 +81,7 @@ function tasksBuild(orders, invoices, calRows, today){
           note: [customer, 'документы отправлены ' + tasksRu(row.docsSentAt), 'нужен трек-номер'].filter(Boolean).join(' · ') });
       }
     }
+    if (typeof tasksClosedExtras === 'function') out.push(...tasksClosedExtras(o, inv, row, price, today).map(t => ({ ...base, ...t })));
     if (row && !paid && !row.isCash && Number(row.remainingKop) > 0 && row.dueDate) {
       const due = String(row.dueDate);
       const overdue = due < today;
@@ -99,15 +103,9 @@ function tasksBuild(orders, invoices, calRows, today){
   });
   return out.sort((a, b) => (b.seq - a.seq) || (tasksTaskTypeRank(a) - tasksTaskTypeRank(b)) || String(a.key).localeCompare(String(b.key)));
 }
-
-function tasksMatchFilter(t, key, today){
-  if (key === 'today') return t.dueDate === today;
-  if (key === 'overdue') return !!t.overdue;
-  if (key === 'docs') return tasksIsDoc(t);
-  return true;
-}
+function tasksMatchFilter(t, key, today){ if (key === 'today') return t.dueDate === today; if (key === 'overdue') return !!t.overdue; if (key === 'docs') return tasksIsDoc(t); return true; }
 function tasksCardHtml(t){
-  const act = typeof customerInvoiceTaskActionHtml === 'function' ? customerInvoiceTaskActionHtml(t) : '';
+  const act = (typeof customerInvoiceTaskActionHtml === 'function' ? customerInvoiceTaskActionHtml(t) : '') + (typeof tasksCalcActionHtml === 'function' ? tasksCalcActionHtml(t) : '');
   const no = t.seq > 0 ? '№' + esc(String(t.seq)) : 'б/н', tagCls = t.type === 'calc' ? 'dc-tag-calc' : (t.type === 'driver' ? 'dc-tag-driver' : ((t.type === 'payment' || t.type === 'cash') ? 'dc-tag-pay' : 'dc-tag-doc'));
   return `<div class="dc-task-item${t.overdue ? ' dc-task-overdue' : ''}" data-task-order="${esc(t.orderId)}" role="button" tabindex="0">
     <div class="dc-task-top"><b>${no}</b><span class="dc-tag ${tagCls}">${esc(t.tag)}</span></div>
@@ -128,7 +126,7 @@ function tasksRender(){
   const orders = (typeof state !== 'undefined' && Array.isArray(state.orders)) ? state.orders : [];
   const invoices = (typeof tasksScreenInvoices === 'function') ? tasksScreenInvoices() : ((typeof state !== 'undefined' && Array.isArray(state.invoices)) ? state.invoices : []);
   const today = tasksTodayIso();
-  const all = tasksBuild(orders, invoices, tasksCalRows, today);
+  const all = (typeof tasksAll === 'function') ? tasksAll(orders, invoices, tasksCalRows, today) : tasksBuild(orders, invoices, tasksCalRows, today);
   const shown = all.filter(t => tasksMatchFilter(t, tasksFilter, today));
   const count = k => all.filter(t => tasksMatchFilter(t, k, today)).length;
   const sum = all.filter(t => t.type === 'payment' || t.type === 'cash').reduce((a, t) => a + (Number(t.amountKop) || 0), 0);
@@ -143,8 +141,8 @@ function tasksRender(){
       <div><span>Сумма к оплате</span><b>${esc(tasksRubFromKop(sum))}</b></div>
     </div></div>
     <div class="dc-chips">${chips}</div>
-    ${tasksLoading ? '<div class="dc-sub" style="padding:0 4px">Загружаю платёжный календарь…</div>' : ''}
-    ${tasksError ? `<div class="dc-sub" style="padding:0 4px">Календарь недоступен: ${esc(tasksError)}</div>` : ''}
+    ${tasksLoading ? '<div class="dc-sub" style="padding:0 4px">Загружаю задачи…</div>' : ''}
+    ${tasksError ? `<div class="dc-sub" style="padding:0 4px">Задачи недоступны: ${esc(tasksError)}</div>` : ''}
     <div class="dc-card dc-tasks-list">${shown.map(tasksCardHtml).join('') || `<div class="dc-sub">${all.length ? 'Задач по фильтру нет.' : 'Задач нет.'}</div>`}</div>
     <div class="dc-sub" style="padding:0 4px">Задача исчезает сама, когда действие сделано (ставка, счёт, документы, оплата). Клик — открывает заказ.</div>`;
   body.onclick = e => {
@@ -178,12 +176,12 @@ async function tasksLoad(){
   if (tasksLoading) return;
   tasksLoading = true; tasksError = ''; tasksRender();
   try {
-    if (typeof paycalApiJson !== 'function') throw new Error('API календаря недоступен');
-    const data = await paycalApiJson('/payments/calendar');
-    tasksCalRows = Array.isArray(data && data.rows) ? data.rows : [];
-    if (typeof tasksRefreshInvoices === 'function') await tasksRefreshInvoices();
+    if (typeof tasksServerLoad !== 'function') throw new Error('API задач недоступен');
+    await tasksServerLoad();
+    if (typeof tasksRefreshInvoices === 'function') try { await tasksRefreshInvoices(); } catch (_) {}
   } catch (e) {
-    tasksError = (e && e.message) || 'не удалось загрузить календарь';
+    tasksError = (e && e.message) || 'не удалось загрузить задачи';
+    try { const d = await paycalApiJson('/payments/calendar'); tasksCalRows = Array.isArray(d && d.rows) ? d.rows : []; if (typeof tasksRefreshInvoices === 'function') await tasksRefreshInvoices(); } catch (_) {}
   }
   tasksLoading = false; tasksRender();
 }

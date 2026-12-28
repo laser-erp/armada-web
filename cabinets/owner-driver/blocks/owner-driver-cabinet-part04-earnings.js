@@ -9,8 +9,14 @@ function ownerDriverMoney(x){
 /** Выручка и расходы по одному заказу: ставка 100 %, топливо (расчёт по пробегу или факт заправки). */
 function ownerDriverOrderEconomics(o){
   if(!o) return {revenue:0, fuel:0, rent:0, profit:0, hasRate:false};
-  const rate=typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null);
-  const hasRate=rate!=null&&rate!=='';
+  const srv=typeof orderDayEconFor==='function'?orderDayEconFor(o.id):null;
+  if(srv){
+    const revenue=Number(srv.revenue)||0;
+    return {revenue, fuel:Number(srv.fuel)||0, rent:Number(srv.rent)||0, profit:Number(srv.profit)||0, hasRate:revenue>0};
+  }
+  // 28.12: выручка — как в «Итоге за день»: orderCalcAmount (сумма расчёта; до расчёта 0).
+  const rate=typeof orderRevenueRub==='function'?orderRevenueRub(o):(typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null));
+  const hasRate=rate!=null&&rate!==''&&Number(rate)>0;
   const revenue=hasRate?ownerDriverMoney(rate):0;
   let fuel=0;
   if(typeof metrics==='function'){
@@ -41,12 +47,12 @@ function ownerDriverCalcEconomics(orders, vehicles, dayIso){
 
 /** Закрытые заказы частника за сегодня (как в driverHomeStats: заказы смены + созданные/закрытые сегодня). */
 function ownerDriverTodayClosedOrders(){
-  const todayKey=typeof dayKeyFromIso==='function'?dayKeyFromIso(new Date().toISOString()):new Date().toISOString().slice(0,10);
+  const todayKey=typeof moscowDayKey==='function'?moscowDayKey(new Date()):(typeof dayKeyFromIso==='function'?dayKeyFromIso(new Date().toISOString()):new Date().toISOString().slice(0,10));
   const s=(state.shift&&!state.shift.endedAt)?state.shift:(typeof findOpenShift==='function'?findOpenShift():null);
   const inShift=new Set(((s&&s.orders)||[]).map(o=>o&&o.id).filter(Boolean));
   return ownerDriverMyOrders().filter(o=>{
     if(!o||o.cancelledAt) return false;
-    const day=inShift.has(o.id)||(typeof dayKeyFromIso==='function'?dayKeyFromIso(o.closedAt||o.createdAt):'')===todayKey;
+    const day=inShift.has(o.id)||(typeof orderServiceDayKey==='function'?orderServiceDayKey(o):(typeof dayKeyFromIso==='function'?dayKeyFromIso(o.closedAt||o.createdAt):''))===todayKey;
     return day&&typeof looksClosedOrder==='function'&&looksClosedOrder(o);
   });
 }
@@ -59,7 +65,8 @@ function ownerDriverMoneyLabel(x){
 
 /** Плитки главной: выручка, расходы, прибыль за сегодня. */
 function ownerDriverEconomicsTilesHtml(){
-  const todayIso=new Date().toISOString().slice(0,10);
+  const todayIso=typeof moscowDayKey==='function'?moscowDayKey(new Date()):new Date().toISOString().slice(0,10);
+  if(typeof orderDaySummaryPrefetch==='function') orderDaySummaryPrefetch([todayIso], ()=>{ if(typeof renderOwnerDriverHome==='function') renderOwnerDriverHome(); });
   const e=ownerDriverCalcEconomics(ownerDriverTodayClosedOrders(), ownerDriverFleetVehicles(), todayIso);
   const cls=e.profit<0?'warn':'accent';
   return `<div class="m"><span>Выручка сегодня</span><b>${esc(ownerDriverMoneyLabel(e.revenue))}</b></div>

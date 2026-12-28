@@ -6,6 +6,8 @@ function renderAdminListBody(orders){
     : 0;
   if(!state.adminExpandedGroups || typeof state.adminExpandedGroups!=='object') state.adminExpandedGroups={};
   const {groups:allGroups}=buildAdminShiftDayGroups(orders);
+  // 28.12: цифры дня — с сервера (GET /days/:date/summary), после ответа перерисовать.
+  if(typeof orderDaySummaryPrefetch==='function') orderDaySummaryPrefetch(allGroups.map(g=>g.dayKey), ()=>{ if(typeof renderAdmin==='function') renderAdmin(); });
   const cal=ensureAdminOrdersCal();
   if(state._adminCalPendingExpand){
     const {a,b}=state._adminCalPendingExpand;
@@ -38,6 +40,7 @@ function renderAdminListBody(orders){
   if(buildTableRows) groups.forEach(g=>{
     const open=!!state.adminExpandedGroups[g.id];
     const t=g.totals;
+    const dayFooter=typeof adminGroupDayFooterHtml==='function'?adminGroupDayFooterHtml(g):'';
     const unassigned=adminShiftGroupIsUnassigned(g);
     const rowUi=adminShiftGroupUiState(g);
     const rowKind=unassigned?'Не назначены':(rowUi.cardOpen||g.shiftOpenState==='abandoned'?'Смена':'Итог');
@@ -68,7 +71,7 @@ function renderAdminListBody(orders){
     ];
     tableRows+=`<tr class="group-total" data-group="${esc(g.id)}" title="Нажмите, чтобы ${open?'свернуть':'развернуть'} заказы">
       <td></td>
-      <td><span class="tog">${open?'▼':'▶'}</span> ${rowKind}</td>
+      <td><span class="tog">${open?'▼':'▶'}</span> ${rowKind}${dayFooter?`<br><span class="day-pay">${esc(dayFooter)}</span>`:''}</td>
       ${sumCells.map(v=>`<td title="${esc(v)}">${esc(v)}</td>`).join('')}
     </tr>`;
     if(open) tableRows+=g.orders.map(orderRowHtml).join('');
@@ -113,6 +116,7 @@ function renderAdminListBody(orders){
   return filtOrders;
 }
 function renderAdminListWire(filtOrders){
+  if(typeof adminDayPaymentsPrefetch==='function') adminDayPaymentsPrefetch();
   wireAdminAutoClosedShiftOdo();
   syncAdminParkListChrome();
   wireAdminOrdersCalControls();

@@ -79,7 +79,9 @@ function fuelRender(){
         <div><span>Сумма</span><b>${esc(fmtN(sum,2,'₽'))}</b></div><div><span>₽/л</span><b>${esc(fmtN(price,2))}</b></div></div>
     </div>
     <div class="dc-chips">${chips}</div>
+    <div id="fuel-add-slot"></div>
     <div class="dc-card"><div class="dc-h">Заправки</div>${cards||'<div class="dc-sub">Записей нет — факты топлива в Армаду пока не передаются.</div>'}</div>`;
+  if(typeof fuelManualRenderSlot==='function') fuelManualRenderSlot();
   body.querySelectorAll('[data-fuel-filter]').forEach(b=>{ b.onclick=()=>{ window.__fuelFilter=b.dataset.fuelFilter; fuelRender(); }; });
 }
 function openAdminFuelScreen(){

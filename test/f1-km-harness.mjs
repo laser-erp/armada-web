@@ -12,6 +12,9 @@ const ADMIN = path.join(ROOT, 'cabinets/tk/roles/logist/blocks/inbox-kanban/logi
 
 export function loadF1KmSandbox(companyId = 'qa-f1-km-co') {
   const sb = loadTariffSandbox({ DRIVER: 'Тестовый водитель' });
+  for (const rel of ['core/order/order-calc-status.js', 'core/order/order-day-revenue.js']) {
+    vm.runInNewContext(readFileSync(path.join(ROOT, rel), 'utf8'), sb, { filename: path.basename(rel) });
+  }
   seedCompany(sb, companyId);
   sb.API_BASE = '';
   sb.persist = () => {};

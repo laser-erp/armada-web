@@ -30,6 +30,8 @@ function ensureCustomerInvoiceForIssue(orderId){
   if(!orderId) return null;
   const existing=findInvoiceByOrderId(orderId);
   if(existing) return existing;
+  const apiInv=typeof tasksScreenInvoices==='function'?tasksScreenInvoices().find(i=>i&&!i.deletedAt&&i.orderId===orderId&&i.invoiceKind!=='supplement'&&i.kind!=='supplement'):null;
+  if(apiInv) return apiInv;
   const o=(state.orders||[]).find(x=>x&&x.id===orderId);
   if(!o||!orderInvoiceIssueAllowed(o)) return null;
   const co=typeof findCompanyById==='function'?findCompanyById(o.customerId):null;
@@ -126,7 +128,7 @@ function customerInvoiceTochkaStatusText(inv){
 function customerInvoiceTaskActionHtml(t){
   if(!t||t.type!=='invoice') return '';
   const inv=typeof findInvoiceByOrderId==='function'?findInvoiceByOrderId(t.orderId):null;
-  if(inv) return `<button type="button" class="dc-task-action sec" data-task-invoice-open="${esc(t.orderId)}" data-invoice-id="${esc(inv.id)}">Открыть счёт</button>`;
+  if(inv && (typeof invoiceIsIssued!=='function'||invoiceIsIssued(inv))) return `<button type="button" class="dc-task-action sec" data-task-invoice-open="${esc(t.orderId)}" data-invoice-id="${esc(inv.id)}">Открыть счёт</button>`;
   return `<button type="button" class="dc-task-action" data-task-invoice-issue="${esc(t.orderId)}">Выставить счёт</button>`;
 }
 
@@ -140,7 +142,7 @@ function customerInvoiceTaskIssue(orderId, btn){
       return;
     }
     if(res.tochkaError) alert('Счёт создан в Армаде. Точка: '+res.tochkaError);
-    if(typeof tasksRender==='function') tasksRender();
+    if(typeof tasksLoad==='function') tasksLoad(); else if(typeof tasksRender==='function') tasksRender();
     if(typeof openDetail==='function') openDetail(orderId);
   }).catch(e=>{
     if(btn){ btn.disabled=false; btn.textContent='Выставить счёт'; }

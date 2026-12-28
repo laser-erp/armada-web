@@ -30,7 +30,8 @@ function renderCustomerDocsByOrder(){
   if(!list||!currentCustomer) return;
   const orders=customerOrders().slice(0,20);
   list.innerHTML=orders.length?orders.map(o=>{
-    const invList=typeof invoicesForOrder==='function'?invoicesForOrder(o.id):(typeof findInvoiceByOrderId==='function'&&findInvoiceByOrderId(o.id)?[findInvoiceByOrderId(o.id)]:[]);
+    let invList=typeof invoicesForOrder==='function'?invoicesForOrder(o.id):(typeof findInvoiceByOrderId==='function'&&findInvoiceByOrderId(o.id)?[findInvoiceByOrderId(o.id)]:[]);
+    if(typeof invoiceIsIssuedForCustomer==='function') invList=invList.filter(inv=>invoiceIsIssuedForCustomer(inv));
     const invLine=invList.map(inv=>{
       const invReady=typeof invoiceReadyForCustomer==='function'&&invoiceReadyForCustomer(o, inv);
       if(!invReady) return '';

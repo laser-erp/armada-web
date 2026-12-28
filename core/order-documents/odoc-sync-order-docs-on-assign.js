@@ -25,8 +25,7 @@ function syncOrderDocsOnAssign(o){
     }
   });
   const snapAfter=orderDocsAssignComparableSnap(o);
-  const autoInv=typeof tryAutoCreateCustomerInvoiceForOrder==='function'?tryAutoCreateCustomerInvoiceForOrder(o):null;
-  if(snapBefore===snapAfter) return !!autoInv;
+  if(snapBefore===snapAfter) return false;
   if(typeof bumpDataEpochAuto==='function') bumpDataEpochAuto('doc-assign-sync', o.id);
   else if(typeof bumpDataEpoch==='function') bumpDataEpoch('doc-assign-sync');
   return true;

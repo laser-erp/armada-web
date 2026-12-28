@@ -132,6 +132,7 @@ export function runCoreBeforeAppInSandbox(sandbox) {
   for (const rel of [
     'core/tenant-guards.js',
     'core/order/order-model.js',
+    'core/order/order-calc-status.js', 'core/order/order-day-revenue.js',
     'core/order/order-final-price.js',
     'core/order/order-guards.js',
     'core/order/order-portal-api.js',

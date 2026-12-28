@@ -42,6 +42,11 @@ assert.ok(!/@media \(min-width:800px\)/.test(CSS), 'десктопные сти�
 assert.match(CSS, /#admin-cabinet-settings-screen \.cab-hub-list \.cabinet-block-open\{display:flex/, 'хаб: строки-пункты');
 assert.match(CSS, /\.cab-hub-tap-hint\{display:none\}/, 'подсказка скрыта на десктопе');
 assert.match(CSS, /\.cab-staff-tools\{display:grid/, 'поиск + «Все · N» в одну строку');
+assert.match(CSS, /\.cabinet-block-title\{[^}]*width:auto/, 'хаб: заголовок по ширине текста — итог виден');
+assert.match(CSS, /\.cab-hub-tap-hint\{display:block;[^}]*white-space:nowrap/, 'подсказка под списком — одна строка');
+assert.match(CSS, /\.cab-staff-mobile-label\{[^}]*white-space:nowrap/, 'подпись «В кабинете» в одну строку');
+assert.match(CSS, /\.cab-staff-form-wrap \.cab-staff-login-modes input\[type="radio"\]\{width:18px!important/, 'форма: радиокнопки 18px, не растянуты');
+assert.match(CSS, /\.cab-staff-form-wrap \.cab-staff-check input\[type="checkbox"\]\{width:16px!important/, 'форма: чекбокс 16px');
 
 function makeCtx(extra) {
   const els = {};

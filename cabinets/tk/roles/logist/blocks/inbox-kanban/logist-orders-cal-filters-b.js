@@ -9,7 +9,8 @@ function adminOrdersForCalDay(orders, dayKey){
     if(typeof matchesOwnerFilter==='function' && !matchesOwnerFilter(o)) return false;
     const bookKey=typeof confirmedBookingDayKey==='function'?confirmedBookingDayKey(o):'';
     if(bookKey===dayKey) return true;
-    // Дата подачи, а не дата создания: иначе заказ на 21.12 висит под 18.12.
+    // День подачи (vehicleAt) — как в «Итоге за день» и «Сверке дня».
+    if(typeof orderServiceDayKey==='function') return orderServiceDayKey(o)===dayKey;
     const vehKey=dayKeyFromIso(o.vehicleAt);
     if(vehKey===dayKey) return true;
     return dayKeyFromIso(o.createdAt)===dayKey;

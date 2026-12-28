@@ -178,6 +178,7 @@ function reconcileCustomerSupplementInvoice(order){
   if(typeof looksClosedOrder==='function'&&!looksClosedOrder(order)) return null;
   const main=findInvoiceByOrderId(order.id);
   if(!main) return null;
+  if(typeof invoiceIsIssued==='function'&&!invoiceIsIssued(main)) return null;
   const existing=findSupplementInvoiceByOrderId(order.id);
   if(existing) return existing;
   const invoiced=Math.round(+(main.amount>0?main.amount:invoiceAmountForOrder(order))||0);
