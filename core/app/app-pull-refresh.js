@@ -141,14 +141,17 @@
     if (pulling && pullDistance >= THRESHOLD) beginRefresh();
     else cancelPull();
   }
+  var sawTouch = false;
   function onStart(e) {
     if (!e || !e.touches || e.touches.length !== 1) return;
+    sawTouch = true;
     if (tracking) return; // pointer-дубль уже начал жест
     var t = e.touches[0];
     startXY(t.clientX, t.clientY, e.target);
   }
   function onMove(e) {
     if (!e || !e.touches || e.touches.length !== 1) return;
+    sawTouch = true;
     var t = e.touches[0];
     moveXY(t.clientX, t.clientY, e.target, e);
   }
@@ -156,7 +159,7 @@
   // 28.12: iOS/Android шлют и pointer-события — дублируем жест на них (touch-путь остаётся основным).
   var pActive = false;
   function onPDown(e) {
-    if (!e || e.pointerType !== 'touch' || tracking) return;
+    if (!e || e.pointerType !== 'touch' || tracking || sawTouch) return;
     pActive = true;
     startXY(e.clientX, e.clientY, e.target);
   }
@@ -171,7 +174,12 @@
   }
   function onCancel() {
     pActive = false;
-    if (tracking) cancelPull();
+    if (tracking && !sawTouch) cancelPull();
+  }
+  function onPCancel() {
+    // iOS Safari: при начале overscroll шлёт pointercancel — touch-жест при этом продолжается.
+    pActive = false;
+    if (tracking && !sawTouch) cancelPull();
   }
   if (!allowedRoute() || !touchDevice()) return;
   if (window.__armadaPullRefreshInstalled) return;
@@ -183,5 +191,5 @@
   document.addEventListener('pointerdown', onPDown, { passive: true });
   document.addEventListener('pointermove', onPMove, { passive: false });
   document.addEventListener('pointerup', onPUp, { passive: true });
-  document.addEventListener('pointercancel', onCancel, { passive: true });
+  document.addEventListener('pointercancel', onPCancel, { passive: true });
 })();

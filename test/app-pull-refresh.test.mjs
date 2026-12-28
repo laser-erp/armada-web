@@ -165,3 +165,13 @@ test('модуль ≤200 строк и зарегистрирован в boot-l
   const boot = readFileSync(path.join(HERE, '..', 'boot-loader.js'), 'utf8');
   assert.match(boot, /'core\/app\/app-pull-refresh\.js'/, 'модуль в APP_CORE_PARTS');
 });
+
+test('pointercancel (iOS overscroll) не отменяет touch-жест', async () => {
+  const env = makeEnv({ standalone: false });
+  touch(env, 'touchstart', 100, 100);
+  (env.listeners.pointercancel || []).forEach((fn) => fn({ pointerType: 'touch' }));
+  touch(env, 'touchmove', 100, 190);
+  touch(env, 'touchend', 100, 190);
+  await new Promise((r) => setTimeout(r, 220));
+  assert.equal(env.calls.reload, 1, 'жест доведён до обновления');
+});
