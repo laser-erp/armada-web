@@ -179,6 +179,7 @@
   }
 
   var LOGIST_INBOX = [
+    'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-cancelled-orders.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-order-filters.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-inbox-board.js',
     'cabinets/tk/roles/logist/blocks/inbox-kanban/logist-kanban-board-core.js',
@@ -339,6 +340,8 @@
     'cabinets/driver-employee/blocks/driver-cabinet-part07-wire.js',
     'cabinets/driver-employee/blocks/driver-cabinet-part08-restore.js',
     'cabinets/driver-employee/blocks/driver-order-step-guard.js',
+    'cabinets/driver-employee/blocks/driver-shift-close-guard.js',
+    'cabinets/driver-employee/blocks/driver-cancelled-orders.js',
     'cabinets/driver-employee/blocks/driver-cabinet-part08-shift.js',
     'cabinets/driver-employee/blocks/driver-cabinet-part09-open-shift.js',
     'cabinets/driver-employee/blocks/driver-cabinet-part09-input.js',

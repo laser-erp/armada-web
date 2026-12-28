@@ -127,6 +127,7 @@ function showOrders(keepScroll){
   if(typeof syncDriverOrderCopiesFromShifts==='function') syncDriverOrderCopiesFromShifts();
   openDriverPanel('orders-panel','btn-orders');
   const mine=typeof driverPortalOrders==='function'?driverPortalOrders():allOrders().filter(o=>orderBelongsToDriver(o) && !o.onExchange);
+  const cancelledMine=typeof driverCancelledOrders==='function'?driverCancelledOrders():[];
   const board=driverExchangeEnabled(DRIVER)?exchangeOrders():[];
   let html='';
   if(board.length){
@@ -142,14 +143,15 @@ function showOrders(keepScroll){
   } else if(driverExchangeEnabled(DRIVER)){
     html+=`<div class="orders-hint">Биржа пуста</div>`;
   }
-  if(!mine.length && !board.length){
+  if(!mine.length && !board.length && !cancelledMine.length){
     $('orders-list').innerHTML=`<div class="empty">Пока нет заявок</div>`;
     syncDriverMainVisibility();
     return;
   }
-  if(mine.length){
+  if(mine.length || cancelledMine.length){
     const open=mine.filter(o=>!looksClosedOrder(o) && !o.cancelledAt);
-    const closed=mine.filter(o=>looksClosedOrder(o) || o.cancelledAt);
+    const closedMine=mine.filter(o=>looksClosedOrder(o) || o.cancelledAt);
+    const closed=closedMine.concat(cancelledMine.filter(c=>!closedMine.some(m=>m.id===c.id)));
     html+=`<div class="drv-section-label">Мои заявки</div>`;
     html+=`<div class="orders-hint">${esc(driverOrdersActionHint(open))}</div><div id="orders-error" class="error"></div>`;
     html+=`<div class="driver-home-orders" style="max-height:none">`;

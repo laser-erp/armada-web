@@ -16,7 +16,11 @@ function adminVisibleOrdersBase() {
 function filteredOrders() {
   if (state.adminFilter === 'eto') return [];
   if (typeof canAdminSeeOrder !== 'function' || typeof matchesOwnerFilter !== 'function') return [];
-  return adminVisibleOrdersBase().filter((o) => {
+  const f = state.adminFilter || 'all';
+  // «Все» и «Отменённые» — только для списка: пул с отменёнными (канбан их не берёт).
+  const pool = (f === 'all' || f === 'cancelled') && typeof adminOrdersListPool === 'function' ? adminOrdersListPool() : adminVisibleOrdersBase();
+  return pool.filter((o) => {
+    if (f === 'cancelled') return typeof isLogistCancelledOrder === 'function' ? isLogistCancelledOrder(o) : !!(o.cancelledAt || (o.closedAt && o.cancelReason));
     if (state.adminFilter === 'exchange') return !looksClosedOrder(o) && !!o.onExchange && o.startOdometer == null;
     if (state.adminFilter === 'inbox')
       return typeof isLogistInboxOrder === 'function' && isLogistInboxOrder(o);

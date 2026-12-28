@@ -89,14 +89,14 @@ function driverHistoryDayBundles(){
     });
   });
   // заказы водителя без смены — в день закрытия / создания
-  (state.orders||[]).filter(o=>driverHistEligibleOrder(o)).forEach(o=>{
-    const key=dayKeyFromIso(o.closedAt||o.createdAt)||'без-даты';
+  (state.orders||[]).filter(o=>driverHistoryDisplayEligible(o)).forEach(o=>{
+    const key=dayKeyFromIso(o.closedAt||o.cancelledAt||o.createdAt)||'без-даты';
     if(!byDay.has(key)) byDay.set(key,{dayKey:key, shifts:[], orders:[]});
     const b=byDay.get(key);
     if(!b.orders.some(x=>x.id===o.id)) b.orders.push(o);
   });
   return [...byDay.values()].map(b=>{
-    const orders=b.orders.filter(o=>driverHistEligibleOrder(o)).slice().sort((a,c)=>(a.sequentialNumber||0)-(c.sequentialNumber||0));
+    const orders=b.orders.filter(o=>driverHistoryDisplayEligible(o)).slice().sort((a,c)=>(a.sequentialNumber||0)-(c.sequentialNumber||0));
     let pay=0;
     const openShift=b.shifts.find(s=>!s.endedAt);
     const shiftForKm=openShift||b.shifts[0]||null;

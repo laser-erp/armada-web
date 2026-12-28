@@ -55,6 +55,15 @@ function parkingOdometerZeroShiftError(shift, value){
   return `Вы выезжали со стоянки — одометр на стоянке должен быть больше утреннего (${shift.odometer})`;
 }
 async function acceptCloseShiftParking(rawOrValue){
+  if(typeof driverShiftClosePendingOrdersMessage==='function'){
+    const closeBlock=driverShiftClosePendingOrdersMessage();
+    if(closeBlock){
+      state.error=closeBlock; state.orderStep='idle'; state.draft={};
+      if(typeof upsertShift==='function') upsertShift();
+      if(typeof renderInput==='function') renderInput();
+      return;
+    }
+  }
   const raw=rawOrValue!=null?String(rawOrValue):'';
   const endOdo=unloadOdometerFloorForParking();
   const prev=state.shift.lastOdometerPoint??state.shift.odometer;

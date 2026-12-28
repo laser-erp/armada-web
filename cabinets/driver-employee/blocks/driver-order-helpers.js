@@ -64,7 +64,7 @@ function driverHistUniqueOrderCount(days){
   const ids=new Set();
   (days||[]).forEach(d=>{
     (d.orders||[]).forEach(o=>{
-      if(driverHistEligibleOrder(o)) ids.add(o.id);
+      if(driverHistoryDisplayEligible(o)) ids.add(o.id);
     });
   });
   return ids.size;

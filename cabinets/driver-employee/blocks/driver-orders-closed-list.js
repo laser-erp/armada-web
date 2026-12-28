@@ -40,7 +40,7 @@ function driverClosedRowHtml(o){
   const at=driverClosedAt(o);
   const time=at?new Date(at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const km=(o.endOdometer!=null&&o.startOdometer!=null)?Math.max(0,o.endOdometer-o.startOdometer):null;
-  const st=o.cancelledAt?'<span class="drv-closed-cancel">отменена</span>':(km!=null?`${km} км`:'');
+  const st=o.cancelledAt?'<span class="drv-closed-cancel">Отменён</span>':(km!=null?`${km} км`:'');
   if(driverClosedOpenId===o.id){
     return `<div class="drv-closed-open"><button type="button" class="drv-closed-row is-open" data-closed-id="${esc(o.id)}">Свернуть ▲</button>${driverOrderCardHtml(o)}</div>`;
   }

@@ -1,5 +1,13 @@
 /* АРМАДА driver-cabinet — вопрос «куда дальше» после закрытия, выбор дня, текст, режим транспортного документа. Фаза 7.4: деление driver-cabinet-part13.js, перенос без изменений. */
 function finishPostCloseWhere(where){
+  if(where==='here'||where==='parking'){
+    const closeBlock=typeof driverShiftClosePendingOrdersMessage==='function'?driverShiftClosePendingOrdersMessage():'';
+    if(closeBlock){
+      state.error=closeBlock;
+      if(typeof renderInput==='function') renderInput();
+      return;
+    }
+  }
   const order=orderById(state.draft&&state.draft.postCloseOrderId);
   const end=(order&&order.endOdometer!=null)?order.endOdometer:(state.draft&&state.draft.closeOdo);
   if(state.shift && end!=null) state.shift.lastOdometerPoint=end;
