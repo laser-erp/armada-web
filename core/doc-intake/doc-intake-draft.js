@@ -2,13 +2,13 @@
 let docIntakeDraft = { item: null, error: '' };
 const DI_NUM_KEYS = ['price', 'sum', 'amount', 'liters', 'unitPrice'];
 const DI_FALLBACK_KINDS = [
-  { id: 'zayavka', label: 'заявка на перевозку' }, { id: 'receipt_shop', label: 'кассовый чек магазина' },
+  { id: 'zayavka', label: 'заявка на перевозку' }, { id: 'receipt_shop', label: 'кассовый чек магазина' }, { id: 'receipt_fuel', label: 'кассовый чек АЗС' },
   { id: 'receipt_post', label: 'чек Почты России' }, { id: 'ttn', label: 'транспортная накладная' },
   { id: 'act', label: 'акт выполненных работ / оказанных услуг' }, { id: 'bill', label: 'счёт на оплату' },
   { id: 'upd', label: 'УПД' }, { id: 'unknown', label: 'не понял, что это' },
 ];
 function docIntakeIsMoneyKind(kind) {
-  return ['receipt_shop', 'receipt_post', 'act', 'upd', 'bill', 'payment', 'claim', 'contract'].indexOf(kind) >= 0;
+  return ['receipt_shop', 'receipt_fuel', 'receipt_post', 'act', 'upd', 'bill', 'payment', 'claim', 'contract'].indexOf(kind) >= 0;
 }
 function docIntakeKindList(item) {
   const list = docIntakeState.kinds && docIntakeState.kinds.length ? docIntakeState.kinds.slice() : DI_FALLBACK_KINDS.slice();
@@ -91,18 +91,17 @@ function docIntakeApplyItem(item) {
 }
 function docIntakeOpenDraft(item) {
   docIntakeEnsureStyles();
-  docIntakeDraft = { item, error: '' };
-  docIntakeRenderDraft(item);
+  docIntakeDraft = { item, error: '' }; docIntakeRenderDraft(item);
 }
 function docIntakeCloseDraft() {
-  const ov = document.getElementById('doc-intake-draft');
-  if (ov) ov.remove();
+  const ov = document.getElementById('doc-intake-draft'); if (ov) ov.remove();
   docIntakeDraft = { item: null, error: '' };
+  if (typeof docIntakeDraftPhotoRevoke === 'function') docIntakeDraftPhotoRevoke();
 }
 
 function docIntakeRenderDraft(item) {
-  const old = document.getElementById('doc-intake-draft');
-  if (old) old.remove();
+  const old = document.getElementById('doc-intake-draft'); if (old) old.remove();
+  if (typeof docIntakeDraftPhotoRevoke === 'function') docIntakeDraftPhotoRevoke();
   docIntakeDraft = { item, error: docIntakeDraft.error || '' };
   docIntakeEnsureStyles();
   const ov = document.createElement('div');
@@ -110,6 +109,7 @@ function docIntakeRenderDraft(item) {
   ov.id = 'doc-intake-draft';
   ov.innerHTML = docIntakeDraftHtml(item);
   document.body.appendChild(ov);
+  if (typeof docIntakeDraftPhotoMount === 'function') docIntakeDraftPhotoMount(item, ov);
   const close = () => docIntakeCloseDraft();
   ov.querySelector('[data-di-close]').addEventListener('click', close);
   ov.addEventListener('click', (e) => { if (e.target === ov) close(); });

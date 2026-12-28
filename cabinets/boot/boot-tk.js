@@ -50,6 +50,7 @@
     'core/doc-intake/doc-intake-upload.js',
     'core/doc-intake/doc-intake-flash-note.js',
     'core/doc-intake/doc-intake-draft.js',
+    'core/doc-intake/doc-intake-draft-photo.js',
     'core/doc-intake/doc-intake-actions.js',
     'core/doc-intake/doc-intake-share.js',
     'payment-calendar/00-state-utils.js',

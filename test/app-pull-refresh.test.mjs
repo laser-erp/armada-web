@@ -126,18 +126,21 @@ test('малое натяжение (<70px): индикатор гаснет, re
   assert.equal(env.calls.reload, 0);
 });
 
-test('scrollTop>0 (окно и внутренний скролл .admin-content): нет перехвата', () => {
+test('scrollTop>0 (окно и внутренний скролл — предок точки касания): нет перехвата', () => {
   const innerScroller = { scrollTop: 300, scrollHeight: 1200, clientHeight: 400, getClientRects: () => [1] };
-  for (const opts of [{ scrollTop: 120 }, { scrollers: [innerScroller] }]) {
-    const env = makeEnv({ standalone: true, ...opts });
-    touch(env, 'touchstart', 100, 100);
-    const mv = touch(env, 'touchmove', 100, 190);
-    assert.equal(mv.prevented, 0, 'нет preventDefault');
-    assert.equal(indicatorOf(env), undefined, 'индикатор не создан');
-    touch(env, 'touchend', 100, 190);
-    assert.equal(env.calls.update, 0);
-    assert.equal(env.calls.reload, 0);
-  }
+  const env = makeEnv({ standalone: true, scrollers: [innerScroller] });
+  const inside = { closest: () => null, parentNode: innerScroller };
+  touch(env, 'touchstart', 100, 100, inside);
+  const mv = touch(env, 'touchmove', 100, 190, inside);
+  assert.equal(mv.prevented, 0, 'нет preventDefault');
+  assert.equal(indicatorOf(env), undefined, 'индикатор не создан');
+  touch(env, 'touchend', 100, 190, inside);
+  assert.equal(env.calls.reload, 0);
+  const env2 = makeEnv({ standalone: true, scrollTop: 120 });
+  touch(env2, 'touchstart', 100, 100);
+  const mv2 = touch(env2, 'touchmove', 100, 190);
+  assert.equal(mv2.prevented, 0, 'окно прокручено — нет перехвата');
+  assert.equal(env2.calls.reload, 0);
 });
 
 test('горизонтальный жест: не перехватывается', () => {

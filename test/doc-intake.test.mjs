@@ -8,13 +8,14 @@ import { fileURLToPath } from 'node:url';
 
 const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(WP, rel), 'utf8');
-const FILES = ['styles', 'api', 'ui', 'upload', 'draft', 'actions'].map((n) => read(`core/doc-intake/doc-intake-${n}.js`));
+const FILES = ['styles', 'api', 'ui', 'upload', 'draft', 'draft-photo', 'actions'].map((n) => read(`core/doc-intake/doc-intake-${n}.js`));
 const ALL = FILES.join('\n');
 const BOOT_TK = read('cabinets/boot/boot-tk.js');
 
 function sandbox() {
   const sb = {
     console, Date, Math, JSON, String, Number, Array, Object, RegExp, Set, Map, URL,
+    TextDecoder, TextEncoder, Uint8Array,
     setTimeout, clearTimeout,
     esc: (s) => String(s == null ? '' : s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'),
     window: {},
@@ -44,7 +45,7 @@ describe('приём документов: экран и входы', () => {
     assert.match(ALL, /Удалить эту запись приёма и файл/);
   });
   it('модули подключены на /a и таблица стилей создаётся из JS', () => {
-    ['doc-intake-styles.js', 'doc-intake-api.js', 'doc-intake-ui.js', 'doc-intake-upload.js', 'doc-intake-draft.js', 'doc-intake-actions.js']
+    ['doc-intake-styles.js', 'doc-intake-api.js', 'doc-intake-ui.js', 'doc-intake-upload.js', 'doc-intake-draft.js', 'doc-intake-draft-photo.js', 'doc-intake-actions.js']
       .forEach((f) => assert.match(BOOT_TK, new RegExp(f.replace('.', '\\.'))));
     assert.match(ALL, /function docIntakeEnsureStyles/);
     assert.match(ALL, /doc-intake-style/);
@@ -106,6 +107,7 @@ describe('приём документов: разметка и подписи', 
     const sb = sandbox();
     assert.equal(sb.docIntakeDateRu('2026-12-27'), '27.12.2026');
     assert.equal(sb.docIntakeIsMoneyKind('receipt_shop'), true);
+    assert.equal(sb.docIntakeIsMoneyKind('receipt_fuel'), true);
     assert.equal(sb.docIntakeIsMoneyKind('act'), true);
     assert.equal(sb.docIntakeIsMoneyKind('ttn'), false);
     assert.equal(sb.docIntakeIsMoneyKind('zayavka'), false);
@@ -119,5 +121,49 @@ describe('приём документов: разметка и подписи', 
     assert.match(ALL, /docIntakeJson\('\/doc-intake'/);
     assert.match(ALL, /\/doc-intake\/\$\{encodeURIComponent\(id\)\}\/expense/);
     assert.match(ALL, /\/doc-intake\/\$\{encodeURIComponent\(id\)\}\/recognize/);
+  });
+});
+
+describe('приём документов: фото чека, топливные поля, текст', () => {
+  it('черновик подключает превью файла через blob-url', () => {
+    const PHOTO = read('core/doc-intake/doc-intake-draft-photo.js');
+    assert.match(ALL, /docIntakeDraftPhotoMount\(item, ov\)/);
+    assert.match(ALL, /docIntakeDraftPhotoRevoke/);
+    assert.match(PHOTO, /URL\.createObjectURL\(blob\)/);
+    assert.match(PHOTO, /data-di-photo-img/);
+    assert.match(PHOTO, /Открыть файл/);
+    assert.match(PHOTO, /Открыть фото/);
+    assert.match(PHOTO, /Открыть текст/);
+  });
+  it('магазинный чек скрывает ГСМ, чек АЗС — показывает', () => {
+    const sb = sandbox();
+    vm.runInContext(`docIntakeState.kindFields = {
+      receipt_shop: ['name', 'number', 'sum', 'supplier', 'date', 'time'],
+      receipt_fuel: ['name', 'number', 'sum', 'supplier', 'date', 'time', 'liters', 'unitPrice', 'fuel'],
+    }; docIntakeState.fieldLabels = {};`, sb);
+    const base = { id: 'd1', status: 'draft', fields: { sum: 97 }, confidence: {} };
+    let html = sb.docIntakeDraftHtml({ ...base, kind: 'receipt_shop' });
+    assert.match(html, /data-di-field="sum"/);
+    assert.doesNotMatch(html, /data-di-field="liters"/);
+    assert.doesNotMatch(html, /data-di-field="unitPrice"/);
+    assert.doesNotMatch(html, /data-di-field="fuel"/);
+    html = sb.docIntakeDraftHtml({ ...base, kind: 'receipt_fuel', fields: { sum: 3847.5, liters: 40.5, unitPrice: 95, fuel: 'АИ-95' } });
+    assert.match(html, /data-di-field="liters"/);
+    assert.match(html, /data-di-field="unitPrice"/);
+    assert.match(html, /data-di-field="fuel"/);
+  });
+  it('текст письма декодируется: UTF-8 и cp1251 без кракозябр', () => {
+    const sb = sandbox();
+    const utf = new TextEncoder().encode('Привет, это письмо 2ГИС');
+    let r = sb.docIntakeDecodeText(utf);
+    assert.equal(r.encoding, 'utf-8');
+    assert.equal(r.text, 'Привет, это письмо 2ГИС');
+    const cp = new Uint8Array([0xcf, 0xf0, 0xe8, 0xe2, 0xe5, 0xf2]);
+    r = sb.docIntakeDecodeText(cp);
+    assert.equal(r.encoding, 'windows-1251');
+    assert.equal(r.text, 'Привет');
+    assert.equal(sb.docIntakeDraftPhotoIsText({ mime: 'text/plain', fileName: 'x.bin' }), true);
+    assert.equal(sb.docIntakeDraftPhotoIsText({ mime: 'application/octet-stream', fileName: 'письмо.eml' }), true);
+    assert.equal(sb.docIntakeDraftPhotoIsText({ mime: 'application/pdf', fileName: 'x.pdf' }), false);
   });
 });

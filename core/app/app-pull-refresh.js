@@ -29,19 +29,12 @@
       var se = document.scrollingElement || document.documentElement;
       if (se && se.scrollTop > 0) return false;
       if (typeof window.scrollY === 'number' && window.scrollY > 0) return false;
+      // 28.12: проверяем только скролл-предков точки касания (раньше — ВСЕ скроллеры экрана:
+      // на /a скрытые/соседние экраны могли держать scrollTop>0 → свайп молча не срабатывал).
       var node = target, depth = 0;
-      while (node && node !== document.body && node !== document && depth++ < 40) {
+      while (node && node !== document.body && node !== document && depth++ < 60) {
         if (node.scrollTop > 0 && (node.scrollHeight || 0) > (node.clientHeight || 0) + 1) return false;
         node = node.parentNode || null;
-      }
-      var list = null;
-      try { list = document.querySelectorAll(SCROLLERS); } catch (_) {}
-      for (var i = 0; list && i < list.length; i++) {
-        var el = list[i];
-        if (el && el.scrollTop > 0 && (el.scrollHeight || 0) > (el.clientHeight || 0) + 1) {
-          try { if (el.getClientRects && el.getClientRects().length === 0) continue; } catch (_) {}
-          return false;
-        }
       }
     } catch (_) {}
     return true;
@@ -122,34 +115,62 @@
     tracking = false; pulling = false; decided = false; pullDistance = 0;
     hideIndicator();
   }
-  function onStart(e) {
-    if (busy || !e || !e.touches || e.touches.length !== 1) return;
-    if (isBlocked(e.target) || !atTop(e.target)) return;
-    var t = e.touches[0];
-    startX = t.clientX; startY = t.clientY; pullDistance = 0;
+  function startXY(x, y, target) {
+    if (busy) return;
+    if (isBlocked(target) || !atTop(target)) return;
+    startX = x; startY = y; pullDistance = 0;
     tracking = true; pulling = false; decided = false;
   }
-  function onMove(e) {
-    if (!tracking || busy || !e || !e.touches || e.touches.length !== 1) return;
-    var t = e.touches[0], dx = t.clientX - startX, dy = t.clientY - startY;
+  function moveXY(x, y, target, ev) {
+    if (!tracking || busy) return;
+    var dx = x - startX, dy = y - startY;
     if (!decided) {
       if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
-      if (Math.abs(dx) > Math.abs(dy) || dy <= 0 || !atTop(e.target)) { tracking = false; return; }
+      if (Math.abs(dx) > Math.abs(dy) || dy <= 0 || !atTop(target)) { tracking = false; return; }
       decided = true;
       pulling = true;
     }
     if (!pulling) return;
-    if (!atTop(e.target)) { cancelPull(); return; }
+    if (!atTop(target)) { cancelPull(); return; }
     pullDistance = Math.max(0, dy);
-    if (typeof e.preventDefault === 'function') e.preventDefault();
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
     showProgress(pullDistance);
   }
-  function onEnd() {
+  function endGesture() {
     if (!tracking || busy) return;
     if (pulling && pullDistance >= THRESHOLD) beginRefresh();
     else cancelPull();
   }
+  function onStart(e) {
+    if (!e || !e.touches || e.touches.length !== 1) return;
+    if (tracking) return; // pointer-дубль уже начал жест
+    var t = e.touches[0];
+    startXY(t.clientX, t.clientY, e.target);
+  }
+  function onMove(e) {
+    if (!e || !e.touches || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    moveXY(t.clientX, t.clientY, e.target, e);
+  }
+  function onEnd() { if (tracking) endGesture(); }
+  // 28.12: iOS/Android шлют и pointer-события — дублируем жест на них (touch-путь остаётся основным).
+  var pActive = false;
+  function onPDown(e) {
+    if (!e || e.pointerType !== 'touch' || tracking) return;
+    pActive = true;
+    startXY(e.clientX, e.clientY, e.target);
+  }
+  function onPMove(e) {
+    if (!pActive || !e || e.pointerType !== 'touch') return;
+    moveXY(e.clientX, e.clientY, e.target, e);
+  }
+  function onPUp(e) {
+    if (!pActive || (e && e.pointerType && e.pointerType !== 'touch')) return;
+    pActive = false;
+    endGesture();
+  }
   function onCancel() {
+    pActive = false;
     if (tracking) cancelPull();
   }
   if (!allowedRoute() || !touchDevice()) return;
@@ -159,4 +180,8 @@
   document.addEventListener('touchmove', onMove, { passive: false });
   document.addEventListener('touchend', onEnd, { passive: true });
   document.addEventListener('touchcancel', onCancel, { passive: true });
+  document.addEventListener('pointerdown', onPDown, { passive: true });
+  document.addEventListener('pointermove', onPMove, { passive: false });
+  document.addEventListener('pointerup', onPUp, { passive: true });
+  document.addEventListener('pointercancel', onCancel, { passive: true });
 })();
