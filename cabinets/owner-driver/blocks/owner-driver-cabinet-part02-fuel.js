@@ -57,7 +57,13 @@ function ownerDriverFuelDayIso(){
 }
 
 function ownerDriverOrderDayIso(o){
-  const raw=o&&(o.closedAt||o.endAt||o.createdAt);
+  if(!o) return '';
+  // БАГ #290: день по подаче (vehicleAt → date → …), МСК, как в «Итоге дня»/очереди водителя, а не по createdAt.
+  if(typeof orderServiceDayKey==='function'){
+    const k=orderServiceDayKey(o);
+    if(k) return k;
+  }
+  const raw=o.closedAt||o.endAt||o.createdAt;
   return raw?String(raw).slice(0,10):'';
 }
 

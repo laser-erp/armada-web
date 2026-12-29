@@ -6,13 +6,26 @@ function shiftAssignedDriverId(s){
 function orderBelongsToDriver(o, name){
   if(!o) return false;
   if(typeof healOrderDriverAssignment==='function') healOrderDriverAssignment(o);
-  const orderDrvId=orderAssignedDriverId(o);
+  let orderDrvId=orderAssignedDriverId(o);
+  if(!orderDrvId&&typeof ownerDriverClaimedOrderDriverId==='function') orderDrvId=ownerDriverClaimedOrderDriverId(o);
   if(!orderDrvId) return false;
   const sessId=typeof driverSessionDriverId==='function'?String(driverSessionDriverId()||'').trim():'';
   if(sessId) return sessId===orderDrvId;
   const who=name||DRIVER;
   const sessionRec=who?findDriverRecord(who, DRIVER_COMPANY_ID||o.ownCompanyId):null;
   return !!(sessionRec&&sessionRec.id&&String(sessionRec.id)===orderDrvId);
+}
+/** БАГ #290: взятый с биржи заказ owner_driver'а без driverId (partnerSpaceId наш, executorType partner) — его.
+ *  Только сессия owner_driver и только свой space: наёмным водителям чужие заказы не открываются. */
+function ownerDriverClaimedOrderDriverId(o){
+  if(!o) return '';
+  if(String(o.driverId||o.ownFleetDriverId||'').trim()) return '';
+  if(o.executorType!=='partner') return '';
+  if(typeof ownerDriverTrustedSpaceId!=='function') return '';
+  const sid=ownerDriverTrustedSpaceId();
+  if(!sid||String(o.partnerSpaceId||'').trim()!==String(sid).trim()) return '';
+  const rec=typeof ownerDriverSessionRecord==='function'?ownerDriverSessionRecord():null;
+  return rec&&rec.id?String(rec.id):'';
 }
 function shiftBelongsToDriver(s){
   if(!s) return false;

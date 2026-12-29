@@ -3,11 +3,21 @@ function wrapLeaveDriverForOwnerCabinet(){
   if(typeof leaveDriverMode!=='function'||leaveDriverMode.__ownerLeaveWrap) return;
   const prev=leaveDriverMode;
   leaveDriverMode=async function(...args){
+    // №291: не деактивируем /o до подтверждения — «Отмена» оставляет кабинет на месте,
+    // «Выйти» снимает сессию и уводит к экрану входа.
+    const driverEl=document.querySelector('#driver');
+    const wasCabinetActive=!!(driverEl&&driverEl.classList&&driverEl.classList.contains('owner-driver-active'));
+    const r=await prev.apply(this, args);
+    const stillDriver=typeof DRIVER!=='undefined'&&DRIVER&&document.querySelector('#driver.show');
     ownerDriverHandoffToClassicUi=false;
     ownerDriverSetHandoffClass(false);
-    ownerDriverDeactivateUi();
+    if(stillDriver&&wasCabinetActive){
+      ownerDriverActivateUi();
+    } else if(!stillDriver){
+      ownerDriverDeactivateUi();
+    }
     ownerDriverSyncReturnBar();
-    return prev.apply(this, args);
+    return r;
   };
   leaveDriverMode.__ownerLeaveWrap=true;
 }

@@ -1,7 +1,11 @@
 /* Вторая половина core/app/app-shift-assigned-driver-id.js (пачка 37) — функции перенесены без изменений. Грузится сразу ПОСЛЕ app-shift-assigned-driver-id.js. */
 /** Отмена заказа (не путать с looksClosedOrder — отменённые не «закрыты»). */
 function orderCancelled(o){
-  return !!(o && (o.cancelledAt || o.cancelled || (o.closedAt && o.cancelReason)));
+  if(!o) return false;
+  if(o.cancelledAt || o.cancelled || (o.closedAt && o.cancelReason)) return true;
+  const st=String(o.status||'').toLowerCase();
+  if(st==='cancelled'||st==='canceled') return true;
+  return String(o.bookStatus||'').toLowerCase()==='cancelled';
 }
 /** Заказ держит карточку «смена/день открыт» в кабинете логиста. */
 function orderBlocksOpenShiftGroup(o){
@@ -22,8 +26,16 @@ function orderAfterLoadingArrival(o){
 /** Есть заказ, который не даёт закрыть смену (назначен / в пути / на выгрузке). */
 function driverOrdersBlockCloseShift(){
   if(enRouteOrder()||inProgressOrder()) return true;
-  if(typeof assignedPending==='function'&&assignedPending().length) return true;
+  if(typeof driverCloseBlockingPending==='function'&&driverCloseBlockingPending().length) return true;
   return false;
+}
+/** Назначенные, блокирующие закрытие смены: только сегодня/просроченные, НЕ будущие (подача завтра/позже). */
+function driverCloseBlockingPending(){
+  const pend=typeof assignedPending==='function'?assignedPending():[];
+  return pend.filter((o)=>{
+    if(typeof driverOrderWorkDayState==='function') return driverOrderWorkDayState(o)!=='future';
+    return true;
+  });
 }
 /* canCloseOrderMessage → cabinets/driver-employee/blocks/driver-trip-guards.js (фаза 7.3) */
 /** Заказ текущего водителя уже на загрузке / в работе (не чужие!). */

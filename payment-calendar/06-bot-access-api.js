@@ -1,6 +1,6 @@
-/* ============================ блок «Счета и акты из бота» в «Документах» ============================ */
+/* ============================ блок «Счета и акты (Точка)» в «Документах» ============================ */
 
-/** Вставляет в панель «Бух.доки» блок «Счета и акты из бота (Точка)» (источник — строки календаря с externalInvoice…/externalAct…).
+/** Вставляет в панель «Бух.доки» блок «Счета и акты (Точка)» (источник — строки календаря с externalInvoice…/externalAct…).
  *  Фиктивные счета в app_invoices/«Долгах» не создаются. Вызывается из renderAdminDocsBody (admin-docs). */
 async function paycalDocsExternalBlock() {
   const host = document.getElementById('adm-docs-panel-buh');
@@ -32,7 +32,7 @@ async function paycalDocsExternalBlock() {
       </tr>`;
     }).join('');
     box.innerHTML = `<div class="pc-card pc-docs-ext-card">
-      <div class="pc-table-head"><h2>Счета и акты из бота (Точка)</h2><span class="pc-total">${items.length} шт. · синхронизируются с платёжным календарём; фиктивные счета в «Долгах» не создаются</span></div>
+      <div class="pc-table-head"><h2>Счета и акты (Точка)</h2><span class="pc-total">${items.length} шт. · синхронизируются с платёжным календарём; фиктивные счета в «Долгах» не создаются</span></div>
       <div class="pc-table-wrap"><table class="pc-table"><thead><tr><th>Счёт</th><th>Дата</th><th>Заказчик</th><th>Сумма</th><th>Оплачено</th><th>Статус</th><th>Акт</th><th>Связь</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>`;
   } catch (_) { /* блок необязателен — «Документы» работают и без него */ }

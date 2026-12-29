@@ -14,8 +14,9 @@ function ownerDriverOrderEconomics(o){
     const revenue=Number(srv.revenue)||0;
     return {revenue, fuel:Number(srv.fuel)||0, rent:Number(srv.rent)||0, profit:Number(srv.profit)||0, hasRate:revenue>0};
   }
-  // 28.12: выручка — как в «Итоге за день»: orderCalcAmount (сумма расчёта; до расчёта 0).
-  const rate=typeof orderRevenueRub==='function'?orderRevenueRub(o):(typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null));
+  // #299: партнёрский заказ — сумма перевозчику = priceForCarrier; иначе выручка — как в «Итоге за день».
+  const isPartner=String(o.executorType||'')==='partner'||!!(o.carrierCompanyId&&o.partnerSpaceId);
+  const rate=isPartner&&typeof orderCarrierAmountRub==='function'?orderCarrierAmountRub(o):(typeof orderRevenueRub==='function'?orderRevenueRub(o):(typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null)));
   const hasRate=rate!=null&&rate!==''&&Number(rate)>0;
   const revenue=hasRate?ownerDriverMoney(rate):0;
   let fuel=0;

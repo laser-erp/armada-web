@@ -111,9 +111,9 @@ describe('Платёжный календарь: статика экрана', (
     assert.match(STAFF_JS, /currentStaffCan\('orders\.view'\) \|\| currentStaffCan\('docs\.view'\) \|\| currentStaffCan\('billing\.edit'\)/);
   });
 
-  it('«Документы»: блок «Счета и акты из бота (Точка)»; «Долги»: ссылка на календарь', () => {
+  it('«Документы»: блок «Счета и акты (Точка)»; «Долги»: ссылка на календарь', () => {
     assert.match(JS, /function paycalDocsExternalBlock/);
-    assert.match(JS, /Счета и акты из бота \(Точка\)/);
+    assert.match(JS, /Счета и акты \(Точка\)/);
     assert.match(JS, /\/payments\/calendar\/documents/);
     assert.match(read('core/admin-docs/admin-docs-wire-admin-docs-panel.js'), /paycalDocsExternalBlock\(\)/);
     assert.match(read('core/invoice-payments/invoice-paym-render-admin-customer-debts.js'), /debts-goto-paycal/);

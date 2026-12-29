@@ -48,27 +48,14 @@ function syncCustomerPortalTabUi(){
   if(custPortalTab!=='new'&&typeof custCpDismissOnboarding==='function') custCpDismissOnboarding();
   if(typeof syncCustomerCabinetExtras==='function') syncCustomerCabinetExtras();
 }
+/* Единый счётчик «Бух.доки» (№308): бейдж меню, панель «Требует внимания» и профиль — одно число. */
+let customerDocsAttentionRows=0;
 function customerDocsTabBadgeCount(){
-  let n=0;
-  const co=currentCustomer&&findCompanyById(currentCustomer.companyId);
-  if(co&&typeof customerFrameworkContractStatus==='function'){
-    const st=customerFrameworkContractStatus(co);
-    if(st==='pending') n++;
-  }
-  const t1Pending=typeof customerOrders==='function'&&typeof customerEtrnT1Pending==='function'
-    &&customerOrders().some(o=>customerEtrnT1Pending(o));
-  if(!t1Pending&&typeof epdSignNeedsAttention==='function'&&currentCustomer&&epdSignNeedsAttention('customer', currentCustomer.companyId)) n++;
-  if(typeof customerOrders==='function'&&typeof customerEtrnT1Pending==='function'){
-    n+=customerOrders().filter(o=>customerEtrnT1Pending(o)).length;
-  }
-  if(typeof customerOrders==='function'&&typeof customerEtrnT1WaitingPhase==='function'&&typeof customerCanSignEtrnT1==='function'){
-    n+=customerOrders().filter(o=>customerEtrnT1WaitingPhase(o)&&customerCanSignEtrnT1(o)).length;
-  }
-  return n;
+  return customerDocsAttentionRows;
 }
 function renderCustomerDocsAlerts(co, carrier){
   const host=$('cust-docs-alerts');
-  if(!host||!currentCustomer) return;
+  if(!host||!currentCustomer){ customerDocsAttentionRows=0; return; }
   if(!co) co=findCompanyById(currentCustomer.companyId);
   if(!carrier&&co) carrier=safeCarrierOwnCompanyForSpace(co.spaceId);
   const parts=[];
@@ -92,6 +79,7 @@ function renderCustomerDocsAlerts(co, carrier){
     const panel=$('cust-docs-alert-panel');
     const countEl=$('cust-docs-alert-count');
     const rows=host.querySelectorAll('.cust-alert-row').length;
+    customerDocsAttentionRows=rows;
     if(panel){
       panel.hidden=false;
       panel.setAttribute('aria-hidden','false');
@@ -106,6 +94,7 @@ function renderCustomerDocsAlerts(co, carrier){
     if(typeof wireEpdSignCard==='function') wireEpdSignCard(host);
     if(typeof wireCustomerEtrnT1==='function') wireCustomerEtrnT1(host);
   }else{
+    customerDocsAttentionRows=0;
     host.hidden=true;
     host.innerHTML='';
     delete host.dataset.hasAlerts;
@@ -122,14 +111,7 @@ function renderCustomerDocsAlerts(co, carrier){
 function syncCustomerDocsTabBadge(){
   const badge=$('cust-docs-badge');
   if(!badge) return;
-  let n=customerDocsTabBadgeCount();
-  if(typeof customerOrders==='function'&&typeof findInvoiceByOrderId==='function'&&typeof invoiceReadyForCustomer==='function'){
-    const invPending=customerOrders().filter(o=>{
-      const inv=findInvoiceByOrderId(o.id);
-      return inv&&!invoiceReadyForCustomer(o,inv);
-    }).length;
-    if(invPending>0&&n>0) n=Math.max(0, n-invPending);
-  }
+  const n=customerDocsTabBadgeCount();
   if(n>0){ badge.hidden=false; badge.textContent=n>9?'9+':String(n); }
   else badge.hidden=true;
 }

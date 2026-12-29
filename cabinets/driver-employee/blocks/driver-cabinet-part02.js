@@ -103,6 +103,11 @@ function driverHomeStats(){
   const done=today.filter(o=>looksClosedOrder(o));
   const active=driverHomeActiveOrders();
   const kmDisp=typeof driverDayKmDisplay==='function'?driverDayKmDisplay(s, today):{km:0,hint:''};
+  // 29.12: «Км сегодня» — одно число с сервера (day-*), как в «Итоге дня»/«Сверке дня».
+  if(typeof orderDaySummaryFor==='function'){
+    const sum=orderDaySummaryFor(todayKey);
+    if(sum && sum.totals && sum.totals.km!=null){ kmDisp.km=sum.totals.km; kmDisp.hint=''; }
+  }
   let pay=0;
   today.forEach(o=>{ const p=effectivePay(o); if(p!=null) pay+=p; });
   let shiftCls='';

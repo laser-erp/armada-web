@@ -85,6 +85,7 @@ function renderCustomerPortal(){
   if(head) head.textContent=co?co.name:'Заказчик';
   const sub=$('cust-portal-sub');
   if(sub) sub.textContent=carrier?`Перевозчик: ${carrier.name}`:'';
+  if(typeof syncCustomerCarrierTexts==='function') syncCustomerCarrierTexts();
   loadCustomerOrderDraftRaw();
   maybePromptCustomerOrderDraft();
   const loadEl=$('cust-load');

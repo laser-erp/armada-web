@@ -166,3 +166,42 @@ test('/o: выручка дня до расчёта 0, после — 10 000', (
   assert.equal(post.revenue, 10000);
   assert.equal(post.hasRate, true);
 });
+
+test('отменённый заказ — выручка 0 в клиенте (не в «Сверке дня»)', () => {
+  const sb = makeSb();
+  const cxl = botOrder({ cancelledAt: '2026-12-28T12:00:00Z', calcAt: '2026-12-28T11:00:00Z', calcAmount: 10000 });
+  assert.equal(sb.orderRevenueRub(cxl), 0, 'отменённый не даёт выручку в клиенте');
+  const cxlByStatus = botOrder({ status: 'cancelled', calcAt: '2026-12-28T11:00:00Z', calcAmount: 10000 });
+  assert.equal(sb.orderRevenueRub(cxlByStatus), 0);
+});
+
+test('будущий назначенный заказ (подача завтра) не блокирует закрытие смены', () => {
+  const sb = makeSb();
+  sb.ARMADA_DRIVER_TODAY = '2026-12-28T12:00:00+03:00';
+  const future = { id: 'o-future', sequentialNumber: 99, driverId: 'drv-staff', driverName: 'Иванов Иван',
+    vehicleAt: '2026-12-29T09:00:00+03:00', createdAt: '2026-12-28T08:00:00+03:00' };
+  const today = { id: 'o-today', sequentialNumber: 98, driverId: 'drv-staff', driverName: 'Иванов Иван',
+    vehicleAt: '2026-12-28T10:00:00+03:00', createdAt: '2026-12-28T07:00:00+03:00' };
+  assert.equal(typeof sb.driverCloseBlockingPending, 'function');
+  sb.state.orders = [future];
+  assert.equal(sb.driverCloseBlockingPending().length, 0, 'будущий — не блокирует');
+  assert.equal(sb.driverOrdersBlockCloseShift(), false, 'смену можно закрыть с будущим заказом');
+  sb.state.orders = [today];
+  assert.equal(sb.driverCloseBlockingPending().length, 1, 'сегодняшний назначенный — блокирует');
+  assert.equal(sb.driverOrdersBlockCloseShift(), true);
+});
+
+test('«Км сегодня» водителя — одно число с сервера (day-*)', () => {
+  const sb = makeSb();
+  sb.moscowDayKey = () => '2026-12-28';
+  const shift = { id: 'sh1', odometer: 100000, parkingOdometer: 100120, endedAt: '2026-12-28T20:00:00+03:00',
+    driverId: 'drv-staff', ownCompanyId: 'co-f0-own', orders: [] };
+  sb.state.shift = shift;
+  sb.state.shifts = [shift];
+  sb.state.orders = [botOrder({ id: 'o-km', vehicleAt: '2026-12-28T10:00:00+03:00', closedAt: '2026-12-28T18:00:00+03:00',
+    loadedKm: 60, emptyKmBefore: 10, emptyKmAfter: 20 })];
+  const before = sb.driverHomeStats().km;
+  assert.notEqual(before, 120, 'без сервера — фолбэк по рейсам');
+  sb.orderDaySummaryApply({ date: '2026-12-28', orders: [{ id: 'o-km', dayKey: '2026-12-28', km: 120, revenue: 0, profit: 0 }], totals: { km: 120 } });
+  assert.equal(sb.driverHomeStats().km, 120, 'одно число с сервера — 120 км как в «Итоге дня»');
+});

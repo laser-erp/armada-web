@@ -16,6 +16,10 @@ function ownerDriverClaimExchangeOrder(orderId){
     const plate=(state.shift&&state.shift.vehiclePlate)||(fleet[0]&&fleet[0].plate)||'';
     const veh=fleet.find(v=>v.plate===plate)||fleet[0];
     if(!veh||!plate){ alert('Выберите авто в смене или во вкладке «Машина»'); return; }
+    // БАГ #290: проставить запись водителя и его ТС, чтобы заказ стал «своим» (orderAssignedDriverId).
+    const drvRec=(typeof ownerDriverSessionRecord==='function'&&ownerDriverSessionRecord())
+      ||(typeof findDriverRecord==='function'?findDriverRecord(driver, myCo.id):null);
+    const drvId=drvRec&&drvRec.id?drvRec.id:null;
     // перегруз у частника — не запрет: окно с штрафами и галочкой, запись overloadAck (cabinets/shared/overload-warning.js)
     let overloadAck=null;
     if(typeof overloadOwnerClaimGuard==='function'){
@@ -59,6 +63,10 @@ function ownerDriverClaimExchangeOrder(orderId){
     o.driverPercent=typeof driverPercent==='function'?driverPercent(driver,myCo.id):null;
     o.driverPhone=typeof driverPhone==='function'?driverPhone(driver,myCo.id):'';
     o.partnerSpaceId=sid;
+    o.driverId=drvId;
+    o.ownFleetDriverId=drvId;
+    o.carrierDriverId=drvId;
+    o.carrierVehicleId=veh&&veh.id?veh.id:null;
     o.wasOnExchange=true;
     o.executorAdminId=adm&&adm.id||null;
     if(o.transportApp) o.transportApp.driverPhone=o.driverPhone||'';

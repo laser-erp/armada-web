@@ -42,6 +42,8 @@ function buildAdminShiftDayGroups(orders){
       });
     }
     list=list.filter(o=>!used.has(o.id));
+    // Отменённые не задают день группы (сервер исключает их из итога дня — одно число везде); уходят в leftover.
+    list=list.filter(o=>!(typeof orderCancelled==='function'?orderCancelled(o):(o&&(o.cancelledAt||(o.closedAt&&o.cancelReason)))));
     const shiftActive=typeof adminShiftIsActiveOpen==='function'&&adminShiftIsActiveOpen(s);
     if(!list.length && !shiftActive) return;
     list.forEach(o=>used.add(o.id));

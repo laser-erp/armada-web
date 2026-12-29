@@ -110,7 +110,7 @@
   .pc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }}
 
 
-/* ---------- ссылка из «Долгов» и блок «Счета и акты из бота» в «Документах» ---------- */
+/* ---------- ссылка из «Долгов» и блок «Счета и акты (Точка)» в «Документах» ---------- */
 .pc-link-btn{
   display:inline-flex;align-items:center;height:32px;min-height:0!important;width:auto!important;padding:0 11px;margin:0;
   border-radius:9px;border:1px solid var(--rl-line,var(--border,#E2E2DE));background:#fff;color:var(--text,#17181B);

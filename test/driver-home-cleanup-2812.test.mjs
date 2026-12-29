@@ -91,14 +91,15 @@ test('/v Главная: без активных заказов «Закрыть
   assert.equal(sb.state.orderStep, 'closeShiftParking');
 });
 
-test('/v Главная: будущий заказ скрывает «Закрыть смену» (гейт закрытия), отменённый — нет', async () => {
+test('/v Главная: будущий заказ не блокирует «Закрыть смену» (гейт закрытия), отменённый — тоже', async () => {
   const future = await renderHome([{
     id: 'oFuture', sequentialNumber: 947, driverId: 'drv-staff', driverName: 'Иванов Иван',
     vehicleAt: '2026-12-29T09:00:00+03:00', createdAt: '2026-12-28T06:00:00+03:00', status: 'assigned',
   }]);
-  assert.doesNotMatch(future.$('input-bar').innerHTML, /id="close-shift"/);
+  assert.match(future.$('input-bar').innerHTML, /id="close-shift"/, 'будущий заказ (подача завтра) не блокирует закрытие смены');
   future.startCloseShift();
-  assert.match(future.state.error, /Сначала завершите заказ №947/);
+  assert.equal(future.state.error, '');
+  assert.equal(future.state.orderStep, 'closeShiftFuelAsk');
   const cancelled = await renderHome([{
     id: 'oCancelled', sequentialNumber: 946, driverId: 'drv-staff', driverName: 'Иванов Иван',
     vehicleAt: '2026-12-28T09:00:00+03:00', cancelledAt: '2026-12-28T06:30:00.000Z', status: 'cancelled',

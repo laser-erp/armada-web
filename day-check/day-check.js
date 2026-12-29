@@ -52,7 +52,7 @@ function dcRender(){
   const dayIso=typeof moscowDayKey==='function'?moscowDayKey(new Date()):new Date().toISOString().slice(0,10);
   if(typeof orderDaySummaryPrefetch==='function') orderDaySummaryPrefetch([dayIso], dcRender);
   const sum=typeof orderDaySummaryFor==='function'?orderDaySummaryFor(dayIso):null;
-  const list=((typeof state!=='undefined'&&state.orders)||[]).filter(o=>dcDayKey(o)===day);
+  const list=((typeof state!=='undefined'&&state.orders)||[]).filter(o=>dcDayKey(o)===day && !(typeof orderCancelled==='function'&&orderCancelled(o)));
   let rev=0, kmSum=0;
   const cards=list.map(o=>{
     const c=typeof orderMoneyCheck==='function'?orderMoneyCheck(o):null;

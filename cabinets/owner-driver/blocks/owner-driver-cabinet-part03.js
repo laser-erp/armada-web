@@ -18,8 +18,8 @@ function ownerDriverOrderKm(o){
 }
 
 function ownerDriverOrderPriceLabel(o){
-  const r=typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null);
-  if(r==null||r==='') return '—';
+  const r=typeof orderCarrierAmountRub==='function'?orderCarrierAmountRub(o):(typeof selectedRate==='function'?selectedRate(o):(o.rateCash!=null?o.rateCash:null));
+  if(!(r>0)) return '—';
   return typeof fmt==='function'?`${fmt(r)} ₽`:String(r);
 }
 

@@ -3,8 +3,8 @@
    «Закрыть смену только без активных заказов». Перенесённые (в работе) заказы
    в assignedPending() не входят и закрытию смены не мешают. */
 function driverShiftClosePendingOrdersMessage(){
-  if(typeof assignedPending!=='function') return '';
-  const pend=assignedPending()||[];
+  const pend=(typeof driverCloseBlockingPending==='function')?driverCloseBlockingPending()
+    :((typeof assignedPending==='function')?assignedPending():[]);
   if(!pend.length) return '';
   const nums=pend.slice(0,3).map(o=>'№'+(o&&o.sequentialNumber!=null?o.sequentialNumber:'—')).join(', ');
   const more=pend.length>3?` и ещё ${pend.length-3}`:'';

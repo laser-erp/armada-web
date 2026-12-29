@@ -46,6 +46,16 @@ function armadaLocalizeChatHtml(html){
   return armadaLocalizeChatVisibleText(String(html??''));
 }
 
+/** №308: название перевозчика в подписях /z — из state/API, не из HTML-заготовок. */
+function syncCustomerCarrierTexts(){
+  const carrier=typeof customerCarrierForForm==='function'?customerCarrierForForm():null;
+  const name=(carrier&&carrier.name)?String(carrier.name).trim():'';
+  ['cust-checklist-carrier','cust-orders-sub-carrier','cust-orders-sum-carrier-sub'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=name;
+  });
+}
+
 function monthCalHtml(cal, marked, opt){
   opt=opt||{};
   const dayAttr=opt.dayAttr||'data-cal-day';

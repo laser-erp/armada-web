@@ -9,6 +9,11 @@ function renderDriverHome(){
     return;
   }
   homeEl.style.display='flex';
+  // 29.12: «Км сегодня» — с сервера (одно число с «Итогом дня»); после ответа — перерисовать.
+  if(typeof orderDaySummaryPrefetch==='function'){
+    const todayKey=typeof moscowDayKey==='function'?moscowDayKey(new Date()):'';
+    if(todayKey) orderDaySummaryPrefetch([todayKey], renderDriverHome);
+  }
   const st=driverHomeStats();
   sumEl.innerHTML=`
     <div class="m"><span>Смена</span><b class="${esc(st.shiftCls)}">${esc(st.shiftVal)}</b></div>

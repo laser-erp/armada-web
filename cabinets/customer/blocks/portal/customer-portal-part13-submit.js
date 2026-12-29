@@ -45,6 +45,8 @@ function submitCustomerOrder(){
   });
 }
 async function submitCustomerOrderAsync(){
+  // №308: при отправке закрываем обучающий тур, чтобы он не перекрывал форму/успех и не появлялся снова
+  if(typeof custCpDismissOnboarding==='function') custCpDismissOnboarding();
   const err=$('cust-form-error');
   if(customerChat.data&&Object.keys(customerChat.data).length) customerChatApplyToForm();
   const formErrors=collectCustomerPortalFormErrors();
@@ -85,7 +87,8 @@ async function submitCustomerOrderAsync(){
   const min=quote&&typeof customerOrderClientPriceAmount==='function'
     ?Math.round(customerOrderClientPriceAmount(quote))
     :(quote?Math.round(quote.minimumCash):null);
-  let offered=draft.priceOffer!=null?Math.round(draft.priceOffer):min;
+  // №308: пустая цена = «цену уточнит перевозчик» (pricePending), без автоподстановки минимума
+  let offered=draft.priceOffer!=null?Math.round(draft.priceOffer):null;
   if(min!=null && offered!=null && offered<min){
     if(err) showCustomerSubmitError(`Цена не может быть ниже ориентира (${fmt(min)} ₽)`);
     updateCustomerPricePreview();
@@ -117,5 +120,5 @@ async function submitCustomerOrderAsync(){
     showCustomerSubmitError(custMsg);
     return;
   }
-  await submitCustomerOrderAfterGuard(co, carrier, portalSpaceId, load, unload, contactName, contactPhone, loadingContactName, loadingContactPhone, unloadingContactName, unloadingContactPhone, shipper, cargoText, payloadTons, vehicleAt, draft, offered, min, err, !quote, bookedPlate, quote);
+  await submitCustomerOrderAfterGuard(co, carrier, portalSpaceId, load, unload, contactName, contactPhone, loadingContactName, loadingContactPhone, unloadingContactName, unloadingContactPhone, shipper, cargoText, payloadTons, vehicleAt, draft, offered, min, err, offered==null, bookedPlate, quote);
 }

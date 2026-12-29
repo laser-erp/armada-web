@@ -343,13 +343,13 @@
         <div class="cust-side-brand">
           <span class="cust-side-logo"><img src="/brand/armada-mark.svg?v=2026-12-21-a07239a0" alt="АРМАДА" width="26" height="26" /></span>
           <div class="cust-side-brand-txt">
-            <div class="cust-side-firm" id="cust-side-firm">ООО «АртДекор»</div>
+            <div class="cust-side-firm" id="cust-side-firm"></div>
             <div class="cust-side-role">Кабинет заказчика</div>
           </div>
         </div>
         <div class="cust-side-user">
           <b id="cust-side-phone">Заказчик</b>
-          <span id="cust-portal-sub">Перевозчик: ООО «Армада»</span>
+          <span id="cust-portal-sub"></span>
         </div>
         <nav class="cust-side-nav" id="cust-portal-tabs" role="tablist" aria-label="Разделы портала">
           <div class="cust-side-cap">Кабинет заказчика</div>
@@ -388,7 +388,7 @@
         <div id="cust-tab-new" class="cust-portal-tab-panel" role="tabpanel">
         <div class="cust-page-head">
           <div class="cust-page-head-l">
-            <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+            <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org"></span></div>
             <h1 class="cust-h1">Новая заявка</h1>
             <p class="cust-sub">Заполните груз, дату, маршрут и транспорт; чек-лист справа покажет, что уже готово к отправке.</p>
           </div>
@@ -858,7 +858,7 @@
                 </button>
               </div>
               <button type="button" class="primary cust-checklist-submit" id="cust-checklist-submit" disabled>Отправить заявку</button>
-              <div class="cust-checklist-foot"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Проверьте маршрут и контакты: заявка уйдёт перевозчику ООО «Армада».</span></div>
+              <div class="cust-checklist-foot"><svg class="cust-info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Проверьте маршрут и контакты: заявка уйдёт перевозчику <span id="cust-checklist-carrier"></span>.</span></div>
               </div>
               <div class="cust-card cust-aside-related">
                 <div class="cust-aside-related-head">Связанные разделы</div>
@@ -905,7 +905,7 @@
         <div id="cust-tab-calendar" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <div class="cust-page-head">
             <div class="cust-page-head-l">
-              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org"></span></div>
               <h1 class="cust-h1">Календарь броней</h1>
               <p class="cust-sub">Подтверждённые брони на дату подачи. Нажмите дату — заявки откроются в «Моих заявках».</p>
             </div>
@@ -960,7 +960,7 @@
         <div id="cust-tab-docs" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <div class="cust-page-head">
             <div class="cust-page-head-l">
-              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org"></span></div>
               <h1 class="cust-h1">Бух доки</h1>
               <p class="cust-sub">Договоры, счета, акты и ЭТрН по заявкам. Документы формируются автоматически после отправки заявки.</p>
             </div>
@@ -1049,9 +1049,9 @@
         <div id="cust-tab-orders" class="cust-portal-tab-panel" role="tabpanel" hidden>
           <div class="cust-page-head">
             <div class="cust-page-head-l">
-              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org">ООО «АртДекор»</span></div>
+              <div class="cust-eyebrow"><span class="cust-eyebrow-dot"></span>Кабинет заказчика · <span class="cust-eyebrow-org"></span></div>
               <h1 class="cust-h1">Мои заявки</h1>
-              <p class="cust-sub">Заявки перевозчику ООО «Армада»: маршрут, водитель и машина, документы. Закрытую заявку можно повторить.</p>
+              <p class="cust-sub">Заявки перевозчику <span id="cust-orders-sub-carrier"></span>: маршрут, водитель и машина, документы. Закрытую заявку можно повторить.</p>
             </div>
           </div>
           <div class="cust-grid">
@@ -1062,7 +1062,7 @@
             <div class="cust-col cust-col-aside">
               <div class="cust-card cust-summary-card">
                 <div class="cust-card-head">
-                  <div><h2 class="cust-card-title">Сводка</h2><p class="cust-card-sub">По заявкам перевозчику ООО «Армада».</p></div>
+                  <div><h2 class="cust-card-title">Сводка</h2><p class="cust-card-sub">По заявкам перевозчику <span id="cust-orders-sum-carrier-sub"></span>.</p></div>
                 </div>
                 <div class="cust-card-body">
                   <div class="cust-stat-big"><b id="cust-orders-sum-total">0</b><span id="cust-orders-sum-total-lbl">заявок</span></div>

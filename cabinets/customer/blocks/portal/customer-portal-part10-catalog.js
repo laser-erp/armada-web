@@ -88,11 +88,7 @@ function updateCustomerPricePreview(){
     <div class="hint">Итоговая цена может уточниться после согласования с диспетчером.</div>`;
   const qbox=$('cust-quote-variants');
   if(qbox) qbox.innerHTML='';
-  const priceEl=$('cust-price');
-  if(priceEl && priceEl.dataset.auto!=='0'){
-    priceEl.value=String(clientAmount);
-    priceEl.dataset.auto='1';
-  }
+  // №308: «Ваша цена» больше не подставляется автоматически — пустая цена отправляется как pricePending
   paintCustomerFormChecklist();
 }
 

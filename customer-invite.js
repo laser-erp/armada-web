@@ -154,6 +154,7 @@
             if (typeof armadaClearRoleSessionsExcept === 'function') armadaClearRoleSessionsExcept('customer');
             if (out.data.token && typeof setArmadaApiToken === 'function') {
               setArmadaApiToken(out.data.token);
+              try { localStorage.setItem('armada_api_role_token_v1:z', out.data.token); } catch (_) {} // №294: /z читает :z-скоуп первым
             }
             if (out.data.company && typeof mergeCustomerCompanyFromInvite === 'function') {
               mergeCustomerCompanyFromInvite(out.data.company);
@@ -191,7 +192,6 @@
       }
     }
   }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {

@@ -73,8 +73,18 @@ function formatCustomerPortalShortAt(iso){
 }
 function customerOrderVehicleAtPastWarning(o){
   if(!o||!o.vehicleAt) return '';
-  const t=Date.parse(o.vehicleAt);
-  if(Number.isNaN(t)||t>=Date.now()) return '';
+  const s=String(o.vehicleAt).trim();
+  // №308: календарная дата подачи — по префиксу YYYY-MM-DD, без сдвига таймзоны (будущий день не «в прошлом»)
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const now=new Date();
+  const todayKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  if(m){
+    const dayKey=+m[1]*10000+(+m[2])*100+(+m[3]);
+    if(dayKey>todayKey) return '';
+    if(dayKey<todayKey) return '<p class="meta hint cust-order-past-at">Дата подачи в прошлом — уточните у диспетчера при необходимости.</p>';
+  }
+  const d=new Date(s);
+  if(Number.isNaN(d.getTime())||d.getTime()>=now.getTime()) return '';
   return '<p class="meta hint cust-order-past-at">Дата подачи в прошлом — уточните у диспетчера при необходимости.</p>';
 }
 function customerOrderCardMetaLine(o){

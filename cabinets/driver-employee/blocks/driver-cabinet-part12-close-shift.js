@@ -11,7 +11,7 @@ function startCloseShift(){
   if(typeof driverOrdersBlockCloseShift==='function'&&driverOrdersBlockCloseShift()){
     const en=enRouteOrder();
     const open=inProgressOrder();
-    const pend=typeof assignedPending==='function'?assignedPending():[];
+    const pend=typeof driverCloseBlockingPending==='function'?driverCloseBlockingPending():[];
     if(en){
       state.error=`Сначала «Прибыл на загрузку» по №${en.sequentialNumber}. Смену закроете после выгрузки и стоянки.`;
     } else if(open){

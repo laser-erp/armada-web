@@ -26,6 +26,7 @@ function orderServiceDayKey(o){
 /** Выручка заказа для итогов: сумма расчёта → цена клиенту со скидкой → ставка (через orderCalcAmount). */
 function orderRevenueRub(o){
   if(!o) return 0;
+  if(typeof orderCancelled==='function'&&orderCancelled(o)) return 0;
   if(o.id&&typeof orderDayEconFor==='function'){ const e=orderDayEconFor(o.id); if(e&&Number.isFinite(Number(e.revenue))) return Number(e.revenue); }
   if(typeof orderCalcRequired==='function'&&orderCalcRequired(o)) return 0;
   const calc=Number(o.calcAmount);
@@ -40,6 +41,24 @@ function orderRevenueRub(o){
     const v=Number(orderCalcAmount(o));
     if(Number.isFinite(v)&&v>0) return v;
   }
+  return 0;
+}
+
+/** Сумма на стороне перевозчика (/o): партнёр — ставка перевозчику (priceForCarrier/carrierPrice), свой — своя ставка (rateCash/freight). Сервер — orderCarrierAmountRub. */
+function orderCarrierAmountRub(o){
+  if(!o) return 0;
+  if(o.id&&typeof orderDayEconFor==='function'){
+    const e=orderDayEconFor(o.id);
+    if(e&&Number.isFinite(Number(e.carrierAmount))) return Number(e.carrierAmount);
+  }
+  const isPartner=String(o.executorType||'')==='partner'||!!(o.carrierCompanyId&&o.partnerSpaceId);
+  if(isPartner){
+    const pfc=Number(o.priceForCarrier); if(Number.isFinite(pfc)&&pfc>0) return pfc;
+    const cp=Number(o.carrierPrice); if(Number.isFinite(cp)&&cp>0) return cp;
+    return 0;
+  }
+  const rc=Number(o.rateCash); if(Number.isFinite(rc)&&rc>0) return rc;
+  const f=Number(o.freight); if(Number.isFinite(f)&&f>0) return f;
   return 0;
 }
 

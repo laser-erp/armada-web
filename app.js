@@ -48,11 +48,8 @@
   } else if(urlEntry==='admin'){
     if(canAutoRestoreAdmin()){
       try{ await initCloudSync(); }catch(_){}
-      if(typeof routeAdminAfterLogin==='function') routeAdminAfterLogin();
-      else{
-        show('admin');
-        if(typeof renderAdmin==='function') renderAdmin();
-      }
+      // Кабинет уже показан finishBoot, а место после reload восстановлено. Повторный show('admin') здесь
+      // сбрасывал «Задачи»/«Настройки»/карточку на «Рабочий стол»; данные после sync перерисует reconcileAdminSessionAfterSync.
       if(window.ArmadaOnboarding) ArmadaOnboarding.maybeAdmin();
     }else openDedicatedEntryScreen();
   } else if(urlEntry==='owner'){
