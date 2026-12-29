@@ -10,7 +10,7 @@ const WP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { sandbox: sb } = loadAdminBootScripts('app.js');
 vm.runInContext(readFileSync(path.join(WP, 'cabinets/owner-driver/blocks/owner-driver-cabinet-part04-earnings.js'), 'utf8'), sb);
 
-const today = new Date().toISOString().slice(0, 10);
+const today = '2026-12-28'; // заморожено (правило 27): тест не должен зависеть от UTC/MSK и реальной даты
 // 28.12: выручка дня — сумма расчёта (как в «Итоге за день»): после «Указать стоимость».
 const calcAt = new Date().toISOString();
 const o1 = { id: 'o1', rateCash: 10000, fuelTotalCost: 1800, closedAt: today + 'T12:00:00.000Z', calcAt, calcAmount: 10000 };
@@ -33,6 +33,7 @@ assert.equal(loss.profit, -700);
 // 4. плитки главной показывают выручку/расходы/прибыль, а не «30 %»
 Object.assign(sb, {
   ownerDriverTodayClosedOrders: () => [o1, o2], ownerDriverFleetVehicles: () => veh, esc: (x) => String(x),
+  moscowDayKey: () => today,
 });
 const tiles = sb.ownerDriverEconomicsTilesHtml();
 const digits = tiles.replace(/\s| |&nbsp;/g, '');
